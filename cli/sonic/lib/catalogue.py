@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from sonic.lib.depot import get_default_depot_roots, load_depot_manifest
+from sonic.lib.depot import compute_sha256, get_default_depot_roots, load_depot_manifest
 
 SCHEMA = "sonic.catalogue/1"
 SNAPSHOT_SCHEMA = "ucode-library/1"
@@ -89,10 +89,19 @@ def _record_is_verified(record: Any, declared_sha: Optional[str], depot_dir: Opt
         return False
     if declared_sha and record.sha256.lower() != declared_sha.lower():
         return False
-    if depot_dir is not None and record.relative_path:
-        if not (Path(depot_dir).expanduser() / record.relative_path).is_file():
-            return False
-    return True
+    if depot_dir is None or not record.relative_path:
+        return False
+    try:
+        root = depot_dir.expanduser().resolve()
+        payload = (root / record.relative_path).resolve()
+        return (
+            payload.is_relative_to(root)
+            and payload.is_file()
+            and payload.stat().st_size == record.size_bytes
+            and compute_sha256(payload).lower() == record.sha256.lower()
+        )
+    except OSError:
+        return False
 
 
 def build_snapshot(

@@ -17,7 +17,7 @@ from sonic.lib.catalogue import (
 )
 from sonic.lib.depot import DepotRecord, save_depot_manifest
 
-SHA = "ba9323207bd2d2b4d5ac9d7c77f08f7c2405415d73e8fe0b8929e7366df6dccc"
+SHA = "ea36e4da4017000028db7794d946b152540d7c68bbdb6c60e999f1dce19a409b"
 
 
 def seed_payload() -> dict:
@@ -154,6 +154,12 @@ def test_snapshot_rejects_a_hash_mismatch(seed_file: Path, depot_with_artifact: 
             )
         },
     )
+    snapshot = build_snapshot(load_catalogue(seed_file), depot_dir=depot_with_artifact)
+    assert snapshot["titles"][0]["editions"][0]["capsules"][0]["verified"] is False
+
+
+def test_snapshot_rejects_a_modified_payload(seed_file: Path, depot_with_artifact: Path):
+    (depot_with_artifact / "nanocoder.tgz").write_bytes(b"changed")
     snapshot = build_snapshot(load_catalogue(seed_file), depot_dir=depot_with_artifact)
     assert snapshot["titles"][0]["editions"][0]["capsules"][0]["verified"] is False
 
