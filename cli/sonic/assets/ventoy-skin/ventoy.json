@@ -1,0 +1,15 @@
+{
+  "control": [
+    { "VTOY_DEFAULT_MENU_MODE": "0" },
+    { "VTOY_MENU_TIMEOUT": "30" },
+    { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" }
+  ],
+  "theme": {
+    "file": "/ventoy/theme/theme.txt",
+    "gfxmode": "1920x1080",
+    "display_mode": "GUI",
+    "ventoy_left": "5%",
+    "ventoy_top": "95%",
+    "ventoy_color": "#7fd1ff"
+  }
+}

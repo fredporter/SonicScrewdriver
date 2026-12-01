@@ -1,0 +1,48 @@
+# uDOS boot theme for Ventoy
+# Sonic-owned. No upstream file is modified; this is loaded through the
+# theme block in /ventoy/ventoy.json.
+#
+# Palette: neutral greys with a cool highlight. No amber, per USX doctrine.
+
+desktop-color: "#101216"
+terminal-box: "terminal_box_*.png"
+title-text: ""
+title-color: "#7fd1ff"
+
++ boot_menu {
+  left = 15%
+  top = 22%
+  width = 70%
+  height = 58%
+  item_font = "Unifont Regular 16"
+  item_color = "#c8ccd4"
+  selected_item_color = "#7fd1ff"
+  item_height = 30
+  item_padding = 6
+  item_spacing = 10
+  item_icon_space = 12
+  selected_item_pixmap_style = ""
+  scrollbar = true
+  scrollbar_width = 10
+  scrollbar_thumb = "#3a4048"
+}
+
++ label {
+  top = 90%
+  left = 5%
+  width = 90%
+  align = "left"
+  text = "uDOS · uCore on Linux"
+  color = "#7fd1ff"
+  font = "Unifont Regular 16"
+}
+
++ label {
+  top = 94%
+  left = 5%
+  width = 90%
+  align = "left"
+  text = "Boot provider: unmodified Ventoy (GPLv3+). Skin: Sonic, MIT."
+  color = "#6b7280"
+  font = "Unifont Regular 16"
+}
