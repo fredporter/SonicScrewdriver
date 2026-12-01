@@ -86,8 +86,14 @@ base-linux is a declarative consumer of the same released package, selected
 catalog and optional provider dependencies. It adds no state/service owner.
 Ventoy-derived boot support needs license/component inventory, pinned Linux
 build and VM boot evidence before a downstream patch/fork is accepted. Vendor
-RAW stays pristine; forks belong in an owning product repository. Mac control
-via uihub is distinct from Mac raw-media execution support.
+RAW stays pristine; forks belong in an owning product repository. **Default path
+(1 December 2026): pin the unmodified upstream release in the Depot and ship a
+Sonic skin artifact beside it** — `ventoy.json` plus a theme directory, carrying
+our menu, branding and image entries and declaring a dependency on the exact
+upstream version. No binaries are rebuilt, so upgrading is a re-pin plus the
+Depot coverage check, not a rebase. Mac control via uihub is distinct from Mac
+raw-media execution support; the upstream macOS asset is absent at the current
+tag, so media writing runs on Linux or from the Ventoy live media.
 
 ## Cross-product boundaries
 
