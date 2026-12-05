@@ -1,0 +1,32 @@
+{
+  "name": "Sonic Screwdriver",
+  "version": "1.0.0",
+  "description": "A Sonic Screwdriver extension for the SonicScrewdriver project",
+  "author": "Fred Porter",
+  "license": "MIT",
+  "contributors": [],
+  "dependencies": {
+    "sonic-extension": "^1.0.0"
+  },
+  "scripts": {
+    "start": "sonic-extension start",
+    "build": "sonic-extension build",
+    "test": "sonic-extension test"
+  },
+  "sonic-extension": {
+    "extension-id": "sonic-screwdriver",
+    "extension-name": "Sonic Screwdriver",
+    "extension-version": "1.0.0",
+    "extension-description": "A Sonic Screwdriver extension for the SonicScrewdriver project",
+    "extension-author": "Fred Porter",
+    "extension-license": "MIT",
+    "extension-contributors": [],
+    "extension-dependencies": {
+      "sonic-extension": "^1.0.0"
+    },
+    "extension-scripts": {
+      "start": "sonic-extension start",
+      "build": "sonic-extension build",
+      "test": "sonic-extension test"
+    }
+  }

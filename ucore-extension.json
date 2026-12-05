@@ -3,7 +3,7 @@
   "name": "Sonic Screwdriver",
   "kind": "surface",
   "version": "0.1.0",
-  "description": "Hardware revival, device discovery, diagnostics, and provisioning",
+  "description": "Hardware revival diagnostics, explicit state intake and offline library lookup",
   "optional": true,
   "api_prefix": "/api/sonic",
   "dependencies": ["ucore-core"]
