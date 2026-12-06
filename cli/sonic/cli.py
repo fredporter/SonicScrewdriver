@@ -10,6 +10,7 @@ from sonic.commands.catalogue import catalogue_cmd
 from sonic.commands.package import package_cmd
 from sonic.commands.profile import profile_cmd
 from sonic.commands.scan import doctor, scan
+from sonic.commands.serve import serve
 
 @click.group(invoke_without_command=True)
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
@@ -37,6 +38,7 @@ cli.add_command(scan)
 cli.add_command(doctor)
 cli.add_command(plan_cmd, "plan")
 cli.add_command(apply_cmd, "apply")
+cli.add_command(serve)
 
 if __name__ == "__main__":
     cli()
