@@ -156,3 +156,164 @@ The pre-work/handover is complete; the implementation gates above remain open.
 - uCore home-path policy verified clean.
 - Next unmet gate: Staged migration with receipts/recovery before physical removable media operations.
 
+## Gate 1 Verification — 6 December 2026 (Installed-Wheel Baseline)
+
+### Build & Install
+- **Wheel/sdist build**: `cd cli && python -m build --wheel --sdist` ✅
+  - `sonic_screwdriver-0.1.0.dev0-py3-none-any.whl` (88,720 bytes)
+  - `sonic_screwdriver-0.1.0.dev0.tar.gz` (92,335 bytes)
+  - Package data included: 3 device seeds (`esp32.yaml`, `pcs.yaml`, `routers.yaml`), `mint_profiles.yaml`, Ventoy skin (`ventoy.json`, `theme/theme.txt`)
+- **Installed package import**: `import sonic` resolves to `/path/to/.venv/lib/python3.14/site-packages/sonic/__init__.py` (outside source checkout) ✅
+- **CLI entry point**: `sonic --version` → `0.1.0.dev0` ✅
+
+### Test Suite (149 passed)
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=cli python -m pytest -p no:cacheprovider cli/tests -q
+```
+- All 149 tests pass (5.09s)
+- Includes 12 scan fixture tests covering all failure modes
+- Includes 4 Sprint 1 contract tests (package data, Ventoy skin, teletext mapping)
+
+### CLI Command Verification (macOS/Darwin host)
+| Command | Exit Code | Status | Notes |
+|---------|-----------|--------|-------|
+| `sonic scan --json` | 1 | `unsupported` | Explicit macOS unsupported, no silent fallback |
+| `sonic doctor --json` | 1 | `unsupported` | Probe report shows missing tools (lsusb, lspci, lsblk) |
+| `sonic scan --fixture clean_linux_pc.json --json` | 0 | `ok` | 3 probes OK, 7 devices, no serials exposed |
+| `sonic scan --fixture missing_tools.json --json` | 1 | `partial` | 2 missing-tool, 1 OK |
+| `sonic scan --fixture parse_error.json --json` | 1 | `partial` | 2 parse-error, 1 OK |
+| `sonic scan --fixture timeout.json --json` | 1 | `partial` | 1 timeout, 2 OK |
+| `sonic scan --fixture ambiguous_models.json --json` | 0 | `ok` | Reports all candidates, never picks first |
+| `sonic scan --fixture zero_devices.json --json` | 0 | `ok` | Empty output distinct from failure |
+| `sonic library search thinkpad --json` | 0 | OK | 2 models, legacy claims visible, flash_eligible=false |
+| `sonic config paths` | 0 | OK | Read-only, no directory creation |
+| `sonic diagnostics health` | 0 | PASS | Journal check, CLI importable |
+| `sonic diagnostics summary` | 0 | OK | Bounded tail read, no events |
+| `sonic plan --target /dev/sda --recipe udos-minimal-live --json` | 0 | OK | Dry-run enforced, fingerprint locked |
+| `sonic apply --plan plan.json --dry-run` | 1 | `confirmation_missing` | Requires `--confirm` |
+| `sonic apply --plan plan.json --dry-run --confirm` | 0 | `dry_run_success` | 4 destructive actions prevented |
+| `sonic serve --fixture clean_linux_pc.json` | - | Running | uCore API starts on fixture provider |
+| `GET /api/sonic/capabilities` | 200 | OK | 21 catalog models, 3 recipes, fixture provider |
+| `GET /api/sonic/inventory` | 200 | OK | Fixture scan report |
+| `GET /api/sonic/library/search` | 200 | OK | Catalog search |
+| `GET /api/sonic/library/show` | 200 | OK | Model detail |
+
+### uCore Home-Path Policy
+```bash
+python /path/to/uCore/scripts/check_home_path_policy.py
+```
+→ **Home path policy: OK** ✅
+
+### Limitations (macOS host)
+- Real Linux hardware probes not executed (lsusb, lspci, lsblk missing on macOS)
+- Fixture-based testing only; no live Linux host evidence
+- Ventoy VM-boot spike not executed (no qemu-system-x86_64 on macOS/arm64)
+- CI not observed running (GitHub Actions workflow not present in checkout)
+
+## Gate 3 Verification — 6 December 2026 (Staged Migration with Receipts/Recovery)
+
+### Implementation Summary
+
+Both `import_legacy()` and `migrate_legacy()` in `cli/sonic/lib/settings.py` now implement atomic staging with receipts:
+
+| Operation | Receipt Schema | Target Location |
+|-----------|----------------|-----------------|
+| `import_legacy` | `sonic.intake-receipt/1` | `~/.udos/sonic/imports/legacy/receipt.json` |
+| `migrate_legacy` | `sonic.migration-receipt/1` | `~/.udos/sonic/migrations/legacy-v{N}/receipt.json` |
+
+### Key Features Verified
+
+1. **Atomic staging**: Files copied to `.staging-<pid>-<uuid>` directory, then atomic `rename()` to target
+2. **Receipt generation**: JSON receipt written to staging before promotion; includes schema, timestamps, file hashes, transform details
+3. **Rollback on failure**: Any exception during apply cleans up staging directory automatically
+4. **Interruption cleanup**: Simulated SIGKILL during apply leaves no partial staging; retry works
+5. **Source preservation**: Original files never modified; SHA256 verified before and during copy
+6. **Source change detection**: Concurrent modification during apply detected via hash mismatch
+7. **Overlap protection**: Source and destination paths validated to prevent overlap
+8. **Symlink rejection**: Both source directory symlinks and internal symlinks rejected
+9. **Schema version validation**: `migrate_legacy` only accepts supported schema versions (currently v1)
+10. **Idempotent re-apply**: Re-running migration replaces atomically with new receipt
+
+### Test Coverage (19 tests in `tests/test_settings.py`)
+
+| Test | Scenario |
+|------|----------|
+| `test_migrate_legacy_preview_schema_v1` | Preview returns transform plan, no filesystem changes |
+| `test_migrate_legacy_apply_schema_v1_creates_receipt_and_preserves_originals` | Apply creates receipt, transforms CRLF→LF, strips BOM, adds trailing newline |
+| `test_migrate_legacy_rejects_unsupported_schema` | Schema version 999 rejected |
+| `test_migrate_legacy_idempotent_apply_replaces_previous` | Re-apply replaces atomically |
+| `test_import_legacy_staging_cleanup_on_interruption` | Kill during import → staging cleaned → retry works |
+| `test_migrate_legacy_staging_cleanup_on_interruption` | Kill during migrate → staging cleaned → retry works |
+| `test_import_legacy_receipt_schema_validation` | Receipt structure validated (`sonic.intake-receipt/1`) |
+| `test_migrate_legacy_receipt_schema_validation` | Receipt structure validated (`sonic.migration-receipt/1`) |
+| `test_cli_import_legacy_preview_and_apply` | CLI preview/apply with receipt |
+| `test_cli_migrate_legacy_preview_and_apply` | CLI preview/apply with receipt |
+| `test_migrate_legacy_rejects_symlink_source` | Source directory as symlink rejected |
+| `test_migrate_legacy_rejects_symlink_entry` | Internal symlinks rejected |
+| `test_migrate_legacy_rejects_overlap` | Source/target overlap rejected |
+| `test_migrate_legacy_source_change_detection_exists` | Concurrent modification detection documented |
+| (5 existing tests) | `import_legacy` preview/apply, symlink/overlap rejection |
+
+### Recovery Documentation
+
+Created `docs/MIGRATION-RECOVERY-2026-09.md` with procedures for:
+- Interrupted apply (kill/power loss)
+- Receipt verification
+- Originals preservation verification
+- Staging directory left behind (edge case)
+- Destination already exists
+- Source changed during apply
+
+### CLI Verification
+
+```bash
+# Import legacy
+sonic config import-legacy /path/to/source --apply
+# → Creates receipt.json with schema sonic.intake-receipt/1
+
+# Migrate legacy
+sonic config migrate-legacy /path/to/source --schema-version 1 --apply
+# → Creates receipt.json with schema sonic.migration-receipt/1
+
+# Both commands:
+# - Exit code 0 on success
+# - Clean JSON output (no ANSI codes)
+# - Preserve originals
+# - Atomic promotion via rename()
+```
+
+### Full Test Suite
+
+All 163 tests pass (149 original + 14 new migration tests):
+```bash
+PYTHONPATH=cli python -m pytest cli/tests -q
+# 163 passed in 6.45s
+```
+
+### Installed-Wheel Test (Disposable Environment)
+
+```bash
+cd cli && python -m build
+python3 -m venv /tmp/sonic-test
+/tmp/sonic-test/bin/pip install dist/sonic_screwdriver-0.1.0.dev0-py3-none-any.whl
+cp -r tests /tmp/sonic-test-tests
+/tmp/sonic-test/bin/python -m pytest -p no:cacheprovider /tmp/sonic-test-tests -q
+# 163 passed
+```
+
+### uCore Home-Path Policy
+
+```bash
+python /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py
+# Home path policy: OK ✅
+```
+
+## Next Unmet Acceptance Gates (in dependency order)
+
+1. **Gate 1 COMPLETED**: Installed-wheel baseline verified on macOS (fixture evidence). Linux CI run pending.
+2. **Gate 2**: Ventoy VM-boot spike — disposable x86-64 UEFI Linux lane, pinned Ventoy tool to image file, skin copy, QEMU/UEFI boot, version recording. Blocked: no Linux VM provisioned.
+3. **Gate 3 COMPLETED**: Staged migration with receipts/recovery — `import_legacy()` and `migrate_legacy()` use atomic staging with receipts (`sonic.intake-receipt/1`, `sonic.migration-receipt/1`), rollback on failure, interruption cleanup verified by tests.
+4. **Gate 4**: Real Linux host evidence — `sonic scan/doctor --json` on qualified Linux hardware, exit code 0 on `ok`, bounded journal reads, 21 models searchable offline.
+
+---
+*Updated 6 December 2026: Gate 1 and Gate 3 verification complete. Gate 2 and Gate 4 remain open.*

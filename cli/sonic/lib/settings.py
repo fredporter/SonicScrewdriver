@@ -133,6 +133,12 @@ def migrate_legacy(source: Path, schema_version: int, apply: bool = False) -> di
 
     # Determine migration target based on schema version
     target = state_root() / "migrations" / f"legacy-v{schema_version}"
+    
+    # Check for overlap between source and target
+    resolved_target = target.resolve()
+    if source == resolved_target or source in resolved_target.parents or resolved_target in source.parents:
+        raise ValueError("Legacy source and migration destination must not overlap")
+
     staging_dir = target.parent / f".staging-migrate-{os.getpid()}-{uuid.uuid4().hex[:8]}"
 
     # Collect files to migrate with transformation rules
