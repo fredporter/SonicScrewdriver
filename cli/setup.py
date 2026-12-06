@@ -10,7 +10,15 @@ setup(
     version=version,
     description="Hardware revival and uDOS provisioning toolkit",
     packages=find_packages(include=["sonic", "sonic.*"]),
-    package_data={"sonic": ["data/devices/*.yaml"]},
+    package_data={
+        "sonic": [
+            "data/devices/*.yaml",
+            "data/profiles/*.yaml",
+            "assets/ventoy-skin/ventoy.json",
+            "assets/ventoy-skin/README.md",
+            "assets/ventoy-skin/theme/*.txt",
+        ]
+    },
     install_requires=["click>=8.0", "pyyaml>=6.0", "pydantic>=2.0", "rich>=13.0"],
     extras_require={"dev": ["pytest>=7.0"]},
     entry_points={"console_scripts": ["sonic=sonic.cli:cli"]},

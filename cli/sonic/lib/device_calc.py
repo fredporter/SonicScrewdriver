@@ -159,10 +159,12 @@ def calc_storage_capacity(
     }
 
 
-def detect_host_display() -> Tuple[int, int]:
+def detect_host_display() -> Tuple[int | None, int | None]:
     """Detect current host screen resolution non-destructively.
 
-    Returns (width, height), falling back to 1920x1080 if headless or undetected.
+    Returns ``(None, None)`` when no display can be detected (headless or
+    tooling unavailable) so callers never present a guessed resolution as
+    observed. ``calc_display_capability`` is only called with a real size.
     """
     # 1. Try xrandr on Linux
     if sys.platform.startswith("linux"):
@@ -223,5 +225,5 @@ def detect_host_display() -> Tuple[int, int]:
         except Exception:
             pass
 
-    # Default fallback: standard 1080p
-    return 1920, 1080
+    # No display detected: report unknown rather than inventing 1920x1080.
+    return None, None

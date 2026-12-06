@@ -122,11 +122,14 @@ class LinuxProvider(BaseProvider):
         else:
             overall = "failed"
 
-        # Calculate display and storage capabilities
+        # Display/storage capability is derived, optional context — never a
+        # substitute for observed inventory. When the display cannot be
+        # detected, report no capability instead of inventing a resolution;
+        # storage is computed only from observed block devices.
         w, h = detect_host_display()
-        display_cap = calc_display_capability(w, h)
+        display_cap = calc_display_capability(w, h) if (w, h) != (None, None) else None
         total_block_bytes = sum(dev.size_bytes for dev in devices if dev.bus == "block" and dev.size_bytes)
-        storage_cap = calc_storage_capacity(total_block_bytes or 16_000_000_000)
+        storage_cap = calc_storage_capacity(total_block_bytes) if total_block_bytes > 0 else None
 
         return ScanReport(
             schema_version=1,
@@ -304,10 +307,9 @@ class LinuxProvider(BaseProvider):
                 continue
             match = pattern.match(line)
             if not match:
-                # If output contains non-matching garbled text, report parse error
-                if not line.startswith("Bus "):
-                    return [], f"Malformed lsusb line: {line[:50]}"
-                continue
+                # Any non-empty line that is not a well-formed lsusb record
+                # is a parse error — never silently drop observed hardware.
+                return [], f"Malformed lsusb line: {line[:120]}"
             bus_num, dev_num, vid, pid, desc = match.groups()
             vid = vid.lower()
             pid = pid.lower()
@@ -350,7 +352,8 @@ class LinuxProvider(BaseProvider):
                     data[k.strip().lower()] = v.strip().strip('"')
 
             if "slot" not in data:
-                continue
+                # A stanza without Slot: is truncated/corrupt lspci output.
+                return [], "Malformed lspci output: stanza without Slot: line"
 
             vendor_val = data.get("vendor", "")
             device_val = data.get("device", "")
@@ -392,22 +395,35 @@ class LinuxProvider(BaseProvider):
         except Exception as exc:
             return [], f"Invalid lsblk JSON output: {str(exc)}"
 
+        if not isinstance(parsed, dict) or "blockdevices" not in parsed:
+            return [], "Invalid lsblk JSON output: missing 'blockdevices' key"
         block_list = parsed.get("blockdevices", [])
+        if not isinstance(block_list, list):
+            return [], "Invalid lsblk JSON output: 'blockdevices' is not a list"
 
-        def _traverse(node: dict[str, Any]):
+        def _traverse(node: Any) -> str | None:
+            if not isinstance(node, dict):
+                return "Invalid lsblk JSON output: block device entry is not an object"
             name = node.get("name")
-            if not name:
-                return
+            if not name or not isinstance(name, str):
+                return "Invalid lsblk JSON output: block device entry missing 'name'"
             size_raw = node.get("size")
             size_bytes = None
             if size_raw is not None:
                 try:
                     size_bytes = int(size_raw)
-                except ValueError:
-                    pass
+                except (ValueError, TypeError):
+                    return f"Invalid lsblk JSON output: non-integer size for {name!r}"
+                if size_bytes < 0:
+                    return f"Invalid lsblk JSON output: negative size for {name!r}"
 
-            model = (node.get("model") or "").strip() or None
-            tran = (node.get("tran") or "").strip() or None
+            model_raw, tran_raw = node.get("model"), node.get("tran")
+            if (model_raw is not None and not isinstance(model_raw, str)) or (
+                tran_raw is not None and not isinstance(tran_raw, str)
+            ):
+                return f"Invalid lsblk JSON output: non-string model/tran for {name!r}"
+            model = (model_raw or "").strip() or None
+            tran = (tran_raw or "").strip() or None
             # Exclude serial numbers from output to protect private instance data!
             devices.append(
                 NormalizedDevice(
@@ -419,10 +435,18 @@ class LinuxProvider(BaseProvider):
                     size_bytes=size_bytes,
                 )
             )
-            for child in node.get("children", []):
-                _traverse(child)
+            children = node.get("children") or []
+            if not isinstance(children, list):
+                return f"Invalid lsblk JSON output: 'children' is not a list for {name!r}"
+            for child in children:
+                err = _traverse(child)
+                if err:
+                    return err
+            return None
 
         for blk in block_list:
-            _traverse(blk)
+            err = _traverse(blk)
+            if err:
+                return [], err
 
         return devices, None

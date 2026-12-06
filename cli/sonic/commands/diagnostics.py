@@ -9,8 +9,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from sonic.lib.envelope import EventLevel
-from sonic.lib.spool import emit, read_recent
+from sonic.lib.spool import read_recent
 
 console = Console()
 MODULE = "sonic.diagnostics"
@@ -32,15 +31,14 @@ def summary(limit):
     - Failure count (ERROR + CRITICAL)
     - Warning count
     - Top modules by event volume
-    """
-    emit(MODULE, f"Diagnostics summary requested (limit={limit})",
-         EventLevel.INFO, tags=["diagnostics", "summary"])
 
+    Read-only: this command never writes to the journal.
+    """
     entries = read_recent(limit=limit)
 
     if not entries:
         console.print("[yellow]No spool events found.[/yellow]")
-        console.print("Run any sonic command to generate spool events.")
+        console.print("No events are recorded yet; diagnostics itself writes nothing.")
         return
 
     failures = sum(
@@ -94,36 +92,28 @@ def summary(limit):
             )
         console.print(fail_table)
 
-    emit(MODULE, f"Diagnostics summary complete "
-         f"(failures={failures}, warnings={warnings})",
-         EventLevel.INFO, tags=["diagnostics", "summary", "completed"])
-
 
 @diagnostics.command()
 def health():
-    """Check the CLI and event journal, not hardware readiness."""
-    emit(MODULE, "Health check requested", EventLevel.INFO,
-         tags=["diagnostics", "health"])
+    """Check the CLI and event journal, not hardware readiness.
 
+    Read-only: reports journal presence/count without creating state or
+    appending events. A missing journal is informational, not a failure.
+    """
     checks: list[tuple[str, bool, str]] = []
 
-    # Check spool directory exists
     from sonic.lib.spool import _spool_path
-    spool_dir = _spool_path().parent
-    if spool_dir.exists():
-        checks.append(("Spool Directory", True, str(spool_dir)))
-    else:
-        checks.append(("Spool Directory", False, f"{spool_dir} missing"))
-
-    # Check spool journal
-    spool_file = spool_dir / "sonic-events.jsonl"
+    spool_file = _spool_path()
+    spool_dir = spool_file.parent
     if spool_file.exists():
-        entries = read_recent(limit=1)
         checks.append(("Spool Journal", True,
-                       f"{spool_file} ({len(read_recent(limit=99999))} events)"))
+                       f"{spool_file} ({spool_file.stat().st_size} bytes)"))
+    elif spool_dir.exists():
+        checks.append(("Spool Journal", True,
+                       f"{spool_dir} exists; no events recorded yet"))
     else:
-        checks.append(("Spool Journal", False,
-                       "No events written yet — run sonic commands"))
+        checks.append(("Spool Journal", True,
+                       f"no journal yet at {spool_file} (diagnostics writes nothing)"))
 
     # Check CLI is importable
     try:
@@ -150,7 +140,3 @@ def health():
         console.print("[bold green]All checks passed.[/bold green]")
     else:
         console.print("[bold red]Some checks failed. See details above.[/bold red]")
-
-    emit(MODULE, f"Health check complete (healthy={healthy})",
-         EventLevel.INFO if healthy else EventLevel.WARNING,
-         tags=["diagnostics", "health", "completed"])

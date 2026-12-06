@@ -166,3 +166,87 @@ def test_hardened_contracts_validation():
     # Evidence record requires timezone-aware ISO string
     ev = EvidenceRecord(kind="probe", detail="lsusb", observed_at=valid_tz)
     assert ev.kind == "probe"
+
+    # Malformed hardware ID grammar must fail (not just duplicates/empties)
+    with pytest.raises(ValidationError):
+        DeviceInstance(
+            id="dev-04",
+            hardware_ids=["usb:xyz"],
+            observed_at=valid_tz,
+            provenance=prov,
+        )
+
+    # Duplicate / malformed model candidates must fail
+    with pytest.raises(ValidationError):
+        DeviceInstance(
+            id="dev-05",
+            model_candidates=["archer-c7-v5", "archer-c7-v5"],
+            observed_at=valid_tz,
+            provenance=prov,
+        )
+
+    # Evidence newer than the observation it supports must fail
+    with pytest.raises(ValidationError):
+        DeviceInstance(
+            id="dev-06",
+            observed_at="2026-09-12T10:00:00+00:00",
+            provenance=prov,
+            evidence=[
+                EvidenceRecord(
+                    kind="probe",
+                    detail="lsusb",
+                    observed_at="2026-09-12T11:00:00+00:00",
+                )
+            ],
+        )
+
+    # 'verified' driver review requires evidence; provenance alone is not proof
+    with pytest.raises(ValidationError):
+        DriverRecord(
+            id="drv-02",
+            operating_system="linux",
+            hardware_ids=["usb:046d:c52b"],
+            provenance=prov,
+            review_status="verified",
+        )
+    verified = DriverRecord(
+        id="drv-03",
+        operating_system="linux",
+        hardware_ids=["usb:046d:c52b"],
+        provenance=prov,
+        review_status="verified",
+        evidence=[EvidenceRecord(kind="manual", detail="bench test", observed_at=valid_tz)],
+    )
+    assert verified.review_status == "verified"
+
+
+def test_parser_malformed_inputs_are_parse_errors():
+    from sonic.providers.linux import LinuxProvider
+
+    # Garbled Bus-prefixed lsusb line must not be silently dropped
+    devices, err = LinuxProvider.parse_lsusb("Bus garbage line\nBus 001 Device 002: ID 046d:c52b X")
+    assert devices == [] and err
+
+    # Truncated PCI stanza (no Slot:) is a parse error
+    devices, err = LinuxProvider.parse_lspci("Vendor:\tIntel [8086]\nDevice:\tthing [1234]")
+    assert devices == [] and err
+
+    # Missing blockdevices key / non-list / non-object entries are parse errors
+    for payload in ('{"foo":1}', '{"blockdevices":"nope"}', '{"blockdevices":["x"]}'):
+        devices, err = LinuxProvider.parse_lsblk(payload)
+        assert devices == [] and err
+
+    # Serial numbers never leak into normalized output
+    payload = '{"blockdevices":[{"name":"sda","size":1073741824,"model":"Disk","serial":"SECRET123","tran":"sata"}]}'
+    devices, err = LinuxProvider.parse_lsblk(payload)
+    assert err is None and len(devices) == 1
+    assert "SECRET123" not in devices[0].model_dump_json()
+
+
+def test_fixture_without_display_or_block_reports_none(runner):
+    fixture = str(FIXTURES_DIR / "zero_devices.json")
+    result = runner.invoke(cli, ["scan", "--fixture", fixture, "--json"])
+    assert result.exit_code == 0
+    data = json.loads(result.output)
+    assert data["display_capability"] is None
+    assert data["storage_capacity"] is None

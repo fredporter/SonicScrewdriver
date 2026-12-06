@@ -10,6 +10,18 @@ import uuid
 from datetime import datetime, timezone
 
 
+def spool_path(create: bool = False) -> Path:
+    """Return the journal path without creating state unless ``create`` is set.
+
+    Read-only diagnostics/summary paths must not create ``UDOS_HOME`` trees;
+    only the writer (``write_spool``) passes ``create=True``.
+    """
+    path = state_root() / "spool" / "sonic-events.jsonl"
+    if create:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def state_root() -> Path:
     value = os.environ.get("UDOS_HOME")
     if value is not None and not value.strip():

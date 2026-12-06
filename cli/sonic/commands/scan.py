@@ -57,8 +57,12 @@ def scan(
 
     if override_w or override_h or device_type:
         base_disp = report.display_capability or {}
-        cur_w = override_w or base_disp.get("resolution", {}).get("width", 1920)
-        cur_h = override_h or base_disp.get("resolution", {}).get("height", 1080)
+        cur_w = override_w or base_disp.get("resolution", {}).get("width")
+        cur_h = override_h or base_disp.get("resolution", {}).get("height")
+        if not cur_w or not cur_h:
+            raise click.UsageError(
+                "--width/--height/--resolution/--device-type need a detected or explicit width and height"
+            )
         report.display_capability = calc_display_capability(cur_w, cur_h, device_type=device_type)
 
     if as_json:
@@ -111,6 +115,36 @@ def scan(
         ctx.exit(1)
 
 
+def _build_probe_report() -> dict:
+    """Probe execution-host tooling without running hardware inventory.
+
+    Uses ``shutil.which`` only (no subprocess execution), so doctor reports
+    missing tools truthfully without performing inventory probes twice.
+    """
+    from sonic.providers.linux import PROBE_TIMEOUT_SECONDS  # local, avoid cycle cost
+    import platform as _platform
+    import shutil
+
+    tools = {"lsusb": ["lsusb"], "lspci": ["lspci", "-nnmm"], "lsblk": ["lsblk", "-J", "-b", "-o", "NAME,SIZE,TYPE,MOUNTPOINT,MODEL,SERIAL,TRAN"]}
+    checks = []
+    for probe, argv in tools.items():
+        found = shutil.which(argv[0])
+        checks.append({
+            "probe": probe,
+            "tool": argv[0],
+            "status": "ok" if found else "missing-tool",
+            "ready": bool(found),
+            "message": f"found at {found}" if found else f"'{argv[0]}' not found in PATH",
+            "path": found,
+        })
+    return {
+        "platform": _platform.platform(),
+        "probe_timeout_seconds": PROBE_TIMEOUT_SECONDS,
+        "checks": checks,
+        "all_ready": all(c["ready"] for c in checks),
+    }
+
+
 @click.command("doctor")
 @click.option("--json", "as_json", is_flag=True, help="Emit doctor report in JSON format.")
 @click.option("--fixture", type=click.Path(exists=True, dir_okay=False), help="Path to offline probe fixture.")
@@ -155,11 +189,13 @@ def doctor(ctx: click.Context, as_json: bool, fixture: str | None):
             "message": f"{store['storage_vault_usable_gb']} GB usable vault ({store['knowledge_capacity']['encyclopedia_zim_capsules_1gb']} ZIM capsules capacity)",
         })
 
+    probe_report = _build_probe_report()
     doc_data = {
         "platform": report.platform,
         "supported": report.platform.startswith("linux"),
         "overall_status": report.overall_status,
         "checks": checks,
+        "probe_report": probe_report,
         "display_capability": report.display_capability,
         "storage_capacity": report.storage_capacity,
     }
@@ -172,6 +208,10 @@ def doctor(ctx: click.Context, as_json: bool, fixture: str | None):
         click.echo(f"Host OS: [{plat_status}]")
         click.echo("\nTool Availability & Probes:")
         for c in checks:
+            indicator = "OK" if c["ready"] else "FAIL"
+            click.echo(f"  [{indicator}] {c['probe']} ({c['tool']}): {c['status']} - {c['message']}")
+        click.echo("\nExecution-Host Tooling (which-only, no inventory re-run):")
+        for c in probe_report["checks"]:
             indicator = "OK" if c["ready"] else "FAIL"
             click.echo(f"  [{indicator}] {c['probe']} ({c['tool']}): {c['status']} - {c['message']}")
 

@@ -165,20 +165,18 @@ class FixtureProvider(BaseProvider):
         if not disp_cap:
             if "display" in raw_probes:
                 disp_data = raw_probes["display"]
-                dw = disp_data.get("width", 1920)
-                dh = disp_data.get("height", 1080)
-                dtype = disp_data.get("device_type")
-                disp_cap = calc_display_capability(dw, dh, dtype)
-            else:
-                disp_cap = calc_display_capability(1920, 1080)
+                dw, dh = disp_data.get("width"), disp_data.get("height")
+                if dw and dh:
+                    disp_cap = calc_display_capability(dw, dh, disp_data.get("device_type"))
+                # No recorded display geometry: report none, never invent one.
+            # Fixtures without display data honestly report no capability.
 
         store_cap = self.data.get("storage_capacity")
         if not store_cap:
             total_block_bytes = sum(dev.size_bytes for dev in devices if dev.bus == "block" and dev.size_bytes)
             if total_block_bytes > 0:
                 store_cap = calc_storage_capacity(total_block_bytes)
-            else:
-                store_cap = calc_storage_capacity(16_000_000_000)
+            # No observed block bytes: no storage capability claim.
 
         return ScanReport(
             schema_version=1,

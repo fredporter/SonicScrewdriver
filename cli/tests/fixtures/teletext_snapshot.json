@@ -1,0 +1,31 @@
+{
+  "schema": "ucode-library/1",
+  "generatedAt": "2026-12-06T00:00:00+00:00",
+  "titles": [
+    {
+      "id": "sonic-fixture-guide",
+      "title": "Sonic Fixture Guide (Sprint 1 mapping fixture)",
+      "summary": "Small fixture proving the Sonic snapshot -> GridCore page 600/601 mapping. Not a shipped title.",
+      "provenance": "ecosystem",
+      "editions": [
+        {
+          "id": "sonic-fixture-guide@1",
+          "treatment": "authentic",
+          "status": "research",
+          "mediaPolicy": "bundled",
+          "capsules": [
+            {
+              "id": "sonic-fixture-guide-capsule",
+              "kind": "capsule",
+              "version": "1",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "bytes": 0,
+              "verified": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "depot": {"root": "fixture-depot", "retainedBytes": 0, "reclaimableBytes": 0}
+}

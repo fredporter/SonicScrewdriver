@@ -23,9 +23,14 @@ jobs:
         run: |
           cp -R cli/tests "$RUNNER_TEMP/sonic-tests"
           cd "$RUNNER_TEMP"
+          python -c "import sonic, pathlib; p = pathlib.Path(sonic.__file__).resolve(); assert '$RUNNER_TEMP' in str(p) or 'site-packages' in str(p), p; print('installed import:', p)"
           python -m pytest sonic-tests -v
           sonic --version
-          python -c "from importlib.resources import files; assert len(list(files('sonic').joinpath('data/devices').iterdir())) == 3"
+          sonic --help > /dev/null
+          UDOS_HOME="$RUNNER_TEMP/udos-home" sonic diagnostics health
+          UDOS_HOME="$RUNNER_TEMP/udos-home" sonic scan --json > "$RUNNER_TEMP/scan.json" || test $? -le 1
+          python -c "import json; d=json.load(open('$RUNNER_TEMP/scan.json')); assert d['schema_version']==1; assert 'probes' in d"
+          python -c "from importlib.resources import files; s=files('sonic'); assert len(list(s.joinpath('data/devices').iterdir()))==3; assert s.joinpath('data/profiles/mint_profiles.yaml').is_file(); assert s.joinpath('assets/ventoy-skin/ventoy.json').is_file()"
       - name: Validate spool event schema
         working-directory: cli
         run: |

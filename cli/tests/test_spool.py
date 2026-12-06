@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from click.testing import CliRunner
@@ -91,5 +92,37 @@ def test_diagnostics_health(temp_spool: Path) -> None:
     runner = CliRunner()
     result = runner.invoke(cli, ["diagnostics", "health"])
     assert result.exit_code == 0
-    assert "Spool Directory" in result.output
+    assert "Spool Journal" in result.output
     assert "Sonic CLI" in result.output
+
+
+def test_diagnostics_health_writes_nothing(tmp_path, monkeypatch) -> None:
+    """Health/summary are read-only: no UDOS_HOME tree is created."""
+    from sonic.cli import cli
+
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "state"))
+    runner = CliRunner()
+    result = runner.invoke(cli, ["diagnostics", "health"])
+    assert result.exit_code == 0
+    assert not (tmp_path / "state").exists()
+    result = runner.invoke(cli, ["diagnostics", "summary"])
+    assert result.exit_code == 0
+    assert not (tmp_path / "state").exists()
+
+
+def test_read_recent_tail_and_malformed(tmp_path, monkeypatch) -> None:
+    """Bounded tail read returns latest valid events, skipping malformed lines."""
+    from sonic.lib.spool import read_recent
+
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "state"))
+    from sonic.lib.settings import spool_path
+    path = spool_path(create=True)
+    lines = []
+    for i in range(5):
+        lines.append(json.dumps({"module": "t", "message": f"m{i}", "level": "INFO", "tags": [], "timestamp": "2026-01-01T00:00:00+00:00", "metadata": {}}))
+    lines.append("not json at all")
+    lines.append(json.dumps({"module": "t", "message": "last", "level": "INFO", "tags": [], "timestamp": "2026-01-01T00:00:01+00:00", "metadata": {}}))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    entries = read_recent(limit=3)
+    assert [e["message"] for e in entries] == ["m3", "m4", "last"]
+    assert read_recent(limit=0) == []

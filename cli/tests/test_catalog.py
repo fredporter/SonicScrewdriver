@@ -38,6 +38,17 @@ def test_duplicate_id_rejected(tmp_path):
         load_catalog(tmp_path)
 
 
+def test_missing_catalog_dir_is_error_not_empty(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_catalog(tmp_path / 'does-not-exist')
+
+
+def test_invalid_yaml_named_in_error(tmp_path):
+    (tmp_path/'bad.yaml').write_text('devices: [unclosed', encoding='utf-8')
+    with pytest.raises(ValueError, match='bad.yaml'):
+        load_catalog(tmp_path)
+
+
 def test_offline_cli_no_state(tmp_path,monkeypatch,runner):
     monkeypatch.setenv('UDOS_HOME',str(tmp_path/'state'))
     result=runner.invoke(cli,['library','search','archer','--json'])

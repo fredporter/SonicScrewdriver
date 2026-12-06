@@ -1,0 +1,8 @@
+include LICENSE README.md
+recursive-include sonic data/devices/*.yaml
+recursive-include sonic data/profiles/*.yaml
+recursive-include sonic assets/ventoy-skin/*.json
+recursive-include sonic assets/ventoy-skin/*.md
+recursive-include sonic assets/ventoy-skin/theme/*.txt
+global-exclude *.pyc
+global-exclude __pycache__

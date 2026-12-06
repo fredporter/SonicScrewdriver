@@ -26,7 +26,9 @@ def temp_spool() -> Generator[Path, None, None]:
         tmp = Path(td) / "spool"
         tmp.mkdir(parents=True, exist_ok=True)
 
-        def _override() -> Path:
+        def _override(create: bool = False) -> Path:
+            if create:
+                tmp.mkdir(parents=True, exist_ok=True)
             return tmp / "sonic-events.jsonl"
 
         spool_mod._spool_path = _override  # type: ignore[assignment]
