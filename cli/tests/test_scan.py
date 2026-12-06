@@ -2,17 +2,20 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
 
 from sonic.cli import cli
 from sonic.lib.catalog import DeviceInstance, DriverRecord, EvidenceRecord, Provenance
+from sonic.providers import linux
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
-def test_darwin_unsupported_exit(runner):
+def test_darwin_unsupported_exit(runner, monkeypatch):
+    monkeypatch.setattr(linux, "sys", SimpleNamespace(platform="darwin"))
     result = runner.invoke(cli, ["scan"])
     assert result.exit_code == 1
     assert "UNSUPPORTED" in result.output
@@ -26,7 +29,8 @@ def test_darwin_unsupported_exit(runner):
     assert data["probes"][0]["status"] == "unsupported"
 
 
-def test_doctor_darwin_unsupported(runner):
+def test_doctor_darwin_unsupported(runner, monkeypatch):
+    monkeypatch.setattr(linux, "sys", SimpleNamespace(platform="darwin"))
     result = runner.invoke(cli, ["doctor"])
     assert result.exit_code == 1
     assert "UNSUPPORTED" in result.output
