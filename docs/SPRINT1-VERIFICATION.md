@@ -1,95 +1,116 @@
-# Sprint 1 CLI Contract Verification
+# Sprint 1 CLI contract verification
 
-**Date**: 2026-12-07
-**Commit**: 121847586ef83ee74cc068c212af6af24d1415ef
-**Status**: ✅ PASSED
+Observed runs, 8 December 2026, commit `bd455c6`. Every result below is output
+from an executed command. Nothing here is inferred from `--help` text or from
+sample/fixture output alone.
 
-## Verification Summary
+| Environment | Role |
+| --- | --- |
+| macOS 27.2.1 arm64, source checkout | Parser/unit tests |
+| macOS arm64, wheel installed in a temporary virtualenv outside the checkout | Installed-artifact checks |
+| Ubuntu 24.04.4 LTS aarch64 VM (colima/lima, 4 vCPU, 8 GiB) | Step-by-step replay of `.github/workflows/ci.yaml` plus real read-only inventory |
+| GitHub-hosted `ubuntu-latest` (x86_64) | **Not observed.** No run of this workflow was watched from this host |
 
-### 1. Installed CLI Tests (Outside Checkout)
-
-```bash
-# Build and install
-cd cli && source .venv/bin/activate && python -m build && pip install dist/*.whl
-
-# Run tests from temp directory (simulates CI)
-cp -R cli/tests /tmp/sonic-tests
-cd /tmp && python -m pytest sonic-tests -v
-```
-
-**Result**: ✅ 163/163 tests passed (6.22s)
-
-### 2. CLI Behavior Verification
-
-| Check | Command | Expected | Actual |
-|-------|---------|----------|--------|
-| Version | `sonic --version` | `0.1.0.dev0` | ✅ Pass |
-| Help | `sonic --help` | Commands list | ✅ Pass |
-| Schema v1 | `sonic scan --json` | `schema_version: 1` | ✅ Pass |
-| Exit code (unsupported) | `sonic scan --json` (darwin) | Exit 1 | ✅ Pass |
-| Health check | `sonic diagnostics health` | All checks passed | ✅ Pass |
-
-### 3. Packaged Resources Verification
+## 1. Source checkout (macOS)
 
 ```bash
-python -c "from importlib.resources import files; s = files('sonic'); \
-  print('Devices:', len(list(s.joinpath('data/devices').iterdir()))); \
-  print('Mint profiles:', s.joinpath('data/profiles/mint_profiles.yaml').is_file()); \
-  print('Ventoy skin:', s.joinpath('assets/ventoy-skin/ventoy.json').is_file())"
+cd cli && python -m pytest -q
 ```
 
-**Result**:
-- Device files: 3 ✅
-- Mint profiles: True ✅
-- Ventoy skin: True ✅
+166 passed. Baseline before this round was 163; three parser tests were added
+with the `lspci` fix in §4.
 
-### 4. Spool Event Schema Validation
+## 2. Installed wheel outside the checkout (macOS)
 
-```bash
-python -c "from sonic.lib.envelope import SpoolEvent, EventLevel; \
-  e = SpoolEvent(module='ci.test', message='schema validation', level=EventLevel.INFO, tags=['ci', 'test']); \
-  d = e.to_dict(); required = {'timestamp', 'level', 'module', 'message', 'tags', 'metadata'}; \
-  print('Valid:', required.issubset(d.keys()))"
-```
+Wheel and sdist built with `python -m build`, the wheel installed into a clean
+virtualenv, then `cli/tests` copied to a temporary directory and run there.
 
-**Result**: ✅ Schema validated OK
+- installed import: `/private/tmp/ci-sim/venv/lib/python3.15/site-packages/sonic/__init__.py`
+- 163 tests passed at that point (pre-`lspci` fix)
+- `sonic --version` → `sonic, version 0.1.0.dev0`
+- `sonic scan --json` on macOS → `schema_version: 1`, `probes` present,
+  `overall_status: unsupported`, exit 1
+- `sonic diagnostics health` → all checks passed and **no** `UDOS_HOME` created
 
-### 5. Plugin Tests
+## 3. Linux workflow replay (Ubuntu 24.04.4 LTS, aarch64)
 
-```bash
-cd plugins/rollup-json && npm test
-```
+`.github/workflows/ci.yaml` was executed step by step by a local runner that
+reads the workflow file, honours `working-directory`, and sets `RUNNER_TEMP`
+and `SONIC_CI_HOME` as the job does.
 
-**Result**: ✅ 2/2 tests passed
+- Build: `sonic_screwdriver-0.1.0.dev0-py3-none-any.whl`
+  `fb41e306171640b78f913860cffb901fc5622533443f1c19401530dca75f2ace`,
+  sdist `8e7de8c3004137d5b6d5da3c90ee9922f6507b9bc96be96a62c05a60365372e0`.
+  Digests identify one build; byte-for-byte reproducible builds are not claimed.
+- installed import: `/tmp/sonic-venv/lib/python3.12/site-packages/sonic/__init__.py`
+  (outside the source tree)
+- 166 tests passed from `$RUNNER_TEMP/sonic-tests`
+- packaged data OK: 3 device YAML files, `mint_profiles.yaml`, `ventoy.json`
+- offline library lookup: `sonic.library-search/1`, 2 unverified model records,
+  none flash-eligible
+- `sonic diagnostics health` / `summary`: `read-only diagnostics created no state`
+- `sonic scan --json`: `ok` (exit 0), platform `linux`; probes `usb ok (4)`,
+  `pci ok (11)`, `block ok (7)`; 22 normalized devices; no ANSI escapes
+- `sonic doctor --json`: `supported: true`, `overall_status: ok` (exit 0)
+- capsule/tomb tests: 4 passed
+- `plugins/rollup-json`: `npm test` → 2 passed (node v18.19.1)
 
-## Fixture Coverage (Verified)
+## 4. Defect found and fixed by the Linux run
 
-| Fixture | Exit Code | Schema v1 | Status |
+The first real-hardware run reported `pci` `parse-error` with zero devices while
+`lsusb` and `lsblk` were fine. `parse_lspci` expected the verbose
+`Slot:`/`Class:` stanza flavour; the probe's fixed argv is `lspci -nnmm`, which
+emits one quoted machine-readable record per line
+(`00:01.0 "Ethernet controller [0200]" "Red Hat, Inc. [1af4]" ...`). Every real
+record failed to parse, so PCI inventory was silently empty.
+
+`parse_lspci` now parses that shape (slot, class, vendor, device, optional
+`-rNN`/`-pNN` and the subsystem pair), keeps the stanza flavour for other
+callers, and rejects records without numeric vendor/device IDs instead of
+reporting the invented ID `pci:0000:0000`. Revision and subsystem are carried
+only when observed. The captured Ubuntu 24.04 output is
+`cli/tests/fixtures/lspci_nnmm_ubuntu2404.txt`; parser tests were added and the
+re-run above is post-fix.
+
+## Fixture coverage
+
+| Fixture | Exit code | Schema v1 | Status |
 |---------|-----------|-----------|--------|
-| `clean_linux_pc.json` | 0 | ✅ | ok |
-| `zero_devices.json` | 0 | ✅ | ok |
-| `ambiguous_models.json` | 0 | ✅ | ok |
-| `missing_tools.json` | 1 | ✅ | partial |
-| `parse_error.json` | 1 | ✅ | failed |
-| `timeout.json` | 1 | ✅ | failed |
+| `clean_linux_pc.json` | 0 | yes | ok |
+| `zero_devices.json` | 0 | yes | ok |
+| `ambiguous_models.json` | 0 | yes | ok |
+| `missing_tools.json` | 1 | yes | partial |
+| `parse_error.json` | 1 | yes | failed |
+| `timeout.json` | 1 | yes | failed |
+| `lspci_nnmm_ubuntu2404.txt` | n/a (parser input) | n/a | 11 PCI records parsed |
 
-## Contract Compliance
+## Contract compliance observed
 
-- ✅ JSON Schema v1 emitted
-- ✅ Exit code 0 for `overall_status: "ok"`
-- ✅ Exit code 1 for `partial`, `failed`, `unsupported`
-- ✅ Fixtures cover success, missing-tool, parser-error cases
-- ✅ No state writes during scan
-- ✅ Darwin/macOS returns unsupported (exit 1)
+- JSON `schema_version: 1` emitted for scan, doctor and library search
+- Exit code 0 only for `overall_status: "ok"`; 1 for `partial`, `failed`,
+  `unsupported` (asserted by CI, so a status/exit disagreement fails the job)
+- Fixtures cover success, missing-tool, parse-error, timeout and zero-device cases
+- No state writes during `scan`, `doctor`, `diagnostics health` or `summary`
+- macOS returns `unsupported` with exit 1 rather than substituting heuristics
+- USB and PCI models are reported as candidates only; catalog records stay
+  `unverified` and `flash_eligible: false`
 
-## Remaining Limitations (Out of Scope)
+## Limits of this evidence
 
-- Live hardware testing (requires Linux host)
-- Removable media write operations
-- Ventoy bootable USB creation
-- Beacon/Beacon offline features
-
-## Conclusion
-
-Sprint 1 read-only Linux discovery contracts are **fully qualified**.
-GitHub CI is expected to pass on push/PR.
+- Inventory comes from a virtualised Ubuntu host (virtio PCI/USB/block), not a
+  physical target machine; no removable media was scanned.
+- The replay ran on aarch64. The amd64 container available on this host failed
+  with `exec format error` under emulation, so no x86_64 Linux run is claimed.
+- GitHub-hosted CI was not observed running; only the workflow file was replayed
+  locally, step by step, with the same commands.
+- Pinned `ventoy-1.1.18-linux.tar.gz` re-downloaded and matched the Depot record
+  exactly (20,320,548 bytes, SHA-256 `d86ff9de…`); `Ventoy2Disk.sh` wrote
+  Ventoy 1.1.18 to a 2 GiB raw image on a disposable Linux VM and OVMF started
+  the disk's EFI application (`BdsDxe: starting Boot0001`), replacing the text
+  console with a full-screen graphical frame. Interactive menu selection was not
+  confirmed under x86_64-on-arm64 TCG emulation
+- Alternative build decision recorded and unchanged: pin upstream and ship the
+  Sonic skin only; no rebuilt binaries, no fork, so an upgrade is a re-pin plus
+  the Depot coverage check. Forking needs the component-inventory/patch-budget
+  gate. Next pass condition: x86_64 hardware or KVM, an ISO on the data
+  partition, and a menu/selection capture as the artifact
