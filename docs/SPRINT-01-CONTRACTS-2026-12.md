@@ -1,9 +1,9 @@
 # Sprint 1 contract reuse mapping (S1.5, S1.6, S1.7)
 
-Status: written mapping, 6 December 2026. Records reusable contracts before
-any new Sonic execution engine, as Sprint 1 requires. Creates no shared
-code, server, or second search/reader engine. Re-verify revisions before
-extracting code.
+Status: written mapping, 6 December 2026; S1.6 spike evidence updated 8 December
+2026. Records reusable contracts before any new Sonic execution engine, as
+Sprint 1 requires. Creates no shared code, server, or second search/reader
+engine. Re-verify revisions before extracting code.
 
 | Consumer | Revision (short) |
 | --- | --- |
@@ -61,13 +61,37 @@ Upstream ships `boot/boot.img`, `boot/core.img.xz`,
 listed for honesty). Sonic owns `cli/sonic/assets/ventoy-skin/` only; now
 in the wheel via `package_data`.
 
-Blockers: no VM boot in this batch (no `qemu-system-x86_64` on this
-macOS/arm64 host; proof needs a disposable x86-64 UEFI Linux lane + image
-file, not a physical disk). No macOS asset at this tag — media writing runs
-on Linux/live media; Mac hub is control surface, not raw-media execution.
-Next gate: disposable-Linux record (write pinned tool to image file, copy
-skin + small ISO, QEMU/UEFI boot, record versions). Fork only via the
-component-inventory/patch-budget gate in `IMPLEMENTATION-CONTRACTS.md`.
+Blockers and spike evidence (8 December 2026, disposable Ubuntu 24.04 aarch64 VM
+with `qemu-system-x86` + OVMF, no physical disk touched):
+
+- The pinned tarball was re-downloaded and matched the Depot record exactly —
+  20,320,548 bytes, SHA-256
+  `d86ff9de63d94c8b8f1f6b14d23c55af4b88e8207bf2893890892a6a97b1ad54`. The pin is
+  reproducible from the upstream release.
+- `Ventoy2Disk.sh -i <loop> -g` wrote Ventoy 1.1.18 to a 2 GiB raw image file
+  (GPT: 2 GB data partition + 32 MB VTOYEFI). The EFI partition holds
+  `EFI/BOOT/{BOOTX64.EFI,grubx64_real.efi}` and the `grub/x86_64-efi`,
+  `grub/i386-efi`, `grub/i386-pc`, `grub/mips64el-efi` module trees, so an
+  aarch64 host still installs the x86_64 boot set. `dosfstools`/`parted` are
+  required on the build host — Ventoy reports their absence and aborts.
+- `qemu-system-x86_64` with OVMF read the image: the firmware log records
+  `BdsDxe: starting Boot0001 "UEFI Misc Device"`, then a full-screen 1024×768
+  graphical frame (light background, 4585 colours) replaced the text console.
+- Not demonstrated: an interactive Ventoy menu. Injected `sendkey down` events
+  did not change the captured frame before the run was stopped; under
+  x86_64-on-arm64 TCG emulation the guest was still initialising at ~6 minutes.
+  Pass condition for the next run: x86_64 hardware or KVM, a small ISO copied to
+  the data partition, and a menu/selection capture recorded as the artifact.
+
+Alternative build decision (unchanged): pin the upstream release and ship only
+the Sonic skin — no rebuilt binaries, no patch budget, no source-offer obligation
+beyond redistributing upstream GPLv3+ with notices. The earlier "no
+`qemu-system-x86_64` on this macOS/arm64 host" blocker is resolved for the
+write-and-boot path by the disposable Linux VM lane; no macOS asset exists at
+this tag, so media writing stays Linux-side and Mac uihub remains the control
+surface. Forking still requires the component-inventory/patch-budget gate in
+`IMPLEMENTATION-CONTRACTS.md`.
+
 
 ## S1.7 — Content adapter (uKnowledge reader + GridCore teletext)
 
@@ -94,7 +118,11 @@ mapping: `cli/tests/test_sprint1_contracts.py`.
 
 ## Gates left open
 
-- Installed-wheel Linux CI run (workflow exists; not observed green here).
-- Real read-only Linux host evidence (fixture + macOS-unsupported here).
-- Ventoy VM-boot proof in disposable x86-64 UEFI lane (above).
+- GitHub-hosted CI run (the workflow was replayed locally on Ubuntu 24.04 aarch64
+  and passed; no `ubuntu-latest` run has been watched from this host).
+- Physical Linux host evidence. Read-only inventory is observed on a virtualised
+  Ubuntu host; no physical machine or removable media has been scanned.
+- Ventoy VM-boot pass record: pinned-artifact verification, image write and
+  firmware handoff are recorded above; an interactive menu/selection capture on
+  x86_64 hardware or KVM is still required.
 - HomeNest/uCore shared extraction — only with characterization tests.
