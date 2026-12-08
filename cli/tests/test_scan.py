@@ -224,6 +224,70 @@ def test_hardened_contracts_validation():
     assert verified.review_status == "verified"
 
 
+def test_parse_lspci_machine_readable_capture():
+    from sonic.providers.linux import LinuxProvider
+
+    # Real `lspci -nnmm` capture from Ubuntu 24.04 (aarch64 VM, virtual PCI bus).
+    output = (FIXTURES_DIR / "lspci_nnmm_ubuntu2404.txt").read_text()
+    devices, err = LinuxProvider.parse_lspci(output)
+    assert err is None
+    assert len(devices) == 11
+    assert all(device.bus == "pci" for device in devices)
+    assert [device.device_node for device in devices][:2] == ["pci:00:00.0", "pci:00:01.0"]
+
+    host_bridge = devices[0]
+    assert host_bridge.hardware_id == "pci:106b:1a05"
+    assert host_bridge.vendor == "Apple Inc."
+    assert host_bridge.product == "Device"
+    # Empty quoted subsystem fields mean "not reported", not an invented ID.
+    assert host_bridge.subsystem is None
+    assert host_bridge.revision is None
+
+    network = devices[1]
+    assert network.hardware_id == "pci:1af4:1041"
+    assert network.vendor == "Red Hat, Inc."
+    assert network.product == "Virtio 1.0 network device"
+    assert network.subsystem == "1af4:0041"
+    assert network.revision == "01"
+
+
+def test_parse_lspci_stanza_flavour_still_supported():
+    from sonic.providers.linux import LinuxProvider
+
+    stanza = "\n".join(
+        [
+            "Slot:\t00:1f.6",
+            "Class:\tEthernet controller [0200]",
+            "Vendor:\tIntel Corporation [8086]",
+            "Device:\tEthernet Connection [15b8]",
+            "SVendor:\tASUSTeK Computer Inc. [1043]",
+            "SDevice:\tDevice [8672]",
+            "Rev:\t02",
+        ]
+    )
+    devices, err = LinuxProvider.parse_lspci(stanza)
+    assert err is None and len(devices) == 1
+    assert devices[0].hardware_id == "pci:8086:15b8"
+    assert devices[0].subsystem == "1043:8672"
+    assert devices[0].revision == "02"
+
+
+def test_parse_lspci_rejects_records_without_numeric_ids():
+    from sonic.providers.linux import LinuxProvider
+
+    # `lspci -mm` without -n carries no numeric IDs: never fabricate pci:0000:0000
+    devices, err = LinuxProvider.parse_lspci(
+        '00:01.0 "Ethernet controller" "Red Hat, Inc." "Virtio 1.0 network device"'
+    )
+    assert devices == [] and err
+
+    # Truncated machine-readable record is an error, not a dropped device
+    devices, err = LinuxProvider.parse_lspci(
+        '00:01.0 "Ethernet controller [0200]" "Red Hat, Inc. [1af4]"'
+    )
+    assert devices == [] and err
+
+
 def test_parser_malformed_inputs_are_parse_errors():
     from sonic.providers.linux import LinuxProvider
 

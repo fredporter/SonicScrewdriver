@@ -28,6 +28,28 @@ from sonic.providers.base import (
 
 PROBE_TIMEOUT_SECONDS = 5.0
 
+# ``lspci -nnmm`` emits one machine-readable record per device:
+#   00:01.0 "Ethernet controller [0200]" "Red Hat, Inc. [1af4]" "Virtio ... [1041]" -r01 -p00 "..." "..."
+# Slot, class, vendor and device are mandatory; revision/prog-if flags and the
+# subsystem pair are optional. Empty quoted fields mean "not reported".
+_LSPCI_MM_LINE_RE = re.compile(r'^[0-9A-Fa-f]{2,4}(?::[0-9A-Fa-f]{2}){1,2}\.[0-7]\s+"')
+_LSPCI_MM_FIELD_RE = re.compile(r'"([^"]*)"')
+_LSPCI_MM_REVISION_RE = re.compile(r"(?:^|\s)-r([0-9A-Fa-f]{2})(?=\s|$)")
+_LSPCI_MM_PROGIF_RE = re.compile(r"(?:^|\s)-p([0-9A-Fa-f]{2})(?=\s|$)")
+_LSPCI_ID_RE = re.compile(r"\[([0-9A-Fa-f]{4})\]")
+
+
+def _pci_id(value: str) -> str | None:
+    """Return the numeric ``[abcd]`` identifier in a field, if reported."""
+    match = _LSPCI_ID_RE.search(value or "")
+    return match.group(1).lower() if match else None
+
+
+def _pci_name(value: str) -> str | None:
+    """Return the human name with the numeric identifier removed."""
+    cleaned = re.sub(r"\s*\[[0-9A-Fa-f]{4}\]", "", value or "").strip()
+    return cleaned or None
+
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -334,15 +356,65 @@ class LinuxProvider(BaseProvider):
 
     @classmethod
     def parse_lspci(cls, output: str) -> tuple[list[NormalizedDevice], str | None]:
+        """Parse ``lspci -nnmm`` output (machine-readable, one record per line).
+
+        The verbose ``Slot:``/``Class:`` stanza flavour is still accepted for
+        callers that pass it, but the record shape actually produced by the
+        probe is the quoted single-line form. Lines in neither shape, and
+        records without numeric vendor/device IDs, are parse errors: inventory
+        is never silently dropped and IDs are never invented.
+        """
+        lines = [line.strip() for line in output.splitlines()]
+        if any(_LSPCI_MM_LINE_RE.match(line) for line in lines if line):
+            return cls._parse_lspci_machine_readable(lines)
+        return cls._parse_lspci_stanzas(output)
+
+    @classmethod
+    def _parse_lspci_machine_readable(
+        cls, lines: list[str]
+    ) -> tuple[list[NormalizedDevice], str | None]:
         devices: list[NormalizedDevice] = []
-        # In lspci -nnmm, each stanza is separated by empty lines or contains key-value pairs
-        # e.g.:
-        # Slot:\t00:1f.6
-        # Class:\tEthernet controller [0200]
-        # Vendor:\tIntel Corporation [8086]
-        # Device:\tEthernet Connection [15b8]
-        # SVendor:\tASUSTeK Computer Inc. [1043]
-        # SDevice:\tDevice [8672]
+        for line in lines:
+            if not line:
+                continue
+            slot, _, rest = line.partition(" ")
+            if not _LSPCI_MM_LINE_RE.match(line):
+                return [], f"Malformed lspci line: {line[:120]}"
+            fields = _LSPCI_MM_FIELD_RE.findall(rest)
+            residual = _LSPCI_MM_FIELD_RE.sub(" ", rest)
+            residual = _LSPCI_MM_PROGIF_RE.sub(" ", _LSPCI_MM_REVISION_RE.sub(" ", residual))
+            if residual.strip() or len(fields) < 3:
+                return [], f"Malformed lspci line: {line[:120]}"
+
+            vendor_id = _pci_id(fields[1])
+            device_id = _pci_id(fields[2])
+            if vendor_id is None or device_id is None:
+                return [], f"Malformed lspci line without numeric IDs (needs -n): {line[:120]}"
+
+            svendor_id = _pci_id(fields[3]) if len(fields) > 3 else None
+            sdevice_id = _pci_id(fields[4]) if len(fields) > 4 else None
+            revision = _LSPCI_MM_REVISION_RE.search(rest)
+
+            devices.append(
+                NormalizedDevice(
+                    bus="pci",
+                    hardware_id=f"pci:{vendor_id}:{device_id}",
+                    vendor=_pci_name(fields[1]) or vendor_id,
+                    product=_pci_name(fields[2]) or device_id,
+                    subsystem=(
+                        f"{svendor_id}:{sdevice_id}" if svendor_id and sdevice_id else None
+                    ),
+                    revision=revision.group(1).lower() if revision else None,
+                    device_node=f"pci:{slot}",
+                )
+            )
+        return devices, None
+
+    @classmethod
+    def _parse_lspci_stanzas(cls, output: str) -> tuple[list[NormalizedDevice], str | None]:
+        devices: list[NormalizedDevice] = []
+        # The verbose flavour prints key/value stanzas separated by blank lines:
+        # Slot:\t00:1f.6 / Class:\t... / Vendor:\t... / Device:\t... / Rev:\t...
         stanzas = [s.strip() for s in re.split(r"\n\s*\n", output.strip()) if s.strip()]
         for stanza in stanzas:
             data: dict[str, str] = {}
@@ -355,33 +427,24 @@ class LinuxProvider(BaseProvider):
                 # A stanza without Slot: is truncated/corrupt lspci output.
                 return [], "Malformed lspci output: stanza without Slot: line"
 
-            vendor_val = data.get("vendor", "")
-            device_val = data.get("device", "")
-            svendor_val = data.get("svendor", "")
-            sdevice_val = data.get("sdevice", "")
+            vendor_id = _pci_id(data.get("vendor", ""))
+            device_id = _pci_id(data.get("device", ""))
+            if vendor_id is None or device_id is None:
+                return [], "Malformed lspci output: stanza without numeric vendor/device IDs (needs -n)"
 
-            # Extract [vendor_id] and [device_id]
-            v_match = re.search(r"\[([0-9a-fA-F]{4})\]", vendor_val)
-            d_match = re.search(r"\[([0-9a-fA-F]{4})\]", device_val)
-            sv_match = re.search(r"\[([0-9a-fA-F]{4})\]", svendor_val)
-            sd_match = re.search(r"\[([0-9a-fA-F]{4})\]", sdevice_val)
-
-            vid = v_match.group(1).lower() if v_match else "0000"
-            did = d_match.group(1).lower() if d_match else "0000"
-            subsystem = None
-            if sv_match and sd_match:
-                subsystem = f"{sv_match.group(1).lower()}:{sd_match.group(1).lower()}"
-
-            clean_vendor = re.sub(r"\s*\[[0-9a-fA-F]{4}\]", "", vendor_val).strip() or vid
-            clean_product = re.sub(r"\s*\[[0-9a-fA-F]{4}\]", "", device_val).strip() or did
+            svendor_id = _pci_id(data.get("svendor", ""))
+            sdevice_id = _pci_id(data.get("sdevice", ""))
 
             devices.append(
                 NormalizedDevice(
                     bus="pci",
-                    hardware_id=f"pci:{vid}:{did}",
-                    vendor=clean_vendor,
-                    product=clean_product,
-                    subsystem=subsystem,
+                    hardware_id=f"pci:{vendor_id}:{device_id}",
+                    vendor=_pci_name(data.get("vendor", "")) or vendor_id,
+                    product=_pci_name(data.get("device", "")) or device_id,
+                    subsystem=(
+                        f"{svendor_id}:{sdevice_id}" if svendor_id and sdevice_id else None
+                    ),
+                    revision=data.get("rev") or None,
                     device_node=f"pci:{data.get('slot')}",
                 )
             )
