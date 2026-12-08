@@ -295,3 +295,39 @@ The wheel installed in the same container resolved to
   remains §3's virtualised Ubuntu host.
 - `--no-dry-run` is now a named refusal, not an implementation: media writes stay
   out of scope until a qualified provider lands.
+
+## 8. The local verification gate, not hosted CI (8 December 2026)
+
+Sonic cards are reviewed through `uEngineering/scripts/verify_local.py`, whose
+`sonic` profile ran `.venv/bin/python -m pytest -q sonic-tests`. `sonic-tests` is
+a `$RUNNER_TEMP` copy that `ci.yaml` creates so the tests can run against an
+installed wheel, outside the source tree; it does not exist in a checkout. Every
+review therefore failed at collection with exit 4 while hosted CI stayed green.
+
+| Surface | Command | Result |
+| --- | --- | --- |
+| Gate as configured | `.venv/bin/python -m pytest -q sonic-tests` | exit 4, `ERROR: file or directory not found: sonic-tests`, `no tests ran in 0.00s` |
+| Same interpreter, real path | `.venv/bin/python -m pytest -q cli/tests` | exit 0, `176 passed in 6.49s` |
+| Hosted workflow at `e964944` | `gh run view 48072783824 --json conclusion,jobs` | run `success`, job `test` `success`, 16/16 steps |
+| Workflow validity | `actionlint .github/workflows/ci.yaml` | no output, exit 0 |
+| Ecosystem path policy | `python3 /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py` | `Home path policy: OK` |
+| README bootstrap, throwaway venv | `python3 -m venv /tmp/sonicreadme`; `pip install -e 'cli[dev]'`; `pytest -q cli/tests` | exit 0, `176 passed in 7.03s` |
+
+`README.md` was the only repository-side defect: it created `cli/.venv` and ran
+`pytest tests` from inside `cli/`, while the gate and `../AGENTS.md` both use the
+repository-root `.venv`. Commit `3c7e2c4` aligns the block and names `cli/tests`
+as the only checkout test tree; `sonic-tests` is described as the CI temporary
+copy it is.
+
+### 8.1 Limits
+
+- The gate file itself (`uEngineering/scripts/verify_local.py:17`) is outside this
+  repository and was not edited. The required one-line change is recorded in
+  [the handover](GEMINI-HANDOVER.md#change-still-required-outside-this-repository).
+  Sonic reviews stay at 0 tests collected until it lands.
+- The gate now tests the source tree, not an installed wheel. §7's wheel replay
+  and CI remain the artifact evidence.
+- Nothing was pushed, so hosted CI has not observed this round's commit.
+- No Linux hardware, VM boot, removable media or physical write was involved.
+- Unchanged and still true from §7.4: `main` is unprotected, and Dependabot PRs
+  `#2`, `#4` and `#7` patch the `release.yaml` deleted in `d6092d9`.

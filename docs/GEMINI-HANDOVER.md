@@ -331,3 +331,107 @@ python /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py
 
 ---
 *Updated 6 December 2026: Gate 1 and Gate 3 verification complete. Gate 2 and Gate 4 remain open.*
+
+## Local verification gate repair — 8 December 2026
+
+The shared local verification gate was red for every Sonic card while hosted CI
+was green. This section records the defect, the reproduction, the repo-side fix
+that landed here, and the one-line change still required in `uEngineering`.
+
+### The defect
+
+`uEngineering/scripts/verify_local.py:17` declares the Sonic profile as:
+
+```python
+"sonic": ("SonicScrewdriver", [[".venv/bin/python", "-m", "pytest", "-q", "sonic-tests"]]),
+```
+
+`sonic-tests` is not a repository path. It is a CI temporary directory created by
+`.github/workflows/ci.yaml` with `cp -R cli/tests "$RUNNER_TEMP/sonic-tests"`, so
+the tests can run against an installed wheel outside the source checkout. In a
+checkout that directory does not exist, so pytest exits 4 before collecting a
+test:
+
+| Command (repository root) | Exit | Output |
+| --- | --- | --- |
+| `.venv/bin/python -m pytest -q sonic-tests` | 4 | `ERROR: file or directory not found: sonic-tests`; `no tests ran in 0.00s` |
+| `.venv/bin/python -m pytest -q cli/tests` | 0 | `176 passed in 6.49s` |
+
+`ls -d sonic-tests` reports `No such file or directory`. `cli/tests` holds 16
+test modules plus `conftest.py`, `__init__.py` and `fixtures/`. The gate therefore
+failed on collection regardless of code, and no green Actions run cleared it.
+
+Hosted CI was never the broken surface. Each row below is a command run in this
+checkout:
+
+| Surface | Command | Result |
+| --- | --- | --- |
+| Hosted workflow at `e964944` | `gh run view 48072783824 --json conclusion,jobs` | run `success`, job `test` `success`, 16/16 steps |
+| Recent run history | `gh run list --limit 3` | `success`, `success`, `failure` — the failure is `a74460c`, before the workflow repair |
+| Workflow validity | `actionlint .github/workflows/ci.yaml` | no output, exit 0 |
+| Ecosystem path policy | `python3 /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py` | `Home path policy: OK` |
+
+### What changed in this repository
+
+`README.md` (commit `3c7e2c4`) now bootstraps the repository-root `.venv` — the
+interpreter the gate runs, and the `<repo>/.venv/` layout `../AGENTS.md` requires
+— and states that `sonic-tests` is a CI `$RUNNER_TEMP` copy with no checkout
+counterpart. The previous block created `cli/.venv` and ran `pytest tests` from
+inside `cli/`, so a reader following the README and a gate running from the root
+used different interpreters and different paths.
+
+Verified with the documented block on a throwaway environment
+(`/tmp/sonicreadme`, Python 3.15.2), run from the repository root:
+
+| Command | Exit | Output |
+| --- | --- | --- |
+| `python3 -m venv /tmp/sonicreadme` | 0 | — |
+| `/tmp/sonicreadme/bin/python -m pip install -e 'cli[dev]'` | 0 | editable install |
+| `/tmp/sonicreadme/bin/python -m pytest -q cli/tests` | 0 | `176 passed in 7.03s` |
+| `/tmp/sonicreadme/bin/sonic --version` | 0 | `sonic, version 0.1.0.dev0` |
+| `/tmp/sonicreadme/bin/python -c "import sonic; print(sonic.__file__)"` | 0 | `<repo>/cli/sonic/__init__.py` |
+
+The last row is correct editable-install behaviour and marks the limit of this
+check: the gate tests the source tree. CI still builds a wheel and copies the
+tests out of the checkout to prove the packaged artifact.
+
+### Change still required outside this repository
+
+Line 17 of `uEngineering/scripts/verify_local.py` is not in this checkout, so it
+was not edited here. The required one-line patch is:
+
+```diff
+-    "sonic": ("SonicScrewdriver", [[".venv/bin/python", "-m", "pytest", "-q", "sonic-tests"]]),
++    "sonic": ("SonicScrewdriver", [[".venv/bin/python", "-m", "pytest", "-q", "cli/tests"]]),
+```
+
+`WORKSPACE` is resolved from `parents[2]`, so the profile is cwd-independent and
+the corrected command was verified from the Sonic root. `cli/tests/__init__.py`
+exists, so pytest prepends `cli/` to `sys.path` and `import sonic` resolves
+without `PYTHONPATH`. Until that line lands, any Sonic card reviewed through this
+gate still reports 0 tests collected.
+
+Rejected: adding a `sonic-tests` directory or symlink to the checkout. That would
+create a second test tree that drifts from `cli/tests`, and it would enshrine a
+`$RUNNER_TEMP` artifact as a repository contract.
+
+### Limits
+
+- Nothing was pushed this round, so hosted CI has not run on this record, and the
+  README change is committed locally only.
+- The gate itself is recorded, not repaired: the owning file is in `uEngineering`.
+- No Linux host, VM boot, removable media or physical write was involved, and
+  nothing here is release readiness.
+- Documented but unchanged: `main` has no branch protection, and open Dependabot
+  PRs `#2`, `#4` and `#7` still patch `.github/workflows/release.yaml`, deleted in
+  `d6092d9`. `#6` targets `ci.yaml`, `#11` targets `cli/pyproject.toml`.
+- `actions/setup-python@v5` is unchanged, so the hosted log still carries the
+  Node 20 deprecation notice.
+
+### Next unmet acceptance gate
+
+1. Apply the one-line `verify_local.py` patch in `uEngineering`, then confirm the
+   `sonic` profile exits 0 when invoked from both repository roots.
+2. The first product gate remains Gate 2: the Ventoy Linux build/VM boot spike on
+   a disposable x86-64 UEFI lane. Gate 4 (real Linux host `scan`/`doctor`
+   evidence) stays open behind it.
