@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # Read-only commands must never create this path; the job asserts its absence.
+  SONIC_CI_HOME: ${{ runner.temp }}/udos-home
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,7 +23,7 @@ jobs:
           python -m pip install build pytest
           python -m build
           python -m pip install dist/*.whl
-      - name: Test installed CLI outside checkout
+      - name: Test installed CLI outside the source checkout
         run: |
           cp -R cli/tests "$RUNNER_TEMP/sonic-tests"
           cd "$RUNNER_TEMP"
@@ -27,12 +31,73 @@ jobs:
           python -m pytest sonic-tests -v
           sonic --version
           sonic --help > /dev/null
-          UDOS_HOME="$RUNNER_TEMP/udos-home" sonic diagnostics health
-          UDOS_HOME="$RUNNER_TEMP/udos-home" sonic scan --json > "$RUNNER_TEMP/scan.json" || test $? -le 1
-          python -c "import json; d=json.load(open('$RUNNER_TEMP/scan.json')); assert d['schema_version']==1; assert 'probes' in d"
-          python -c "from importlib.resources import files; s=files('sonic'); assert len(list(s.joinpath('data/devices').iterdir()))==3; assert s.joinpath('data/profiles/mint_profiles.yaml').is_file(); assert s.joinpath('assets/ventoy-skin/ventoy.json').is_file()"
+      - name: Verify packaged data and offline device lookup
+        run: |
+          cd "$RUNNER_TEMP"
+          python -c "from importlib.resources import files; s=files('sonic'); assert len(list(s.joinpath('data/devices').iterdir()))==3; assert s.joinpath('data/profiles/mint_profiles.yaml').is_file(); assert s.joinpath('assets/ventoy-skin/ventoy.json').is_file(); print('packaged data OK')"
+          sonic library search thinkpad --json > library.json
+          python - <<'PY'
+          import json
+          payload = json.load(open("library.json"))
+          assert payload["schema"] == "sonic.library-search/1", payload["schema"]
+          devices = payload["devices"]
+          assert devices, "offline library lookup returned no model records"
+          assert all(record["flash_eligible"] is False for record in devices), "unverified seed claimed flash eligibility"
+          assert all(record["provenance"]["verification"] == "unverified" for record in devices)
+          print(f"offline library lookup: {len(devices)} unverified model record(s), none flash-eligible")
+          PY
+      - name: Verify diagnostics is read-only
+        run: |
+          cd "$RUNNER_TEMP"
+          UDOS_HOME="$SONIC_CI_HOME" sonic diagnostics health
+          UDOS_HOME="$SONIC_CI_HOME" sonic diagnostics summary
+          if [ -e "$SONIC_CI_HOME" ]; then
+            echo "read-only diagnostics created state at $SONIC_CI_HOME"
+            exit 1
+          fi
+          echo "read-only diagnostics created no state"
+      - name: Validate scan and doctor JSON contract
+        run: |
+          cd "$RUNNER_TEMP"
+          scan_status=0
+          UDOS_HOME="$SONIC_CI_HOME" sonic scan --json > scan.json || scan_status=$?
+          doctor_status=0
+          UDOS_HOME="$SONIC_CI_HOME" sonic doctor --json > doctor.json || doctor_status=$?
+          python - "$scan_status" "$doctor_status" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          scan_status, doctor_status = int(sys.argv[1]), int(sys.argv[2])
+
+          raw = Path("scan.json").read_text()
+          assert "\x1b" not in raw, "scan JSON contains ANSI escapes"
+          report = json.loads(raw)
+          assert report["schema_version"] == 1, report["schema_version"]
+          assert report["probes"], "scan reported no probes"
+          assert report["overall_status"] in {"ok", "partial", "unsupported", "failed"}
+          assert (scan_status == 0) == (report["overall_status"] == "ok"), (
+              f"scan exit {scan_status} disagrees with overall_status {report['overall_status']}"
+          )
+          assert scan_status in (0, 1), f"scan exit {scan_status} is not 0 (complete) or 1 (partial/failure)"
+
+          doctor = json.loads(Path("doctor.json").read_text())
+          for key in ("platform", "supported", "overall_status", "checks", "probe_report"):
+              assert key in doctor, f"doctor JSON missing {key}"
+          assert doctor["supported"] is True, f"Linux run reported supported={doctor['supported']}"
+          assert doctor["checks"], "doctor reported no probe checks"
+          probed = {check["probe"] for check in doctor["probe_report"]["checks"]}
+          assert {"lsusb", "lspci", "lsblk"} <= probed, probed
+          assert (doctor_status == 0) == (doctor["overall_status"] == "ok"), (
+              f"doctor exit {doctor_status} disagrees with overall_status {doctor['overall_status']}"
+          )
+          print(
+              f"scan {report['overall_status']} (exit {scan_status}), "
+              f"doctor {doctor['overall_status']} (exit {doctor_status}), "
+              f"platform {report['platform']}"
+          )
+          PY
       - name: Validate spool event schema
-        working-directory: cli
         run: |
           python -c "
           import json, sys
@@ -50,7 +115,6 @@ jobs:
           print('Spool event schema validated OK')
           "
       - name: Lint spool event format
-        working-directory: cli
         run: |
           python -c "
           import json
@@ -74,9 +138,11 @@ jobs:
           print('Spool journal format lint passed')
           "
 
-      - name: Run SVG generation via Ollama and verify tests
+      - name: Run capsule/tomb container tests against the installed wheel
         run: |
-          python -m pytest cli/tests/test_capsule_tomb.py -q
+          cp cli/tests/test_capsule_tomb.py "$RUNNER_TEMP/capsule-tomb-test.py"
+          cd "$RUNNER_TEMP"
+          python -m pytest capsule-tomb-test.py -q
       - name: Run Rollup JSON Plugin unit tests
         run: |
           cd plugins/rollup-json
