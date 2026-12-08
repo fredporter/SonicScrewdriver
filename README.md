@@ -25,14 +25,29 @@ it does not duplicate their platform services.
 
 ## Development
 
+Create the virtual environment at the repository root, not inside `cli/`. The
+workspace rule in `../AGENTS.md` makes the environment product-owned and
+gitignored (`<repo>/.venv/`), and that is the interpreter the shared local
+verification gate runs.
+
 ```sh
-cd cli
 python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pip install -e 'cli[dev]'
 .venv/bin/sonic --help
 .venv/bin/sonic diagnostics health
-.venv/bin/python -m pytest tests -q
+.venv/bin/python -m pytest -q cli/tests
 ```
+
+The test tree is `cli/tests`. There is no `sonic-tests` directory in the
+checkout: CI creates that name under `$RUNNER_TEMP` to run the tests against an
+installed wheel, outside the source tree. A command naming `sonic-tests` here
+fails with `ERROR: file or directory not found` and exit 4 before collecting a
+single test.
+
+`pip install -e 'cli[dev]'` is an editable install, so imports resolve to
+`cli/sonic` in the checkout. That is the source suite, not installed-wheel
+evidence; CI builds a wheel and copies the tests out of the checkout to prove the
+packaged artifact.
 
 Mutable state lives under `UDOS_HOME` (default `~/Code/.udos`), with Sonic's
 journal in `sonic/spool`. No automatic migration or deletion of old user state
