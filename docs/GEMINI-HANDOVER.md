@@ -91,6 +91,16 @@ plan for later operation, base-linux/Mint, uihub, vault and capsule milestones.
   as separate qualification lanes.
 - Signing custody/channel publication and exact base-linux packaging must be
   resolved before release, not guessed into credential or host configuration.
+- Base catalogue resolution (added 8 December 2026): the Layer 0 seed is owned by
+  global-knowledge and is not packaged with Sonic, so it resolves from
+  `--catalogue`, then `SONIC_CATALOGUE_PATH`, then the recorded
+  `~/Public/global-knowledge/datasets/` path, and a clean machine must supply one
+  of the first two. The failure names the location, the source and the fix; do
+  not "improve" it by falling back to another catalogue or by packaging a copy.
+- `sonic apply --no-dry-run` is refused with exit 2 (added 8 December 2026): no
+  media writer exists, and the flag used to be parsed and silently ignored while
+  the command still reported `dry_run_success`. Re-enable the flag only together
+  with a qualified provider, never on its own.
 
 ## Verification and checkout handling
 

@@ -1,9 +1,10 @@
 # Sprint 1 CLI contract verification
 
 Observed runs, 8 December 2026. Sections 1–4 are commit `bd455c6`; section 5 and
-the replay in section 6 are commit `fe33e8c`. Every result below is output from
-an executed command. Nothing here is inferred from `--help` text or from
-sample/fixture output alone.
+the replay in section 6 are commit `fe33e8c`; section 7 is commits `771a772`
+(catalogue resolution) and `f0044c0` (enforced dry-run) with the CI step that
+asserts both. Every result below is output from an executed command. Nothing here
+is inferred from `--help` text or from sample/fixture output alone.
 
 | Environment | Role |
 | --- | --- |
@@ -199,3 +200,98 @@ directory; the clean replay is the one recorded here.
   the Depot coverage check. Forking needs the component-inventory/patch-budget
   gate. Next pass condition: x86_64 hardware or KVM, an ISO on the data
   partition, and a menu/selection capture as the artifact
+
+## 7. Two defects found after the completion record (8 December 2026)
+
+Both were found by running the commands outside the source checkout, and both
+were reproduced before the fix. Source tests afterwards: **176 passed** on macOS
+arm64 (Python 3.15.2), 166 before this round plus 8 catalogue and 2 plan tests.
+
+### 7.1 The base catalogue resolved only on this Mac
+
+`default_catalogue_path()` returned `~/Public/global-knowledge/datasets/distribution_catalogue.json`
+and nothing else, so `catalogue status` / `catalogue snapshot` could not work on
+the clean Linux machine Sprint 1 targets, and the failure offered no fix.
+
+| Command (macOS, wheel in `/private/tmp/wheelcheck/venv`, run from `/tmp/wheelcheck`, `HOME=/tmp/wheelcheck/home`) | Before | After |
+| --- | --- | --- |
+| `sonic catalogue status` | failed naming only the raw path | exit 1, `Catalogue error: Base catalogue not found: …/home/Public/global-knowledge/datasets/distribution_catalogue.json (source: default). The base catalogue is a Layer 0 seed owned by global-knowledge and is not packaged with Sonic; pass --catalogue PATH or set SONIC_CATALOGUE_PATH.` |
+| `SONIC_CATALOGUE_PATH=…/home/seed.json sonic catalogue status --json` | read the file but reported no source | exit 0, `path: /tmp/wheelcheck/home/seed.json`, `source: environment`, `21 titles / 22 editions / 25 capsules / 3 managed lanes` |
+| `sonic catalogue snapshot` with the same override | n/a | exit 0, `schema: ucode-library/1` |
+| `SONIC_CATALOGUE_PATH=relative.json sonic depot gc --depot /tmp/gcdepot` | n/a | `Catalogue: not_found (not resolved)` — retained, nothing proposed for removal |
+
+Resolution is explicit `--catalogue` → `SONIC_CATALOGUE_PATH` → recorded seed
+path. There is no existence-probing fallback: a named path that is missing fails
+by name, so a typo cannot silently read a different catalogue. An empty or
+relative override is rejected (`SONIC_CATALOGUE_PATH is set but empty`,
+`SONIC_CATALOGUE_PATH must be an absolute path`). The seed remains owned by
+global-knowledge; nothing was copied into the package, and the CI fixture is
+closed test input, not a shipped record.
+
+### 7.2 `apply --no-dry-run` was silently ignored
+
+`apply_cmd` parsed `--dry-run/--no-dry-run` and never passed the value to
+`dry_run_apply`, so the one flag that looks like it lifts the safety gate did
+nothing:
+
+| Command | Before | After |
+| --- | --- | --- |
+| `sonic apply -p plan.json --confirm --no-dry-run --json` | exit 0, `"status": "dry_run_success"` | exit 2, `Error: --no-dry-run is not available: physical provisioning is not implemented in this build, so dry-run is enforced. Remove --no-dry-run.` |
+| `sonic apply -p not-a-plan.json --no-dry-run` | n/a | exit 2 with the same message — the refusal happens before the plan is read |
+| `sonic apply -p plan.json --confirm --dry-run --json` | exit 0 | exit 0, `"status": "dry_run_success"` |
+
+The flag is kept so a qualified media provider can enable it deliberately, and it
+is refused by name until then. No write provider was added.
+
+### 7.3 Workflow assertion for both contracts
+
+`.github/workflows/ci.yaml` gained one step, `Validate catalogue resolution and
+enforced dry-run`, with step-level `env` (`runner` is not available at
+workflow/job level — §5). It runs from `$RUNNER_TEMP` against the installed wheel
+and asserts:
+
+- the runner holds no default seed (`$HOME/Public/global-knowledge/...` absent);
+  `sonic catalogue status` with no override then exits non-zero and its message
+  names `source: default` and `SONIC_CATALOGUE_PATH`
+- a fixture seed read through `SONIC_CATALOGUE_PATH` returns `sonic.catalogue/1`
+  with `source: environment` and one title, and `catalogue snapshot` returns
+  `ucode-library/1` with an unretained capsule still `verified: false`
+- `--no-dry-run` exits 2, the message contains `not implemented`, and the output
+  never contains `dry_run_success`; `--confirm --json` still reports
+  `dry_run_success`
+
+| Check of the edited workflow | Result |
+| --- | --- |
+| `actionlint .github/workflows/ci.yaml` | no output, exit 0 |
+| YAML structure assertion (`yaml.safe_load`) | 12 steps, first `actions/checkout@v6`, `timeout-minutes: 20`, no workflow-level `env`, step-level `env` on exactly the three steps that read it |
+
+Replay in a fresh Ubuntu 24.04.5 LTS aarch64 container (Python 3.12.3), reading
+the committed workflow and honouring `working-directory` and step-level `env`:
+
+| Replayed step | Exit | Output observed |
+| --- | --- | --- |
+| Build CLI artifacts | 0 | wheel + sdist built |
+| Test installed CLI outside the source checkout | 0 | `176 passed in 5.29s`; `sonic, version 0.1.0.dev0` |
+| Verify packaged data and offline device lookup | 0 | `packaged data OK`; `2 unverified model record(s), none flash-eligible` |
+| Validate catalogue resolution and enforced dry-run | 0 | `catalogue resolution and enforced dry-run OK` |
+| Verify diagnostics is read-only | 0 | `read-only diagnostics created no state` |
+| Validate scan and doctor JSON contract | 0 | `scan ok (exit 0), doctor ok (exit 0), platform linux` |
+| Validate spool event schema | 0 | `Spool event schema validated OK` |
+| Lint spool event format | 0 | `Spool journal format lint passed` |
+| Run capsule/tomb tests against the installed wheel | 0 | `4 passed in 0.08s` |
+| Run Rollup JSON Plugin unit tests | skipped | the replay container had no Node; the step is unchanged this round, and `npm test` on the macOS host reports `# pass 2`, `# fail 0` (node v22.23.1). §6 replayed it on Node 18.19.1 |
+
+11 of 11 executed steps passed; one unchanged step was skipped for want of Node.
+The wheel installed in the same container resolved to
+`/opt/venv/lib/python3.12/site-packages/sonic/__init__.py`, outside the checkout.
+
+### 7.4 Limits of this section
+
+- No GitHub-hosted run was made: this round did not push, so hosted CI stays
+  unobserved (§5, §6).
+- The catalogue checks use a fixture seed as closed test input. No real
+  global-knowledge catalogue was validated by CI, and none is packaged.
+- No physical Linux host and no removable media were involved; inventory evidence
+  remains §3's virtualised Ubuntu host.
+- `--no-dry-run` is now a named refusal, not an implementation: media writes stay
+  out of scope until a qualified provider lands.

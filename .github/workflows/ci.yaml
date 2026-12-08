@@ -43,6 +43,97 @@ jobs:
           assert all(record["provenance"]["verification"] == "unverified" for record in devices)
           print(f"offline library lookup: {len(devices)} unverified model record(s), none flash-eligible")
           PY
+      - name: Validate catalogue resolution and enforced dry-run
+        env:
+          # Step-level only: `runner` is not available at workflow/job level.
+          SONIC_CATALOGUE_HOME: ${{ runner.temp }}/catalogue
+        run: |
+          : "${SONIC_CATALOGUE_HOME:?SONIC_CATALOGUE_HOME must be set by this step}"
+          cd "$RUNNER_TEMP"
+          default_seed="$HOME/Public/global-knowledge/datasets/distribution_catalogue.json"
+          if [ -e "$default_seed" ]; then
+            echo "unexpected global-knowledge seed on the runner: $default_seed"
+            exit 1
+          fi
+          python - "$SONIC_CATALOGUE_HOME/distribution_catalogue.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          seed = {
+              "schema": "sonic.catalogue/1",
+              "version": "ci-fixture",
+              "layer": 0,
+              "titles": [
+                  {
+                      "id": "ci-title",
+                      "title": "CI resolution fixture",
+                      "summary": "Closed test input; not a shipped catalogue record",
+                      "provenance": "fixture",
+                      "editions": [
+                          {
+                              "id": "ci-edition",
+                              "treatment": "authentic",
+                              "status": "research",
+                              "media_policy": "bundled",
+                              "capsules": [
+                                  {"id": "ci-capsule", "kind": "capsule", "version": "0", "bytes": 1}
+                              ],
+                          }
+                      ],
+                  }
+              ],
+              "managed_lanes": [],
+          }
+          target = Path(sys.argv[1])
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(seed), encoding="utf-8")
+          print(f"catalogue fixture written: {target}")
+          PY
+          catalogue_path="$SONIC_CATALOGUE_HOME/distribution_catalogue.json"
+          SONIC_CATALOGUE_PATH="$catalogue_path" sonic catalogue status --json > catalogue-status.json
+          SONIC_CATALOGUE_PATH="$catalogue_path" sonic catalogue snapshot > catalogue-snapshot.json
+          env -u SONIC_CATALOGUE_PATH sonic catalogue status > /dev/null 2> catalogue-default.txt || default_status=$?
+          if [ "${default_status:-0}" -eq 0 ]; then
+            echo "catalogue status exited 0 with no configured seed on a fresh runner"
+            exit 1
+          fi
+          grep -q 'source: default' catalogue-default.txt
+          grep -q 'SONIC_CATALOGUE_PATH' catalogue-default.txt
+          sonic plan --target /dev/null --recipe udos-minimal-live --out ci-plan.json
+          refusal_status=0
+          sonic apply --plan ci-plan.json --confirm --no-dry-run > apply-refusal.txt 2>&1 || refusal_status=$?
+          if [ "$refusal_status" -ne 2 ]; then
+            echo "expected exit 2 from --no-dry-run, got $refusal_status"
+            exit 1
+          fi
+          grep -q 'not implemented' apply-refusal.txt
+          if grep -q 'dry_run_success' apply-refusal.txt; then
+            echo "--no-dry-run reported dry_run_success"
+            exit 1
+          fi
+          sonic apply --plan ci-plan.json --confirm --json > apply-dry.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          status = json.loads(Path("catalogue-status.json").read_text())
+          assert status["schema"] == "sonic.catalogue/1", status["schema"]
+          assert status["source"] == "environment", status["source"]
+          assert status["path"].endswith("distribution_catalogue.json"), status["path"]
+          assert status["titles"] == 1, status["titles"]
+
+          snapshot = json.loads(Path("catalogue-snapshot.json").read_text())
+          assert snapshot["schema"] == "ucode-library/1"
+          assert snapshot["depot"]["root"] == "not configured"
+          capsule = snapshot["titles"][0]["editions"][0]["capsules"][0]
+          assert capsule["verified"] is False, "an unretained capsule claimed verified"
+
+          report = json.loads(Path("apply-dry.json").read_text())
+          assert report["status"] == "dry_run_success", report["status"]
+          assert report["safe_to_apply"] is True
+          print("catalogue resolution and enforced dry-run OK")
+          PY
       - name: Verify diagnostics is read-only
         env:
           # Read-only commands must never create this path; the step asserts its absence.
