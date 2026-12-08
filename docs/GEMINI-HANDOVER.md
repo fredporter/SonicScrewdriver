@@ -31,8 +31,11 @@ Do not merge either into Sonic or turn HomeNest back into uCode3.
 
 Python >=3.11, package `sonic-screwdriver`, command `sonic`, version `0.1.0.dev0`.
 Build metadata in `cli/setup.py` and `cli/pyproject.toml`; CI builds a wheel and
-runs copied tests outside the checkout on Ubuntu. CI has not been observed
-running during this handover; local source tests are not Linux hardware evidence.
+runs copied tests outside the checkout on Ubuntu. The workflow file referenced a
+`runner` expression at workflow level, which GitHub rejects before scheduling, so
+every hosted run since `a5d1cd2` failed in 0s with zero jobs. It is now repaired
+and passes `actionlint` plus a 9/9-step local replay; no hosted run after the
+repair has been watched. Local source tests are not Linux hardware evidence.
 
 - `diagnostics health`, `diagnostics summary`: local journal/CLI diagnostics only.
 - `config paths`: read-only state path output.
@@ -208,7 +211,8 @@ python /path/to/uCore/scripts/check_home_path_policy.py
 - Real Linux hardware probes not executed (lsusb, lspci, lsblk missing on macOS)
 - Fixture-based testing only; no live Linux host evidence
 - Ventoy VM-boot spike not executed (no qemu-system-x86_64 on macOS/arm64)
-- CI not observed running (GitHub Actions workflow not present in checkout)
+- CI not observed green (the workflow validated under `actionlint` and replayed
+  9/9 steps locally after the `runner`-context repair; no hosted run watched)
 
 ## Gate 3 Verification — 6 December 2026 (Staged Migration with Receipts/Recovery)
 
@@ -310,7 +314,7 @@ python /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py
 
 ## Next Unmet Acceptance Gates (in dependency order)
 
-1. **Gate 1 COMPLETED**: Installed-wheel baseline verified on macOS (fixture evidence). Linux CI run pending.
+1. **Gate 1 COMPLETED**: Installed-wheel baseline verified on macOS (fixture evidence). The workflow file now validates (`actionlint`) and replays 9/9 steps green on Ubuntu 24.04 aarch64; a hosted `ubuntu-latest` run after the repair is still pending.
 2. **Gate 2**: Ventoy VM-boot spike — disposable x86-64 UEFI Linux lane, pinned Ventoy tool to image file, skin copy, QEMU/UEFI boot, version recording. Blocked: no Linux VM provisioned.
 3. **Gate 3 COMPLETED**: Staged migration with receipts/recovery — `import_legacy()` and `migrate_legacy()` use atomic staging with receipts (`sonic.intake-receipt/1`, `sonic.migration-receipt/1`), rollback on failure, interruption cleanup verified by tests.
 4. **Gate 4**: Real Linux host evidence — `sonic scan/doctor --json` on qualified Linux hardware, exit code 0 on `ok`, bounded journal reads, 21 models searchable offline.

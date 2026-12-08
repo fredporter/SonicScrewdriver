@@ -118,8 +118,10 @@ mapping: `cli/tests/test_sprint1_contracts.py`.
 
 ## Gates left open
 
-- GitHub-hosted CI run (the workflow was replayed locally on Ubuntu 24.04 aarch64
-  and passed; no `ubuntu-latest` run has been watched from this host).
+- GitHub-hosted CI run (the workflow now validates under `actionlint` and was
+  replayed 9/9 steps locally on Ubuntu 24.04 aarch64 after the workflow-level
+  `runner` context was removed; no `ubuntu-latest` run after the repair has been
+  watched).
 - Physical Linux host evidence. Read-only inventory is observed on a virtualised
   Ubuntu host; no physical machine or removable media has been scanned.
 - Ventoy VM-boot pass record: pinned-artifact verification, image write and

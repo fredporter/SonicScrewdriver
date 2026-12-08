@@ -1,7 +1,8 @@
 # Sprint 1 CLI contract verification
 
-Observed runs, 8 December 2026, commit `bd455c6`. Every result below is output
-from an executed command. Nothing here is inferred from `--help` text or from
+Observed runs, 8 December 2026. Sections 1–4 are commit `bd455c6`; section 5 and
+the replay in section 6 are commit `fe33e8c`. Every result below is output from
+an executed command. Nothing here is inferred from `--help` text or from
 sample/fixture output alone.
 
 | Environment | Role |
@@ -9,7 +10,9 @@ sample/fixture output alone.
 | macOS 27.2.1 arm64, source checkout | Parser/unit tests |
 | macOS arm64, wheel installed in a temporary virtualenv outside the checkout | Installed-artifact checks |
 | Ubuntu 24.04.4 LTS aarch64 VM (colima/lima, 4 vCPU, 8 GiB) | Step-by-step replay of `.github/workflows/ci.yaml` plus real read-only inventory |
-| GitHub-hosted `ubuntu-latest` (x86_64) | **Not observed.** No run of this workflow was watched from this host |
+| Ubuntu 24.04.5 LTS aarch64 container, Python 3.12.3, Node 18.19.1 | Step-by-step replay of the repaired workflow (§6) |
+| GitHub-hosted `ubuntu-latest` (x86_64) | **Run 53 failed before any job started.** The workflow file was invalid, so zero jobs were created (§5). The file is now repaired and locally validated; no hosted run after the repair has been watched, because this round did not push |
+
 
 ## 1. Source checkout (macOS)
 
@@ -75,7 +78,83 @@ only when observed. The captured Ubuntu 24.04 output is
 `cli/tests/fixtures/lspci_nnmm_ubuntu2404.txt`; parser tests were added and the
 re-run above is post-fix.
 
-## Fixture coverage
+## 5. Workflow-validity defect: the job never ran
+
+The `a5d1cd2` CI edit added a **workflow-level** `env` block referencing
+`${{ runner.temp }}`. The `runner` context is only available inside job steps
+(and other in-job keys), never at workflow or job level, so GitHub rejects the
+whole file before scheduling anything.
+
+Evidence, `gh` on 8 December 2026:
+
+| Command | Output |
+| --- | --- |
+| `gh run list --limit 4` | run **53** (`48063945058`, `push`, HEAD `a74460c`): `conclusion: failure`, created `12:51:26Z`, updated `12:51:26Z` — zero duration; previous success run **52** (`47851089479`, `ab61f607`, `15:12:00Z`→`15:12:34Z`) |
+| `gh api repos/fredporter/SonicScrewdriver/actions/runs/48063945058/jobs --jq .total_count` | `0` |
+| `gh run view 48063945058` | `X This run likely failed because of a workflow file issue.` |
+| `actionlint .github/workflows/ci.yaml` (before the fix) | `.github/workflows/ci.yaml:10:22: context "runner" is not allowed here. available contexts are "github", "inputs", "secrets", "vars". [expression]`, exit 1 |
+
+A run with zero jobs never reaches a step, so no amount of step replay could
+have found this: the earlier replay set `RUNNER_TEMP` and `SONIC_CI_HOME` as the
+job does and therefore never exercised GitHub's expression validation. That is
+why §3's local replay was green while every hosted run failed.
+
+Fix in `.github/workflows/ci.yaml` (commit `fe33e8c`), one file, no source or
+test change:
+
+- delete the workflow-level `env` block; declare `SONIC_CI_HOME` as step-level
+  `env` on the only two steps that read it, where `${{ runner.temp }}` is valid
+- guard both of those steps with `: "${SONIC_CI_HOME:?SONIC_CI_HOME must be set
+  by this step}"`, so an unset variable fails the step instead of letting the
+  `if [ -e "$SONIC_CI_HOME" ]` assertion pass vacuously
+- copy the capsule/tomb test as `test_capsule_tomb_installed.py`: a hyphenated
+  module stem (`capsule-tomb-test.py`) is not importable, and the old name did
+  not match pytest's default `python_files=test_*.py`
+- add `timeout-minutes: 20` to the job
+
+Post-fix checks, same host:
+
+| Check | Result |
+| --- | --- |
+| `actionlint .github/workflows/ci.yaml` | no output, exit 0 |
+| YAML structure assertion (`yaml.safe_load`) | no `env` key at workflow level, `timeout-minutes: 20`, 11 steps, `actions/checkout@v6` first, `SONIC_CI_HOME` declared on exactly the two diagnostics/scan steps |
+| `grep -n 'runner.temp' .github/workflows/ci.yaml` | two hits, both under `jobs.test.steps[*].env` |
+| `SONIC_CI_HOME= bash -c ': "${SONIC_CI_HOME:?…}"'` | non-zero (guard bites) with the message; exit 0 when the variable is set |
+
+## 6. Replay of the repaired workflow (Ubuntu 24.04.5 LTS container, aarch64)
+
+The replay reads the committed workflow file, honours each step's
+`working-directory`, declares a step's `env` only where the workflow declares it,
+resolves `${{ runner.temp }}` to a private temp directory, and refuses to start if
+`SONIC_CI_HOME` already exists. `actions/checkout@v6` and
+`actions/setup-python@v5` are emulated by the mounted checkout and the container's
+Python 3.12.3; `usbutils`/`pciutils`/`util-linux` were installed first, as they
+are on the `ubuntu-latest` image.
+
+| Replayed step | Exit | Output observed |
+| --- | --- | --- |
+| Build CLI artifacts | 0 | wheel + sdist built from `cli/pyproject.toml` |
+| Test installed CLI outside the source checkout | 0 | installed import `/opt/venv/lib/python3.12/site-packages/sonic/__init__.py`; **166 passed in 5.78s**; `sonic, version 0.1.0.dev0` |
+| Verify packaged data and offline device lookup | 0 | `packaged data OK`; `offline library lookup: 2 unverified model record(s), none flash-eligible` |
+| Verify diagnostics is read-only | 0 | `read-only diagnostics created no state` (step-level `SONIC_CI_HOME` was the only source of the variable) |
+| Validate scan and doctor JSON contract | 0 | `scan ok (exit 0), doctor ok (exit 0), platform linux` |
+| Validate spool event schema | 0 | `Spool event schema validated OK` |
+| Lint spool event format | 0 | `Spool journal format lint passed` (vacuous on a fresh runner: no journal exists) |
+| Run capsule/tomb tests against the installed wheel | 0 | `4 passed in 0.10s` under the new `test_capsule_tomb_installed.py` name |
+| Run Rollup JSON Plugin unit tests | 0 | `# tests 2 … # pass 2` (node v18.19.1) |
+
+9/9 replayed steps passed. A first replay without `usbutils`/`pciutils` reported
+`scan partial (exit 1), doctor partial (exit 1)` — the workflow still passed,
+because it asserts `scan`/`doctor` exit-code and `overall_status` agreement and
+`doctor.supported is True` on Linux, never an `ok` status regardless of tools.
+
+Two replay artefacts are worth naming so they are not mistaken for workflow
+behaviour: the per-step durations above are container times (the build step is
+3–16 s, not the 0.2 s of the assertion steps), and re-running the replay without
+clearing `$RUNNER_TEMP` made `cp -R cli/tests "$RUNNER_TEMP/sonic-tests"` nest a
+second copy and report `332 passed` (2 × 166). A fresh runner has no such
+directory; the clean replay is the one recorded here.
+
 
 | Fixture | Exit code | Schema v1 | Status |
 |---------|-----------|-----------|--------|
@@ -104,8 +183,11 @@ re-run above is post-fix.
   physical target machine; no removable media was scanned.
 - The replay ran on aarch64. The amd64 container available on this host failed
   with `exec format error` under emulation, so no x86_64 Linux run is claimed.
-- GitHub-hosted CI was not observed running; only the workflow file was replayed
-  locally, step by step, with the same commands.
+- GitHub-hosted CI has not been observed green. Run 53 (`48063945058`) failed
+  before scheduling because the workflow file referenced `${{ runner.temp }}` at
+  workflow level (§5); the repaired file passes `actionlint` and replays 9/9 steps
+  green in a local Ubuntu 24.04.5 aarch64 container (§6), but no hosted run after
+  the repair has been watched — the commit was not pushed in this round.
 - Pinned `ventoy-1.1.18-linux.tar.gz` re-downloaded and matched the Depot record
   exactly (20,320,548 bytes, SHA-256 `d86ff9de…`); `Ventoy2Disk.sh` wrote
   Ventoy 1.1.18 to a 2 GiB raw image on a disposable Linux VM and OVMF started
