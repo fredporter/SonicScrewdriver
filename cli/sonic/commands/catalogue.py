@@ -16,8 +16,8 @@ from sonic.lib.catalogue import (
     CatalogueError,
     build_snapshot,
     catalogue_summary,
-    default_catalogue_path,
-    load_catalogue,
+    load_catalogue_at,
+    resolve_catalogue_location,
 )
 
 
@@ -32,18 +32,20 @@ def catalogue_cmd():
 def status(catalogue_path: Optional[Path], as_json: bool):
     """Summarise the declared titles, editions, capsules and managed lanes."""
     try:
-        data = load_catalogue(catalogue_path)
+        location = resolve_catalogue_location(catalogue_path)
+        data = load_catalogue_at(location)
     except CatalogueError as exc:
         click.secho(f"Catalogue error: {exc}", fg="red", err=True)
         raise click.Abort()
 
     summary = catalogue_summary(data)
     if as_json:
-        summary["path"] = str(Path(catalogue_path) if catalogue_path else default_catalogue_path())
+        summary["path"] = str(location.path)
+        summary["source"] = location.source
         click.echo(json.dumps(summary, indent=2))
         return
 
-    click.echo(f"Base catalogue: {Path(catalogue_path) if catalogue_path else default_catalogue_path()}")
+    click.echo(f"Base catalogue: {location.path} (source: {location.source})")
     click.echo(f"Layer {summary['layer']} v{summary['version']} ({summary['schema']})")
     click.echo(
         f"Titles {summary['titles']} · Editions {summary['editions']} · "
@@ -60,7 +62,8 @@ def status(catalogue_path: Optional[Path], as_json: bool):
 def snapshot(catalogue_path: Optional[Path], depot_dir: Optional[Path]):
     """Emit the ucode-library/1 snapshot used by the GridCore library pages."""
     try:
-        data = load_catalogue(catalogue_path)
+        location = resolve_catalogue_location(catalogue_path)
+        data = load_catalogue_at(location)
     except CatalogueError as exc:
         click.secho(f"Catalogue error: {exc}", fg="red", err=True)
         raise click.Abort()

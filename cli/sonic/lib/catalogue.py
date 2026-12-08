@@ -12,30 +12,82 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, NamedTuple, Optional
 
 from sonic.lib.depot import compute_sha256, get_default_depot_roots, load_depot_manifest
 
 SCHEMA = "sonic.catalogue/1"
 SNAPSHOT_SCHEMA = "ucode-library/1"
 
+#: Environment override for the Layer 0 seed location. The seed itself is owned
+#: by global-knowledge and is deliberately *not* packaged with Sonic, so a fresh
+#: standalone install must be told where it lives.
+CATALOGUE_ENV_VAR = "SONIC_CATALOGUE_PATH"
+
+#: Recorded seed location used when nothing is configured (see the distribution
+#: vocabulary record, section 7: the base catalogue is a Layer 0 global-knowledge
+#: seed, the local instance lives in the Depot).
+DEFAULT_CATALOGUE_PATH = Path("Public") / "global-knowledge" / "datasets" / "distribution_catalogue.json"
+
 
 class CatalogueError(Exception):
     """Raised when the base catalogue is missing, unreadable or unsupported."""
 
 
+class CatalogueLocation(NamedTuple):
+    """Where the base catalogue is read from, and why that location was chosen."""
+
+    path: Path
+    source: str  # "explicit" | "environment" | "default"
+
+
 def default_catalogue_path() -> Path:
-    override = os.environ.get("SONIC_CATALOGUE_PATH")
-    if override:
-        return Path(override).expanduser()
-    return Path.home() / "Public" / "global-knowledge" / "datasets" / "distribution_catalogue.json"
+    """Return the recorded global-knowledge seed path (not packaged with Sonic)."""
+    return Path.home() / DEFAULT_CATALOGUE_PATH
+
+
+def _environment_catalogue_path() -> Optional[Path]:
+    """Read ``SONIC_CATALOGUE_PATH``, rejecting values that cannot be honoured."""
+    value = os.environ.get(CATALOGUE_ENV_VAR)
+    if value is None:
+        return None
+    if not value.strip():
+        raise CatalogueError(f"{CATALOGUE_ENV_VAR} is set but empty")
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        raise CatalogueError(f"{CATALOGUE_ENV_VAR} must be an absolute path: {value!r}")
+    return path
+
+
+def resolve_catalogue_location(explicit: Optional[Path] = None) -> CatalogueLocation:
+    """Resolve the catalogue Sonic reads, without probing for existence.
+
+    Order: explicit argument, ``SONIC_CATALOGUE_PATH``, recorded seed path. A
+    named path is never replaced by a fallback: pointing Sonic at a file that
+    does not exist must fail by name, not silently read a different catalogue.
+    """
+    if explicit is not None:
+        return CatalogueLocation(Path(explicit).expanduser(), "explicit")
+    from_environment = _environment_catalogue_path()
+    if from_environment is not None:
+        return CatalogueLocation(from_environment, "environment")
+    return CatalogueLocation(default_catalogue_path(), "default")
 
 
 def load_catalogue(path: Optional[Path] = None) -> Dict[str, Any]:
     """Load and validate the distributable base catalogue."""
-    target = Path(path).expanduser() if path else default_catalogue_path()
+    return load_catalogue_at(resolve_catalogue_location(path))
+
+
+def load_catalogue_at(location: CatalogueLocation) -> Dict[str, Any]:
+    """Load and validate a catalogue already resolved to an explained location."""
+    target = location.path
     if not target.is_file():
-        raise CatalogueError(f"Base catalogue not found: {target}")
+        raise CatalogueError(
+            f"Base catalogue not found: {target} (source: {location.source}). "
+            "The base catalogue is a Layer 0 seed owned by global-knowledge and is not "
+            f"packaged with Sonic; pass --catalogue PATH or set {CATALOGUE_ENV_VAR}."
+        )
 
     try:
         data = json.loads(target.read_text(encoding="utf-8"))

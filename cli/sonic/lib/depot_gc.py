@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
-from sonic.lib.catalogue import default_catalogue_path
+from sonic.lib.catalogue import CatalogueError, resolve_catalogue_location
 
 SCHEMA = "sonic.depot-gc-plan/1"
 MANIFEST_FILE = "depot_manifest.json"
@@ -354,14 +354,25 @@ def build_gc_plan(
     if pins_problem:
         problems.append(pins_problem)
 
-    catalogue_target = Path(catalogue_path).expanduser() if catalogue_path else default_catalogue_path()
-    (
-        catalogue_ids,
-        catalogue_digests,
-        catalogue_names,
-        catalogue_status,
-        catalogue_problem,
-    ) = _load_catalogue(catalogue_target)
+    catalogue_problem: Optional[str] = None
+    try:
+        catalogue_target = resolve_catalogue_location(catalogue_path).path
+    except CatalogueError as exc:
+        # A rejected location is an unknown reference: retain, never delete.
+        catalogue_target = None
+        catalogue_problem = f"base catalogue location rejected: {exc}"
+
+    if catalogue_target is None:
+        catalogue_ids, catalogue_digests, catalogue_names = {}, {}, {}
+        catalogue_status = "not_found"
+    else:
+        (
+            catalogue_ids,
+            catalogue_digests,
+            catalogue_names,
+            catalogue_status,
+            catalogue_problem,
+        ) = _load_catalogue(catalogue_target)
     if catalogue_problem:
         problems.append(catalogue_problem)
 
@@ -779,7 +790,10 @@ def build_gc_plan(
         "generated_at": moment.isoformat(),
         "depot_root": str(root),
         "policy": policy,
-        "catalogue": {"path": str(catalogue_target), "status": catalogue_status},
+        "catalogue": {
+            "path": str(catalogue_target) if catalogue_target is not None else "not resolved",
+            "status": catalogue_status,
+        },
         "pins": {"path": str(pins_path or root / PINS_FILE), "count": len(local_pins)},
         "receipts": {
             "count": len(receipts),

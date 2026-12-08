@@ -11,9 +11,12 @@ from click.testing import CliRunner
 from sonic.cli import cli
 from sonic.lib.catalogue import (
     CatalogueError,
+    CatalogueLocation,
     build_snapshot,
     catalogue_summary,
+    default_catalogue_path,
     load_catalogue,
+    resolve_catalogue_location,
 )
 from sonic.lib.depot import DepotRecord, save_depot_manifest
 
@@ -187,3 +190,82 @@ def test_cli_reports_a_missing_catalogue(tmp_path: Path):
     result = runner.invoke(cli, ["catalogue", "status", "--catalogue", str(tmp_path / "absent.json")])
     assert result.exit_code != 0
     assert "Catalogue error" in result.output
+
+
+def test_environment_override_is_read_without_a_flag(seed_file: Path, monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", str(seed_file))
+
+    location = resolve_catalogue_location()
+    assert location == CatalogueLocation(seed_file, "environment")
+    assert catalogue_summary(load_catalogue())["titles"] == 1
+
+
+def test_explicit_path_wins_over_the_environment(seed_file: Path, tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", str(tmp_path / "absent.json"))
+
+    location = resolve_catalogue_location(seed_file)
+    assert location == CatalogueLocation(seed_file, "explicit")
+
+
+def test_empty_environment_override_is_rejected(monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", "   ")
+
+    with pytest.raises(CatalogueError, match="is set but empty"):
+        resolve_catalogue_location()
+
+
+def test_relative_environment_override_is_rejected(monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", "datasets/distribution_catalogue.json")
+
+    with pytest.raises(CatalogueError, match="must be an absolute path"):
+        resolve_catalogue_location()
+
+
+def test_default_location_names_the_seed_it_cannot_find(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("SONIC_CATALOGUE_PATH", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    with pytest.raises(CatalogueError) as excinfo:
+        load_catalogue()
+
+    message = str(excinfo.value)
+    assert str(default_catalogue_path()).startswith(str(tmp_path))
+    assert str(default_catalogue_path()) in message
+    assert "source: default" in message
+    assert "not packaged with Sonic" in message
+    assert "SONIC_CATALOGUE_PATH" in message
+
+
+def test_cli_status_reports_where_the_catalogue_came_from(seed_file: Path, monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", str(seed_file))
+    runner = CliRunner()
+
+    result = runner.invoke(cli, ["catalogue", "status", "--json"])
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["path"] == str(seed_file)
+    assert payload["source"] == "environment"
+    assert payload["titles"] == 1
+
+
+def test_cli_snapshot_reads_the_environment_override(seed_file: Path, monkeypatch):
+    monkeypatch.setenv("SONIC_CATALOGUE_PATH", str(seed_file))
+    runner = CliRunner()
+
+    result = runner.invoke(cli, ["catalogue", "snapshot"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["schema"] == "ucode-library/1"
+
+
+def test_cli_missing_default_names_the_fix(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("SONIC_CATALOGUE_PATH", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    runner = CliRunner()
+
+    result = runner.invoke(cli, ["catalogue", "status"])
+
+    assert result.exit_code != 0
+    assert "Catalogue error" in result.output
+    assert "SONIC_CATALOGUE_PATH" in result.output
