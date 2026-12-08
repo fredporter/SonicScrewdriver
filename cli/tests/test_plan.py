@@ -127,3 +127,39 @@ def test_cli_plan_and_apply_dry_run(tmp_path: Path):
     assert report_json["status"] == "dry_run_success"
     assert report_json["safe_to_apply"] is True
     assert len(report_json["destructive_actions_prevented"]) > 0
+
+    # 4. The enforced dry-run stays reportable when named explicitly
+    res_apply_named = runner.invoke(
+        cli,
+        ["apply", "--plan", str(plan_file), "--confirm", "--dry-run", "--json"],
+    )
+    assert res_apply_named.exit_code == 0
+    assert json.loads(res_apply_named.output)["status"] == "dry_run_success"
+
+
+def test_cli_apply_refuses_no_dry_run(tmp_path: Path):
+    runner = CliRunner()
+    plan_file = tmp_path / "plan.json"
+    assert runner.invoke(
+        cli,
+        ["plan", "--target", "/dev/sda", "--recipe", "udos-minimal-live", "--out", str(plan_file)],
+    ).exit_code == 0
+
+    result = runner.invoke(cli, ["apply", "--plan", str(plan_file), "--confirm", "--no-dry-run"])
+
+    assert result.exit_code == 2, result.output
+    assert "--no-dry-run" in result.output
+    assert "not implemented" in result.output
+    assert "dry_run_success" not in result.output
+
+
+def test_cli_apply_refuses_no_dry_run_before_reading_the_plan(tmp_path: Path):
+    runner = CliRunner()
+    not_a_plan = tmp_path / "not-a-plan.json"
+    not_a_plan.write_text("{}", encoding="utf-8")
+
+    result = runner.invoke(cli, ["apply", "--plan", str(not_a_plan), "--no-dry-run"])
+
+    assert result.exit_code == 2, result.output
+    assert "not implemented" in result.output
+    assert "Error parsing plan" not in result.output

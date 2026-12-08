@@ -52,12 +52,26 @@ def plan_cmd(ctx: click.Context, target: str, recipe: str, out: str | None, as_j
 
 @click.command("apply")
 @click.option("--plan", "-p", required=True, type=click.Path(exists=True, dir_okay=False), help="Path to plan JSON file")
-@click.option("--dry-run/--no-dry-run", default=True, help="Simulate execution without modifying disk (enforced)")
+@click.option(
+    "--dry-run/--no-dry-run",
+    default=True,
+    help="Simulate execution without modifying disk (dry-run is the only implemented mode)",
+)
 @click.option("--confirm", is_flag=True, help="Acknowledge plan execution and safety confirmation")
 @click.option("--json", "as_json", is_flag=True, help="Emit dry-run report in JSON format")
 @click.pass_context
 def apply_cmd(ctx: click.Context, plan: str, dry_run: bool, confirm: bool, as_json: bool):
     """Execute dry-run simulation of a provisioning plan."""
+    if not dry_run:
+        # Accepted so a future qualified provider can flip it, but this build has
+        # no writer: refusing by name beats silently ignoring the flag.
+        click.echo(
+            "Error: --no-dry-run is not available: physical provisioning is not implemented "
+            "in this build, so dry-run is enforced. Remove --no-dry-run.",
+            err=True,
+        )
+        ctx.exit(2)
+
     plan_path = Path(plan)
     try:
         raw_data = json.loads(plan_path.read_text(encoding="utf-8"))
