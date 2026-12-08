@@ -5,13 +5,10 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  # Read-only commands must never create this path; the job asserts its absence.
-  SONIC_CI_HOME: ${{ runner.temp }}/udos-home
-
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
@@ -47,7 +44,12 @@ jobs:
           print(f"offline library lookup: {len(devices)} unverified model record(s), none flash-eligible")
           PY
       - name: Verify diagnostics is read-only
+        env:
+          # Read-only commands must never create this path; the step asserts its absence.
+          # `runner` is only available inside job steps, never at workflow/job level.
+          SONIC_CI_HOME: ${{ runner.temp }}/udos-home
         run: |
+          : "${SONIC_CI_HOME:?SONIC_CI_HOME must be set by this step}"
           cd "$RUNNER_TEMP"
           UDOS_HOME="$SONIC_CI_HOME" sonic diagnostics health
           UDOS_HOME="$SONIC_CI_HOME" sonic diagnostics summary
@@ -57,7 +59,10 @@ jobs:
           fi
           echo "read-only diagnostics created no state"
       - name: Validate scan and doctor JSON contract
+        env:
+          SONIC_CI_HOME: ${{ runner.temp }}/udos-home
         run: |
+          : "${SONIC_CI_HOME:?SONIC_CI_HOME must be set by this step}"
           cd "$RUNNER_TEMP"
           scan_status=0
           UDOS_HOME="$SONIC_CI_HOME" sonic scan --json > scan.json || scan_status=$?
@@ -140,9 +145,9 @@ jobs:
 
       - name: Run capsule/tomb container tests against the installed wheel
         run: |
-          cp cli/tests/test_capsule_tomb.py "$RUNNER_TEMP/capsule-tomb-test.py"
+          cp cli/tests/test_capsule_tomb.py "$RUNNER_TEMP/test_capsule_tomb_installed.py"
           cd "$RUNNER_TEMP"
-          python -m pytest capsule-tomb-test.py -q
+          python -m pytest test_capsule_tomb_installed.py -q
       - name: Run Rollup JSON Plugin unit tests
         run: |
           cd plugins/rollup-json
