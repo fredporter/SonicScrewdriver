@@ -41,7 +41,10 @@ and `SONIC_CI_HOME` as the job does.
 - Build: `sonic_screwdriver-0.1.0.dev0-py3-none-any.whl`
   `fb41e306171640b78f913860cffb901fc5622533443f1c19401530dca75f2ace`,
   sdist `8e7de8c3004137d5b6d5da3c90ee9922f6507b9bc96be96a62c05a60365372e0`.
-  Digests identify one build; byte-for-byte reproducible builds are not claimed.
+  A second build of the same tree produced wheel
+  `5c95900a31732124604f337e6098ebdf38f4297d1bb07f26774b9e56bea3104e`, so these
+  digests identify one build; byte-for-byte reproducible builds are not claimed
+  and not tested.
 - installed import: `/tmp/sonic-venv/lib/python3.12/site-packages/sonic/__init__.py`
   (outside the source tree)
 - 166 tests passed from `$RUNNER_TEMP/sonic-tests`
