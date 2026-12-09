@@ -405,8 +405,8 @@ against the same source tree the repaired gate now points at (§8).
 
 Section 5's workflow-validity defect was repaired and pushed, so the hosted
 `ubuntu-latest` lane is now **observed**, not inferred from a local replay. This
-section closes the "no hosted run watched" limit that §§5, 7.4, 8.1 and 9.2 each
-recorded for their own commits.
+section closes the run-53 failure in §5 and the "hosted run not watched" limits that
+§6's limits list, §7.4, §8.1 and §9.2 recorded for their own commits.
 
 | Command | Output observed |
 | --- | --- |
