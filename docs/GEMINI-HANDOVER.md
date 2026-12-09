@@ -435,3 +435,44 @@ create a second test tree that drifts from `cli/tests`, and it would enshrine a
 2. The first product gate remains Gate 2: the Ventoy Linux build/VM boot spike on
    a disposable x86-64 UEFI lane. Gate 4 (real Linux host `scan`/`doctor`
    evidence) stays open behind it.
+
+## Installed-wheel replay at the repaired tree — 9 December 2026
+
+The artifact evidence in this handover was captured when the suite held 163 and
+166 tests. The tree now holds 176 and asserts two more contracts at `e964944`, so
+the wheel path was re-run instead of cited. Artifacts were built into `/tmp` (not
+`cli/dist`), installed into a virtualenv created for this replay, and the tests
+were copied out of the checkout before running, exactly as
+`.github/workflows/ci.yaml` does.
+
+| Check | Result |
+| --- | --- |
+| `python3 -m build --outdir … cli` | exit 0, wheel + sdist built |
+| wheel / sdist sha256 | `1bb52e79…760b6` / `9b37b81e…028f2` — per-build, not reproducible |
+| installed import | `<venv>/lib/python3.15/site-packages/sonic/__init__.py`, outside the checkout |
+| `pytest sonic-tests -q` from the copy | `176 passed in 6.37s`, exit 0 |
+| capsule/tomb against the wheel | `4 passed in 0.09s` |
+| `sonic --version` / `--help` | `sonic, version 0.1.0.dev0`, help exit 0 |
+| packaged data | 3 device YAML, `mint_profiles.yaml`, `ventoy.json` present |
+| `sonic library search thinkpad --json` | 2 unverified records, none flash-eligible |
+| `diagnostics health` / `summary` | exit 0, no state created |
+| `scan --json` / `doctor --json` | `unsupported` exit 1 on darwin; probes `lsusb`/`lspci`/`lsblk` present; no ANSI |
+| catalogue fixture | `source: environment`, `titles: 1`, capsule `verified: false` |
+| `apply --no-dry-run` | exit 2, `not implemented`, no `dry_run_success` |
+| `apply --confirm --json` | exit 0, `dry_run_success`, `safe_to_apply: true` |
+| seed-absent path with empty `HOME` | exit 1, `source: default`, names `SONIC_CATALOGUE_PATH` |
+| `npm test` (plugins/rollup-json) | `# pass 2`, `# fail 0` |
+
+Two hosted assertions do not carry over to macOS, and neither is a defect:
+`doctor` asserts `supported is True` on Linux and reports `supported: false` here,
+which is the required truthful non-Linux outcome; and this host already has the
+global-knowledge seed at `$HOME/Public/global-knowledge/datasets/…`, so the
+fresh-runner absence check was proved with an empty `HOME` rather than by absence.
+Full tables and limits are in
+[SPRINT1-VERIFICATION §9](SPRINT1-VERIFICATION.md#9-installed-wheel-replay-at-the-repaired-tree-9-december-2026).
+
+This replay was driven by hand. The shared gate is still pointed at `sonic-tests`,
+so the next action is unchanged: apply the one-line `verify_local.py` patch in
+`uEngineering`, then confirm the `sonic` profile exits 0 from both repository
+roots. Gate 2 (Ventoy Linux build/VM boot spike) remains the first product gate,
+with Gate 4 (real Linux host `scan`/`doctor` evidence) behind it.

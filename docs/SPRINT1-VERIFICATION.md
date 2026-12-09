@@ -1,10 +1,12 @@
 # Sprint 1 CLI contract verification
 
-Observed runs, 8 December 2026. Sections 1–4 are commit `bd455c6`; section 5 and
+Observed runs, 8–9 December 2026. Sections 1–4 are commit `bd455c6`; section 5 and
 the replay in section 6 are commit `fe33e8c`; section 7 is commits `771a772`
 (catalogue resolution) and `f0044c0` (enforced dry-run) with the CI step that
-asserts both. Every result below is output from an executed command. Nothing here
-is inferred from `--help` text or from sample/fixture output alone.
+asserts both; section 8 is commits `3c7e2c4` and `9074c9f`; section 9 is the
+installed-wheel replay at `9074c9f`. Every result below is output from an executed
+command. Nothing here is inferred from `--help` text or from sample/fixture output
+alone.
 
 | Environment | Role |
 | --- | --- |
@@ -325,9 +327,65 @@ copy it is.
   repository and was not edited. The required one-line change is recorded in
   [the handover](GEMINI-HANDOVER.md#change-still-required-outside-this-repository).
   Sonic reviews stay at 0 tests collected until it lands.
-- The gate now tests the source tree, not an installed wheel. §7's wheel replay
-  and CI remain the artifact evidence.
+- The gate now tests the source tree, not an installed wheel. §9 re-ran the
+  installed-wheel replay at this tree; CI remains the hosted artifact evidence.
 - Nothing was pushed, so hosted CI has not observed this round's commit.
 - No Linux hardware, VM boot, removable media or physical write was involved.
 - Unchanged and still true from §7.4: `main` is unprotected, and Dependabot PRs
   `#2`, `#4` and `#7` patch the `release.yaml` deleted in `d6092d9`.
+
+## 9. Installed-wheel replay at the repaired tree (9 December 2026)
+
+Sections 2 and 3 proved the installed artifact at `bd455c6` and `fe33e8c`, when
+the suite held 163 and 166 tests. The tree has since grown to 176 tests and gained
+the catalogue and dry-run contracts asserted at `e964944`, so the artifact
+evidence was re-run from a clean environment rather than carried forward.
+Artifacts were built with `python3 -m build --outdir /tmp/.../dist cli` and
+installed into a virtualenv created for this replay only.
+
+| Step (workflow step replayed) | Command | Result |
+| --- | --- | --- |
+| Build CLI artifacts | `python3 -m build --outdir ... cli` | exit 0, `Successfully built ...tar.gz and ...-py3-none-any.whl` |
+| Artifact digests | `shasum -a 256` | wheel `1bb52e79…760b6` (87 977 B), sdist `9b37b81e…028f2` (98 128 B) |
+| Install into an empty venv | `pip install .../*.whl` | exit 0 |
+| Import outside the checkout | `python -c "import sonic; print(sonic.__file__)"` | `/private/tmp/sonic-wheel-1796777533/lib/python3.15/site-packages/sonic/__init__.py` |
+| Tests copied out of the checkout | `cp -R cli/tests .../sonic-tests`; `pytest sonic-tests -q` | exit 0, `176 passed in 6.37s` |
+| Capsule/tomb against the wheel | `pytest test_capsule_tomb_installed.py -q` | exit 0, `4 passed in 0.09s` |
+| Entry points | `sonic --version`; `sonic --help` | `sonic, version 0.1.0.dev0`; help exit 0 |
+| Packaged data | `importlib.resources` assertions | `packaged data OK 3 device yaml` |
+| Offline library lookup | `sonic library search thinkpad --json` | 2 unverified records, none flash-eligible |
+| Diagnostics read-only | `sonic diagnostics health` / `summary` under `UDOS_HOME` | both exit 0, `read-only diagnostics created no state` |
+| Scan/doctor JSON contract | `sonic scan --json`; `sonic doctor --json` | `scan unsupported (exit 1)`, `doctor unsupported (exit 1)`, probes `lsusb`/`lspci`/`lsblk` present, no ANSI escapes |
+| Catalogue resolution | `SONIC_CATALOGUE_PATH=… sonic catalogue status --json`; `… snapshot` | exit 0, `source: environment`, `titles: 1`, capsule `verified: false` |
+| Enforced dry-run | `sonic apply --plan ci-plan.json --confirm --no-dry-run` | exit 2, `not implemented`, no `dry_run_success` |
+| Dry-run apply | `sonic apply --plan ci-plan.json --confirm --json` | exit 0, `dry_run_success`, `safe_to_apply: true` |
+| Fresh-runner seed absence | `HOME=<empty> env -u SONIC_CATALOGUE_PATH sonic catalogue status` | exit 1, `Base catalogue not found … (source: default)`, names `SONIC_CATALOGUE_PATH` |
+| Rollup JSON plugin | `cd plugins/rollup-json && npm test` | `# pass 2`, `# fail 0` (node v22.23.1) |
+
+Every step of `.github/workflows/ci.yaml` replays green from the installed wheel,
+against the same source tree the repaired gate now points at (§8).
+
+### 9.1 Differences from the hosted run
+
+- The workflow asserts `doctor["supported"] is True`. On this macOS host `doctor`
+  reports `supported: false`, `overall_status: unsupported`, exit 1 — the truthful
+  non-Linux outcome the provider contract requires. The Linux value is still only
+  evidenced by §3's virtualised Ubuntu run.
+- The workflow first proves no default seed exists on a fresh runner. This host
+  does have `$HOME/Public/global-knowledge/datasets/distribution_catalogue.json`
+  (25 227 B), so the absent-seed path was proved by pointing `HOME` at an empty
+  directory instead of by absence. Both greps the workflow performs matched:
+  `source: default` and `SONIC_CATALOGUE_PATH`.
+
+### 9.2 Limits
+
+- The digests identify one build. Byte-for-byte reproducible builds are not
+  claimed and not tested, as in §3.
+- macOS arm64, Python 3.15.2 in the replay venv. The workflow pins Python 3.12 on
+  `ubuntu-latest`, and no hosted run has observed `9074c9f` because this round did
+  not push.
+- Nothing here is Linux hardware evidence: no physical host, removable media,
+  firmware or boot path was touched.
+- The replay was driven by hand. The shared local verification gate is still
+  pointed at `sonic-tests` in `uEngineering` (§8.1), so reviews stay red until that
+  one-line patch lands.
