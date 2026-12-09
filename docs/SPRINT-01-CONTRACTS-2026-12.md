@@ -1,9 +1,9 @@
 # Sprint 1 contract reuse mapping (S1.5, S1.6, S1.7)
 
 Status: written mapping, 6 December 2026; S1.6 spike evidence updated 8 December
-2026. Records reusable contracts before any new Sonic execution engine, as
-Sprint 1 requires. Creates no shared code, server, or second search/reader
-engine. Re-verify revisions before extracting code.
+2026; hosted-CI gate closed 9 December 2026. Records reusable contracts before any
+new Sonic execution engine, as Sprint 1 requires. Creates no shared code, server, or
+second search/reader engine. Re-verify revisions before extracting code.
 
 | Consumer | Revision (short) |
 | --- | --- |
@@ -118,13 +118,18 @@ mapping: `cli/tests/test_sprint1_contracts.py`.
 
 ## Gates left open
 
-- GitHub-hosted CI run (the workflow now validates under `actionlint` and was
-  replayed 9/9 steps locally on Ubuntu 24.04 aarch64 after the workflow-level
-  `runner` context was removed; no `ubuntu-latest` run after the repair has been
-  watched).
 - Physical Linux host evidence. Read-only inventory is observed on a virtualised
   Ubuntu host; no physical machine or removable media has been scanned.
 - Ventoy VM-boot pass record: pinned-artifact verification, image write and
   firmware handoff are recorded above; an interactive menu/selection capture on
   x86_64 hardware or KVM is still required.
 - HomeNest/uCore shared extraction — only with characterization tests.
+
+Closed since this mapping was written (9 December 2026): **the GitHub-hosted CI
+run**. Runs `48070324846` (`37011c8`), `48072783824` (`e964944`) and `48200631656`
+(`357d70c`) concluded `success` on `ubuntu-latest` after the workflow-level
+`runner` context was removed in `fe33e8c`. The hosted job builds the wheel, tests it
+outside the checkout and executes the catalogue-resolution and enforced-dry-run
+assertions, so the local 9/9-step replay is no longer the only evidence. It does not
+supply artifact digests or Linux hardware evidence
+(`SPRINT1-VERIFICATION.md` §10).

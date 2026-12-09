@@ -31,11 +31,15 @@ Do not merge either into Sonic or turn HomeNest back into uCode3.
 
 Python >=3.11, package `sonic-screwdriver`, command `sonic`, version `0.1.0.dev0`.
 Build metadata in `cli/setup.py` and `cli/pyproject.toml`; CI builds a wheel and
-runs copied tests outside the checkout on Ubuntu. The workflow file referenced a
-`runner` expression at workflow level, which GitHub rejects before scheduling, so
-every hosted run since `a5d1cd2` failed in 0s with zero jobs. It is now repaired
-and passes `actionlint` plus a 9/9-step local replay; no hosted run after the
-repair has been watched. Local source tests are not Linux hardware evidence.
+runs copied tests outside the checkout on Ubuntu. The workflow file once referenced
+a `runner` expression at workflow level, which GitHub rejects before scheduling, so
+every hosted run from `a5d1cd2` until the repair landed failed in 0 s with zero jobs
+(run `48063945058` at `a74460c` is the last of them). The repair shipped with
+`37011c8`, and hosted CI is now observed green there (run `48070324846`), at
+`e964944` (`48072783824`) and at `357d70c` (`48200631656`); see
+[SPRINT1-VERIFICATION.md](SPRINT1-VERIFICATION.md) §10 for the commands. Hosted green
+is not artifact or Linux hardware evidence, and the local source tests remain no
+substitute for either.
 
 - `diagnostics health`, `diagnostics summary`: local journal/CLI diagnostics only.
 - `config paths`: read-only state path output.
@@ -220,9 +224,11 @@ python /path/to/uCore/scripts/check_home_path_policy.py
 ### Limitations (macOS host)
 - Real Linux hardware probes not executed (lsusb, lspci, lsblk missing on macOS)
 - Fixture-based testing only; no live Linux host evidence
-- Ventoy VM-boot spike not executed (no qemu-system-x86_64 on macOS/arm64)
-- CI not observed green (the workflow validated under `actionlint` and replayed
-  9/9 steps locally after the `runner`-context repair; no hosted run watched)
+- Ventoy VM-boot spike not executed on this macOS host (`qemu-system-x86_64` is
+  absent); the write-and-boot path was exercised in a disposable Ubuntu VM instead
+- CI observed green, but not from this host: runs `48070324846` (`37011c8`),
+  `48072783824` (`e964944`) and `48200631656` (`357d70c`) concluded `success` on
+  `ubuntu-latest`. Hosted green is not a macOS result and not hardware evidence.
 
 ## Gate 3 Verification — 6 December 2026 (Staged Migration with Receipts/Recovery)
 
@@ -324,13 +330,16 @@ python /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py
 
 ## Next Unmet Acceptance Gates (in dependency order)
 
-1. **Gate 1 COMPLETED**: Installed-wheel baseline verified on macOS (fixture evidence). The workflow file now validates (`actionlint`) and replays 9/9 steps green on Ubuntu 24.04 aarch64; a hosted `ubuntu-latest` run after the repair is still pending.
+1. **Gate 1 COMPLETED**: Installed-wheel baseline verified on macOS (fixture evidence), and hosted CI is observed green on `ubuntu-latest` — runs `48070324846` (`37011c8`), `48072783824` (`e964944`), `48200631656` (`357d70c`) (`SPRINT1-VERIFICATION.md` §10). Residual: platform differences remain those of §9.1 (`doctor` is `unsupported` on macOS), no hosted artifact digest was downloaded and compared, and no physical host was involved.
 2. **Gate 2**: Ventoy VM-boot spike — disposable x86-64 UEFI Linux lane, pinned Ventoy tool to image file, skin copy, QEMU/UEFI boot, version recording. Blocked: no Linux VM provisioned.
 3. **Gate 3 COMPLETED**: Staged migration with receipts/recovery — `import_legacy()` and `migrate_legacy()` use atomic staging with receipts (`sonic.intake-receipt/1`, `sonic.migration-receipt/1`), rollback on failure, interruption cleanup verified by tests.
 4. **Gate 4**: Real Linux host evidence — `sonic scan/doctor --json` on qualified Linux hardware, exit code 0 on `ok`, bounded journal reads, 21 models searchable offline.
 
 ---
 *Updated 6 December 2026: Gate 1 and Gate 3 verification complete. Gate 2 and Gate 4 remain open.*
+*Updated 9 December 2026: Gate 1's hosted half is closed — CI is observed green at
+`357d70c` (run `48200631656`). Gate 2 (Ventoy menu capture) and Gate 4 (physical
+Linux host) stay open, and the `uEngineering` gate patch below is still required.*
 
 ## Local verification gate repair — 8 December 2026
 
@@ -367,7 +376,7 @@ checkout:
 | Surface | Command | Result |
 | --- | --- | --- |
 | Hosted workflow at `e964944` | `gh run view 48072783824 --json conclusion,jobs` | run `success`, job `test` `success`, 16/16 steps |
-| Recent run history | `gh run list --limit 3` | `success`, `success`, `failure` — the failure is `a74460c`, before the workflow repair |
+| Recent run history | `gh run list --limit 3` | `success`, `success`, `failure` — the failure is `a74460c`, before the workflow repair (by 9 December: `success`, `success`, `success` at `357d70c`, `e964944`, `37011c8`) |
 | Workflow validity | `actionlint .github/workflows/ci.yaml` | no output, exit 0 |
 | Ecosystem path policy | `python3 /Users/fredbook/Code/uCore/scripts/check_home_path_policy.py` | `Home path policy: OK` |
 
@@ -418,7 +427,10 @@ create a second test tree that drifts from `cli/tests`, and it would enshrine a
 ### Limits
 
 - Nothing was pushed this round, so hosted CI has not run on this record, and the
-  README change is committed locally only.
+  README change is committed locally only. **Superseded by §10 of
+  [SPRINT1-VERIFICATION.md](SPRINT1-VERIFICATION.md)**: `3c7e2c4` and `9074c9f` were
+  pushed and hosted CI is green at their tip (`357d70c`, run `48200631656`). Kept
+  verbatim as the 8 December state.
 - The gate itself is recorded, not repaired: the owning file is in `uEngineering`.
 - No Linux host, VM boot, removable media or physical write was involved, and
   nothing here is release readiness.
