@@ -4,9 +4,10 @@ Observed runs, 8–9 December 2026. Sections 1–4 are commit `bd455c6`; section
 the replay in section 6 are commit `fe33e8c`; section 7 is commits `771a772`
 (catalogue resolution) and `f0044c0` (enforced dry-run) with the CI step that
 asserts both; section 8 is commits `3c7e2c4` and `9074c9f`; section 9 is the
-installed-wheel replay at `9074c9f`. Every result below is output from an executed
-command. Nothing here is inferred from `--help` text or from sample/fixture output
-alone.
+installed-wheel replay at `9074c9f`; section 10 records the GitHub-hosted runs
+observed green at `37011c8`, `e964944` and `357d70c`. Every result below is output
+from an executed command. Nothing here is inferred from `--help` text or from
+sample/fixture output alone.
 
 | Environment | Role |
 | --- | --- |
@@ -14,7 +15,7 @@ alone.
 | macOS arm64, wheel installed in a temporary virtualenv outside the checkout | Installed-artifact checks |
 | Ubuntu 24.04.4 LTS aarch64 VM (colima/lima, 4 vCPU, 8 GiB) | Step-by-step replay of `.github/workflows/ci.yaml` plus real read-only inventory |
 | Ubuntu 24.04.5 LTS aarch64 container, Python 3.12.3, Node 18.19.1 | Step-by-step replay of the repaired workflow (§6) |
-| GitHub-hosted `ubuntu-latest` (x86_64) | **Run 53 failed before any job started.** The workflow file was invalid, so zero jobs were created (§5). The file is now repaired and locally validated; no hosted run after the repair has been watched, because this round did not push |
+| GitHub-hosted `ubuntu-latest` (x86_64) | **Run 53 (`48063945058`) failed before any job started.** The workflow file was invalid, so zero jobs were created (§5). After the repair, hosted runs `48070324846` (`37011c8`), `48072783824` (`e964944`) and `48200631656` (`357d70c`, HEAD of this record) are observed green (§10) |
 
 
 ## 1. Source checkout (macOS)
@@ -191,6 +192,9 @@ directory; the clean replay is the one recorded here.
   workflow level (§5); the repaired file passes `actionlint` and replays 9/9 steps
   green in a local Ubuntu 24.04.5 aarch64 container (§6), but no hosted run after
   the repair has been watched — the commit was not pushed in this round.
+  **Superseded by §10**: hosted runs `48070324846` (`37011c8`), `48072783824`
+  (`e964944`) and `48200631656` (`357d70c`) are now observed green. This bullet is
+  kept verbatim as the 8 December state of this evidence.
 - Pinned `ventoy-1.1.18-linux.tar.gz` re-downloaded and matched the Depot record
   exactly (20,320,548 bytes, SHA-256 `d86ff9de…`); `Ventoy2Disk.sh` wrote
   Ventoy 1.1.18 to a 2 GiB raw image on a disposable Linux VM and OVMF started
@@ -290,7 +294,9 @@ The wheel installed in the same container resolved to
 ### 7.4 Limits of this section
 
 - No GitHub-hosted run was made: this round did not push, so hosted CI stays
-  unobserved (§5, §6).
+  unobserved (§5, §6). **Superseded by §10**: the hosted lane is observed green at
+  `37011c8`, `e964944` and `357d70c`, so the catalogue and dry-run steps this
+  section replays by hand also ran hosted. Kept verbatim as the 8 December state.
 - The catalogue checks use a fixture seed as closed test input. No real
   global-knowledge catalogue was validated by CI, and none is packaged.
 - No physical Linux host and no removable media were involved; inventory evidence
@@ -330,6 +336,9 @@ copy it is.
 - The gate now tests the source tree, not an installed wheel. §9 re-ran the
   installed-wheel replay at this tree; CI remains the hosted artifact evidence.
 - Nothing was pushed, so hosted CI has not observed this round's commit.
+  **Superseded by §10**: run `48200631656` built and tested the tree at `357d70c`,
+  which contains `3c7e2c4` and `9074c9f`, and concluded `success`. Kept verbatim as
+  the 8 December state.
 - No Linux hardware, VM boot, removable media or physical write was involved.
 - Unchanged and still true from §7.4: `main` is unprotected, and Dependabot PRs
   `#2`, `#4` and `#7` patch the `release.yaml` deleted in `d6092d9`.
@@ -383,9 +392,67 @@ against the same source tree the repaired gate now points at (§8).
   claimed and not tested, as in §3.
 - macOS arm64, Python 3.15.2 in the replay venv. The workflow pins Python 3.12 on
   `ubuntu-latest`, and no hosted run has observed `9074c9f` because this round did
-  not push.
+  not push. **Superseded by §10**: `9074c9f` and `3c7e2c4` were pushed as part of
+  the tree built by run `48200631656` at `357d70c`, which is `success` on Python
+  3.12 on `ubuntu-latest`. Kept verbatim as the 9 December state.
 - Nothing here is Linux hardware evidence: no physical host, removable media,
   firmware or boot path was touched.
 - The replay was driven by hand. The shared local verification gate is still
   pointed at `sonic-tests` in `uEngineering` (§8.1), so reviews stay red until that
   one-line patch lands.
+
+## 10. GitHub-hosted CI observed green (9 December 2026)
+
+Section 5's workflow-validity defect was repaired and pushed, so the hosted
+`ubuntu-latest` lane is now **observed**, not inferred from a local replay. This
+section closes the "no hosted run watched" limit that §§5, 7.4, 8.1 and 9.2 each
+recorded for their own commits.
+
+| Command | Output observed |
+| --- | --- |
+| `gh run list --limit 5` | run **`48200631656`** (`CI`, `push`, `main`): `completed success`, 28 s, created `2026-12-09T00:57:29Z`; the run it replaced, `48063945058` (`a74460c`), still shows `failure` in `0s` |
+| `gh run view 48200631656 --json headSha,conclusion,status,jobs,workflowName,event` | `workflowName: CI`, `event: push`, `status: completed`, `conclusion: success`, `headSha: 357d70c711c431c550a8ff24a00716b29b7ff744`, one job `test` `success`, `00:57:31Z` → `00:57:56Z` |
+| Steps from the same response | 16 reported steps, every one `success`; the 12 declared steps appear by name, including `Build CLI artifacts`, `Test installed CLI outside the source checkout`, `Validate catalogue resolution and enforced dry-run`, `Verify diagnostics is read-only` and `Run Rollup JSON Plugin unit tests` |
+| Every hosted run after the repair | `48070324846` (`37011c8`) `success` 27 s; `48072783824` (`e964944`) `success` 29 s; `48200631656` (`357d70c`) `success` 28 s — three consecutive green, each on an ancestor of this record's HEAD |
+| The failure this replaced (§5) | `48063945058` (`a74460c`) `failure`, created and updated `2026-12-08T12:51:26Z` — zero duration, zero jobs |
+
+Why the hosted log reports **16** steps while the workflow file holds **12**:
+GitHub counts `Set up job`, the `Post Run actions/checkout@v6` and `Post Run
+actions/setup-python@v5` steps, and `Complete job` alongside the declared steps.
+`yaml.safe_load('.github/workflows/ci.yaml')` reports `jobs.test.steps: 12`, and
+the 12 `Run …` entries in the hosted log match those names one-for-one, so no step
+is unaccounted for and no step was skipped.
+
+The push that produced run `48200631656` also carried `3c7e2c4` and `9074c9f`,
+which is why §8's and §9's own limits are covered by a hosted run at their tip
+rather than by a run naming them individually.
+
+### 10.1 What this closes, and what it does not
+
+Closes, for the commits named above only:
+
+- §5/§6's "no hosted run after the repair has been watched" — three hosted runs,
+  the last at the HEAD of this record, are green
+- §7.4's "hosted CI stays unobserved" — the catalogue-resolution and
+  enforced-dry-run assertions that §7.3 added now execute hosted, not just in a
+  local container replay
+- §9.2's "no hosted run has observed `9074c9f`" — `9074c9f` is contained in the
+  tree run `48200631656` built, on the pinned Python 3.12
+
+Does **not** close, and must not be read as closing:
+
+- **Artifact evidence.** The hosted job builds a wheel and tests it outside the
+  checkout, but the recorded digests are the local ones in §3 and §9. No hosted
+  artifact was downloaded and compared, and byte-identical rebuilds remain
+  unclaimed (§3, §9.2).
+- **Hardware evidence.** `ubuntu-latest` has no removable media and is not a
+  target machine. Real read-only inventory stays §3's virtualised Ubuntu host and
+  Ventoy stays §6's firmware handoff. This is a hosted-runner pass, not the
+  physical x86_64 host §5's limits still call for.
+- **The local review gate.** `uEngineering/scripts/verify_local.py` still runs
+  `pytest sonic-tests` (§8.1). Hosted green does not make the review gate green:
+  a Sonic card reviewed today still collects 0 tests.
+- **A device-inventory claim.** The job asserts exit-code/`overall_status`
+  agreement, `doctor.supported is True` and schema shape on Linux. It does not
+  assert a specific USB/PCI/block inventory, so it cannot be cited as inventory
+  evidence beyond §3.
