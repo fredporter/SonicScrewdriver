@@ -15,3 +15,6 @@ Channels: stable (first stable releases, MIT public repos), dev. Private product
 
 ## Funnel
 Sonic standalone -> Snackbar/Feedmachine standalone -> MarkSmith binders/Reader -> PublishSmith editions, uCode modes. Each standalone works alone, links out, no shared mutable state, MCP/HTTP contracts.
+
+## Addendum 2026-12-17
+Feedmachine incorporates social module (ex-uSocial, wrangler) and cogsocial plus research/interest intake. Groovebox and HomeNook are standalone/companion products in the registry; HomeNook has a strong Sonic link (Sonic installs/revives HomeNook devices, HomeNook sprint follows Sonic). Registry: registry.toml.

@@ -1,0 +1,52 @@
+# Sonic product registry: install/update/receipts. Channels stable|dev.
+[[product]]
+name = "MarkSmith"
+repo = "fredporter/MarkSmith"
+visibility = "public"
+licence = "MIT"
+role = "vault/binder companion, prose Reader"
+[[product]]
+name = "Snackbar"
+repo = "fredporter/Snackbar"
+visibility = "private"
+role = "standalone Apple sync, clipboard, secrets"
+[[product]]
+name = "Feedmachine"
+repo = "fredporter/Feedmachine"
+visibility = "private"
+role = "standalone feeds, newsreader, social incl cogsocial"
+[[product]]
+name = "SnackMachine"
+repo = "fredporter/SnackMachine"
+visibility = "public"
+licence = "MIT"
+role = "snack catalogue/install"
+[[product]]
+name = "PublishSmith"
+repo = "fredporter/PublishSmith"
+visibility = "private"
+role = "clean-edition compiler"
+[[product]]
+name = "uCode"
+repo = "fredporter/uCode"
+visibility = "public"
+licence = "MIT"
+role = "Mode 1/7/9 grid algebra"
+[[product]]
+name = "Groovebox"
+repo = "fredporter/Groovebox"
+visibility = "public"
+licence = "MIT"
+role = "standalone/companion music groovebox"
+[[product]]
+name = "HomeNook"
+repo = "fredporter/HomeNook"
+visibility = "public"
+licence = "MIT"
+role = "standalone/companion living-room media/gaming, strong Sonic link: Sonic installs/revives HomeNook devices"
+[[product]]
+name = "SonicScrewdriver"
+repo = "fredporter/SonicScrewdriver"
+visibility = "public"
+licence = "MIT"
+role = "distribution, install/update, device library"
