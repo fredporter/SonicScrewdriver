@@ -18,3 +18,15 @@ Sonic standalone -> Snackbar/Feedmachine standalone -> MarkSmith binders/Reader 
 
 ## Addendum 2026-12-17
 Feedmachine incorporates social module (ex-uSocial, wrangler) and cogsocial plus research/interest intake. Groovebox and HomeNook are standalone/companion products in the registry; HomeNook has a strong Sonic link (Sonic installs/revives HomeNook devices, HomeNook sprint follows Sonic). Registry: registry.toml.
+
+
+## Snackbar installer consolidation (2026-12-17)
+
+One installer path: Sonic installs/updates the Snackbar checkout and
+records receipts; `python3 -m snackbar.install` in the Snackbar repo
+seeds the $VARIABLE sheet (`seeds/popcorn-variables.md` ->
+`~/Documents/Vault/Snackbar/VARIABLES.md`, never overwriting), installs
+the Popcorn LaunchAgent and receipts. The MarkSmith UI installer panel
+is display-only and calls this same path. Depot holds pinned
+third-party artifacts only; Snackbar is a git checkout, not a bottle.
+Setup Story: Snackbar `docs/SETUP-STORY.md`.
