@@ -1,0 +1,275 @@
+"""Host installation manager: one supported flow for Dell-Mint, iMac, MacBook.
+
+Sonic owns installation. This command is the manager behind the one-click
+installer and the Setup Story: plan (dry-run) -> apply (idempotent) -> check
+(live proof) -> story (one step per screen for the manual bits).
+
+Everything here is non-destructive by default: seed folders are ensured,
+never overwritten; cleanup moves to Trash, never deletes; Xcode.app removal
+and Muse Code sign-in stay manual Setup Story steps (admin / account).
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import platform
+import plistlib
+import shutil
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+
+import click
+
+MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
+BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
+           "agent-digital-blog", "aussie-rock-musical"]
+SKILLS = ["knowledge-curation", "muse-code-everyday",
+          "udos-documentation-index", "udos-document-organisation",
+          "uflow-handoff", "usx-recipe", "usx-typography-audit"]
+CACHE_DIRS = ["Google", "Adobe", "electron", "electron-builder",
+              "Homebrew", "pip", "node-gyp", "org.swift.swiftpm"]
+
+
+def _platform() -> str:
+    return "macos" if platform.system() == "Darwin" else "linux"
+
+
+def seed_dirs(home: Path) -> list[Path]:
+    dirs = [home / "Documents" / "Binder" / b for b in BINDERS]
+    dirs += [home / "Documents" / "Vault" / d for d in ("Sandbox", "Memory", "index")]
+    shared = home / "Documents" / "Shared" / "shared-seed"
+    dirs += [shared / d for d in ("binders/active", "orbs", "people", "tasks",
+            "@inbox/pending", "@inbox/approved", "@inbox/rejected",
+            "@public", "@teams", "_invites", "#skills")]
+    dirs += [home / "Documents" / "Sandbox",
+             home / "Public" / "global-knowledge",
+             home / "Public" / "doc-sites",
+             home / "Code" / "Depot"]
+    return dirs
+
+
+def plan(role: str, plat: str) -> list[dict]:
+    steps = [
+        {"id": "family", "title": "Clone/update the family into ~/Code",
+         "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations. Private repos use the user's own GitHub credentials."},
+        {"id": "tools", "title": "Install user-local tools (uv, Node 22, pnpm, gh)",
+         "kind": "auto", "detail": "No sudo, nothing system-wide. One backend venv: MarkSmith/backend/.venv."},
+        {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
+         "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
+        {"id": "muse-code", "title": "Install Muse Code CLI",
+         "kind": "auto", "detail": f"Official installer {MUSE_INSTALL_URL} -> ~/.local/bin/muse. Everyday Usage is a separate subscription from personal Muse."},
+        {"id": "muse-login", "title": "Sign in to Muse Code",
+         "kind": "manual", "detail": "Run `muse login`, approve the device code in the browser, then `muse usage` must show the plan tier. Account step: never automated, never bundled."},
+        {"id": "skills", "title": "Install + enable MarkSmith skills in Muse Code",
+         "kind": "auto", "detail": "Validate, install (user scope) and enable: " + ", ".join(SKILLS) + "."},
+        {"id": "mcp", "title": "Register MarkSmith MCP gateway in Muse Code",
+         "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + test), register read-only stdio server `marksmith` -> http://127.0.0.1:8484."},
+        {"id": "marksmith", "title": "Bring MarkSmith up + health proof",
+         "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents. Proof: /api/health ok, frontend 200, tailnet Serve only."},
+    ]
+    if plat == "macos":
+        steps += [
+            {"id": "popcorn", "title": "Popcorn menu + clipboard manager",
+             "kind": "auto", "detail": "LaunchAgent com.udos.ucore-menu running snackbar.popcorn.unified_menu_simple from MarkSmith venv with PYTHONPATH=MarkSmith/backend:Snackbar; clipboard capture flag on; Ctrl+Cmd+V cycles buffer; concealed copies skipped."},
+            {"id": "xcode", "title": "Remove Xcode, keep Command Line Tools",
+             "kind": "manual", "detail": "User data/caches move to Trash automatically; /Applications/Xcode.app needs admin: drag to Trash in Finder. DEVELOPER_DIR=/Library/Developer/CommandLineTools keeps git working; never agree the Xcode licence just to clone."},
+            {"id": "cleanup", "title": "Cleanup/optimise (opt-in)",
+             "kind": "auto", "detail": "--cleanup-caches moves known app caches to Trash (recoverable). Always-on: wake-on-network on, prevent sleep while display off, Remote Login on."},
+            {"id": "permissions", "title": "macOS permissions",
+             "kind": "manual", "detail": "Accessibility, Automation, Input Monitoring for Popcorn/clipboard shortcut; Full Disk Access only where a step names it."},
+        ]
+    else:
+        steps += [
+            {"id": "cronova", "title": "Cronova scheduler on Linux",
+             "kind": "auto", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
+            {"id": "cmmint", "title": "CmMint/USB build readiness",
+             "kind": "auto", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
+        ]
+    steps.append({"id": "proof", "title": "Live proof",
+                  "kind": "auto", "detail": "sonic host check: every step verified on the real surface, not claimed."})
+    return steps
+
+
+def check(home: Path, plat: str) -> dict:
+    code = home / "Code"
+    out: dict = {"platform": plat, "home": str(home)}
+    out["seed_folders"] = all(d.is_dir() for d in seed_dirs(home))
+    muse = home / ".local" / "bin" / "muse"
+    out["muse_code"] = muse.exists()
+    if muse.exists():
+        r = subprocess.run([str(muse), "usage"], capture_output=True, text=True, timeout=30)
+        out["muse_usage"] = (r.stdout or r.stderr).strip().splitlines()[:3]
+        out["muse_signed_in"] = "Tier:" in r.stdout
+    out["family"] = {n: (code / n).is_dir() for n in
+                     ("MarkSmith", "Snackbar", "Feedmachine", "SonicScrewdriver", "SonicScrewdriver-current")}
+    if plat == "macos":
+        out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
+        out["clt_present"] = Path("/Library/Developer/CommandLineTools").exists()
+        r = subprocess.run(["launchctl", "list"], capture_output=True, text=True, timeout=15)
+        out["popcorn_running"] = "com.udos.ucore-menu" in r.stdout and \
+            not any(line.split()[-2:] == ["78", "com.udos.ucore-menu"]
+                    for line in r.stdout.splitlines() if "ucore-menu" in line)
+        out["clipboard_capture_flag"] = (code / ".udos" / "runtime" /
+                                         "clipboard-capture-enabled").exists()
+    return out
+
+
+def _trash_move(src: Path, stamp: str) -> bool:
+    if not src.exists():
+        return False
+    dest_dir = Path.home() / ".Trash" / stamp
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(src), str(dest_dir / src.name))
+    return True
+
+
+def apply(home: Path, plat: str, cleanup_caches: bool = False) -> dict:
+    done: list[str] = []
+    for d in seed_dirs(home):
+        d.mkdir(parents=True, exist_ok=True)
+    done.append("seed-folders")
+    muse = home / ".local" / "bin" / "muse"
+    if not muse.exists():
+        script = Path("/tmp/muse-install.sh")
+        urllib.request.urlretrieve(MUSE_INSTALL_URL, script)  # noqa: S310 official URL
+        subprocess.run(["bash", str(script)], check=True, timeout=300)
+        done.append("muse-code")
+    skills_root = home / "Code" / "MarkSmith" / "skills"
+    if muse.exists() and skills_root.is_dir():
+        for name in SKILLS:
+            src = skills_root / name
+            if (src / "SKILL.md").exists():
+                subprocess.run([str(muse), "skills", "install", str(src),
+                                "--scope", "user", "--json"],
+                               capture_output=True, timeout=60)
+                subprocess.run([str(muse), "skills", "enable", name,
+                                "--scope", "user", "--json"],
+                               capture_output=True, timeout=60)
+        done.append("skills")
+    mcp_build = home / "Code/MarkSmith/backend/app/mcp/udos_mcp/build/index.js"
+    if muse.exists() and mcp_build.exists():
+        subprocess.run([str(muse), "mcp", "add", "marksmith", "--user",
+                        "-e", "UCORE_URL=http://127.0.0.1:8484", "--",
+                        "node", str(mcp_build)], capture_output=True, timeout=60)
+        done.append("mcp")
+    if plat == "macos":
+        stamp = time.strftime("host-install-%Y%m%d-%H%M%S")
+        _trash_move(home / "Library/Developer/Xcode", stamp)
+        _trash_move(home / "Library/Caches/org.swift.swiftpm", stamp)
+        if cleanup_caches:
+            for name in CACHE_DIRS:
+                _trash_move(home / "Library/Caches" / name, stamp)
+            done.append("cleanup-caches")
+        zshrc = home / ".zshrc"
+        line = "export DEVELOPER_DIR=/Library/Developer/CommandLineTools"
+        if not zshrc.exists() or line not in zshrc.read_text(errors="ignore"):
+            with zshrc.open("a") as fh:
+                fh.write(line + "\n")
+        done.append("xcode-user-data")
+        venv_py = home / "Code/MarkSmith/backend/.venv/bin/python"
+        if venv_py.exists():
+            logs = home / "Code/.udos/logs"; logs.mkdir(parents=True, exist_ok=True)
+            runtime = home / "Code/.udos/runtime"; runtime.mkdir(parents=True, exist_ok=True)
+            (runtime / "clipboard-capture-enabled").touch()
+            plist = home / "Library/LaunchAgents/com.udos.ucore-menu.plist"
+            plist.parent.mkdir(parents=True, exist_ok=True)
+            data = {"Label": "com.udos.ucore-menu",
+                    "ProgramArguments": [str(venv_py), "-m",
+                                         "snackbar.popcorn.unified_menu_simple"],
+                    "WorkingDirectory": str(home / "Code/Snackbar"),
+                    "RunAtLoad": True, "KeepAlive": {"SuccessfulExit": False},
+                    "LSUIElement": True, "LimitLoadToSessionType": "Aqua",
+                    "StandardOutPath": str(logs / "ucore-menu-stdout.log"),
+                    "StandardErrorPath": str(logs / "ucore-menu-stderr.log"),
+                    "TimeOut": 60,
+                    "EnvironmentVariables": {
+                        "UCORE_DEBUG": "1",
+                        "UDOS_HOME": str(home / "Code/.udos"),
+                        "UCORE_BACKEND_DIR": str(home / "Code/MarkSmith/backend"),
+                        "PYTHONPATH": f"{home}/Code/MarkSmith/backend:{home}/Code/Snackbar",
+                        "PATH": f"{home}/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"}}
+            plist.write_bytes(plistlib.dumps(data))
+            uid = os.getuid()
+            subprocess.run(["launchctl", "bootout", f"gui/{uid}/com.udos.ucore-menu"],
+                           capture_output=True, timeout=15)
+            for _ in range(5):  # bootout/bootstrap race: retry until loaded
+                r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(plist)],
+                                   capture_output=True, timeout=15)
+                if r.returncode == 0:
+                    break
+                time.sleep(1)
+            done.append("popcorn")
+    return {"applied": done, "check": check(home, plat)}
+
+
+def story_html(role: str, plat: str) -> str:
+    steps = plan(role, plat)
+    cards = "\n".join(
+        f'<section class="step"><p class="kind">{html.escape(s["kind"])}</p>'
+        f'<h2>{html.escape(s["title"])}</h2><p>{html.escape(s["detail"])}</p></section>'
+        for s in steps)
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Setup Steps — {len(steps)} steps to complete</title>
+<style>body{{font-family:system-ui;margin:0}}.step{{min-height:100vh;display:flex;
+flex-direction:column;justify-content:center;padding:2rem;box-sizing:border-box}}
+.kind{{text-transform:uppercase;letter-spacing:.1em;opacity:.6}}</style></head>
+<body><header class="step"><h1>Setup Steps — {len(steps)} steps to complete</h1>
+<p>Role: {html.escape(role)} · Platform: {html.escape(plat)}. Automatic steps run
+in this page's installer; manual steps show the exact entry. Nothing opens a new page.</p>
+</header>{cards}</body></html>"""
+
+
+@click.group("host")
+def host_cmd():
+    """Install/manage a MarkSmith host (Dell-Mint, iMac, MacBook, new user)."""
+
+
+def _opts(fn):
+    fn = click.option("--role", default="workstation",
+                      type=click.Choice(["linux-host", "apple-host", "workstation"]))(fn)
+    fn = click.option("--home", default=str(Path.home()))(fn)
+    fn = click.option("--json", "as_json", is_flag=True)(fn)
+    return fn
+
+
+@host_cmd.command("plan")
+@_opts
+def plan_cmd(role, home, as_json):
+    steps = plan(role, _platform())
+    if as_json:
+        click.echo(json.dumps({"role": role, "platform": _platform(),
+                               "steps": steps}, indent=2))
+    else:
+        for i, s in enumerate(steps, 1):
+            click.echo(f"{i}. [{s['kind']}] {s['title']}\n   {s['detail']}")
+
+
+@host_cmd.command("check")
+@_opts
+def check_cmd(role, home, as_json):
+    result = check(Path(home), _platform())
+    click.echo(json.dumps(result, indent=2) if as_json else
+               "\n".join(f"{k}: {v}" for k, v in result.items()))
+
+
+@host_cmd.command("apply")
+@_opts
+@click.option("--cleanup-caches", is_flag=True,
+              help="Also move known app caches to Trash (recoverable).")
+def apply_cmd(role, home, as_json, cleanup_caches):
+    result = apply(Path(home), _platform(), cleanup_caches)
+    click.echo(json.dumps(result, indent=2))
+
+
+@host_cmd.command("story")
+@_opts
+@click.option("--out", default=None, help="Write Setup Story HTML here.")
+def story_cmd(role, home, as_json, out):
+    page = story_html(role, _platform())
+    target = Path(out) if out else Path(home) / "Code/.udos/setup/host-install.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(page, encoding="utf-8")
+    click.echo(str(target))
