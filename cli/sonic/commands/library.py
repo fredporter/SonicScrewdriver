@@ -42,3 +42,16 @@ def show(model_id):
     if item is None:
         raise click.ClickException(f"Unknown model ID: {model_id}")
     click.echo(json.dumps(item.model_dump(), indent=2))
+
+@library.command()
+@click.option("--json", "as_json", is_flag=True)
+def catalogue(as_json):
+    """Device library catalogue API (sonic.device-library/1), unverified records."""
+    items = [i.model_dump() for i in _records().values()]
+    payload = {"schema": "sonic.device-library/1", "verified": False,
+               "count": len(items), "devices": items,
+               "consumers": ["homenook-heart", "gridcore-media", "teletext-600-609"]}
+    if as_json:
+        click.echo(json.dumps(payload, indent=2))
+    else:
+        click.echo(f"{len(items)} device model(s) [unverified] — sonic library catalogue --json")
