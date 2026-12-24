@@ -267,8 +267,11 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                 if (src / "SKILL.md").exists():
                     v = subprocess.run([str(muse), "skills", "validate", str(src),
                                         "--json"], capture_output=True, timeout=60)
+                    # --force: reinstall over an existing copy must
+                    # converge (hash-identical mirror), not fail with
+                    # skill-already-installed on every rerun.
                     i = subprocess.run([str(muse), "skills", "install", str(src),
-                                        "--scope", "user", "--json"],
+                                        "--scope", "user", "--force", "--json"],
                                        capture_output=True, timeout=60)
                     e = subprocess.run([str(muse), "skills", "enable", name,
                                         "--scope", "user", "--json"],
