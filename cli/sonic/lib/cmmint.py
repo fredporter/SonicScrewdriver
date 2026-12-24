@@ -16,6 +16,18 @@ REQUIRED_TOOLS = ("xorriso", "ventoy")  # mkusb optional, not in distribution mo
 OUTPUTS = ("multiboot-installer-usb", "live-standalone-usb", "installed-os")
 
 
+def default_payload_dir() -> Path:
+    """Rebuilt CmMint payload shipped in this repo (not archived uServer)."""
+    return Path(__file__).resolve().parents[3] / "payload" / "classic-modern-mint"
+
+
+def default_iso_path(depot_dir: Optional[Path] = None) -> Optional[Path]:
+    """Newest pinned official Mint ISO in Depot/iso, if present."""
+    depot = Path(depot_dir).expanduser() if depot_dir else Path.home() / "Code" / "Depot"
+    candidates = sorted((depot / "iso").glob("linuxmint-*.iso"))
+    return candidates[-1] if candidates else None
+
+
 def _inventory(payload: Path) -> dict[str, Any]:
     if not payload.exists():
         return {"path": str(payload), "exists": False, "files": 0, "bytes": 0}
@@ -58,13 +70,17 @@ def _verify_iso_checksum(iso_file: Path) -> bool:
 
 
 def plan_cmmint_usb(
-    payload_dir: Path,
+    payload_dir: Optional[Path] = None,
     iso_path: Optional[Path] = None,
 ) -> dict[str, Any]:
-    """Build a CmMint USB packaging plan. Read-only; write_allowed is False."""
-    payload = _inventory(Path(payload_dir).expanduser())
-    iso_file = Path(iso_path).expanduser() if iso_path else None
-    iso: dict[str, Any] = {"path": str(iso_path) if iso_path else None,
+    """Build a CmMint USB packaging plan. Read-only; write_allowed is False.
+
+    Defaults discover the in-repo payload and the Depot-pinned ISO.
+    """
+    payload = _inventory(Path(payload_dir).expanduser() if payload_dir
+                         else default_payload_dir())
+    iso_file = Path(iso_path).expanduser() if iso_path else default_iso_path()
+    iso: dict[str, Any] = {"path": str(iso_file) if iso_file else None,
                            "exists": bool(iso_file and iso_file.exists()),
                            "checksum_verified": False}
     if iso["exists"]:

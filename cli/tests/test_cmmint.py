@@ -18,7 +18,7 @@ def test_plan_is_read_only_and_reports_blockers(tmp_path: Path):
     (payload / "scripts").mkdir(parents=True)
     (payload / "scripts" / "first-run.sh").write_text("#!/bin/sh\n")
     (payload / "INSTALL.sh").write_text("#!/bin/sh\n")
-    plan = plan_cmmint_usb(payload)
+    plan = plan_cmmint_usb(payload, tmp_path / "missing.iso")
     assert plan["write_allowed"] is False
     assert plan["payload"]["exists"] is True
     assert plan["payload"]["first_run"] is True
@@ -118,3 +118,14 @@ def test_rebuilt_payload_dry_run():
     out = subprocess.run(["bash", str(payload / "scripts/first-run.sh")],
                          capture_output=True, text=True, check=True).stdout
     assert "dry-run" in out and "io.github.zen_browser.zen" in out
+
+
+def test_default_discovery_paths(tmp_path):
+    from sonic.lib.cmmint import default_iso_path, default_payload_dir
+    payload = default_payload_dir()
+    assert payload.name == "classic-modern-mint" and payload.exists()
+    assert "uServer" not in str(payload)
+    iso_dir = tmp_path / "iso"; iso_dir.mkdir()
+    (iso_dir / "linuxmint-22.3-cinnamon-64bit.iso").write_bytes(b"x")
+    assert default_iso_path(tmp_path).name == "linuxmint-22.3-cinnamon-64bit.iso"
+    assert default_iso_path(tmp_path / "empty") is None

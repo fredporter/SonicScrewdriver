@@ -39,7 +39,7 @@ installs get their own layouts, update rules and boot tests.
 ## Build workflow on dell-mint
 
 ```sh
-sonic cmmint plan --payload ~/Code/uServer/cmmint --iso <mint.iso>   # dry-run, JSON
+sonic cmmint plan   # dry-run, JSON; defaults: in-repo payload + Depot/iso ISO
 # then, in order: pin ISO -> pack capsule -> assemble layout -> verify
 # -> write reference USB (explicit blank device + confirmation) -> boot-test
 ```
@@ -52,7 +52,7 @@ data drive is never a target by default.
 
 ## Payload port checklist
 
-- [ ] Inventory `uServer/cmmint` (scripts, themes, icons, fonts, Zen/Obsidian)
+- [x] Inventory rebuilt `payload/classic-modern-mint` (scripts, themes, icons, fonts, Zen/Obsidian)
       against the current Sonic profile; drop failed scripts, rebuild reversible
 - [ ] CmMint profile in `mint_profiles.yaml` (done 2026-12-24)
 - [ ] Capsule manifest: id, edition, digests, provenance, entry page, recovery

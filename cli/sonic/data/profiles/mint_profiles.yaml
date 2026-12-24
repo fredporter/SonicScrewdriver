@@ -82,7 +82,7 @@ profiles:
       - "git"
     payload:
       kind: "post-install-layer"
-      source: "uServer/cmmint (legacy) — porting into Sonic as a capsule"
+      source: "payload/classic-modern-mint in SonicScrewdriver; capsule + ISO pinned in Depot"
       reversible: true
       first_run: "scripts/first-run.sh"
     distribution:
