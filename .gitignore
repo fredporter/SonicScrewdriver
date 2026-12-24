@@ -23,3 +23,11 @@ coverage/
 /state/
 /cache/
 /artifacts/
+
+# Secret baseline (Snackbar Secret Store rule, 2026-12-24)
+secrets.enc
+*.enc
+*.age
+*.pem
+*.key
+secure.md

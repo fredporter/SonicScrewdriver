@@ -94,7 +94,7 @@ def test_audit_payload_findings(tmp_path):
     assert result["write_allowed"] is False
     assert result["script_count"] == 3
     first = next(f for f in result["findings"] if f["script"] == "scripts/first-run.sh")
-    assert first["verdict"] == "rebuild"
+    assert first["verdict"] == "rebuilt"
     assert first["wrong_zen_flatpak_id"] is True
     assert first["hardcoded_home_wizard"] is True
     assert result["backup_restore_pairs"]["mint-settings"] == {"backup": True, "restore": True}
@@ -103,3 +103,18 @@ def test_audit_missing_payload(tmp_path):
     from sonic.lib.cmmint import audit_cmmint_payload
     result = audit_cmmint_payload(tmp_path / "nope")
     assert result["exists"] is False and result["script_count"] == 0
+
+
+def test_rebuilt_payload_dry_run():
+    import subprocess
+    from pathlib import Path as _P
+    payload = _P(__file__).resolve().parents[2] / "payload" / "classic-modern-mint"
+    assert payload.exists()
+    for script in payload.rglob("*.sh"):
+        text = script.read_text()
+        assert "/home/wizard" not in text
+        assert "app.zen_browser.zen" not in text
+        subprocess.run(["bash", "-n", str(script)], check=True)
+    out = subprocess.run(["bash", str(payload / "scripts/first-run.sh")],
+                         capture_output=True, text=True, check=True).stdout
+    assert "dry-run" in out and "io.github.zen_browser.zen" in out

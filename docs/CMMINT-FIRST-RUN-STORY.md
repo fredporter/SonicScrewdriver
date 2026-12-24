@@ -36,7 +36,7 @@ Enter exactly:
 Success: `firefox --version` prints 162.x from the Mint repo (never
 the Ubuntu snap); Zen appears in the menu. Note the flatpak id is
 `io.github.zen_browser.zen` — the legacy payload's
-`app.zen_browser.zen` is wrong. Safe to redo.
+`app.zen_browser.zen` was wrong in the legacy payload. Safe to redo.
 
 ## Obsidian and vaults
 
@@ -60,11 +60,7 @@ snippets off. Safe to redo.
 
 ## Icon set (optional, reversible)
 
-Only if you want it. The legacy icon script writes with sudo into
-`/usr/share/icons` — that path is dropped from the story until
-rebuilt user-local. Skip this step for a clean reversible install.
-
-Success: nothing changed. Safe to redo.
+Only if you want it. Rebuilt user-local: enter `bash ~/classic-modern-mint/scripts/configure-icon-set.sh --apply`, copy theme into `~/.local/share/icons/classic-modern-mint`, select in Cinnamon Themes. Undo: remove that folder, reselect previous theme. Safe to redo.
 
 ## Sync (optional)
 

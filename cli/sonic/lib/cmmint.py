@@ -221,20 +221,20 @@ def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
 # re-derives mechanical findings (missing refs, stale paths, sudo/rm,
 # backup pairing) from the payload itself; verdicts record the human call.
 SCRIPT_VERDICTS = {
-    "INSTALL.sh": ("rebuild", "dispatcher ok in shape; zen/obsidian paths assume flatpak + missing src/zen-extension"),
-    "scripts/first-run.sh": ("rebuild", "hardcodes /home/wizard/Code/uConnect, wrong Zen flatpak id app.zen_browser.zen, missing src/zen-extension, installs crontab + autostart silently"),
+    "INSTALL.sh": ("rebuilt", "Sonic payload dispatcher: backup-first, dry-run default"),
+    "scripts/first-run.sh": ("rebuilt", "no hardcoded home, correct Zen id, no silent crontab/autostart"),
     "scripts/backup-mint-settings.sh": ("keep", "read-only backup of cinnamon/dconf/shell/themes; pairs restore-mint-settings.sh"),
     "scripts/restore-mint-settings.sh": ("keep-with-care", "extracts tar over $HOME, chmod -R; run only from story with backup proof"),
     "scripts/backup-obsidian.sh": ("keep", "tar+manifest; vault path ~/Code/cmmint/vaults stale vs binder roots"),
     "scripts/restore-obsidian.sh": ("keep-with-care", "extracts over $HOME; stale vault path"),
     "scripts/backup-zen-settings.sh": ("keep", "backup+restore in one script; docs cite missing restore-zen-settings.sh"),
-    "scripts/configure-zen-browser.sh": ("rebuild", "edits prefs/autostart, zen-theme dir missing from payload"),
-    "scripts/install-zen-extension.sh": ("rebuild", "src/zen-extension missing from payload; cannot package xpi"),
-    "scripts/install-obsidian.sh": ("rebuild", "sudo apt + flatpak install; vaults under ~/Code/cmmint/vaults stale"),
-    "scripts/configure-icon-set.sh": ("drop-or-rebuild", "sudo cp into /usr/share/icons and / for logos; not reversible-clean"),
+    "scripts/configure-zen-browser.sh": ("rebuilt", "correct Zen id, UI theme, no prefs/autostart edits"),
+    "scripts/install-zen-extension.sh": ("rebuilt", "official store only, nothing bundled"),
+    "scripts/install-obsidian.sh": ("rebuilt", "flatpak + ~/Documents vault roots"),
+    "scripts/configure-icon-set.sh": ("rebuilt", "user-local ~/.local/share/icons only"),
     "scripts/cleanup.sh": ("keep", "rm -rf scoped to /tmp zips + old zen mods file; skips backups"),
-    "src/obsidian/scripts/md-file-handler.sh": ("rebuild", "stale ~/Code/cmmint/vaults paths"),
-    "src/obsidian/scripts/sync-zen-udos.sh": ("rebuild", "stale vault paths; rsync --backup is sound, cron install belongs in story"),
+    "src/obsidian/scripts/md-file-handler.sh": ("rebuilt", "~/Documents/Vault paths"),
+    "src/obsidian/scripts/sync-zen-udos.sh": ("rebuilt", "preview-only default, rsync --backup on explicit sync"),
 }
 
 def audit_cmmint_payload(payload_dir):

@@ -1,0 +1,136 @@
+/* CmMint Diamond Theme for Obsidian */
+/* Replaces default icons with diamond symbols and applies CmMint color scheme */
+
+:root {
+    /* CmMint Color Palette */
+    --cmmint-green: #4CAF50;
+    --cmmint-green-light: #8BC34A;
+    --cmmint-green-dark: #388E3C;
+    --cmmint-bg-dark: #1e1e1e;
+    --cmmint-bg-darker: #121212;
+    --cmmint-text: #e0e0e0;
+    --cmmint-text-muted: #8e8e8e;
+    --cmmint-accent: var(--cmmint-green);
+}
+
+/* Diamond icon replacement in file explorer */
+.nav-file-title::before {
+    content: "\25C6";  /* Unicode diamond character */
+    color: var(--cmmint-green);
+    font-size: 0.8em;
+    margin-right: 6px;
+    margin-left: 2px;
+}
+
+/* Note list items - diamond bullet for markdown lists */
+.cm-list-item > .cm-line {
+    position: relative;
+}
+
+.cm-list-item > .cm-line::before {
+    content: "\25C6";
+    color: var(--cmmint-green);
+    margin-right: 8px;
+    font-size: 0.7em;
+    position: absolute;
+    left: -18px;
+    top: 0;
+}
+
+/* Diamond bullet for checkboxes */
+.cm-line.HyperMD-list-line::before {
+    content: "\25C6";
+    color: var(--cmmint-green);
+    margin-right: 8px;
+}
+
+/* Workspace tabs - diamond indicator for active tab */
+.workspace-tab-header.is-active::after {
+    content: " \25C6";
+    color: var(--cmmint-green);
+    font-size: 0.6em;
+    margin-left: 4px;
+}
+
+/* Status bar styling */
+.workspace-leaf-content[data-type="markdown"] .cm-editor {
+    background-color: var(--cmmint-bg-darker);
+}
+
+/* Sidebar active item highlight */
+.nav-file.is-active {
+    background-color: rgba(76, 175, 80, 0.15) !important;
+    border-left: 2px solid var(--cmmint-green) !important;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cmmint-bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--cmmint-green-dark);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--cmmint-green);
+}
+
+/* Tag styling */
+.cm-tag {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: var(--cmmint-green-light);
+    border: 1px solid var(--cmmint-green);
+}
+
+/* Link styling */
+.cm-link {
+    color: var(--cmmint-green-light);
+}
+
+.cm-link:hover {
+    color: var(--cmmint-green);
+    text-decoration: underline;
+}
+
+/* Code block styling */
+.cm-line.HyperMD-codeblock {
+    background-color: rgba(76, 175, 80, 0.05);
+    border-left: 3px solid var(--cmmint-green);
+    padding-left: 8px;
+}
+
+/* Headings with diamond accent */
+.cm-header-1::before,
+.cm-header-2::before,
+.cm-header-3::before {
+    content: "\25C6";
+    color: var(--cmmint-green);
+    margin-right: 8px;
+    font-size: 0.8em;
+}
+
+/* Diamond separator */
+hr {
+    border: none;
+    border-top: 1px solid var(--cmmint-green);
+    margin: 1em 0;
+}
+
+/* Custom checkbox styling */
+input[type="checkbox"] {
+    accent-color: var(--cmmint-green);
+}
+
+/* Tooltip styling */
+.tooltip {
+    background-color: var(--cmmint-bg-darker);
+    color: var(--cmmint-text);
+    border: 1px solid var(--cmmint-green);
+}
