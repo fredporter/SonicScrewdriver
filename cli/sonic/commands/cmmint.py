@@ -7,7 +7,8 @@ from typing import Optional
 
 import click
 
-from sonic.lib.cmmint import assemble_usb_layout, pack_cmmint_capsule, plan_cmmint_usb
+from sonic.lib.cmmint import (assemble_usb_layout, audit_cmmint_payload,
+                                pack_cmmint_capsule, plan_cmmint_usb)
 
 
 @click.group("cmmint")
@@ -45,3 +46,12 @@ def pack(payload: Path, out: Path):
 def layout(depot: Path):
     """Assemble the Ventoy USB layout + Sonic skin in the Depot. Dry-run."""
     click.echo(json.dumps(assemble_usb_layout(depot), indent=2))
+
+
+@cmmint_cmd.command("audit")
+@click.option("--payload", type=click.Path(path_type=Path),
+              default=Path.home() / "Code" / "uServer" / "cmmint",
+              help="CmMint payload directory")
+def audit(payload: Path):
+    """Audit every payload script read-only. Never executes payload code."""
+    click.echo(json.dumps(audit_cmmint_payload(payload), indent=2))

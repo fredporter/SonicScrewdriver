@@ -66,5 +66,5 @@ data drive is never a target by default.
 
 No Mint ISO on disk yet; xorriso/ventoy/mkusb not installed; current Sonic
 had mint profiles + capsule packing but no CmMint profile or USB planner
-(both added with this spec). Dell baseline is Mint 22.3; profile baseline
-pins Mint 22 — reconcile pin before first capsule edition.
+(both added with this spec). Baseline reconciled 2026-12-24: profile, Dell and ISO all pin
+Mint 22.3 (Zena).

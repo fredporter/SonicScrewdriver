@@ -214,3 +214,72 @@ def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
     return {"layout": str(layout), "capsule_files": copied,
             "iso_referenced": str(iso), "iso_exists": iso.exists(),
             "ventoy_json_valid": True, "write_allowed": False}
+
+
+# --- Payload audit (dry-run, read-only) -------------------------------------
+# Known verdicts from the 2026-12-24 payload audit. The audit command
+# re-derives mechanical findings (missing refs, stale paths, sudo/rm,
+# backup pairing) from the payload itself; verdicts record the human call.
+SCRIPT_VERDICTS = {
+    "INSTALL.sh": ("rebuild", "dispatcher ok in shape; zen/obsidian paths assume flatpak + missing src/zen-extension"),
+    "scripts/first-run.sh": ("rebuild", "hardcodes /home/wizard/Code/uConnect, wrong Zen flatpak id app.zen_browser.zen, missing src/zen-extension, installs crontab + autostart silently"),
+    "scripts/backup-mint-settings.sh": ("keep", "read-only backup of cinnamon/dconf/shell/themes; pairs restore-mint-settings.sh"),
+    "scripts/restore-mint-settings.sh": ("keep-with-care", "extracts tar over $HOME, chmod -R; run only from story with backup proof"),
+    "scripts/backup-obsidian.sh": ("keep", "tar+manifest; vault path ~/Code/cmmint/vaults stale vs binder roots"),
+    "scripts/restore-obsidian.sh": ("keep-with-care", "extracts over $HOME; stale vault path"),
+    "scripts/backup-zen-settings.sh": ("keep", "backup+restore in one script; docs cite missing restore-zen-settings.sh"),
+    "scripts/configure-zen-browser.sh": ("rebuild", "edits prefs/autostart, zen-theme dir missing from payload"),
+    "scripts/install-zen-extension.sh": ("rebuild", "src/zen-extension missing from payload; cannot package xpi"),
+    "scripts/install-obsidian.sh": ("rebuild", "sudo apt + flatpak install; vaults under ~/Code/cmmint/vaults stale"),
+    "scripts/configure-icon-set.sh": ("drop-or-rebuild", "sudo cp into /usr/share/icons and / for logos; not reversible-clean"),
+    "scripts/cleanup.sh": ("keep", "rm -rf scoped to /tmp zips + old zen mods file; skips backups"),
+    "src/obsidian/scripts/md-file-handler.sh": ("rebuild", "stale ~/Code/cmmint/vaults paths"),
+    "src/obsidian/scripts/sync-zen-udos.sh": ("rebuild", "stale vault paths; rsync --backup is sound, cron install belongs in story"),
+}
+
+def audit_cmmint_payload(payload_dir):
+    """Read-only audit of every payload script. Never executes payload code."""
+    payload_dir = Path(payload_dir)
+    scripts = sorted(
+        str(p.relative_to(payload_dir))
+        for p in payload_dir.rglob("*.sh")) if payload_dir.exists() else []
+    findings = []
+    for rel in scripts:
+        text = (payload_dir / rel).read_text(errors="replace")
+        verdict, note = SCRIPT_VERDICTS.get(rel, ("unreviewed", "no verdict recorded"))
+        findings.append({
+            "script": rel,
+            "lines": text.count("\n") + 1,
+            "verdict": verdict,
+            "note": note,
+            "uses_sudo": "sudo " in text,
+            "uses_rm_rf": "rm -rf" in text,
+            "hardcoded_home_wizard": "/home/wizard" in text,
+            "stale_cmmint_vaults": "Code/cmmint/vaults" in text,
+            "missing_refs": [r for r in ("src/zen-extension", "zen-theme",
+                                         "restore-zen-settings.sh")
+                             if r in text and not (payload_dir / r).exists()
+                             and not (payload_dir / "scripts" / r).exists()],
+            "wrong_zen_flatpak_id": "app.zen_browser.zen" in text,
+        })
+    pairs = {}
+    for name in ("mint-settings", "obsidian", "zen-settings"):
+        pairs[name] = {
+            "backup": any(f"backup-{name}" in s or (name == "zen-settings" and "backup-zen" in s) for s in scripts),
+            "restore": any(f"restore-{name}" in s or (name == "zen-settings" and "backup-zen" in s) for s in scripts),
+        }
+    return {
+        "payload": str(payload_dir),
+        "exists": payload_dir.exists(),
+        "script_count": len(scripts),
+        "findings": findings,
+        "backup_restore_pairs": pairs,
+        "verdict_counts": {v: sum(1 for f in findings if f["verdict"] == v)
+                           for v in sorted({f["verdict"] for f in findings})},
+        "write_allowed": False,
+        "next_steps": [
+            "Rebuild first-run as Setup Story (docs/CMMINT-FIRST-RUN-STORY.md)",
+            "Drop or rebuild configure-icon-set sudo paths",
+            "Repoint vault paths to binder roots; restore or remove zen-extension/zen-theme",
+        ],
+    }

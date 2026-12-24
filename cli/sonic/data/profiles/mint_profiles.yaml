@@ -1,17 +1,17 @@
 # Linux Mint Hardware Profiles for Sonic Provisioner & Revival
-# Pinned Baseline: Linux Mint 22 (Wilma)
+# Pinned Baseline: Linux Mint 22.3 (Zena)
 schema_version: 1
 baseline:
   distribution: "Linux Mint"
-  version: "22"
-  codename: "wilma"
+  version: "22.3"
+  codename: "zena"
   kernel_baseline: "6.8.0-generic"
   upstream_base: "Ubuntu 24.04 LTS"
 
 profiles:
   cinnamon-full:
     id: "cinnamon-full"
-    title: "Linux Mint 22 Cinnamon (Full Workstation)"
+    title: "Linux Mint 22.3 Cinnamon (Full Workstation)"
     desktop_environment: "cinnamon"
     compositor: "muffin-3d"
     min_ram_mb: 4096
@@ -37,7 +37,7 @@ profiles:
 
   xfce-light:
     id: "xfce-light"
-    title: "Linux Mint 22 Xfce (Lightweight Revival)"
+    title: "Linux Mint 22.3 Xfce (Lightweight Revival)"
     desktop_environment: "xfce"
     compositor: "xfwm4-2d"
     min_ram_mb: 2048

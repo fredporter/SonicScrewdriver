@@ -13,7 +13,7 @@ from sonic.lib.mint_profiler import (
 def test_load_profile_spec():
     spec = load_profile_spec()
     assert spec["baseline"]["distribution"] == "Linux Mint"
-    assert spec["baseline"]["version"] == "22"
+    assert spec["baseline"]["version"] == "22.3"
     assert "cinnamon-full" in spec["profiles"]
     assert "xfce-light" in spec["profiles"]
     assert "pc-x86_64" in spec["hardware_tiers"]

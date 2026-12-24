@@ -80,3 +80,26 @@ def test_assemble_usb_layout(tmp_path):
     assert (layout / "ventoy" / "theme" / "sonic" / "theme.txt").exists()
     assert result["capsule_files"] == ["classic-modern-mint-20261224.tar.gz"]
     assert result["write_allowed"] is False
+
+
+def test_audit_payload_findings(tmp_path):
+    from sonic.lib.cmmint import audit_cmmint_payload
+    payload = tmp_path / "cmmint"
+    (payload / "scripts").mkdir(parents=True)
+    (payload / "scripts" / "first-run.sh").write_text(
+        "flatpak install app.zen_browser.zen\ncd /home/wizard/Code/uConnect\n")
+    (payload / "scripts" / "backup-mint-settings.sh").write_text("tar -czf x\n")
+    (payload / "scripts" / "restore-mint-settings.sh").write_text("sudo true\n")
+    result = audit_cmmint_payload(payload)
+    assert result["write_allowed"] is False
+    assert result["script_count"] == 3
+    first = next(f for f in result["findings"] if f["script"] == "scripts/first-run.sh")
+    assert first["verdict"] == "rebuild"
+    assert first["wrong_zen_flatpak_id"] is True
+    assert first["hardcoded_home_wizard"] is True
+    assert result["backup_restore_pairs"]["mint-settings"] == {"backup": True, "restore": True}
+
+def test_audit_missing_payload(tmp_path):
+    from sonic.lib.cmmint import audit_cmmint_payload
+    result = audit_cmmint_payload(tmp_path / "nope")
+    assert result["exists"] is False and result["script_count"] == 0
