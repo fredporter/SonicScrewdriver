@@ -39,8 +39,7 @@ verify before running anything. Full walkthrough:
    is `gh auth login`, then re-run; nothing is bundled or bypassed.
 4. **Health proof:** `sonic host check --role <role>` — live proof
    (health ok, exactly one venv, units/LaunchAgents up), not a claim.
-5. **Optional, afterwards:** Developer Mode tools (Muse Code,
-   Cline) — never required to install or run the family.
+5. **Optional, afterwards:** Developer Mode tools (Muse Code) — never required to install or run the family.
 
 Roles: `linux-host` (Dell-Mint), `apple-host` (iMac), `workstation`
 (MacBook / new user).

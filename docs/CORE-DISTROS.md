@@ -43,7 +43,7 @@ installs the pods for that role; nothing else installs pods.
 | Snackbar Popcorn + clipboard | pods | apple-host, workstation | live |
 | Beacon read-only portal (`sonic beacon serve`) | beacons | linux-host | live: global-knowledge + Dell vault published editions, tailnet-only |
 | Secret Store | pods | apple-host canonical | live; keys only there, never files/`.env` |
-| Muse Code / Cline 3.0.77 | — (Developer Mode tools, not a distro) | any, optional after install | pinned in Depot; Cline key `snackbar/cline/pass/api-key`, Pass renews after Christmas |
+| Muse Code | — (Developer Mode tool, not a distro) | any, optional after install | pinned in Depot |
 
 ## Measured sizes (Dell Depot, 2026-12-24 evening)
 
@@ -55,7 +55,6 @@ installs the pods for that role; nothing else installs pods.
 | CmMint capsule `classic-modern-mint-20261224.tar.gz` | 4.4 KB |
 | Ventoy 1.1.19 linux tarball | 20 MB |
 | Mint 22.3 Cinnamon ISO (unmodified, sha256-verified) | 3.09 GB |
-| Cline 3.0.77 tarball / offline npm cache | 209 KB / 569 MB |
 | QEMU noble cloud image (gate-2 proof only, not shipped) | 608 MB |
 
 The install download is tiny by design: the .deb/.command bootstrap

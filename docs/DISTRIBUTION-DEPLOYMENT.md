@@ -18,7 +18,7 @@ Google integration is Dell-only). Secrets live in the Snackbar Secret
 Store only — no auth files, no `.env` secret lines, on any host.
 Developer Mode (never "Advanced"/"Engineering" mode) tools — Muse
 Code (Everyday Usage, a separate subscription from personal Muse)
-and Cline — are optional, after install. USX is the only theme;
+— is optional, after install. USX is the only theme;
 Terminally is a verbiage variant of it, not a separate theme.
 
 Hosts find each other on the tailnet only. Services bind loopback and are
@@ -153,8 +153,7 @@ the proof checklist.
 
 Closed: release hosting chosen (GitHub Releases, one link); .deb
 bootstrap built and gate-2 VM-proven; Mac interim `.command` launcher
-+ sha256; Depot manifest + pins (incl. Cline 3.0.77, Developer Mode
-only); capability register (`sonic host capabilities`); Apple
++ sha256; Depot manifest + pins; capability register (`sonic host capabilities`); Apple
 Intelligence bridge live fail-closed.
 
 Remaining, honestly pending: gate 1 CmMint reference USB (blank

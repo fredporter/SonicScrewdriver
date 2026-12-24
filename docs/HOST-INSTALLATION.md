@@ -112,11 +112,8 @@ sonic host story --role <role> [--out path]
     test pending a blank 128GB stick (gate 1).
 13. Optional, after install — Developer Mode tools (never required,
     never in user mode; "Developer Mode" is the name, not Advanced or
-    Engineering): Muse Code (item 4–7) and Cline 3.0.77 pinned in
-    `Depot/cline`, installed user-local from the pin, key in the
-    Snackbar Secret Store only (`snackbar/cline/pass/api-key`) via
-    Setup Story. Cline Pass renews after Christmas 2026, then the key
-    is stored/refreshed through the story.
+    Engineering): Muse Code (item 4–7), keys in the Snackbar
+    Secret Store only via Setup Story.
 14. Theme: USX is the only theme; Terminally is a verbiage variant.
     Feedmachine is Dell-canonical and Google integration is Dell-only,
     so a workstation/apple-host install does not start a second

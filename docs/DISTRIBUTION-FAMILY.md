@@ -11,8 +11,7 @@ retired; no Ollama on Dell (Apple Intelligence via Snackbar bridge,
 tailnet 8490, fail-closed); secrets in the Snackbar Secret Store
 only; one venv per device. Developer Mode (not Advanced/Engineering)
 tools are optional after install: Muse Code Everyday (separate
-subscription) and Cline 3.0.77 Depot-pinned, key
-`snackbar/cline/pass/api-key`, Pass renews after Christmas. USX is
+subscription). USX is
 the only theme; Terminally is a verbiage variant.
 
 ## Roles

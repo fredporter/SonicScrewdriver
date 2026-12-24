@@ -27,11 +27,6 @@ MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
 # Pinned Muse Code build verified on dell-mint, iMac and MacBook
 # 2026-12-24. Depot record: ~/Code/Depot/muse-code/PIN.md (per host).
 MUSE_PINNED_VERSION = "1.5.5-R11585.1"
-# Cline: Developer Mode only (Fred, 2026-12-24). Pinned npm tarball in
-# ~/Code/Depot/cline/ (PIN.md); keys in Snackbar Secret Store namespace
-# snackbar/cline/pass/api-key, never Depot/config/chat. Cline Pass renewal
-# due after Christmas 2026, then refresh key via Setup Story step in PIN.md.
-CLINE_PINNED_VERSION = "3.0.77"
 # Frontend build memory floor (VM proof 2026-12-24): pnpm build
 # (vue-tsc + vite) OOM-killed at 3GiB RAM with no swap; passed at
 # 3GiB + 2G swap with --max-old-space-size=2560 (1m26s). Floor:
@@ -276,11 +271,6 @@ def check(home: Path, plat: str) -> dict:
     out["muse_version"] = version_file.read_text().strip() if version_file.exists() else None
     out["muse_pinned_version"] = MUSE_PINNED_VERSION
     out["muse_version_pinned"] = out["muse_version"] == MUSE_PINNED_VERSION
-    cline_bin = home / ".local" / "bin" / "cline"
-    out["cline_present"] = cline_bin.exists()
-    out["cline_pinned_version"] = CLINE_PINNED_VERSION
-    out["cline_depot_pin"] = (code / "Depot" / "cline" / "PIN.md").exists()
-    out["cline_developer_mode_only"] = True
     settings_file = home / ".config" / "muse" / "settings.json"
     settings = {}
     if settings_file.exists():

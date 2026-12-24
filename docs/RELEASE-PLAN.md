@@ -48,7 +48,7 @@ capsules. Lean documented runtime over overdeveloped product.
 Prep artifacts in `Depot/sonic` were built from the gate-2 proof head
 (4d69691) and sha256-verified 2026-12-24 evening; rebuild from the
 tag commit and refresh `sha256sums.txt` before publishing. Developer
-Mode tools (Muse Code, Cline 3.0.77) are Depot-pinned and optional
+Mode tools (Muse Code) are Depot-pinned and optional
 after install — not part of the 0.1.0 artifact set.
 
 Release hosting default: GitHub Releases, one platform-detected

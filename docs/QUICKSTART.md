@@ -84,10 +84,8 @@ it names the remedy; fix that one thing and re-run.
 
 Never required to install or run the family. Developer Mode (that is
 the name — not Advanced or Engineering mode) adds Muse Code
-(Everyday Usage is a separate subscription from personal Muse) and
-Cline 3.0.77, pinned in Depot, key in the Snackbar Secret Store only
-(`snackbar/cline/pass/api-key`) via Setup Story; Cline Pass renews
-after Christmas 2026.
+(Everyday Usage is a separate subscription from personal Muse),
+keys in the Snackbar Secret Store only via Setup Story.
 
 ## Good to know
 
