@@ -213,6 +213,8 @@ def plan(role: str, plat: str) -> list[dict]:
              "kind": "manual", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and Feedmachine incoming parsing; no browser profile data enters git or the Vault."},
             {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
              "kind": "manual", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
+            {"id": "popcorn-linux", "title": "Popcorn tray (Linux)",
+             "kind": "auto", "detail": "systemd user unit popcorn-tray.service (Snackbar deploy/popcorn-tray.service) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
             {"id": "feed-relay", "title": "Feedmachine incoming + Snackbar feed relay",
              "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
@@ -326,6 +328,20 @@ def check(home: Path, plat: str) -> dict:
                 out["tailscale_serve"] = (r.stdout or r.stderr).strip().splitlines()[:5]
             except (OSError, subprocess.TimeoutExpired):
                 out["tailscale_serve"] = []
+    if plat == "linux":
+        out["popcorn_linux_tray_module"] = (
+            code / "Snackbar/snackbar/popcorn/linux_tray.py").exists()
+        out["popcorn_tray_unit"] = (
+            home / ".config/systemd/user/popcorn-tray.service").exists()
+        out["popcorn_running"] = False
+        if home.resolve() == Path.home().resolve() and shutil.which("systemctl"):
+            try:
+                r = subprocess.run(["systemctl", "--user", "is-active",
+                                    "popcorn-tray"], capture_output=True,
+                                   text=True, timeout=15)
+                out["popcorn_running"] = r.stdout.strip() == "active"
+            except (OSError, subprocess.TimeoutExpired):
+                out["popcorn_running"] = False
     out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
                     (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
                     for t in TOOLS}
@@ -408,6 +424,21 @@ def linux_units(home: Path) -> dict:
             f"ExecStart={home}/.local/bin/pnpm dev\n"
             "Restart=on-failure\nRestartSec=5\n\n"
             "[Install]\nWantedBy=default.target\n",
+        # Popcorn Linux tray: repo-owned module, system Python for
+        # PyGObject/Ayatana (distro packages, not canonical venv).
+        # Mirrors Snackbar deploy/popcorn-tray.service.
+        "popcorn-tray.service":
+            "[Unit]\nDescription=Snackbar Popcorn tray (Linux)\n"
+            "After=graphical-session.target\n"
+            "Requires=graphical-session.target\n\n"
+            "[Service]\nType=simple\n"
+            f"WorkingDirectory={home}/Code/Snackbar\n"
+            f"Environment=PYTHONPATH={home}/Code/Snackbar\n"
+            "Environment=DISPLAY=:0\n"
+            "Environment=XDG_RUNTIME_DIR=%t\n"
+            "ExecStart=/usr/bin/python3 -m snackbar.popcorn.linux_tray\n"
+            "Restart=on-failure\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=graphical-session.target\n",
     }
 
 
@@ -705,6 +736,16 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                             "marksmith-backend", "marksmith-frontend"],
                            capture_output=True, timeout=60)
             notes["units_enabled"] = True
+            tray_module = (home / "Code/Snackbar/snackbar/popcorn"
+                           / "linux_tray.py")
+            notes["popcorn_tray_module"] = tray_module.exists()
+            if tray_module.exists():
+                r = subprocess.run(["systemctl", "--user", "enable",
+                                    "--now", "popcorn-tray"],
+                                   capture_output=True, timeout=60)
+                notes["popcorn_tray_enabled"] = r.returncode == 0
+                if r.returncode == 0:
+                    done.append("popcorn-linux")
         done.append("marksmith-units")
     result = {"applied": done, "notes": notes, "check": check(home, plat)}
     runtime = home / "Code" / ".udos" / "runtime"

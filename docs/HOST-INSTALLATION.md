@@ -90,7 +90,16 @@ sonic host story --role <role> [--out path]
    `system.health.get` against the local backend.
 8. MarkSmith up with health proof: systemd user units + linger on Linux,
    LaunchAgents on macOS, loopback bind, Tailscale Serve exposure only.
-9. macOS only — Popcorn menu + clipboard manager: LaunchAgent
+9. Popcorn menu: macOS clipboard manager (below); Linux tray
+   `popcorn-tray.service` (Snackbar `deploy/popcorn-tray.service`)
+   running `/usr/bin/python3 -m snackbar.popcorn.linux_tray` with
+   `PYTHONPATH=~/Code/Snackbar` — system Python because
+   PyGObject/Ayatana are distro packages. `sonic host apply` writes
+   and enables the unit when the Snackbar module is present;
+   `sonic host check` reports `popcorn_linux_tray_module`,
+   `popcorn_tray_unit` and `popcorn_running`. Never a copied script
+   outside the repo.
+   macOS only — Popcorn menu + clipboard manager: LaunchAgent
    `com.udos.ucore-menu` running `snackbar.popcorn.unified_menu_simple`
    from the MarkSmith venv with
    `PYTHONPATH=MarkSmith/backend:Snackbar`, clipboard capture flag on,
@@ -123,7 +132,7 @@ sonic host story --role <role> [--out path]
 
 | Role | Host | Duties |
 |---|---|---|
-| `linux-host` | dell-mint | MarkSmith, Cronova, CmMint/USB, Depot mirror |
+| `linux-host` | dell-mint | MarkSmith, Cronova, CmMint/USB, Depot mirror, Popcorn Linux tray |
 | `apple-host` | iMac | Apple Intelligence bridge, Apple adapters, Snackbar Popcorn + secret store |
 | `workstation` | MacBook / new user | Same install, no host duties |
 
@@ -137,7 +146,7 @@ manifest. Its remaining manual step is `muse login`.
 ## Proof, not claims
 
 An install is done when `sonic host check` passes on the host and the
-story's final step shows it: health ok, Popcorn present (macOS), clipboard
+story's final step shows it: health ok, Popcorn present (macOS menu / Linux tray), clipboard
 shortcut registered, Muse Code tier shown, seed folders counted.
 For Muse Code the check reports `muse_version` against the pin
 (`muse_version_pinned`), `muse_skills_ready`, `muse_mcp_marksmith`

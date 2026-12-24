@@ -240,3 +240,23 @@ def test_plan_and_check_carry_memory_floor(tmp_path):
     c = check(tmp_path, "linux")
     assert c["frontend_build_ram_floor_mb"] == 4096
     assert "frontend_build_below_floor" in c
+
+
+def test_linux_popcorn_tray_plan_check_units(tmp_path):
+    from sonic.commands.host import linux_units
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert steps["popcorn-linux"]["kind"] == "auto"
+    assert "snackbar.popcorn.linux_tray" in steps["popcorn-linux"]["detail"]
+    assert "popcorn-linux" not in {s["id"] for s in plan("apple-host", "macos")}
+    unit = linux_units(tmp_path)["popcorn-tray.service"]
+    assert "ExecStart=/usr/bin/python3 -m snackbar.popcorn.linux_tray" in unit
+    assert f"WorkingDirectory={tmp_path}/Code/Snackbar" in unit
+    assert f"Environment=PYTHONPATH={tmp_path}/Code/Snackbar" in unit
+    assert "uConnect" not in unit and ".local/share/popcorn" not in unit
+    c = check(tmp_path, "linux")
+    assert c["popcorn_linux_tray_module"] is False
+    assert c["popcorn_tray_unit"] is False
+    assert c["popcorn_running"] is False
+    apply(tmp_path, "linux", offline=True)
+    assert (tmp_path / ".config/systemd/user/popcorn-tray.service").exists()
+    assert check(tmp_path, "linux")["popcorn_tray_unit"] is True
