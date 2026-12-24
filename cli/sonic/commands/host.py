@@ -27,6 +27,11 @@ MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
 # Pinned Muse Code build verified on dell-mint, iMac and MacBook
 # 2026-12-24. Depot record: ~/Code/Depot/muse-code/PIN.md (per host).
 MUSE_PINNED_VERSION = "1.5.5-R11585.1"
+# Cline: Developer Mode only (Fred, 2026-12-24). Pinned npm tarball in
+# ~/Code/Depot/cline/ (PIN.md); keys in Snackbar Secret Store namespace
+# snackbar/cline/pass/api-key, never Depot/config/chat. Cline Pass renewal
+# due after Christmas 2026, then refresh key via Setup Story step in PIN.md.
+CLINE_PINNED_VERSION = "3.0.77"
 BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
            "agent-digital-blog", "aussie-rock-musical"]
 # Canonical skill homes (sync, never duplicate): each skill installs from
@@ -58,6 +63,15 @@ AI_SHORTCUTS = [
 FAMILY = ["MarkSmith", "Snackbar", "Feedmachine", "PublishSmith", "SnackMachine",
           "SonicScrewdriver", "uCode", "Groovebox", "HomeNook",
           "global-knowledge", "wp-operations"]
+# Verified via gh repo view 2026-12-24: these family repos are private and
+# clone only with the user's own GitHub credentials; the rest are public
+# and clone regardless. CogSocial/OllamaAddon are private too but are not
+# in the installer family list.
+PRIVATE_FAMILY = {"Snackbar", "Feedmachine", "PublishSmith", "wp-operations"}
+GITHUB_LOGIN_REMEDY = ("Run `gh auth login` (device flow: choose GitHub.com, "
+                       "HTTPS, authenticate in the browser, enter the one-time "
+                       "code), then `gh auth setup-git`, then re-run "
+                       "`sonic host apply`.")
 TOOLS = ["uv", "node", "pnpm", "gh", "git"]
 # Pinned user-local tool builds (Gap C: apply installs these on Linux
 # x86_64, no sudo; other platforms report honestly in check/notes).
@@ -86,16 +100,35 @@ def seed_dirs(home: Path) -> list[Path]:
     return dirs
 
 
+def github_authenticated(home: Path) -> bool:
+    """True when gh holds a GitHub login for this home. Presence only:
+    never reads or returns any token."""
+    gh = home / ".local" / "bin" / "gh"
+    exe = str(gh) if gh.exists() else shutil.which("gh")
+    if not exe:
+        return False
+    try:
+        r = subprocess.run([exe, "auth", "status"], capture_output=True,
+                           text=True, timeout=30,
+                           env={**os.environ, "HOME": str(home),
+                                "GIT_TERMINAL_PROMPT": "0"})
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
 def plan(role: str, plat: str) -> list[dict]:
     steps = [
-        {"id": "family", "title": "Clone/update the family into ~/Code",
-         "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations. Private repos use the user's own GitHub credentials."},
         {"id": "tools", "title": "Install user-local tools (uv, Node 22, pnpm, gh)",
          "kind": "auto", "detail": "No sudo, nothing system-wide. Linux x86_64: apply installs uv, Node "
          f"{NODE_VERSION}, pnpm {PNPM_VERSION} (corepack) and gh {GH_VERSION} user-local "
          "into ~/.local; git comes from the OS. Other platforms: tools are "
          "detected and reported, install via the platform package manager. "
          "One backend venv: MarkSmith/backend/.venv."},
+        {"id": "github-login", "title": "Sign in to GitHub",
+         "kind": "manual", "detail": "Private family repos (Snackbar, Feedmachine, PublishSmith, wp-operations) clone only with your own GitHub credentials; public repos clone regardless. " + GITHUB_LOGIN_REMEDY + " Account step: never automated, no token is stored by Sonic. Without sign-in, apply clones the public repos and reports each private repo blocked with this remedy; it never hangs on a credential prompt."},
+        {"id": "family", "title": "Clone/update the family into ~/Code",
+         "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (Snackbar, Feedmachine, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
          "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
         {"id": "muse-code", "title": "Install Muse Code CLI",
@@ -178,6 +211,11 @@ def check(home: Path, plat: str) -> dict:
     out["muse_version"] = version_file.read_text().strip() if version_file.exists() else None
     out["muse_pinned_version"] = MUSE_PINNED_VERSION
     out["muse_version_pinned"] = out["muse_version"] == MUSE_PINNED_VERSION
+    cline_bin = home / ".local" / "bin" / "cline"
+    out["cline_present"] = cline_bin.exists()
+    out["cline_pinned_version"] = CLINE_PINNED_VERSION
+    out["cline_depot_pin"] = (code / "Depot" / "cline" / "PIN.md").exists()
+    out["cline_developer_mode_only"] = True
     settings_file = home / ".config" / "muse" / "settings.json"
     settings = {}
     if settings_file.exists():
@@ -213,6 +251,8 @@ def check(home: Path, plat: str) -> dict:
     out["family"] = {n: (code / n).is_dir() or (code / f"{n}-current").is_dir()
                      for n in FAMILY}
     out["family_complete"] = all(out["family"].values())
+    out["github_authenticated"] = github_authenticated(home)
+    out["github_private_family"] = sorted(PRIVATE_FAMILY)
     out.update(venv_scan(home))
     if plat == "macos":
         out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
@@ -368,19 +408,31 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
     notes: dict = {}
     # family clone/update (idempotent, never overwrite dirty trees)
     if not offline and shutil.which("git"):
-        cloned, present, failed = [], [], []
+        cloned, present, failed, blocked = [], [], [], []
+        authed = bool(family_source) or github_authenticated(home)
+        notes["github_authenticated"] = authed
         (home / "Code").mkdir(parents=True, exist_ok=True)
+        clone_env = {**os.environ, "HOME": str(home),
+                     "GIT_TERMINAL_PROMPT": "0",
+                     "PATH": f"{home}/.local/bin:{os.environ.get('PATH', '')}"}
         for name in FAMILY:
             dest = home / "Code" / name
             if dest.is_dir() or (home / "Code" / f"{name}-current").is_dir():
                 present.append(name); continue
+            if not family_source and name in PRIVATE_FAMILY and not authed:
+                blocked.append({"repo": name,
+                                "reason": "private repo, GitHub not signed in",
+                                "remedy": GITHUB_LOGIN_REMEDY})
+                continue
             src = (f"{family_source}/{name}" if family_source
-                   else f"git@github.com:fredporter/{name}.git")
+                   else f"https://github.com/fredporter/{name}.git")
             r = subprocess.run(["git", "clone", "--depth", "1", src, str(dest)],
-                               capture_output=True, text=True, timeout=600)
+                               capture_output=True, text=True, timeout=600,
+                               env=clone_env)
             (cloned if r.returncode == 0 else failed).append(name)
-        notes["family"] = {"cloned": cloned, "present": present, "failed": failed}
-        if not failed:
+        notes["family"] = {"cloned": cloned, "present": present,
+                           "failed": failed, "blocked": blocked}
+        if not failed and not blocked:
             done.append("family")
     # tools: detect honestly; uv user-local install where safe
     tools = {t: (home / ".local" / "bin" / t).exists() or
