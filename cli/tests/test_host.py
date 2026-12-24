@@ -149,3 +149,31 @@ def test_tools_plan_honest_and_pinned():
     assert NODE_VERSION in step["detail"]
     assert PNPM_VERSION in step["detail"]
     assert GH_VERSION in step["detail"]
+
+
+def test_memory_info_floor_and_heap(monkeypatch):
+    import sonic.commands.host as host_mod
+    # 3GiB RAM, no swap: below floor, warning names swap remedy
+    monkeypatch.setattr(host_mod.os, "sysconf",
+                        lambda n: 3 * 1024 * 1024 * 1024 // 4096 if n == "SC_PHYS_PAGES" else 4096)
+    monkeypatch.setattr(host_mod.Path, "read_text",
+                        lambda self, *a, **k: "SwapTotal: 0 kB\n")
+    m = host_mod.memory_info()
+    assert m["ram_mb"] == 3072 and m["frontend_build_below_floor"] is True
+    assert "swap" in m["frontend_build_warning"]
+    assert m["frontend_build_heap_mb"] == 1536
+    # 8GiB RAM: above floor, heap capped 4096, no warning
+    monkeypatch.setattr(host_mod.os, "sysconf",
+                        lambda n: 8 * 1024 * 1024 * 1024 // 4096 if n == "SC_PHYS_PAGES" else 4096)
+    m = host_mod.memory_info()
+    assert m["frontend_build_below_floor"] is False
+    assert m["frontend_build_warning"] is None
+    assert m["frontend_build_heap_mb"] == 4096
+
+
+def test_plan_and_check_carry_memory_floor(tmp_path):
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert "4GiB RAM" in steps["marksmith"]["detail"]
+    c = check(tmp_path, "linux")
+    assert c["frontend_build_ram_floor_mb"] == 4096
+    assert "frontend_build_below_floor" in c

@@ -28,13 +28,56 @@ Sync, never duplicate: each distro has one home; other surfaces mirror.
   fail-closed behaviour when a host or secret is missing.
 - Pods and nugget definitions confirmed by Fred 2026-12-24.
 
-## Status 2026-12-24
+## Which distro installs which pods, on which host
 
-- feeds: Feedmachine live (RSS/newsreader, contracts; NNTP queued).
-- binder: live in MarkSmith; six binders registered.
-- knowledge bank: 336-entry index, late-shift expansion running.
-- beacons: role accepted, read-only local first; not yet built.
+Host roles: `linux-host` = Dell-Mint, `apple-host` = iMac,
+`workstation` = MacBook / new user. `sonic host apply --role <role>`
+installs the pods for that role; nothing else installs pods.
+
+| Pod | Distro | Host role | State 2026-12-24 |
+|---|---|---|---|
+| MarkSmith backend + frontend | binder | linux-host, apple-host | live, systemd user units / LaunchAgents, linger |
+| Cronova scheduler | pods | linux-host | shadow run live, report-only; `apple-*` dispatch/queue to iMac |
+| Feedmachine poller/parser + feed relay | feeds | linux-host (Dell-canonical; Google Dell-only) | live; RSS/Atom + NNTP parser, tailnet relay via Snackbar |
+| Snackbar bridge (Apple Intelligence, tailnet 8490) | pods | apple-host serves, linux-host consumes | live, fail-closed, six AI Shortcuts verified |
+| Snackbar Popcorn + clipboard | pods | apple-host, workstation | live |
+| Beacon read-only portal (`sonic beacon serve`) | beacons | linux-host | live: global-knowledge + Dell vault published editions, tailnet-only |
+| Secret Store | pods | apple-host canonical | live; keys only there, never files/`.env` |
+| Muse Code / Cline 3.0.77 | — (Developer Mode tools, not a distro) | any, optional after install | pinned in Depot; Cline key `snackbar/cline/pass/api-key`, Pass renews after Christmas |
+
+## Measured sizes (Dell Depot, 2026-12-24 evening)
+
+| Artifact | Size |
+|---|---|
+| `sonic_0.1.0_amd64.deb` (Linux bootstrap) | 76 KB |
+| `Sonic-0.1.0.command` (Mac launcher) | 2.3 KB |
+| `SonicScrewdriver-0.1.0-source.tar.gz` | 250 KB |
+| CmMint capsule `classic-modern-mint-20261224.tar.gz` | 4.4 KB |
+| Ventoy 1.1.19 linux tarball | 20 MB |
+| Mint 22.3 Cinnamon ISO (unmodified, sha256-verified) | 3.09 GB |
+| Cline 3.0.77 tarball / offline npm cache | 209 KB / 569 MB |
+| QEMU noble cloud image (gate-2 proof only, not shipped) | 608 MB |
+
+The install download is tiny by design: the .deb/.command bootstrap
+clones the family and `uv sync`s the one canonical venv
+(`MarkSmith/backend/.venv` — one venv per device). The ISO only
+travels on the CmMint USB (gate 1 pending a blank 128GB stick).
+
+## Status 2026-12-24 evening
+
+- feeds: Feedmachine live on Dell (RSS/newsreader, NNTP parser,
+  Flicket/Meta contracts, tailnet feed relay); Dell-canonical.
+- binder: live in MarkSmith; six binders registered; Dell vault
+  canonical at `~/Vaults/User/{binders,shared,published}`,
+  UnionFS retired.
+- knowledge bank: index 351, late-shift expansion running.
+- beacons: built and live on dell-mint (read-only, tailnet-only);
+  offline-device Beacon remains roadmap.
 - tomb/crypt: capsule contract defined; CmMint capsule is the first
-  packed example (manifest + digests, Depot).
-- pods: Snackbar bridge + feed relay are the first pod-shaped units.
+  packed example (manifest + digests, Depot). Reference-USB boot
+  test pending (gate 1).
+- pods: bridge, feed relay, Cronova, Beacon, Popcorn — see table.
 - nugget: entry contract live in the wiki/tag standard.
+- Sonic 0.1.0: gate 2 VM fresh-host passed, gates 3+4 prepped, no
+  tag/GitHub Release yet (after gate 1). One platform-detected
+  GitHub Releases link; see QUICKSTART.md.

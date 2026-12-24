@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Cline joins Depot for Developer Mode only (2026-12-24): cline
+  3.0.77 pinned in `Depot/cline` (tarball + offline npm cache,
+  sha256 in PIN.md), surfaced only in Developer Mode, host check
+  reports pin/presence. Key lives in the Snackbar Secret Store only
+  (`snackbar/cline/pass/api-key`) via Setup Story; Cline Pass renews
+  after Christmas 2026, then the key is stored/refreshed.
+- Docs audit 2026-12-24 evening: README/QUICKSTART one-link install,
+  distribution/host/core-distros docs brought to gate-2-passed
+  reality; honest pending labels kept (gate 1 USB, no tag/release).
+
 ## 0.1.0 — prepared 2026-12-24, tag pending gate 1
 
 First stable release: the host-installer + CmMint release. Sonic is
@@ -49,7 +59,9 @@ gate 1 (CmMint reference USB boot test on a Fred-confirmed blank
   .dmg when the Apple dev account lands; signing does not block
   0.1.0); VM proof first, reference-USB boot test when a blank stick
   is attached; tag after both gates.
-- Licence: MIT. README install section current.
+- Licence: MIT. README install section current. Prep artifacts were
+  built from the gate-2 proof head (4d69691); rebuild from the tag
+  commit and refresh sha256s before publishing the GitHub Release.
 
 Honest unproven list at 0.1.0 prep: gate 1 CmMint reference USB
 write/boot/first-run (awaiting blank 128GB stick); GitHub

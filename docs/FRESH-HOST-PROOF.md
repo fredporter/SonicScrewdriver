@@ -179,8 +179,11 @@ D. Apply stdout is not pure JSON with `--json` (Muse installer
 E. Still unproven: GitHub credential clone flow (private repos),
    Muse sign-in (manual by design), MCP gateway build/registration,
    Tailscale Serve, browsers, full Mint GUI install + first-run story
-   on installed CmMint (gate 1, needs blank stick), frontend build
-   memory floor (OOM at 3GiB without swap/heap flag).
+   on installed CmMint (gate 1, needs blank stick). Frontend build
+   memory floor now documented + handled (2026-12-24): floor 4GiB
+   RAM or RAM+swap >= 5GiB (OOM at 3GiB, pass at 3GiB+2G swap heap
+   2560); apply scales NODE_OPTIONS heap to RAM, check warns below
+   floor with swap remedy. See HOST-INSTALLATION.md.
 
 ### Mint ISO live boot
 

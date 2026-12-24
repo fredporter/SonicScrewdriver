@@ -32,6 +32,57 @@ MUSE_PINNED_VERSION = "1.5.5-R11585.1"
 # snackbar/cline/pass/api-key, never Depot/config/chat. Cline Pass renewal
 # due after Christmas 2026, then refresh key via Setup Story step in PIN.md.
 CLINE_PINNED_VERSION = "3.0.77"
+# Frontend build memory floor (VM proof 2026-12-24): pnpm build
+# (vue-tsc + vite) OOM-killed at 3GiB RAM with no swap; passed at
+# 3GiB + 2G swap with --max-old-space-size=2560 (1m26s). Floor:
+# 4GiB RAM, or RAM+swap >= 5GiB. Below floor apply still runs but
+# warns honestly with the swap remedy; heap scales to half of
+# RAM+swap, clamped 1024..4096 MiB.
+FRONTEND_BUILD_RAM_FLOOR_MB = 4096
+FRONTEND_BUILD_TOTAL_FLOOR_MB = 5120
+
+
+def memory_info() -> dict:
+    """Total RAM/swap MiB + frontend-build floor verdict (best effort)."""
+    ram = swap = None
+    try:
+        ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") // (1024 * 1024)
+    except (ValueError, OSError, AttributeError):
+        pass
+    try:  # Linux
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("SwapTotal:"):
+                swap = int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    if swap is None:  # macOS: vm.swapusage total
+        try:
+            r = subprocess.run(["sysctl", "-n", "vm.swapusage"],
+                               capture_output=True, text=True, timeout=10)
+            for tok in r.stdout.replace("=", " ").split():
+                if tok.endswith("M") and tok[:-1].replace(".", "").isdigit():
+                    swap = int(float(tok[:-1])); break
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    total = (ram or 0) + (swap or 0)
+    heap = max(1024, min(4096, total // 2)) if total else 2048
+    below = bool(ram) and ram < FRONTEND_BUILD_RAM_FLOOR_MB \
+        and total < FRONTEND_BUILD_TOTAL_FLOOR_MB
+    return {
+        "ram_mb": ram, "swap_mb": swap,
+        "frontend_build_ram_floor_mb": FRONTEND_BUILD_RAM_FLOOR_MB,
+        "frontend_build_total_floor_mb": FRONTEND_BUILD_TOTAL_FLOOR_MB,
+        "frontend_build_below_floor": below,
+        "frontend_build_heap_mb": heap,
+        "frontend_build_warning": (
+            f"RAM {ram}MiB + swap {swap or 0}MiB is below the frontend "
+            f"build floor (4GiB RAM or RAM+swap >= 5GiB; pnpm build "
+            f"OOM-killed at 3GiB in VM proof). Add swap (e.g. 2G "
+            f"swapfile) or expect vue-tsc/vite OOM. Apply sets "
+            f"NODE_OPTIONS=--max-old-space-size={heap}."
+            if below else None),
+    }
+
 BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
            "agent-digital-blog", "aussie-rock-musical"]
 # Canonical skill homes (sync, never duplicate): each skill installs from
@@ -140,7 +191,7 @@ def plan(role: str, plat: str) -> list[dict]:
         {"id": "mcp", "title": "Register MarkSmith MCP gateway in Muse Code",
          "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + npm test; a missing build/index.js is a failure to surface, never a silent skip), register read-only stdio server `marksmith` -> http://127.0.0.1:8484. The registered command is bare `node`, so node must resolve on the PATH Muse inherits: system node on Linux, ~/.local/bin/node symlink on macOS (nvm-only node is not enough)."},
         {"id": "marksmith", "title": "Bring MarkSmith up + health proof",
-         "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents. Proof: /api/health ok, frontend 200, tailnet Serve only."},
+         "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents. Proof: /api/health ok, frontend 200, tailnet Serve only. Frontend build floor: 4GiB RAM or RAM+swap >= 5GiB (pnpm build OOM-killed at 3GiB in VM proof; 3GiB + 2G swap + heap 2560 passed). Apply scales NODE_OPTIONS heap to RAM and check warns below floor with the swap remedy."},
     ]
     if plat == "macos":
         steps += [
@@ -268,6 +319,7 @@ def check(home: Path, plat: str) -> dict:
     out["github_authenticated"] = github_authenticated(home)
     out["github_private_family"] = sorted(PRIVATE_FAMILY)
     out.update(venv_scan(home))
+    out.update(memory_info())
     if plat == "macos":
         out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
         out["clt_present"] = Path("/Library/Developer/CommandLineTools").exists()
@@ -586,9 +638,15 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
         pnpm = home / ".local" / "bin" / "pnpm"
         if (not offline and pnpm.exists() and (root / "package.json").exists()
                 and not (root / "node_modules").exists()):
+            mem = memory_info()
+            notes["frontend_build_heap_mb"] = mem["frontend_build_heap_mb"]
+            notes["frontend_build_below_floor"] = mem["frontend_build_below_floor"]
+            if mem["frontend_build_warning"]:
+                notes["frontend_build_warning"] = mem["frontend_build_warning"]
             r = _run_quiet([str(pnpm), "install", "--frozen-lockfile"],
                            timeout=1200, cwd=root,
                            env={**os.environ, "HOME": str(home),
+                                "NODE_OPTIONS": f"--max-old-space-size={mem['frontend_build_heap_mb']}",
                                 "COREPACK_HOME": str(home / ".local/share/corepack"),
                                 "PATH": f"{home}/.local/bin:{os.environ.get('PATH', '')}"})
             notes["pnpm_install_exit"] = r.returncode

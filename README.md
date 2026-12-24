@@ -1,6 +1,7 @@
 # Sonic-Screwdriver
 
-Hardware revival, device knowledge and a standalone entry point into uDOS.
+Hardware revival, device knowledge and the standalone entry point into
+the MarkSmith family (MarkSmith, Snackbar, Feedmachine, uCode).
 
 **Current status: 0.1.0 prepared, tag pending the CmMint reference-USB
 boot test (gate 1).** The host-installer + CmMint release: `sonic host
@@ -13,35 +14,72 @@ No disk-writing or flashing capability is currently advertised.
 
 The direction is Python/Linux, a Sonic-owned Ventoy-based boot experience,
 Classic Modern Mint, Beacon offline portals, and guide/crypt/time-capsule devices.
-Sonic installs and consumes uCore/uCode/uKnowledge capabilities as needed;
-it does not duplicate their platform services.
+Sonic installs the family and consumes MarkSmith/Snackbar/Feedmachine/uCode
+capabilities as needed; it does not duplicate their platform services.
 
-## Install
+## Install — one link, first five minutes
 
-Releases are published on **GitHub Releases** with one
-platform-detected install link; every artifact ships with a sha256 in
-`sha256sums.txt` — verify before running anything.
+**One platform-detected install link:**
+<https://github.com/fredporter/SonicScrewdriver/releases> — GitHub
+Releases is the locked hosting (Fred, 2026-12-24). **Honest status:
+0.1.0 is prepared but not yet published** — no tag and no Release until
+gate 1 (CmMint reference-USB boot test) passes alongside the already
+passed gate 2 fresh-host proof. Until then the artifacts below live in
+Depot (`~/Code/Depot/sonic/`) with sha256s in `sha256sums.txt` —
+verify before running anything. Full walkthrough:
+[docs/QUICKSTART.md](docs/QUICKSTART.md).
 
-- **Linux (amd64):** `sonic_0.1.0_amd64.deb`. Depends is
-  git/curl/ca-certificates only. The `sonic` launcher bootstraps uv
+1. **Download** the one artifact for your platform from the link above.
+2. **Install** (one command on Linux; double-click on Mac — below).
+   No manual venv steps, ever: the launcher bootstraps everything.
+3. **Setup Story:** `sonic host story --role <role>` walks the manual
+   steps (sign-ins, permissions, secret-store entry) one screen at a
+   time, exact entry each time. Private family repos clone with your
+   own GitHub credentials — if a clone is blocked, the story's remedy
+   is `gh auth login`, then re-run; nothing is bundled or bypassed.
+4. **Health proof:** `sonic host check --role <role>` — live proof
+   (health ok, exactly one venv, units/LaunchAgents up), not a claim.
+5. **Optional, afterwards:** Developer Mode tools (Muse Code,
+   Cline) — never required to install or run the family.
+
+Roles: `linux-host` (Dell-Mint), `apple-host` (iMac), `workstation`
+(MacBook / new user).
+
+- **Linux (amd64):** `sonic_0.1.0_amd64.deb` (76 KB). One command:
+  `sudo apt install ./sonic_0.1.0_amd64.deb`. Depends is
+  git/curl/ca-certificates only. First `sonic` run bootstraps uv
   user-local, clones MarkSmith + SonicScrewdriver into `~/Code`,
   `uv sync --locked` the canonical `MarkSmith/backend/.venv` (the only
-  venv on the device) and execs the CLI from it — no system python
-  package dependencies. Then: `sonic host apply --role linux-host`.
-- **macOS:** interim `Sonic-0.1.0.command` Setup Story launcher +
-  sha256 (double-click in Finder, or `bash Sonic-0.1.0.command
-  --dry-run` first). Signed/notarised .dmg when the Apple dev account
-  lands; signing does not block 0.1.0.
+  venv on the device — no per-repo venvs, no alias symlinks) and execs
+  the CLI from it — no system python package dependencies (gate 2
+  VM-proven 2026-12-24: Node 22.24 / pnpm 9.15.9 / gh 2.83.2 installed
+  user-local by apply, systemd units correct, `--json` clean). Then:
+  `sonic host apply --role linux-host`.
+- **macOS:** interim `Sonic-0.1.0.command` Setup Story launcher
+  (2.3 KB) + sha256 — verify the hash, double-click in Finder, or
+  `bash Sonic-0.1.0.command --dry-run` first. Signed/notarised .dmg
+  when the Apple dev account lands; signing does not block 0.1.0.
 - **Offline / CmMint:** Classic Modern Mint Ventoy USB (official Mint
-  22.3 ISO unmodified, Sonic skin, reversible capsule). Reference-USB
-  boot test is gate 1 for the 0.1.0 tag.
+  22.3 ISO unmodified, Sonic skin, reversible capsule). **Pending:**
+  reference-USB write/boot test (gate 1) awaits a Fred-confirmed
+  blank 128GB stick; the attached KODAK HDD is not the target.
 - **Source:** GitHub release tarball + checksums. MIT licence.
 
-See [docs/RELEASE-PLAN.md](docs/RELEASE-PLAN.md),
+See [docs/QUICKSTART.md](docs/QUICKSTART.md),
+[docs/RELEASE-PLAN.md](docs/RELEASE-PLAN.md),
 [docs/HOST-INSTALLATION.md](docs/HOST-INSTALLATION.md) and
 [docs/FRESH-HOST-PROOF.md](docs/FRESH-HOST-PROOF.md).
 
 ## Start here
+
+- [Quickstart — first five minutes](docs/QUICKSTART.md)
+- [Host installation](docs/HOST-INSTALLATION.md)
+- [Distribution & deployment](docs/DISTRIBUTION-DEPLOYMENT.md)
+- [Core distros](docs/CORE-DISTROS.md)
+- [Release plan](docs/RELEASE-PLAN.md)
+
+Historical (September 2026 revival era, kept for provenance — not
+current install guidance):
 
 - [Gemini implementation handover](docs/GEMINI-HANDOVER.md)
 - [Scaffold and implementation contracts](docs/IMPLEMENTATION-CONTRACTS.md)
@@ -71,9 +109,10 @@ installed wheel, outside the source tree. A command naming `sonic-tests` here
 fails with `ERROR: file or directory not found` and exit 4 before collecting a
 single test.
 
-`pip install -e 'cli[dev]'` is an editable install, so imports resolve to
-`cli/sonic` in the checkout. That is the source suite, not installed-wheel
-evidence; CI builds a wheel and copies the tests out of the checkout to prove the
+Editable installs (`pip install -e 'cli[dev]'`) belong in the canonical
+venv only, never a per-repo venv; imports then resolve to `cli/sonic` in
+the checkout. That is the source suite, not installed-wheel evidence; CI
+builds a wheel and copies the tests out of the checkout to prove the
 packaged artifact.
 
 Mutable state lives under `UDOS_HOME` (default `~/Code/.udos`), with Sonic's

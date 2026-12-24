@@ -28,16 +28,21 @@ sonic host story --role <role> [--out path]
 ## What a host install covers
 
 1. Family cloned/updated into `~/Code` (private repos via the user's own
-   GitHub credentials; no secrets bundled, ever).
-2. User-local tools: uv, Node 22, pnpm, gh. One backend venv:
-   `MarkSmith/backend/.venv`. No sudo, nothing system-wide.
-3. Seed folders from seed data, ensured non-destructively:
-   `Documents/Binder/` (fst, baby-shark-live, barrel-well, agdm-trust,
-   agent-digital-blog, aussie-rock-musical), `Documents/Vault/`
-   (Sandbox/Memory/index), `Documents/Shared/shared-seed/`,
-   `Documents/Sandbox/`, `~/Public/global-knowledge`, `~/Public/doc-sites`,
-   `~/Code/Depot/`. On macOS these live in iCloud Documents; the installer
-   verifies counts/placeholders rather than assuming sync.
+   GitHub credentials; no secrets bundled, ever). A blocked private
+   clone is an honest blocked-with-remedy story step: `gh auth login`,
+   then re-run apply/story — never a bundled credential or a bypass.
+2. User-local tools, pinned: uv, Node 22.24, pnpm 9.15.9, gh 2.83.2
+   (Linux x86_64; honest manual path elsewhere). One backend venv:
+   `MarkSmith/backend/.venv` — one venv per device is a health metric,
+   no per-repo venvs, no alias `.venv` symlinks. No manual venv steps
+   for the user; apply/bootstrap does it. No sudo, nothing system-wide.
+3. Seed folders from seed data, ensured non-destructively. The Dell
+   vault is canonical: `~/Vaults/User/{binders,shared,published}`
+   (UnionFS retired); binder seeds are fst, baby-shark-live,
+   barrel-well, agdm-trust, agent-digital-blog, aussie-rock-musical.
+   Plus `~/Public/global-knowledge`, `~/Public/doc-sites`,
+   `~/Code/Depot/`. On macOS document seeds live in iCloud Documents;
+   the installer verifies counts/placeholders rather than assuming sync.
 4. Muse Code CLI from the official installer
    (`https://dev.meta.ai/install.sh`) into `~/.local/bin/muse`
    (launcher script plus `muse-bin-<version>` beside it; the launcher
@@ -99,9 +104,23 @@ sonic host story --role <role> [--out path]
     recoverable); always-on power (wake-on-network, prevent sleep,
     Remote Login) is a story step with proof.
 12. Linux only — Cronova scheduler on the Linux host with capability
-    declarations; `apple-*` jobs dispatch/queue to the iMac executor,
-    fail-closed. CmMint/USB readiness via `sonic cmmint plan` and the
-    pinned Depot ISO.
+    declarations (shadow run live, report-only; per-job approval to go
+    live); `apple-*` jobs dispatch/queue to the iMac executor,
+    fail-closed. No Ollama on Dell; Apple Intelligence only via the
+    Snackbar bridge (tailnet 8490). CmMint/USB readiness via
+    `sonic cmmint plan` and the pinned Depot ISO; reference-USB boot
+    test pending a blank 128GB stick (gate 1).
+13. Optional, after install — Developer Mode tools (never required,
+    never in user mode; "Developer Mode" is the name, not Advanced or
+    Engineering): Muse Code (item 4–7) and Cline 3.0.77 pinned in
+    `Depot/cline`, installed user-local from the pin, key in the
+    Snackbar Secret Store only (`snackbar/cline/pass/api-key`) via
+    Setup Story. Cline Pass renews after Christmas 2026, then the key
+    is stored/refreshed through the story.
+14. Theme: USX is the only theme; Terminally is a verbiage variant.
+    Feedmachine is Dell-canonical and Google integration is Dell-only,
+    so a workstation/apple-host install does not start a second
+    Feedmachine poller.
 
 ## Roles
 
@@ -141,6 +160,14 @@ health (snackbar_bridge, loopback 8490, tailnet Serve only).
 Missing Shortcuts fail closed in the bridge with a remedy; there is
 no cloud fallback and no Dell-local model.
 
+## First five minutes (new user)
+
+One platform-detected link (GitHub Releases; 0.1.0 publish pending
+gate 1 — see QUICKSTART.md): download → install (Linux one command
+`sudo apt install ./sonic_0.1.0_amd64.deb`; Mac double-click the
+sha256-verified `.command`) → Setup Story → `sonic host check`
+health proof. Developer Mode tools are optional afterwards.
+
 ## Linux host browsers, Mint Snackbar, feed relay
 
 The linux-host plan includes Mint Firefox (Linux Mint repo, never
@@ -153,3 +180,23 @@ remain in the Apple-host Snackbar Secret Store. Feedmachine polls
 RSS/Atom and newsgroup (NNTP) sources on Linux, normalises to
 markdown records, and relays feeds with Snackbar tailnet-only in
 both directions, deduped by guid hash.
+
+## Frontend build memory floor
+
+`pnpm build` (vue-tsc + vite) is the memory peak of a fresh-host
+install. VM proof 2026-12-24: build OOM-killed at 3GiB RAM with no
+swap; passed (1m26s) at 3GiB + 2G swap with
+`--max-old-space-size=2560`.
+
+- **Floor: 4GiB RAM, or RAM + swap >= 5GiB.**
+- `sonic host apply` detects RAM/swap and sets
+  `NODE_OPTIONS=--max-old-space-size=<heap>` for frontend
+  install/build, heap = half of RAM+swap clamped 1024..4096 MiB.
+- `sonic host check` reports `ram_mb`, `swap_mb`,
+  `frontend_build_below_floor`, `frontend_build_heap_mb` and,
+  below floor, `frontend_build_warning` naming the remedy: add a
+  2G swapfile (or more RAM) or expect vue-tsc/vite OOM.
+- Dell-Mint reference: 7630MiB RAM + 2047MiB swap, above floor,
+  heap capped at 4096MiB (live check 2026-12-24; no build
+  re-measured that evening — host was memory-saturated by parallel
+  lanes, VM numbers above are the evidence).

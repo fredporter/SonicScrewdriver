@@ -21,7 +21,8 @@ capsules. Lean documented runtime over overdeveloped product.
 
 1. Reference USB written to a Fred-confirmed blank 128GB stick and
    boot-tested: Try / Inspect / Install, first-run story proof.
-   **Pending** — no blank stick attached yet (2026-12-24).
+   **Pending** — no blank stick attached yet (2026-12-24 evening;
+   the attached KODAK HDD is not the target).
 2. Fresh-host proof: one clean Linux or Mac install from the story
    alone, receipts recorded, health checks green. **Passed**
    2026-12-24 for the Linux clean-host path (VM, .deb-only install;
@@ -37,12 +38,18 @@ capsules. Lean documented runtime over overdeveloped product.
 
 ## Artifacts per platform
 
-| Platform | Artifact | Notes |
-|---|---|---|
-| Linux | `sonic_0.1.0_amd64.deb` + CmMint USB | systemd user units, linger |
-| macOS | `Sonic-0.1.0.command` Setup Story launcher + sha256 | signed/notarized .dmg when Apple dev account lands |
-| Offline | CmMint Ventoy USB (ISO + capsule + skin) | same installer, no network |
-| Source | GitHub release tarball + checksums | MIT |
+| Platform | Artifact | Size (Depot, 2026-12-24) | Notes |
+|---|---|---|---|
+| Linux | `sonic_0.1.0_amd64.deb` | 76 KB | one command; bootstrap clones family, uv-syncs the one canonical venv; systemd user units, linger |
+| macOS | `Sonic-0.1.0.command` + sha256 | 2.3 KB | Setup Story launcher; signed/notarised .dmg when Apple dev account lands |
+| Offline | CmMint Ventoy USB (ISO 3.09 GB + capsule 4.4 KB + skin) | 128GB stick | same installer, no network; **pending gate 1** |
+| Source | GitHub release tarball + checksums | 250 KB | MIT |
+
+Prep artifacts in `Depot/sonic` were built from the gate-2 proof head
+(4d69691) and sha256-verified 2026-12-24 evening; rebuild from the
+tag commit and refresh `sha256sums.txt` before publishing. Developer
+Mode tools (Muse Code, Cline 3.0.77) are Depot-pinned and optional
+after install — not part of the 0.1.0 artifact set.
 
 Release hosting default: GitHub Releases, one platform-detected
 install link. Depot pins every third-party artifact (ISO, Ventoy,
