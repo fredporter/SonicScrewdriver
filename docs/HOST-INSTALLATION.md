@@ -87,3 +87,28 @@ An install is done when `sonic host check` passes on the host and the
 story's final step shows it: health ok, Popcorn present (macOS), clipboard
 shortcut registered, Muse Code tier shown, seed folders counted.
 Receipts land in `~/Code/.udos/runtime/sonic-receipts.tsv`.
+
+## AI Shortcuts + Snackbar bridge (apple-host)
+
+Shortcuts cannot be installed automatically, so they are a manual
+Setup Story step in sonic host plan/story --role apple-host, with
+the exact name and Use Model prompt for each of the six AI Shortcuts
+(Summarise, Rewrite Professional, Compose, Extract Tasks, Write
+Outline, Classify). sonic host check verifies each by name
+(ai_shortcuts, ai_shortcuts_ready) and the Snackbar bridge
+health (snackbar_bridge, loopback 8490, tailnet Serve only).
+Missing Shortcuts fail closed in the bridge with a remedy; there is
+no cloud fallback and no Dell-local model.
+
+## Linux host browsers, Mint Snackbar, feed relay
+
+The linux-host plan includes Mint Firefox (Linux Mint repo, never
+the Ubuntu snap) and Google Chrome stable as Depot-handled pinned
+artifacts (~/Code/Depot/browsers/PIN.md), with the Muse Chrome
+extension sign-in as a manual step inside the Setup Story. The
+Linux host runs its own Mint Snackbar (bridge client + feed relay,
+systemd user units) and MCP gateway to local MarkSmith; secrets
+remain in the Apple-host Snackbar Secret Store. Feedmachine polls
+RSS/Atom and newsgroup (NNTP) sources on Linux, normalises to
+markdown records, and relays feeds with Snackbar tailnet-only in
+both directions, deduped by guid hash.

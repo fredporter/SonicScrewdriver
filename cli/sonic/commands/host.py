@@ -29,6 +29,14 @@ BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
 SKILLS = ["knowledge-curation", "muse-code-everyday",
           "udos-documentation-index", "udos-document-organisation",
           "uflow-handoff", "usx-recipe", "usx-typography-audit"]
+AI_SHORTCUTS = [
+    ("AI - Summarise", "Summarise the following text in a few clear sentences. Return only the summary."),
+    ("AI - Rewrite Professional", "Rewrite the following text in a professional tone. Return only the rewrite."),
+    ("AI - Compose", "Compose text from the following prompt. Return only the composed text."),
+    ("AI - Extract Tasks", "Extract tasks from the following text as a markdown checklist. Return only the checklist."),
+    ("AI - Write Outline", "Write a clear outline from the following text. Return only the outline."),
+    ("AI - Classify", "Classify the following text for binder filing. Return only the classification."),
+]
 CACHE_DIRS = ["Google", "Adobe", "electron", "electron-builder",
               "Homebrew", "pip", "node-gyp", "org.swift.swiftpm"]
 
@@ -78,6 +86,10 @@ def plan(role: str, plat: str) -> list[dict]:
              "kind": "manual", "detail": "User data/caches move to Trash automatically; /Applications/Xcode.app needs admin: drag to Trash in Finder. DEVELOPER_DIR=/Library/Developer/CommandLineTools keeps git working; never agree the Xcode licence just to clone."},
             {"id": "cleanup", "title": "Cleanup/optimise (opt-in)",
              "kind": "auto", "detail": "--cleanup-caches moves known app caches to Trash (recoverable). Always-on: wake-on-network on, prevent sleep while display off, Remote Login on."},
+            {"id": "ai-shortcuts", "title": "Create the AI Shortcuts (Apple Intelligence)",
+             "kind": "manual", "detail": "Shortcuts cannot be installed automatically. In Shortcuts, create each exactly named shortcut with a Use Model action (on-device Apple Intelligence), Shortcut Input as its input, and Stop and Output returning the model response: " + "; ".join(f"{n} — prompt: {pr}" for n, pr in AI_SHORTCUTS) + ". Doing this step is first use: run AI - Summarise on copied text and paste the result. sonic host check verifies each by name; missing shortcuts fail closed in the Snackbar bridge, never a cloud fallback."},
+            {"id": "snackbar-bridge", "title": "Snackbar Apple Intelligence bridge",
+             "kind": "auto", "detail": "LaunchAgent com.udos.snackbar-bridge (snackbar.bridge, loopback 8490) exposed tailnet-only via Tailscale Serve https 8490. Linux hosts POST /op/<operation>; /health and /status are the live proof. Optional bearer token from the Snackbar Secret Store."},
             {"id": "permissions", "title": "macOS permissions",
              "kind": "manual", "detail": "Accessibility, Automation, Input Monitoring for Popcorn/clipboard shortcut; Full Disk Access only where a step names it."},
         ]
@@ -85,6 +97,12 @@ def plan(role: str, plat: str) -> list[dict]:
         steps += [
             {"id": "cronova", "title": "Cronova scheduler on Linux",
              "kind": "auto", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
+            {"id": "browsers", "title": "Mint Firefox + Google Chrome (Depot-handled)",
+             "kind": "auto", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and Feedmachine incoming parsing; no browser profile data enters git or the Vault."},
+            {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
+             "kind": "auto", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
+            {"id": "feed-relay", "title": "Feedmachine incoming + Snackbar feed relay",
+             "kind": "auto", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "auto", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
         ]
@@ -103,6 +121,10 @@ def check(home: Path, plat: str) -> dict:
         r = subprocess.run([str(muse), "usage"], capture_output=True, text=True, timeout=30)
         out["muse_usage"] = (r.stdout or r.stderr).strip().splitlines()[:3]
         out["muse_signed_in"] = "Tier:" in r.stdout
+    if plat == "linux":
+        out["browsers"] = {b: shutil.which(b) is not None
+                           for b in ("firefox", "google-chrome")}
+        out["depot_browsers_pin"] = (code / "Depot" / "browsers" / "PIN.md").exists()
     out["family"] = {n: (code / n).is_dir() for n in
                      ("MarkSmith", "Snackbar", "Feedmachine", "SonicScrewdriver", "SonicScrewdriver-current")}
     if plat == "macos":
@@ -112,6 +134,15 @@ def check(home: Path, plat: str) -> dict:
         out["popcorn_running"] = "com.udos.ucore-menu" in r.stdout and \
             not any(line.split()[-2:] == ["78", "com.udos.ucore-menu"]
                     for line in r.stdout.splitlines() if "ucore-menu" in line)
+        r = subprocess.run(["shortcuts", "list"], capture_output=True, text=True, timeout=20)
+        have = {line.strip() for line in r.stdout.splitlines()}
+        out["ai_shortcuts"] = {name: name in have for name, _ in AI_SHORTCUTS}
+        out["ai_shortcuts_ready"] = all(out["ai_shortcuts"].values())
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8490/health", timeout=5) as resp:
+                out["snackbar_bridge"] = json.loads(resp.read()).get("status") == "ok"
+        except Exception:
+            out["snackbar_bridge"] = False
         out["clipboard_capture_flag"] = (code / ".udos" / "runtime" /
                                          "clipboard-capture-enabled").exists()
     return out

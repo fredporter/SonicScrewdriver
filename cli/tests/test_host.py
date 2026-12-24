@@ -29,3 +29,13 @@ def test_cli_plan_json():
     result = CliRunner().invoke(host_cmd, ["plan", "--role", "apple-host", "--json"])
     assert result.exit_code == 0
     assert "popcorn" in result.output or "cronova" in result.output
+
+def test_apple_host_plan_includes_ai_shortcuts_and_bridge():
+    from sonic.commands.host import plan, AI_SHORTCUTS
+    steps = {s["id"]: s for s in plan("apple-host", "macos")}
+    assert steps["ai-shortcuts"]["kind"] == "manual"
+    for name, _ in AI_SHORTCUTS:
+        assert name in steps["ai-shortcuts"]["detail"]
+    assert "snackbar-bridge" in steps
+    linux = {s["id"] for s in plan("linux-host", "linux")}
+    assert "ai-shortcuts" not in linux
