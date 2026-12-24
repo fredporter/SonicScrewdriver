@@ -59,6 +59,11 @@ FAMILY = ["MarkSmith", "Snackbar", "Feedmachine", "PublishSmith", "SnackMachine"
           "SonicScrewdriver", "uCode", "Groovebox", "HomeNook",
           "global-knowledge", "wp-operations"]
 TOOLS = ["uv", "node", "pnpm", "gh", "git"]
+# Pinned user-local tool builds (Gap C: apply installs these on Linux
+# x86_64, no sudo; other platforms report honestly in check/notes).
+NODE_VERSION = "22.24.0"
+PNPM_VERSION = "9.15.9"
+GH_VERSION = "2.83.2"
 CACHE_DIRS = ["Google", "Adobe", "electron", "electron-builder",
               "Homebrew", "pip", "node-gyp", "org.swift.swiftpm"]
 
@@ -86,7 +91,11 @@ def plan(role: str, plat: str) -> list[dict]:
         {"id": "family", "title": "Clone/update the family into ~/Code",
          "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations. Private repos use the user's own GitHub credentials."},
         {"id": "tools", "title": "Install user-local tools (uv, Node 22, pnpm, gh)",
-         "kind": "auto", "detail": "No sudo, nothing system-wide. One backend venv: MarkSmith/backend/.venv."},
+         "kind": "auto", "detail": "No sudo, nothing system-wide. Linux x86_64: apply installs uv, Node "
+         f"{NODE_VERSION}, pnpm {PNPM_VERSION} (corepack) and gh {GH_VERSION} user-local "
+         "into ~/.local; git comes from the OS. Other platforms: tools are "
+         "detected and reported, install via the platform package manager. "
+         "One backend venv: MarkSmith/backend/.venv."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
          "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
         {"id": "muse-code", "title": "Install Muse Code CLI",
@@ -208,12 +217,19 @@ def check(home: Path, plat: str) -> dict:
     if plat == "macos":
         out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
         out["clt_present"] = Path("/Library/Developer/CommandLineTools").exists()
-        r = subprocess.run(["launchctl", "list"], capture_output=True, text=True, timeout=15)
-        out["popcorn_running"] = "com.udos.ucore-menu" in r.stdout and \
+        try:
+            r = subprocess.run(["launchctl", "list"], capture_output=True, text=True, timeout=15)
+            launchctl_out = r.stdout
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            launchctl_out = ""
+        out["popcorn_running"] = "com.udos.ucore-menu" in launchctl_out and \
             not any(line.split()[-2:] == ["78", "com.udos.ucore-menu"]
-                    for line in r.stdout.splitlines() if "ucore-menu" in line)
-        r = subprocess.run(["shortcuts", "list"], capture_output=True, text=True, timeout=20)
-        have = {line.strip() for line in r.stdout.splitlines()}
+                    for line in launchctl_out.splitlines() if "ucore-menu" in line)
+        try:
+            r = subprocess.run(["shortcuts", "list"], capture_output=True, text=True, timeout=20)
+            have = {line.strip() for line in r.stdout.splitlines()}
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            have = set()
         out["ai_shortcuts"] = {name: name in have for name, _ in AI_SHORTCUTS}
         out["ai_shortcuts_ready"] = all(out["ai_shortcuts"].values())
         try:
@@ -233,6 +249,117 @@ def _trash_move(src: Path, stamp: str) -> bool:
     dest_dir.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), str(dest_dir / src.name))
     return True
+
+
+def linux_units(home: Path) -> dict:
+    """systemd user units mirroring the proven dell-mint shape (Gap B).
+
+    Backend entry is `python -m app` from the canonical venv (no uvicorn,
+    no app.main); frontend is repo-root `pnpm dev` with user-local PATH.
+    """
+    venv_py = home / "Code/MarkSmith/backend/.venv/bin/python"
+    path_env = f"{home}/.local/bin:/usr/local/bin:/usr/bin:/bin"
+    return {
+        "marksmith-backend.service":
+            "[Unit]\nDescription=MarkSmith backend (Linux host)\n"
+            "After=network-online.target\nWants=network-online.target\n\n"
+            "[Service]\nType=simple\n"
+            f"WorkingDirectory={home}/Code/MarkSmith/backend\n"
+            f"Environment=PATH={path_env}\n"
+            f"Environment=UDOS_ROOT={home}/Code\n"
+            f"Environment=UDOS_HOME={home}/Code/.udos\n"
+            f"Environment=PYTHONPATH={home}/Code/MarkSmith/backend:{home}/Code/Snackbar\n"
+            "Environment=PYTHONNOUSERSITE=1\n"
+            "Environment=UCORE_HOST=127.0.0.1\n"
+            "Environment=UCORE_PORT=8484\n"
+            f"ExecStart={venv_py} -m app --host 127.0.0.1 --port 8484\n"
+            "Restart=on-failure\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
+        "marksmith-frontend.service":
+            "[Unit]\nDescription=MarkSmith frontend (Linux host)\n"
+            "After=marksmith-backend.service\n\n"
+            "[Service]\nType=simple\n"
+            f"WorkingDirectory={home}/Code/MarkSmith\n"
+            f"Environment=PATH={path_env}\n"
+            "Environment=VITE_PORT=5175\n"
+            "Environment=VITE_API_ORIGIN=http://localhost:8484\n"
+            f"ExecStart={home}/.local/bin/pnpm dev\n"
+            "Restart=on-failure\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
+    }
+
+
+def _run_quiet(cmd, timeout=600, env=None, cwd=None):
+    """Run capturing all output so --json stdout stays clean (Gap D)."""
+    return subprocess.run(cmd, capture_output=True, text=True,
+                          timeout=timeout, env=env, cwd=cwd)
+
+
+def install_linux_tools(home: Path, tools: dict) -> dict:
+    """Install Node/pnpm/gh user-local on Linux x86_64 (Gap C).
+
+    Pinned official tarballs into ~/.local/opt, symlinks in ~/.local/bin.
+    Idempotent: present tools are left alone. Returns updated tools dict
+    with per-tool notes under tools["_notes"].
+    """
+    import tarfile
+    notes = {}
+    bindir = home / ".local" / "bin"; bindir.mkdir(parents=True, exist_ok=True)
+    opt = home / ".local" / "opt"; opt.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "HOME": str(home),
+           "PATH": f"{bindir}:{os.environ.get('PATH', '')}"}
+    if platform.machine() not in ("x86_64", "AMD64"):
+        notes["platform"] = f"{platform.machine()}: manual install"
+        tools["_notes"] = notes
+        return tools
+    if not tools.get("node"):
+        url = (f"https://nodejs.org/dist/v{NODE_VERSION}/"
+               f"node-v{NODE_VERSION}-linux-x64.tar.xz")
+        tarball = opt / f"node-v{NODE_VERSION}-linux-x64.tar.xz"
+        try:
+            urllib.request.urlretrieve(url, tarball)
+            with tarfile.open(tarball) as tf:
+                tf.extractall(opt, filter="data")
+            src = opt / f"node-v{NODE_VERSION}-linux-x64" / "bin"
+            for name in ("node", "npm", "npx", "corepack"):
+                link = bindir / name
+                if link.is_symlink() or link.exists():
+                    link.unlink()
+                link.symlink_to(src / name)
+            notes["node"] = f"installed {NODE_VERSION} user-local"
+        except Exception as exc:  # honest, never faked
+            notes["node"] = f"install failed: {exc}"
+    tools["node"] = (bindir / "node").exists()
+    if tools["node"] and not tools.get("pnpm"):
+        env["COREPACK_HOME"] = str(home / ".local" / "share" / "corepack")
+        r = _run_quiet([str(bindir / "corepack"), "prepare",
+                        f"pnpm@{PNPM_VERSION}", "--activate"],
+                       timeout=300, env=env)
+        # corepack shim: pnpm entry in ~/.local/bin via corepack enable
+        _run_quiet([str(bindir / "corepack"), "enable", "--install-directory",
+                    str(bindir), "pnpm"], timeout=120, env=env)
+        notes["pnpm"] = (f"installed {PNPM_VERSION} via corepack"
+                         if (bindir / "pnpm").exists()
+                         else f"corepack exit {r.returncode}")
+    tools["pnpm"] = (bindir / "pnpm").exists()
+    if not tools.get("gh"):
+        url = (f"https://github.com/cli/cli/releases/download/v{GH_VERSION}/"
+               f"gh_{GH_VERSION}_linux_amd64.tar.gz")
+        tarball = opt / f"gh_{GH_VERSION}_linux_amd64.tar.gz"
+        try:
+            urllib.request.urlretrieve(url, tarball)
+            with tarfile.open(tarball) as tf:
+                tf.extractall(opt, filter="data")
+            link = bindir / "gh"
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(opt / f"gh_{GH_VERSION}_linux_amd64" / "bin" / "gh")
+            notes["gh"] = f"installed {GH_VERSION} user-local"
+        except Exception as exc:
+            notes["gh"] = f"install failed: {exc}"
+    tools["gh"] = (bindir / "gh").exists()
+    tools["_notes"] = notes
+    return tools
 
 
 def apply(home: Path, plat: str, cleanup_caches: bool = False,
@@ -264,6 +391,8 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                            shell=True, capture_output=True, timeout=300,
                            env={**os.environ, "HOME": str(home)})
         tools["uv"] = (home / ".local" / "bin" / "uv").exists()
+    if not offline and plat == "linux":
+        tools = install_linux_tools(home, tools)
     notes["tools"] = tools
     if all(tools.values()):
         done.append("tools")
@@ -281,7 +410,10 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
         # launcher) converges on the pinned build by rerunning it.
         script = Path("/tmp/muse-install.sh")
         urllib.request.urlretrieve(MUSE_INSTALL_URL, script)  # noqa: S310 official URL
+        # Capture installer banner so apply --json stdout is clean JSON
+        # only (Gap D); the receipt file carries the full result.
         subprocess.run(["bash", str(script)], check=True, timeout=300,
+                       capture_output=True, text=True,
                        env={**os.environ, "HOME": str(home)})
         done.append("muse-code")
     notes["muse_version_after"] = (version_file.read_text().strip()
@@ -372,26 +504,42 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                 time.sleep(1)
             done.append("popcorn")
     if plat == "linux":
+        # Canonical venv + frontend deps: the marksmith step is auto, so
+        # apply syncs the one venv and installs frontend packages itself
+        # (previously manual in the VM proof).
+        backend = home / "Code/MarkSmith/backend"
+        uv = home / ".local" / "bin" / "uv"
+        if not offline and uv.exists() and (backend / "pyproject.toml").exists():
+            r = _run_quiet([str(uv), "sync", "--locked", "--python", "3.12"],
+                           timeout=900, cwd=backend,
+                           env={**os.environ, "HOME": str(home)})
+            notes["venv_sync_exit"] = r.returncode
+            if r.returncode == 0:
+                done.append("canonical-venv")
+        root = home / "Code/MarkSmith"
+        pnpm = home / ".local" / "bin" / "pnpm"
+        if (not offline and pnpm.exists() and (root / "package.json").exists()
+                and not (root / "node_modules").exists()):
+            r = _run_quiet([str(pnpm), "install", "--frozen-lockfile"],
+                           timeout=1200, cwd=root,
+                           env={**os.environ, "HOME": str(home),
+                                "COREPACK_HOME": str(home / ".local/share/corepack"),
+                                "PATH": f"{home}/.local/bin:{os.environ.get('PATH', '')}"})
+            notes["pnpm_install_exit"] = r.returncode
+            if r.returncode == 0:
+                done.append("frontend-deps")
         unit_dir = home / ".config" / "systemd" / "user"
         unit_dir.mkdir(parents=True, exist_ok=True)
         venv_py = home / "Code/MarkSmith/backend/.venv/bin/python"
-        units = {
-            "marksmith-backend.service":
-                f"[Unit]\nDescription=MarkSmith backend\nAfter=network.target\n"
-                f"[Service]\nWorkingDirectory={home}/Code/MarkSmith/backend\n"
-                f"ExecStart={venv_py} -m uvicorn app.main:app --host 127.0.0.1 --port 8484\n"
-                f"Restart=on-failure\n[Install]\nWantedBy=default.target\n",
-            "marksmith-frontend.service":
-                f"[Unit]\nDescription=MarkSmith frontend\nAfter=marksmith-backend.service\n"
-                f"[Service]\nWorkingDirectory={home}/Code/MarkSmith/frontend\n"
-                f"ExecStart=/usr/bin/env pnpm dev --host 127.0.0.1 --port 5175\n"
-                f"Restart=on-failure\n[Install]\nWantedBy=default.target\n",
-        }
+        units = linux_units(home)
         for fname, body in units.items():
             (unit_dir / fname).write_text(body)
         notes["units_written"] = sorted(units)
         if home.resolve() == Path.home().resolve() and venv_py.exists():
             subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True, timeout=30)
+            # linger: services must survive logout/reboot without login
+            subprocess.run(["loginctl", "enable-linger", os.environ.get("USER", "")],
+                           capture_output=True, timeout=30)
             subprocess.run(["systemctl", "--user", "enable", "--now",
                             "marksmith-backend", "marksmith-frontend"],
                            capture_output=True, timeout=60)

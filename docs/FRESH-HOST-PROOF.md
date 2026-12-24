@@ -105,3 +105,144 @@ files present. test_host.py 6 passed.
 
 Remaining for gate 2: gap 2 (venv/frontend/health proof) and
 gap 5 (real clean machine/VM, GitHub credentials, reboot).
+
+## Update 2026-12-24 evening — true-VM proof (QEMU/KVM on dell-mint)
+
+Fred approved QEMU via Depot + VM proof. QEMU 8.2.2 + OVMF pinned in
+`~/Code/Depot/qemu/PIN.md`. Clean VM: Ubuntu 24.04.5 LTS cloud image
+(sha256 verified against Ubuntu SHA256SUMS, image kept in Depot/qemu),
+25G sparse qcow2 overlay at `~/VMs/sonic-proof/disk.qcow2` (4.4G used),
+2 cores, 3GiB RAM, OVMF UEFI, KVM, user networking, SSH forward.
+Family cloned from local mirrors (read-only tar of shallow clones,
+heads recorded) — GitHub private-repo credential flow NOT proven.
+Mint 22.3 ISO live-booted separately in QEMU (below); a full Mint GUI
+install was not done headless.
+
+### Proven in the clean VM
+
+- Sonic `.deb` installs (`sonic 0.1.0`, dpkg ok) — but see gap A.
+- `sonic host plan/check` (repo CLI via canonical venv): plan renders,
+  check honest negatives before apply (family 2/11, tools uv+git only).
+- Canonical venv: MarkSmith + SonicScrewdriver cloned from mirrors,
+  `uv sync --locked --python 3.12` in `MarkSmith/backend` — Python
+  3.12.3, pydantic 2.13.5. Exactly **one venv** in the VM
+  (`MarkSmith/backend/.venv`, Fred's one-venv-per-device rule).
+- `sonic host apply --role linux-host --family-source ~/mirrors`:
+  applied [family, seed-folders, muse-code, skills, marksmith-units];
+  family 9 cloned + 2 present, 0 failed, `family_complete: true`,
+  seed folders true; Muse Code 1.5.5-R11585.1 installed by apply
+  (pinned build), all 7 skills validate/install/enable exit 0,
+  `muse_skills_ready: true`, `muse_signed_in: false` (manual, correct).
+  Receipt persisted by apply:
+  `~/Code/.udos/runtime/host-apply-20261224-103301.json` + latest.
+- Node v22.24.0 + pnpm 9.15.9 user-local (manual today, gap C);
+  `pnpm install --frozen-lockfile` ok; `pnpm build` ok (1m26s, dist
+  generated) after adding 2G swap + `--max-old-space-size=2560` —
+  first build OOM-killed at 3GiB RAM (vue-tsc + vite).
+- systemd user units + linger: after manual unit correction (gap B),
+  backend `/api/health` 200 `{"status":"ok"}`, frontend 200,
+  both units active+enabled, `Linger=yes`, exactly one venv.
+- **Reboot survival proven**: VM rebooted, services returned without
+  login — backend 200, frontend 200, health ok, units active,
+  linger yes, one venv, receipts still present.
+- Final check: seed_folders true, family_complete true,
+  muse_skills_ready true, tools uv/node/pnpm/git true, gh false,
+  browsers false, depot_browsers_pin false, MCP not built
+  (`mcp_skipped` named by apply, honest).
+
+### Gaps found (fix before gate 2 can pass)
+
+A. **Sonic .deb does not run on a clean Ubuntu/Mint.** System
+   pydantic is v1 (noble/Mint 22), `sonic` dies on import
+   (`field_validator`). The postinst remedy note is not enough: the
+   one-click installer cannot start. Also the Depot .deb is stale vs
+   repo head (no family-clone/receipt apply). Fix: vendor pydantic>=2,
+   bundle a venv, or run Sonic from the canonical venv; rebuild .deb
+   from current head. Bootstrap used here: clone MarkSmith+Sonic from
+   mirrors, uv sync canonical venv, add rich/click to it (repo head
+   lacked rich — canonical-deps fix was uncommitted on Dell), run
+   repo CLI via that venv. That bootstrap must become the installer.
+B. **apply-generated systemd units are wrong.** Backend ExecStart
+   `python -m uvicorn app.main:app` — no uvicorn in canonical venv,
+   no `app.main` module (real entry: `python -m app`). Frontend
+   WorkingDirectory `MarkSmith/frontend` does not exist (CHDIR fail;
+   real: repo root, `pnpm dev`). Units also lack PATH/env the Dell
+   units carry. Proof corrected units in-VM to the Dell-proven shape;
+   fix the templates in host.py and re-prove.
+C. **Tools step over-promises.** Plan says auto-install uv/Node/pnpm/gh;
+   apply installs uv only, reports the rest honestly. Node/pnpm were
+   manual user-local installs here; gh/browsers absent. Either
+   implement or relabel manual in plan/story.
+D. Apply stdout is not pure JSON with `--json` (Muse installer
+   banner precedes it) — receipt file is clean; parse that or silence
+   installer output.
+E. Still unproven: GitHub credential clone flow (private repos),
+   Muse sign-in (manual by design), MCP gateway build/registration,
+   Tailscale Serve, browsers, full Mint GUI install + first-run story
+   on installed CmMint (gate 1, needs blank stick), frontend build
+   memory floor (OOM at 3GiB without swap/heap flag).
+
+### Mint ISO live boot
+
+Verified Mint 22.3 ISO booted UEFI/KVM in QEMU (2 cores, 3GiB, no
+hard disk): boot menu frame at 75s, Enter sent, graphical live frame
+1280x800 with 543 distinct sampled colours at ~140s
+(`~/VMs/sonic-proof/mint-live/screen2.ppm`). ISO boots to a live
+session; installer/first-run completion not proven headless.
+
+### Verdict
+
+Gate 2 **not yet passed**, but the VM half is now real: clean-machine
+family clone, canonical venv sync, frontend install+build, health,
+systemd+linger and reboot survival all proven. Remaining blockers are
+installer gaps A–C (fixable in host.py/.deb) plus credential/manual
+items in E. VM disk + receipts kept at `~/VMs/sonic-proof/` for
+inspection; both VMs powered off after proof.
+
+## Update 2026-12-24 evening — gaps A+B+C+D fixed, VM re-proof
+
+Fred approved fixing A+B, then expanded to close C and D, then approved
+commit+push on successful re-proof. Fresh VM (new disk from the verified
+Ubuntu 24.04 cloud image, QEMU/KVM/OVMF, 2 cores, 3.5GiB, mirrors at
+current head + fix overlay; GitHub private-repo credential flow still
+NOT proven). Install path ONLY: `apt install ./sonic_0.1.0_amd64.deb`
+(rebuilt; sha256 in Depot/sonic/PIN.md), then
+`sonic host apply --role linux-host --family-source ~/mirrors --json`.
+
+- **A fixed**: .deb Depends is git/curl/ca-certificates only. The
+  /usr/bin/sonic launcher bootstraps uv user-local, clones
+  MarkSmith+SonicScrewdriver, `uv sync --locked` the canonical
+  MarkSmith/backend/.venv, and execs the CLI from it (repo cli preferred,
+  .deb payload fallback). No system pydantic (VM had none at all),
+  exactly one venv. First rebuilt .deb had a build-time variable
+  expansion bug in the launcher; caught by this proof, fixed in
+  build-deb.sh, rebuilt, reinstalled, re-proven.
+- **B fixed**: apply writes Dell-proven units (backend
+  `venv python -m app`, WorkingDirectory backend, PYTHONPATH/env;
+  frontend repo-root `pnpm dev`, user-local PATH), enables linger,
+  and itself syncs the canonical venv + `pnpm install --frozen-lockfile`.
+  Units active+enabled as generated, no manual correction:
+  backend /api/health 200 {"status":"ok"}, frontend 200.
+- **C fixed**: apply installs pinned Node 22.24.0, pnpm 9.15.9
+  (corepack) and gh 2.83.2 user-local on Linux x86_64; plan detail
+  names versions and the other-platform manual path honestly.
+  Tools after apply: uv/node/pnpm/gh/git all true, no manual steps.
+- **D fixed**: Muse installer output captured; `apply --json` stdout
+  parses as clean JSON (applied: family, tools, seed-folders,
+  muse-code, skills, canonical-venv, frontend-deps, marksmith-units;
+  family_complete true, venv_count 1, venv_canonical_only true,
+  skills ready, muse_signed_in false manual-correct).
+- **Reboot survival re-proven**: VM rebooted, backend+frontend active,
+  health ok, frontend 200, Linger=yes, one venv (pyvenv.cfg find),
+  host check venv_count 1 / canonical_only true / family_complete true.
+- Tests: full Sonic cli suite 202 passed on dell-mint (host tests 11,
+  including units shape, clean-JSON apply, pinned-tools plan; the old
+  launchctl-on-Linux failure guarded).
+
+### Verdict
+
+Gate 2 **passed for the Linux clean-host path** modulo item E:
+GitHub credential clone flow, Muse sign-in (manual by design), MCP
+build/registration, Tailscale Serve, browsers, and gate 1 (Mint GUI
+install/first-run on the reference USB, needs Fred's blank stick).
+VM disk kept at ~/VMs/sonic-proof2/, powered off after proof.

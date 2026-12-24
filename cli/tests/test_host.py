@@ -93,3 +93,36 @@ def test_check_one_venv_health_metric(tmp_path):
     c = check(tmp_path, "linux")
     assert c["venv_count"] == 2 and c["venv_canonical_only"] is False
     assert c["extra_venvs"] == ["Code/SonicScrewdriver/.venv"]
+
+
+def test_linux_units_match_proven_shape(tmp_path):
+    from sonic.commands.host import linux_units
+    units = linux_units(tmp_path)
+    backend = units["marksmith-backend.service"]
+    assert "-m app --host 127.0.0.1 --port 8484" in backend
+    assert "uvicorn" not in backend and "app.main" not in backend
+    assert f"WorkingDirectory={tmp_path}/Code/MarkSmith/backend" in backend
+    assert "PYTHONPATH=" in backend and "UCORE_PORT=8484" in backend
+    frontend = units["marksmith-frontend.service"]
+    assert f"WorkingDirectory={tmp_path}/Code/MarkSmith\n" in frontend
+    assert "MarkSmith/frontend" not in frontend
+    assert f"ExecStart={tmp_path}/.local/bin/pnpm dev" in frontend
+    assert f"Environment=PATH={tmp_path}/.local/bin:" in frontend
+
+
+def test_apply_json_stdout_is_clean_json(tmp_path):
+    import json
+    result = CliRunner().invoke(
+        host_cmd, ["apply", "--role", "linux-host", "--home", str(tmp_path),
+                   "--offline", "--json"])
+    assert result.exit_code == 0, result.output
+    parsed = json.loads(result.output)
+    assert "seed-folders" in parsed["applied"]
+
+
+def test_tools_plan_honest_and_pinned():
+    from sonic.commands.host import GH_VERSION, NODE_VERSION, PNPM_VERSION
+    step = {s["id"]: s for s in plan("linux-host", "linux")}["tools"]
+    assert NODE_VERSION in step["detail"]
+    assert PNPM_VERSION in step["detail"]
+    assert GH_VERSION in step["detail"]
