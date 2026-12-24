@@ -31,3 +31,24 @@ def test_plan_missing_payload(tmp_path: Path):
     plan = plan_cmmint_usb(tmp_path / "nope")
     assert plan["payload"]["exists"] is False
     assert any("payload" in b for b in plan["blockers"])
+
+
+def test_iso_checksum_verified_against_adjacent_sums(tmp_path):
+    import hashlib
+    iso = tmp_path / "linuxmint-test.iso"
+    iso.write_bytes(b"fake-iso-bytes")
+    digest = hashlib.sha256(b"fake-iso-bytes").hexdigest()
+    (tmp_path / "sha256sum.txt").write_text(f"{digest}  linuxmint-test.iso\n")
+    plan = plan_cmmint_usb(tmp_path / "payload", iso)
+    assert plan["iso"]["exists"] is True
+    assert plan["iso"]["checksum_verified"] is True
+    assert not any("checksum" in b for b in plan["blockers"])
+
+
+def test_iso_checksum_mismatch_blocks(tmp_path):
+    iso = tmp_path / "linuxmint-test.iso"
+    iso.write_bytes(b"tampered")
+    (tmp_path / "sha256sum.txt").write_text("0" * 64 + "  linuxmint-test.iso\n")
+    plan = plan_cmmint_usb(tmp_path / "payload", iso)
+    assert plan["iso"]["checksum_verified"] is False
+    assert any("checksum" in b for b in plan["blockers"])

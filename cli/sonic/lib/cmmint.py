@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Optional
 
-REQUIRED_TOOLS = ("xorriso", "ventoy", "mkusb")
+REQUIRED_TOOLS = ("xorriso", "ventoy")  # mkusb optional, not in distribution model
 OUTPUTS = ("multiboot-installer-usb", "live-standalone-usb", "installed-os")
 
 
@@ -38,21 +38,48 @@ def _inventory(payload: Path) -> dict[str, Any]:
     }
 
 
+def _verify_iso_checksum(iso_file: Path) -> bool:
+    sums = iso_file.parent / "sha256sum.txt"
+    if not sums.exists():
+        return False
+    expected = None
+    for line in sums.read_text().splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[-1].lstrip("*") == iso_file.name:
+            expected = parts[0].lower()
+            break
+    if not expected:
+        return False
+    digest = hashlib.sha256()
+    with iso_file.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest() == expected
+
+
 def plan_cmmint_usb(
     payload_dir: Path,
     iso_path: Optional[Path] = None,
 ) -> dict[str, Any]:
     """Build a CmMint USB packaging plan. Read-only; write_allowed is False."""
     payload = _inventory(Path(payload_dir).expanduser())
+    iso_file = Path(iso_path).expanduser() if iso_path else None
     iso: dict[str, Any] = {"path": str(iso_path) if iso_path else None,
-                           "exists": bool(iso_path and Path(iso_path).expanduser().exists()),
+                           "exists": bool(iso_file and iso_file.exists()),
                            "checksum_verified": False}
+    if iso["exists"]:
+        iso["checksum_verified"] = _verify_iso_checksum(iso_file)
     tools = {t: bool(shutil.which(t)) for t in REQUIRED_TOOLS}
+    if not tools["ventoy"]:
+        depot = Path.home() / "Code" / "Depot" / "ventoy"
+        tools["ventoy"] = any(depot.glob("ventoy-*/Ventoy2Disk.sh"))
     blockers = []
     if not payload["exists"]:
         blockers.append("CmMint payload not found")
     if not iso["exists"]:
         blockers.append("official Linux Mint ISO not present (download + checksum verify)")
+    elif not iso["checksum_verified"]:
+        blockers.append("ISO checksum not verified against adjacent sha256sum.txt")
     missing = [t for t, ok in tools.items() if not ok]
     if missing:
         blockers.append(f"missing tools: {', '.join(missing)}")
