@@ -249,3 +249,48 @@ GitHub credential clone flow, Muse sign-in (manual by design), MCP
 build/registration, Tailscale Serve, browsers, and gate 1 (Mint GUI
 install/first-run on the reference USB, needs Fred's blank stick).
 VM disk kept at ~/VMs/sonic-proof2/, powered off after proof.
+
+
+## Update 2026-12-24 night — item E: GitHub credential clone proven
+
+Fred approved proving the private-repo credential path. Audit found three
+gaps: apply cloned everything over SSH (`git@github.com:`) with no auth
+detection and no `GIT_TERMINAL_PROMPT=0` (fresh host = host-key failure or
+credential hang), plan/story had no GitHub sign-in step, and the .deb
+launcher bootstrap also cloned MarkSmith/SonicScrewdriver over SSH —
+reproduced live in the VM: `Host key verification failed`, exit 128.
+
+Fixes (uncommitted, awaiting Fred's tap): clones are HTTPS via the gh
+credential helper with `GIT_TERMINAL_PROMPT=0`; `PRIVATE_FAMILY` =
+Snackbar, Feedmachine, PublishSmith, wp-operations (verified private via
+`gh repo view` 2026-12-24; other seven family repos public); plan/story
+gain a manual **Sign in to GitHub** step between tools and family
+(`gh auth login` device flow, then `gh auth setup-git`, re-run apply);
+apply clones public repos regardless and reports each private repo
+`blocked` with that remedy when unauthenticated; `check()` and apply
+notes report `github_authenticated`; .deb launcher bootstrap clones over
+HTTPS (both bootstrap repos are public).
+
+Fresh VM proof (`~/VMs/gh-proof/`, new disk from the verified Ubuntu
+cloud image, rebuilt .deb sha256
+`d3e0e739ebc4365004e6587f56fea27d4e029bda20c57cc4f9a6db655a36f09e` built
+to the proof depot — real Depot PIN refresh rides the commit):
+1. **Unauthenticated**: bootstrap cloned MarkSmith+SonicScrewdriver over
+   HTTPS, canonical venv synced; `sonic host apply --json` cloned the
+   other five public repos, blocked Snackbar/Feedmachine/PublishSmith/
+   wp-operations each with the gh-login remedy, `github_authenticated:
+   false`, no hang; story contains the Sign in to GitHub step; check
+   reported `github_authenticated: false`, family incomplete honestly.
+   Apply also installed gh 2.83.2 user-local (Gap C) ready for sign-in.
+2. **Authenticated**: credential provisioned one-shot from dell-mint's
+   existing gh login piped over SSH stdin into
+   `gh auth login --with-token` + `gh auth setup-git` (never printed,
+   logged or committed; status output masked). Re-run apply:
+   `github_authenticated: true`, all four private repos cloned over
+   HTTPS at current heads, `family_complete: true`, `venv_count: 1`.
+   Credential then removed (`gh auth logout`, `~/.config/gh` deleted, no
+   token in config), VM powered off, disk kept for inspection.
+
+Item E GitHub credential clone: **proven both ways**. Remaining E items:
+Muse sign-in (manual by design), MCP build/registration, Tailscale
+Serve, browsers, gate 1 reference USB.

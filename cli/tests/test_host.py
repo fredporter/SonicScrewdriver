@@ -151,6 +151,53 @@ def test_tools_plan_honest_and_pinned():
     assert GH_VERSION in step["detail"]
 
 
+def test_github_login_step_and_private_family():
+    from sonic.commands.host import PRIVATE_FAMILY, plan
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert steps["github-login"]["kind"] == "manual"
+    assert "gh auth login" in steps["github-login"]["detail"]
+    assert "gh auth setup-git" in steps["github-login"]["detail"]
+    assert PRIVATE_FAMILY == {"Snackbar", "Feedmachine",
+                              "PublishSmith", "wp-operations"}
+    ids = [s["id"] for s in plan("linux-host", "linux")]
+    assert ids.index("tools") < ids.index("github-login") < ids.index("family")
+
+
+def test_check_reports_github_authenticated(tmp_path):
+    c = check(tmp_path, "linux")
+    assert c["github_authenticated"] is False
+    assert c["github_private_family"] == ["Feedmachine", "PublishSmith",
+                                          "Snackbar", "wp-operations"]
+
+
+def test_apply_blocks_private_without_github_login(tmp_path, monkeypatch):
+    import sonic.commands.host as host
+    monkeypatch.setattr(host, "github_authenticated", lambda home: False)
+    calls = []
+
+    class R:
+        returncode = 0
+
+    def fake_run(cmd, **kw):
+        calls.append((cmd, kw.get("env", {})))
+        return R()
+
+    monkeypatch.setattr(host.subprocess, "run", fake_run)
+    monkeypatch.setattr(host.shutil, "which", lambda t: "/usr/bin/" + t)
+    result = apply(tmp_path, "linux", offline=False)
+    fam = result["notes"]["family"]
+    assert sorted(b["repo"] for b in fam["blocked"]) == [
+        "Feedmachine", "PublishSmith", "Snackbar", "wp-operations"]
+    assert all("gh auth login" in b["remedy"] for b in fam["blocked"])
+    assert result["notes"]["github_authenticated"] is False
+    clones = [c for c, _ in calls if c[:2] == ["git", "clone"]]
+    assert len(clones) == 7  # public family only
+    assert all(c[4].startswith("https://github.com/fredporter/")
+               for c in clones)
+    assert all(env.get("GIT_TERMINAL_PROMPT") == "0"
+               for _, env in calls if _[:2] == ["git", "clone"])
+
+
 def test_memory_info_floor_and_heap(monkeypatch):
     import sonic.commands.host as host_mod
     # 3GiB RAM, no swap: below floor, warning names swap remedy

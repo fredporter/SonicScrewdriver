@@ -39,9 +39,12 @@ clone_one() {
   name="$1"
   if [ -d "$CODE/$name" ]; then return 0; fi
   mkdir -p "$CODE"
-  if [ -n "$SRC" ]; then from="$SRC/$name"; else from="git@github.com:fredporter/$name.git"; fi
+  # HTTPS, never SSH: a fresh host has no GitHub host key or SSH key,
+  # and MarkSmith/SonicScrewdriver are public. GIT_TERMINAL_PROMPT=0 so
+  # bootstrap can never hang on a credential prompt.
+  if [ -n "$SRC" ]; then from="$SRC/$name"; else from="https://github.com/fredporter/$name.git"; fi
   echo "sonic bootstrap: cloning $name from $from" >&2
-  git clone --depth 1 "$from" "$CODE/$name" >&2
+  GIT_TERMINAL_PROMPT=0 git clone --depth 1 "$from" "$CODE/$name" >&2
 }
 if [ ! -x "$VENV_PY" ]; then
   command -v git >/dev/null 2>&1 || { echo "sonic: git is required (apt install git)" >&2; exit 1; }
