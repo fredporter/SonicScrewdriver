@@ -13,8 +13,8 @@ def test_plan_covers_both_hosts():
 
 
 def test_apply_seeds_folders_idempotently(tmp_path):
-    apply(tmp_path, "linux")
-    apply(tmp_path, "linux")
+    apply(tmp_path, "linux", offline=True)
+    apply(tmp_path, "linux", offline=True)
     assert all(d.is_dir() for d in seed_dirs(tmp_path))
     assert check(tmp_path, "linux")["seed_folders"] is True
 
@@ -39,3 +39,13 @@ def test_apple_host_plan_includes_ai_shortcuts_and_bridge():
     assert "snackbar-bridge" in steps
     linux = {s["id"] for s in plan("linux-host", "linux")}
     assert "ai-shortcuts" not in linux
+
+
+def test_check_family_all_eleven_and_receipt(tmp_path):
+    result = apply(tmp_path, "linux", offline=True)
+    c = check(tmp_path, "linux")
+    assert len(c["family"]) == 11 and c["family_complete"] is False
+    assert c["browsers"] == {"firefox": False, "google-chrome": False}
+    assert (tmp_path / "Code/.udos/runtime/host-apply-latest.json").exists()
+    assert result["receipt"].endswith(".json")
+    assert (tmp_path / ".config/systemd/user/marksmith-backend.service").exists()

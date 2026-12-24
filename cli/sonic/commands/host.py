@@ -37,6 +37,10 @@ AI_SHORTCUTS = [
     ("AI - Write Outline", "Write a clear outline from the following text. Return only the outline."),
     ("AI - Classify", "Classify the following text for binder filing. Return only the classification."),
 ]
+FAMILY = ["MarkSmith", "Snackbar", "Feedmachine", "PublishSmith", "SnackMachine",
+          "SonicScrewdriver", "uCode", "Groovebox", "HomeNook",
+          "global-knowledge", "wp-operations"]
+TOOLS = ["uv", "node", "pnpm", "gh", "git"]
 CACHE_DIRS = ["Google", "Adobe", "electron", "electron-builder",
               "Homebrew", "pip", "node-gyp", "org.swift.swiftpm"]
 
@@ -96,15 +100,15 @@ def plan(role: str, plat: str) -> list[dict]:
     else:
         steps += [
             {"id": "cronova", "title": "Cronova scheduler on Linux",
-             "kind": "auto", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
+             "kind": "manual", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
             {"id": "browsers", "title": "Mint Firefox + Google Chrome (Depot-handled)",
-             "kind": "auto", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and Feedmachine incoming parsing; no browser profile data enters git or the Vault."},
+             "kind": "manual", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and Feedmachine incoming parsing; no browser profile data enters git or the Vault."},
             {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
-             "kind": "auto", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
+             "kind": "manual", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
             {"id": "feed-relay", "title": "Feedmachine incoming + Snackbar feed relay",
-             "kind": "auto", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
+             "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
-             "kind": "auto", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
+             "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
         ]
     steps.append({"id": "proof", "title": "Live proof",
                   "kind": "auto", "detail": "sonic host check: every step verified on the real surface, not claimed."})
@@ -122,11 +126,19 @@ def check(home: Path, plat: str) -> dict:
         out["muse_usage"] = (r.stdout or r.stderr).strip().splitlines()[:3]
         out["muse_signed_in"] = "Tier:" in r.stdout
     if plat == "linux":
-        out["browsers"] = {b: shutil.which(b) is not None
-                           for b in ("firefox", "google-chrome")}
+        real_home = home.resolve() == Path.home().resolve()
+        out["browsers"] = {}
+        for b in ("firefox", "google-chrome"):
+            local = (home / ".local" / "bin" / b).exists()
+            out["browsers"][b] = local or (real_home and shutil.which(b) is not None)
+        out["browsers_source"] = "host-path" if real_home else "home-local-only (sandbox: host PATH not counted)"
         out["depot_browsers_pin"] = (code / "Depot" / "browsers" / "PIN.md").exists()
-    out["family"] = {n: (code / n).is_dir() for n in
-                     ("MarkSmith", "Snackbar", "Feedmachine", "SonicScrewdriver", "SonicScrewdriver-current")}
+    out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
+                    (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
+                    for t in TOOLS}
+    out["family"] = {n: (code / n).is_dir() or (code / f"{n}-current").is_dir()
+                     for n in FAMILY}
+    out["family_complete"] = all(out["family"].values())
     if plat == "macos":
         out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
         out["clt_present"] = Path("/Library/Developer/CommandLineTools").exists()
@@ -157,13 +169,43 @@ def _trash_move(src: Path, stamp: str) -> bool:
     return True
 
 
-def apply(home: Path, plat: str, cleanup_caches: bool = False) -> dict:
+def apply(home: Path, plat: str, cleanup_caches: bool = False,
+          offline: bool = False, family_source: str | None = None) -> dict:
     done: list[str] = []
+    notes: dict = {}
+    # family clone/update (idempotent, never overwrite dirty trees)
+    if not offline and shutil.which("git"):
+        cloned, present, failed = [], [], []
+        (home / "Code").mkdir(parents=True, exist_ok=True)
+        for name in FAMILY:
+            dest = home / "Code" / name
+            if dest.is_dir() or (home / "Code" / f"{name}-current").is_dir():
+                present.append(name); continue
+            src = (f"{family_source}/{name}" if family_source
+                   else f"git@github.com:fredporter/{name}.git")
+            r = subprocess.run(["git", "clone", "--depth", "1", src, str(dest)],
+                               capture_output=True, text=True, timeout=600)
+            (cloned if r.returncode == 0 else failed).append(name)
+        notes["family"] = {"cloned": cloned, "present": present, "failed": failed}
+        if not failed:
+            done.append("family")
+    # tools: detect honestly; uv user-local install where safe
+    tools = {t: (home / ".local" / "bin" / t).exists() or
+             (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
+             for t in TOOLS}
+    if not offline and not tools["uv"] and shutil.which("curl"):
+        r = subprocess.run("curl -LsSf https://astral.sh/uv/install.sh | sh",
+                           shell=True, capture_output=True, timeout=300,
+                           env={**os.environ, "HOME": str(home)})
+        tools["uv"] = (home / ".local" / "bin" / "uv").exists()
+    notes["tools"] = tools
+    if all(tools.values()):
+        done.append("tools")
     for d in seed_dirs(home):
         d.mkdir(parents=True, exist_ok=True)
     done.append("seed-folders")
     muse = home / ".local" / "bin" / "muse"
-    if not muse.exists():
+    if not muse.exists() and not offline:
         script = Path("/tmp/muse-install.sh")
         urllib.request.urlretrieve(MUSE_INSTALL_URL, script)  # noqa: S310 official URL
         subprocess.run(["bash", str(script)], check=True, timeout=300)
@@ -233,7 +275,42 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False) -> dict:
                     break
                 time.sleep(1)
             done.append("popcorn")
-    return {"applied": done, "check": check(home, plat)}
+    if plat == "linux":
+        unit_dir = home / ".config" / "systemd" / "user"
+        unit_dir.mkdir(parents=True, exist_ok=True)
+        venv_py = home / "Code/MarkSmith/backend/.venv/bin/python"
+        units = {
+            "marksmith-backend.service":
+                f"[Unit]\nDescription=MarkSmith backend\nAfter=network.target\n"
+                f"[Service]\nWorkingDirectory={home}/Code/MarkSmith/backend\n"
+                f"ExecStart={venv_py} -m uvicorn app.main:app --host 127.0.0.1 --port 8484\n"
+                f"Restart=on-failure\n[Install]\nWantedBy=default.target\n",
+            "marksmith-frontend.service":
+                f"[Unit]\nDescription=MarkSmith frontend\nAfter=marksmith-backend.service\n"
+                f"[Service]\nWorkingDirectory={home}/Code/MarkSmith/frontend\n"
+                f"ExecStart=/usr/bin/env pnpm dev --host 127.0.0.1 --port 5175\n"
+                f"Restart=on-failure\n[Install]\nWantedBy=default.target\n",
+        }
+        for fname, body in units.items():
+            (unit_dir / fname).write_text(body)
+        notes["units_written"] = sorted(units)
+        if home.resolve() == Path.home().resolve() and venv_py.exists():
+            subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True, timeout=30)
+            subprocess.run(["systemctl", "--user", "enable", "--now",
+                            "marksmith-backend", "marksmith-frontend"],
+                           capture_output=True, timeout=60)
+            notes["units_enabled"] = True
+        done.append("marksmith-units")
+    result = {"applied": done, "notes": notes, "check": check(home, plat)}
+    runtime = home / "Code" / ".udos" / "runtime"
+    runtime.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    receipt = {"kind": "sonic-host-apply", "stamp": stamp, "platform": plat,
+               "home": str(home), **result}
+    (runtime / f"host-apply-{stamp}.json").write_text(json.dumps(receipt, indent=2))
+    (runtime / "host-apply-latest.json").write_text(json.dumps(receipt, indent=2))
+    result["receipt"] = str(runtime / f"host-apply-{stamp}.json")
+    return result
 
 
 def story_html(role: str, plat: str) -> str:
@@ -290,8 +367,10 @@ def check_cmd(role, home, as_json):
 @_opts
 @click.option("--cleanup-caches", is_flag=True,
               help="Also move known app caches to Trash (recoverable).")
-def apply_cmd(role, home, as_json, cleanup_caches):
-    result = apply(Path(home), _platform(), cleanup_caches)
+@click.option("--offline", is_flag=True, help="Skip network steps (family clone, installers).")
+@click.option("--family-source", default=None, help="Clone family from this dir/URL prefix instead of GitHub.")
+def apply_cmd(role, home, as_json, cleanup_caches, offline, family_source):
+    result = apply(Path(home), _platform(), cleanup_caches, offline, family_source)
     click.echo(json.dumps(result, indent=2))
 
 
