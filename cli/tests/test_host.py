@@ -93,6 +93,29 @@ def test_check_one_venv_health_metric(tmp_path):
     c = check(tmp_path, "linux")
     assert c["venv_count"] == 2 and c["venv_canonical_only"] is False
     assert c["extra_venvs"] == ["Code/SonicScrewdriver/.venv"]
+    assert c["redundant_venv_symlinks"] == []
+
+
+def test_check_redundant_venv_symlinks(tmp_path):
+    # No alias .venv symlinks: reference canonical directly (2026-12-24).
+    canon = tmp_path / "Code/MarkSmith/backend/.venv"
+    canon.mkdir(parents=True)
+    alias = tmp_path / "Code/Snackbar/.venv"
+    alias.parent.mkdir(parents=True)
+    alias.symlink_to(canon)
+    broken = tmp_path / "Code/Feedmachine/.venv"
+    broken.parent.mkdir(parents=True)
+    broken.symlink_to(tmp_path / "Code/uCore/backend/.venv")
+    archived = tmp_path / "Code/ARCHIVED/old/.venv"
+    archived.parent.mkdir(parents=True)
+    archived.symlink_to(canon)
+    c = check(tmp_path, "linux")
+    assert c["venv_count"] == 1
+    assert c["venv_canonical_only"] is False
+    assert c["redundant_venv_symlinks"] == [
+        f"Code/Feedmachine/.venv -> {tmp_path}/Code/uCore/backend/.venv",
+        f"Code/Snackbar/.venv -> {canon}",
+    ]
 
 
 def test_linux_units_match_proven_shape(tmp_path):

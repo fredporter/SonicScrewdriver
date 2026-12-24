@@ -181,24 +181,38 @@ def venv_scan(home: Path) -> dict:
     code = home / "Code"
     canonical = code / "MarkSmith" / "backend" / ".venv"
     found = []
+    redundant_links = []
     if code.is_dir():
-        for root, dirs, _files in os.walk(code):
+        for root, dirs, files in os.walk(code):
             rel = Path(root).relative_to(code)
             depth = 0 if str(rel) == "." else len(rel.parts)
             dirs[:] = [d for d in dirs if d not in ("node_modules", ".git", "Depot")
                        and not d.startswith("ARCHIVED")]
             if depth >= 5:
                 dirs[:] = []
-            for d in list(dirs):
-                if d in (".venv", "venv") and (Path(root) / d).is_dir():
-                    found.append(Path(root) / d)
-                    dirs.remove(d)
+            # No alias .venv symlinks (Fred, 2026-12-24): reference the
+            # canonical path directly. Venv-internal links are exempt
+            # because the canonical venv is never descended into here.
+            for name in list(dirs) + list(files):
+                if name not in (".venv", "venv"):
+                    continue
+                entry = Path(root) / name
+                if entry.is_symlink():
+                    redundant_links.append(
+                        f"{entry.relative_to(home)} -> {os.readlink(entry)}")
+                    if name in dirs:
+                        dirs.remove(name)
+                elif entry.is_dir():
+                    found.append(entry)
+                    if name in dirs:
+                        dirs.remove(name)
     extras = sorted(str(v.relative_to(home)) for v in found if v != canonical)
     return {"venv_count": len(found),
             "venv_canonical": str(canonical.relative_to(home)),
             "venv_canonical_present": canonical.is_dir(),
-            "venv_canonical_only": found == [canonical],
-            "extra_venvs": extras}
+            "venv_canonical_only": found == [canonical] and not redundant_links,
+            "extra_venvs": extras,
+            "redundant_venv_symlinks": sorted(redundant_links)}
 
 
 def check(home: Path, plat: str) -> dict:
