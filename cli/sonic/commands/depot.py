@@ -367,3 +367,14 @@ def gc(
         return
 
     _render_gc_plan(plan)
+
+
+@depot_cmd.command("manifest")
+@click.option("--depot", "depot_dir", type=click.Path(file_okay=False, path_type=Path),
+              default=Path.home() / "Code" / "Depot", help="Depot directory to scan")
+@click.option("--write", is_flag=True, help="Also write manifest.json into the depot")
+def manifest(depot_dir: Path, write: bool):
+    """Scan Depot PIN.md receipts into a manifest JSON (artifact/version/sha256/path)."""
+    from sonic.lib.depot_manifest import build_manifest, write_manifest
+    result = write_manifest(depot_dir) if write else build_manifest(depot_dir)
+    click.echo(json.dumps(result, indent=2))

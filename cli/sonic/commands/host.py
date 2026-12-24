@@ -304,3 +304,14 @@ def story_cmd(role, home, as_json, out):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding="utf-8")
     click.echo(str(target))
+
+
+@host_cmd.command("capabilities")
+@click.option("--home", default=str(Path.home()))
+@click.option("--bridge-url", default=None, help="Snackbar bridge base URL for apple-intelligence check")
+@click.option("--no-bridge-check", is_flag=True, help="Skip bridge health check (offline)")
+def capabilities_cmd(home, bridge_url, no_bridge_check):
+    """Report this host's capability register as JSON (route by capability, not hostname)."""
+    from sonic.lib.capabilities import host_capabilities
+    click.echo(json.dumps(host_capabilities(Path(home), bridge_url,
+                                            check_bridge=not no_bridge_check), indent=2))
