@@ -107,3 +107,54 @@ def plan_cmmint_usb(
             "boot-test: Try / Inspect this PC / Install, then first-run story",
         ],
     }
+
+
+def pack_cmmint_capsule(payload_dir: Path, out_dir: Path) -> dict[str, Any]:
+    """Pack the CmMint payload as a capsule: tar.gz + manifest with digests.
+
+    Writes only under out_dir (Depot). Never writes disks. The capsule is
+    a reversible post-install layer: entry scripts/first-run.sh, recovery
+    via the payload backup/restore scripts.
+    """
+    import json
+    import tarfile
+    from datetime import datetime, timezone
+
+    payload = Path(payload_dir).expanduser()
+    if not payload.exists():
+        raise FileNotFoundError(f"CmMint payload not found: {payload}")
+    out = Path(out_dir).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    files = sorted(p for p in payload.rglob("*")
+                   if p.is_file() and ".git" not in p.parts)
+    entries = []
+    for f in files:
+        data = f.read_bytes()
+        entries.append({"path": str(f.relative_to(payload)),
+                        "bytes": len(data),
+                        "sha256": hashlib.sha256(data).hexdigest()})
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    capsule = out / f"classic-modern-mint-{stamp}.tar.gz"
+    with tarfile.open(capsule, "w:gz") as tar:
+        for f in files:
+            tar.add(f, arcname=f"classic-modern-mint/{f.relative_to(payload)}")
+    manifest = {
+        "capsule": capsule.name,
+        "profile": "classic-modern-mint",
+        "kind": "reversible post-install layer",
+        "entry": "scripts/first-run.sh",
+        "install": "INSTALL.sh",
+        "recovery": "scripts/backup-mint-settings.sh + restore-mint-settings.sh",
+        "base": "official Linux Mint ISO, checksum-verified, unmodified",
+        "boot_provider": "ventoy-upstream-pinned (Depot)",
+        "provenance": str(payload),
+        "packed_utc": datetime.now(timezone.utc).isoformat(),
+        "files": entries,
+        "capsule_sha256": hashlib.sha256(capsule.read_bytes()).hexdigest(),
+        "capsule_bytes": capsule.stat().st_size,
+    }
+    manifest_path = out / f"classic-modern-mint-{stamp}.manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    return {"capsule": str(capsule), "manifest": str(manifest_path),
+            "files": len(entries), "capsule_sha256": manifest["capsule_sha256"],
+            "capsule_bytes": manifest["capsule_bytes"]}

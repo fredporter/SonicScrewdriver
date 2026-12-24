@@ -52,3 +52,18 @@ def test_iso_checksum_mismatch_blocks(tmp_path):
     plan = plan_cmmint_usb(tmp_path / "payload", iso)
     assert plan["iso"]["checksum_verified"] is False
     assert any("checksum" in b for b in plan["blockers"])
+
+
+def test_pack_capsule_manifest_digests(tmp_path):
+    import json
+    from sonic.lib.cmmint import pack_cmmint_capsule
+    payload = tmp_path / "cmmint"
+    (payload / "scripts").mkdir(parents=True)
+    (payload / "scripts" / "first-run.sh").write_text("#!/bin/bash\n")
+    (payload / "INSTALL.sh").write_text("#!/bin/bash\n")
+    result = pack_cmmint_capsule(payload, tmp_path / "depot")
+    assert result["files"] == 2
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    assert manifest["entry"] == "scripts/first-run.sh"
+    assert all(len(e["sha256"]) == 64 for e in manifest["files"])
+    assert Path(result["capsule"]).exists()
