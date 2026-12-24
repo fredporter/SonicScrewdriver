@@ -1,48 +1,50 @@
-# uDOS boot theme for Ventoy
-# Sonic-owned. No upstream file is modified; this is loaded through the
-# theme block in /ventoy/ventoy.json.
-#
-# Palette: neutral greys with a cool highlight. No amber, per USX doctrine.
+# GridCore uCode Terminal theme for Ventoy (CmMint)
+# Sonic-owned skin, upstream Ventoy unmodified. PressStart2P (OFL 1.1,
+# see OFL.txt) converted to GRUB .pf2; glyphs ▶ ▲ ▼ ◀ ★ ◊ ♪ are in-font.
+# Teletext 40x25 grid background, Bootstrap 5 palette.
 
-desktop-color: "#101216"
+desktop-image: "background.png"
+desktop-color: "#212529"
 terminal-box: "terminal_box_*.png"
+terminal-font: "Press Start 2P Regular 16"
 title-text: ""
-title-color: "#7fd1ff"
+title-color: "#f8f9fa"
 
 + boot_menu {
-  left = 15%
-  top = 22%
-  width = 70%
-  height = 58%
-  item_font = "Unifont Regular 16"
-  item_color = "#c8ccd4"
-  selected_item_color = "#7fd1ff"
-  item_height = 30
-  item_padding = 6
-  item_spacing = 10
-  item_icon_space = 12
-  selected_item_pixmap_style = ""
+  left = 14%
+  top = 24%
+  width = 72%
+  height = 52%
+  item_font = "Press Start 2P Regular 20"
+  item_color = "#f8f9fa"
+  selected_item_color = "#f8f9fa"
+  item_height = 64
+  item_padding = 18
+  item_spacing = 14
+  item_icon_space = 0
+  menu_pixmap_style = "menu_*.png"
+  selected_item_pixmap_style = "select_*.png"
   scrollbar = true
-  scrollbar_width = 10
-  scrollbar_thumb = "#3a4048"
+  scrollbar_width = 12
+  scrollbar_thumb = "#0d6efd"
 }
 
 + label {
-  top = 90%
-  left = 5%
-  width = 90%
+  top = 80%
+  left = 14%
+  width = 72%
   align = "left"
-  text = "uDOS · uCore on Linux"
-  color = "#7fd1ff"
-  font = "Unifont Regular 16"
+  text = "▲▼ SELECT   ▶ BOOT   ◀ BACK   ★ TRY / INSTALL / INSPECT IN MINT MENU"
+  color = "#ffc107"
+  font = "Press Start 2P Regular 16"
 }
 
 + label {
-  top = 94%
+  top = 86%
   left = 5%
   width = 90%
   align = "left"
-  text = "Boot provider: unmodified Ventoy (GPLv3+). Skin: Sonic, MIT."
-  color = "#6b7280"
-  font = "Unifont Regular 16"
+  text = "CmMint capsule: /classic-modern-mint — reversible post-install"
+  color = "#0dcaf0"
+  font = "Press Start 2P Regular 16"
 }

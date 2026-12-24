@@ -5,11 +5,24 @@
     { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" }
   ],
   "theme": {
-    "file": "/ventoy/theme/theme.txt",
+    "file": "/ventoy/theme/gridcore/theme.txt",
     "gfxmode": "1920x1080",
     "display_mode": "GUI",
     "ventoy_left": "5%",
-    "ventoy_top": "95%",
-    "ventoy_color": "#7fd1ff"
+    "ventoy_top": "92%",
+    "ventoy_color": "#0dcaf0"
+  },
+  "menu_alias": [
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "alias": "▶ TRY / ★ INSTALL / ◊ INSPECT — CLASSIC MODERN MINT"
+    }
+  ],
+  "menu_tip": {
+    "left": "5%",
+    "top": "88%",
+    "tips": [
+      "★ CmMint capsule: /classic-modern-mint (post-install, reversible)"
+    ]
   }
 }
