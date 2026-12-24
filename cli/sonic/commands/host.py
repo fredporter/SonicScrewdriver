@@ -133,6 +133,32 @@ def plan(role: str, plat: str) -> list[dict]:
     return steps
 
 
+def venv_scan(home: Path) -> dict:
+    # One venv per device is a critical health metric (Fred, 2026-12-24):
+    # canonical ~/Code/MarkSmith/backend/.venv only; family via PYTHONPATH.
+    code = home / "Code"
+    canonical = code / "MarkSmith" / "backend" / ".venv"
+    found = []
+    if code.is_dir():
+        for root, dirs, _files in os.walk(code):
+            rel = Path(root).relative_to(code)
+            depth = 0 if str(rel) == "." else len(rel.parts)
+            dirs[:] = [d for d in dirs if d not in ("node_modules", ".git", "Depot")
+                       and not d.startswith("ARCHIVED")]
+            if depth >= 5:
+                dirs[:] = []
+            for d in list(dirs):
+                if d in (".venv", "venv") and (Path(root) / d).is_dir():
+                    found.append(Path(root) / d)
+                    dirs.remove(d)
+    extras = sorted(str(v.relative_to(home)) for v in found if v != canonical)
+    return {"venv_count": len(found),
+            "venv_canonical": str(canonical.relative_to(home)),
+            "venv_canonical_present": canonical.is_dir(),
+            "venv_canonical_only": found == [canonical],
+            "extra_venvs": extras}
+
+
 def check(home: Path, plat: str) -> dict:
     code = home / "Code"
     out: dict = {"platform": plat, "home": str(home)}
@@ -178,6 +204,7 @@ def check(home: Path, plat: str) -> dict:
     out["family"] = {n: (code / n).is_dir() or (code / f"{n}-current").is_dir()
                      for n in FAMILY}
     out["family_complete"] = all(out["family"].values())
+    out.update(venv_scan(home))
     if plat == "macos":
         out["xcode_app_present"] = Path("/Applications/Xcode.app").exists()
         out["clt_present"] = Path("/Library/Developer/CommandLineTools").exists()

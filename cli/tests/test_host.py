@@ -77,3 +77,19 @@ def test_check_reports_muse_parity(tmp_path):
     assert c["muse_skills_ready"] is True
     assert c["muse_mcp_marksmith"] is True
     assert c["mcp_build_present"] is True
+
+
+def test_check_one_venv_health_metric(tmp_path):
+    c = check(tmp_path, "linux")
+    assert c["venv_count"] == 0 and c["venv_canonical_only"] is False
+    canon = tmp_path / "Code/MarkSmith/backend/.venv"
+    canon.mkdir(parents=True)
+    c = check(tmp_path, "linux")
+    assert c["venv_count"] == 1 and c["venv_canonical_only"] is True
+    assert c["extra_venvs"] == []
+    (tmp_path / "Code/SonicScrewdriver/.venv").mkdir(parents=True)
+    (tmp_path / "Code/ARCHIVED/old/.venv").mkdir(parents=True)
+    (tmp_path / "Code/Depot/tool/.venv").mkdir(parents=True)
+    c = check(tmp_path, "linux")
+    assert c["venv_count"] == 2 and c["venv_canonical_only"] is False
+    assert c["extra_venvs"] == ["Code/SonicScrewdriver/.venv"]

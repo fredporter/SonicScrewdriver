@@ -53,8 +53,13 @@ browsers) with version/source/sha256/licence/receipt.
 4. Cronova-on-Linux cutover, job by job, Fred-approved.
 5. Signed distributions; additional hardware per-device qualification.
 
-## Decisions for Fred
+## Decisions locked (Fred, 2026-12-24)
 
-- Release hosting: GitHub Releases (default) or agentdigital.co?
-- Mac signing: interim .command launcher, or wait for dev account?
-- 0.1.0 date: after reference-USB boot test, or fresh-host proof first?
+- Release hosting: **GitHub Releases**, one platform-detected
+  install link. Depot pins every artifact hash.
+- Mac signing: **interim Sonic-0.1.0.command launcher + sha256** for 0.1.0;
+  signed/notarised .dmg when the Apple dev account lands. Signing
+  does not block 0.1.0.
+- Proof order: **VM fresh-host proof first** (gate 2), reference-USB
+  boot test (gate 1) when a Fred-confirmed blank 128GB stick is
+  attached to dell-mint. 0.1.0 tags after both gates pass.
