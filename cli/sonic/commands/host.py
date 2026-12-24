@@ -29,9 +29,24 @@ MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
 MUSE_PINNED_VERSION = "1.5.5-R11585.1"
 BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
            "agent-digital-blog", "aussie-rock-musical"]
-SKILLS = ["knowledge-curation", "muse-code-everyday",
-          "udos-documentation-index", "udos-document-organisation",
-          "uflow-handoff", "usx-recipe", "usx-typography-audit"]
+# Canonical skill homes (sync, never duplicate): each skill installs from
+# its owning repo under ~/Code/<repo>/skills/<name>. MarkSmith/skills is
+# canonical for the 7 MarkSmith skills + the 9 Agent Digital skills
+# (agent-side ~/workspace/custom-skills copies are mirrors); uCode and
+# wp-operations own theirs. 21 skills total, hash-identical per host.
+SKILL_SOURCES = {
+    "MarkSmith": ["knowledge-curation", "muse-code-everyday",
+                  "udos-documentation-index", "udos-document-organisation",
+                  "uflow-handoff", "usx-recipe", "usx-typography-audit",
+                  "late-shift-rotation", "marksmith-flows",
+                  "owning-system-diagnosis", "popcorn-launchd-recovery",
+                  "repo-rename-sweep", "retire-or-keep-audit",
+                  "setup-story", "show-spend-sales-forecast",
+                  "ui-surface-markup-audit"],
+    "uCode": ["gridcore-recipe", "teletext-graphics", "teletext-page"],
+    "wp-operations": ["wordpress-php", "wp-operations"],
+}
+SKILLS = [name for names in SKILL_SOURCES.values() for name in names]
 AI_SHORTCUTS = [
     ("AI - Summarise", "Summarise the following text in a few clear sentences. Return only the summary."),
     ("AI - Rewrite Professional", "Rewrite the following text in a professional tone. Return only the rewrite."),
@@ -78,7 +93,7 @@ def plan(role: str, plat: str) -> list[dict]:
          "kind": "auto", "detail": f"Official installer {MUSE_INSTALL_URL} -> ~/.local/bin/muse (launcher + muse-bin-<version>). Pinned build {MUSE_PINNED_VERSION}, recorded in ~/Code/Depot/muse-code/PIN.md; rerunning the installer is the upgrade path when ~/.local/bin/.muse-version differs from the pin. Install, skills and MCP registration work before sign-in; `muse usage` does not. Everyday Usage is a separate subscription from personal Muse."},
         {"id": "muse-login", "title": "Sign in to Muse Code",
          "kind": "manual", "detail": "Run `muse login`, approve the device code in the browser, then `muse usage` must show the plan tier. Account step: never automated, never bundled."},
-        {"id": "skills", "title": "Install + enable MarkSmith skills in Muse Code",
+        {"id": "skills", "title": "Install + enable family skills in Muse Code",
          "kind": "auto", "detail": "Validate, install (user scope) and enable: " + ", ".join(SKILLS) + "."},
         {"id": "mcp", "title": "Register MarkSmith MCP gateway in Muse Code",
          "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + npm test; a missing build/index.js is a failure to surface, never a silent skip), register read-only stdio server `marksmith` -> http://127.0.0.1:8484. The registered command is bare `node`, so node must resolve on the PATH Muse inherits: system node on Linux, ~/.local/bin/node symlink on macOS (nvm-only node is not enough)."},
@@ -244,23 +259,23 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
         done.append("muse-code")
     notes["muse_version_after"] = (version_file.read_text().strip()
                                    if version_file.exists() else None)
-    skills_root = home / "Code" / "MarkSmith" / "skills"
-    if muse.exists() and skills_root.is_dir():
+    if muse.exists():
         skill_results = {}
-        for name in SKILLS:
-            src = skills_root / name
-            if (src / "SKILL.md").exists():
-                v = subprocess.run([str(muse), "skills", "validate", str(src),
-                                    "--json"], capture_output=True, timeout=60)
-                i = subprocess.run([str(muse), "skills", "install", str(src),
-                                    "--scope", "user", "--json"],
-                                   capture_output=True, timeout=60)
-                e = subprocess.run([str(muse), "skills", "enable", name,
-                                    "--scope", "user", "--json"],
-                                   capture_output=True, timeout=60)
-                skill_results[name] = {"validate": v.returncode,
-                                       "install": i.returncode,
-                                       "enable": e.returncode}
+        for repo, names in SKILL_SOURCES.items():
+            for name in names:
+                src = home / "Code" / repo / "skills" / name
+                if (src / "SKILL.md").exists():
+                    v = subprocess.run([str(muse), "skills", "validate", str(src),
+                                        "--json"], capture_output=True, timeout=60)
+                    i = subprocess.run([str(muse), "skills", "install", str(src),
+                                        "--scope", "user", "--json"],
+                                       capture_output=True, timeout=60)
+                    e = subprocess.run([str(muse), "skills", "enable", name,
+                                        "--scope", "user", "--json"],
+                                       capture_output=True, timeout=60)
+                    skill_results[name] = {"validate": v.returncode,
+                                           "install": i.returncode,
+                                           "enable": e.returncode}
         notes["skills"] = skill_results
         if len(skill_results) == len(SKILLS) and all(
                 rc == 0 for r in skill_results.values() for rc in r.values()):

@@ -59,7 +59,7 @@ def test_check_reports_muse_parity(tmp_path):
     assert c["muse_skills_ready"] is False
     assert c["muse_mcp_marksmith"] is False
     assert c["mcp_build_present"] is False
-    # fabricate a converged host: pinned version, 7 skills on, MCP registered
+    # fabricate a converged host: pinned version, all skills on, MCP registered
     bindir = tmp_path / ".local/bin"; bindir.mkdir(parents=True)
     (bindir / ".muse-version").write_text(MUSE_PINNED_VERSION + "\n")
     activation = {}
