@@ -2,7 +2,8 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from sonic.commands.host import apply, check, host_cmd, plan, seed_dirs, story_html
+from sonic.commands.host import (MUSE_PINNED_VERSION, SKILLS, apply, check,
+                                 host_cmd, plan, seed_dirs, story_html)
 
 
 def test_plan_covers_both_hosts():
@@ -49,3 +50,30 @@ def test_check_family_all_eleven_and_receipt(tmp_path):
     assert (tmp_path / "Code/.udos/runtime/host-apply-latest.json").exists()
     assert result["receipt"].endswith(".json")
     assert (tmp_path / ".config/systemd/user/marksmith-backend.service").exists()
+
+
+def test_check_reports_muse_parity(tmp_path):
+    import json
+    c = check(tmp_path, "macos")
+    assert c["muse_version"] is None and c["muse_version_pinned"] is False
+    assert c["muse_skills_ready"] is False
+    assert c["muse_mcp_marksmith"] is False
+    assert c["mcp_build_present"] is False
+    # fabricate a converged host: pinned version, 7 skills on, MCP registered
+    bindir = tmp_path / ".local/bin"; bindir.mkdir(parents=True)
+    (bindir / ".muse-version").write_text(MUSE_PINNED_VERSION + "\n")
+    activation = {}
+    for name in SKILLS:
+        d = tmp_path / ".config/muse/skills" / name
+        d.mkdir(parents=True); (d / "SKILL.md").write_text("# x\n")
+        activation[f"$CONFIG_DIR/skills/{name}/SKILL.md"] = "on"
+    settings = {"skills": {"activation": {"user": activation}},
+                "mcpServers": {"marksmith": {"command": "node"}}}
+    (tmp_path / ".config/muse/settings.json").write_text(json.dumps(settings))
+    build = tmp_path / "Code/MarkSmith/backend/app/mcp/udos_mcp/build"
+    build.mkdir(parents=True); (build / "index.js").write_text("// x\n")
+    c = check(tmp_path, "macos")
+    assert c["muse_version_pinned"] is True
+    assert c["muse_skills_ready"] is True
+    assert c["muse_mcp_marksmith"] is True
+    assert c["mcp_build_present"] is True

@@ -24,6 +24,9 @@ from pathlib import Path
 import click
 
 MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
+# Pinned Muse Code build verified on dell-mint, iMac and MacBook
+# 2026-12-24. Depot record: ~/Code/Depot/muse-code/PIN.md (per host).
+MUSE_PINNED_VERSION = "1.5.5-R11585.1"
 BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
            "agent-digital-blog", "aussie-rock-musical"]
 SKILLS = ["knowledge-curation", "muse-code-everyday",
@@ -72,13 +75,13 @@ def plan(role: str, plat: str) -> list[dict]:
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
          "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
         {"id": "muse-code", "title": "Install Muse Code CLI",
-         "kind": "auto", "detail": f"Official installer {MUSE_INSTALL_URL} -> ~/.local/bin/muse. Everyday Usage is a separate subscription from personal Muse."},
+         "kind": "auto", "detail": f"Official installer {MUSE_INSTALL_URL} -> ~/.local/bin/muse (launcher + muse-bin-<version>). Pinned build {MUSE_PINNED_VERSION}, recorded in ~/Code/Depot/muse-code/PIN.md; rerunning the installer is the upgrade path when ~/.local/bin/.muse-version differs from the pin. Install, skills and MCP registration work before sign-in; `muse usage` does not. Everyday Usage is a separate subscription from personal Muse."},
         {"id": "muse-login", "title": "Sign in to Muse Code",
          "kind": "manual", "detail": "Run `muse login`, approve the device code in the browser, then `muse usage` must show the plan tier. Account step: never automated, never bundled."},
         {"id": "skills", "title": "Install + enable MarkSmith skills in Muse Code",
          "kind": "auto", "detail": "Validate, install (user scope) and enable: " + ", ".join(SKILLS) + "."},
         {"id": "mcp", "title": "Register MarkSmith MCP gateway in Muse Code",
-         "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + test), register read-only stdio server `marksmith` -> http://127.0.0.1:8484."},
+         "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + npm test; a missing build/index.js is a failure to surface, never a silent skip), register read-only stdio server `marksmith` -> http://127.0.0.1:8484. The registered command is bare `node`, so node must resolve on the PATH Muse inherits: system node on Linux, ~/.local/bin/node symlink on macOS (nvm-only node is not enough)."},
         {"id": "marksmith", "title": "Bring MarkSmith up + health proof",
          "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents. Proof: /api/health ok, frontend 200, tailnet Serve only."},
     ]
@@ -121,6 +124,27 @@ def check(home: Path, plat: str) -> dict:
     out["seed_folders"] = all(d.is_dir() for d in seed_dirs(home))
     muse = home / ".local" / "bin" / "muse"
     out["muse_code"] = muse.exists()
+    version_file = home / ".local" / "bin" / ".muse-version"
+    out["muse_version"] = version_file.read_text().strip() if version_file.exists() else None
+    out["muse_pinned_version"] = MUSE_PINNED_VERSION
+    out["muse_version_pinned"] = out["muse_version"] == MUSE_PINNED_VERSION
+    settings_file = home / ".config" / "muse" / "settings.json"
+    settings = {}
+    if settings_file.exists():
+        try:
+            settings = json.loads(settings_file.read_text())
+        except (OSError, ValueError):
+            settings = {}
+    activation = (settings.get("skills", {}).get("activation", {})
+                  .get("user", {}))
+    out["muse_skills_enabled"] = {
+        name: activation.get(f"$CONFIG_DIR/skills/{name}/SKILL.md") == "on"
+        and (home / ".config" / "muse" / "skills" / name / "SKILL.md").exists()
+        for name in SKILLS}
+    out["muse_skills_ready"] = all(out["muse_skills_enabled"].values())
+    out["muse_mcp_marksmith"] = "marksmith" in settings.get("mcpServers", {})
+    out["mcp_build_present"] = (code / "MarkSmith/backend/app/mcp/udos_mcp"
+                                / "build/index.js").exists()
     if muse.exists():
         r = subprocess.run([str(muse), "usage"], capture_output=True, text=True, timeout=30)
         out["muse_usage"] = (r.stdout or r.stderr).strip().splitlines()[:3]
@@ -205,29 +229,56 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
         d.mkdir(parents=True, exist_ok=True)
     done.append("seed-folders")
     muse = home / ".local" / "bin" / "muse"
-    if not muse.exists() and not offline:
+    version_file = home / ".local" / "bin" / ".muse-version"
+    installed_version = (version_file.read_text().strip()
+                         if version_file.exists() else None)
+    notes["muse_version_before"] = installed_version
+    if not offline and installed_version != MUSE_PINNED_VERSION:
+        # Official installer is idempotent and is also the upgrade path:
+        # a host on an older build (or with only a Depot binary and no
+        # launcher) converges on the pinned build by rerunning it.
         script = Path("/tmp/muse-install.sh")
         urllib.request.urlretrieve(MUSE_INSTALL_URL, script)  # noqa: S310 official URL
-        subprocess.run(["bash", str(script)], check=True, timeout=300)
+        subprocess.run(["bash", str(script)], check=True, timeout=300,
+                       env={**os.environ, "HOME": str(home)})
         done.append("muse-code")
+    notes["muse_version_after"] = (version_file.read_text().strip()
+                                   if version_file.exists() else None)
     skills_root = home / "Code" / "MarkSmith" / "skills"
     if muse.exists() and skills_root.is_dir():
+        skill_results = {}
         for name in SKILLS:
             src = skills_root / name
             if (src / "SKILL.md").exists():
-                subprocess.run([str(muse), "skills", "install", str(src),
-                                "--scope", "user", "--json"],
-                               capture_output=True, timeout=60)
-                subprocess.run([str(muse), "skills", "enable", name,
-                                "--scope", "user", "--json"],
-                               capture_output=True, timeout=60)
-        done.append("skills")
+                v = subprocess.run([str(muse), "skills", "validate", str(src),
+                                    "--json"], capture_output=True, timeout=60)
+                i = subprocess.run([str(muse), "skills", "install", str(src),
+                                    "--scope", "user", "--json"],
+                                   capture_output=True, timeout=60)
+                e = subprocess.run([str(muse), "skills", "enable", name,
+                                    "--scope", "user", "--json"],
+                                   capture_output=True, timeout=60)
+                skill_results[name] = {"validate": v.returncode,
+                                       "install": i.returncode,
+                                       "enable": e.returncode}
+        notes["skills"] = skill_results
+        if len(skill_results) == len(SKILLS) and all(
+                rc == 0 for r in skill_results.values() for rc in r.values()):
+            done.append("skills")
     mcp_build = home / "Code/MarkSmith/backend/app/mcp/udos_mcp/build/index.js"
     if muse.exists() and mcp_build.exists():
-        subprocess.run([str(muse), "mcp", "add", "marksmith", "--user",
-                        "-e", "UCORE_URL=http://127.0.0.1:8484", "--",
-                        "node", str(mcp_build)], capture_output=True, timeout=60)
-        done.append("mcp")
+        r = subprocess.run([str(muse), "mcp", "add", "marksmith", "--user",
+                            "-e", "UCORE_URL=http://127.0.0.1:8484", "--",
+                            "node", str(mcp_build)],
+                           capture_output=True, timeout=60)
+        notes["mcp_add_exit"] = r.returncode
+        if r.returncode == 0:
+            done.append("mcp")
+    elif muse.exists():
+        # Never a silent skip: an unbuilt gateway (seen on the iMac,
+        # 2026-12-24) leaves the host without MCP while looking done.
+        notes["mcp_skipped"] = ("build/index.js missing; run npm ci && "
+                                "npm test in backend/app/mcp/udos_mcp")
     if plat == "macos":
         stamp = time.strftime("host-install-%Y%m%d-%H%M%S")
         _trash_move(home / "Library/Developer/Xcode", stamp)

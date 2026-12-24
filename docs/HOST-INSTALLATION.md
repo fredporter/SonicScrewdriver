@@ -39,17 +39,42 @@ sonic host story --role <role> [--out path]
    `~/Code/Depot/`. On macOS these live in iCloud Documents; the installer
    verifies counts/placeholders rather than assuming sync.
 4. Muse Code CLI from the official installer
-   (`https://dev.meta.ai/install.sh`) into `~/.local/bin/muse`.
-   **Muse Code Everyday Usage is a separate subscription from personal
-   Muse** — the story says so, because that confusion is real.
+   (`https://dev.meta.ai/install.sh`) into `~/.local/bin/muse`
+   (launcher script plus `muse-bin-<version>` beside it; the launcher
+   self-updates hourly). **Muse Code Everyday Usage is a separate
+   subscription from personal Muse** — the story says so, because
+   that confusion is real. The pinned build is recorded per host in
+   `~/Code/Depot/muse-code/PIN.md` (version, installer URL, launcher
+   and per-platform binary sha256/size); `sonic host apply` reruns the
+   official installer whenever `~/.local/bin/.muse-version` differs
+   from the pin, which is the upgrade path — a host holding only an
+   old Depot binary and no launcher (MacBook, 1.4.28, until
+   2026-12-24) converges the same way. The old Depot binary is
+   retained, never deleted. Install, skill install/enable and MCP
+   registration all work before sign-in; only `muse usage` needs it.
 5. Muse Code sign-in (manual story step): `muse login`, approve the
    device code, `muse usage` shows the tier.
 6. MarkSmith skills validated, installed (user scope) and enabled in
    Muse Code: knowledge-curation, muse-code-everyday,
    udos-documentation-index, udos-document-organisation, uflow-handoff,
-   usx-recipe, usx-typography-audit.
-7. MarkSmith MCP gateway built/tested and registered read-only in
-   Muse Code as `marksmith` -> `http://127.0.0.1:8484`.
+   usx-recipe, usx-typography-audit. Installed copies must be
+   hash-identical to `MarkSmith/skills/`; `sonic host check` reports
+   each skill's activation (`muse_skills_enabled`/`muse_skills_ready`).
+   Orphan user skills are archived, never deleted: `muse skills
+   uninstall <id> --keep-files`, then move the kept files into a dated
+   `~/Code/ARCHIVED/muse-code-parity-<date>/` with a manifest of
+   sha256/bytes (MacBook `engineering`, 2026-12-24).
+7. MarkSmith MCP gateway built/tested (`npm ci && npm test` in
+   `backend/app/mcp/udos_mcp`; a missing `build/index.js` is surfaced
+   in the apply receipt as `mcp_skipped`, never a silent skip — the
+   iMac had no build and therefore no MCP on 2026-12-24) and
+   registered read-only in Muse Code as `marksmith` ->
+   `http://127.0.0.1:8484`, stdio `node <abs path>/build/index.js`.
+   Bare `node` must resolve on the PATH Muse inherits: system node on
+   Linux, a `~/.local/bin/node` symlink on macOS (nvm-only node does
+   not resolve). Proof is live: `muse mcp list` shows it enabled and
+   a stdio client lists its 17 read-only tools and calls
+   `system.health.get` against the local backend.
 8. MarkSmith up with health proof: systemd user units + linger on Linux,
    LaunchAgents on macOS, loopback bind, Tailscale Serve exposure only.
 9. macOS only — Popcorn menu + clipboard manager: LaunchAgent
@@ -78,14 +103,22 @@ sonic host story --role <role> [--out path]
 | `apple-host` | iMac | Apple Intelligence bridge, Apple adapters, Snackbar Popcorn + secret store |
 | `workstation` | MacBook / new user | Same install, no host duties |
 
-MacBook is offline and out of scope until Fred brings it back; the same
-manager covers it when he does.
+MacBook returned 2026-12-24 and was brought to parity the same day
+(workstation role): Muse Code 1.4.28 (Depot binary only) ->
+1.5.5-R11585.1 via the official installer, the 7 MarkSmith skills
+installed/enabled hash-identical to the repo, `marksmith` MCP
+registered and answering, orphan `engineering` skill archived with
+manifest. Its remaining manual step is `muse login`.
 
 ## Proof, not claims
 
 An install is done when `sonic host check` passes on the host and the
 story's final step shows it: health ok, Popcorn present (macOS), clipboard
 shortcut registered, Muse Code tier shown, seed folders counted.
+For Muse Code the check reports `muse_version` against the pin
+(`muse_version_pinned`), `muse_skills_ready`, `muse_mcp_marksmith`
+and `mcp_build_present` — version, skills and MCP are proved, not
+assumed from the installer having run.
 Receipts land in `~/Code/.udos/runtime/sonic-receipts.tsv`.
 
 ## AI Shortcuts + Snackbar bridge (apple-host)
