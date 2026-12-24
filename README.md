@@ -2,7 +2,11 @@
 
 Hardware revival, device knowledge and a standalone entry point into uDOS.
 
-**Current status: revival baseline, 0.1.0.dev0.** The CLI exposes diagnostics, explicit state intake and offline library lookup.
+**Current status: 0.1.0 prepared, tag pending the CmMint reference-USB
+boot test (gate 1).** The host-installer + CmMint release: `sonic host
+plan|apply|check|story`, `sonic cmmint plan|pack|layout`, Depot pins,
+one venv per device. The CLI also exposes diagnostics, explicit state
+intake and offline library lookup.
 The old USB, flashing, Mint, security, mesh and game command prototypes were
 removed because they were unimplemented or outside the confirmed product scope.
 No disk-writing or flashing capability is currently advertised.
@@ -11,6 +15,31 @@ The direction is Python/Linux, a Sonic-owned Ventoy-based boot experience,
 Classic Modern Mint, Beacon offline portals, and guide/crypt/time-capsule devices.
 Sonic installs and consumes uCore/uCode/uKnowledge capabilities as needed;
 it does not duplicate their platform services.
+
+## Install
+
+Releases are published on **GitHub Releases** with one
+platform-detected install link; every artifact ships with a sha256 in
+`sha256sums.txt` — verify before running anything.
+
+- **Linux (amd64):** `sonic_0.1.0_amd64.deb`. Depends is
+  git/curl/ca-certificates only. The `sonic` launcher bootstraps uv
+  user-local, clones MarkSmith + SonicScrewdriver into `~/Code`,
+  `uv sync --locked` the canonical `MarkSmith/backend/.venv` (the only
+  venv on the device) and execs the CLI from it — no system python
+  package dependencies. Then: `sonic host apply --role linux-host`.
+- **macOS:** interim `Sonic-0.1.0.command` Setup Story launcher +
+  sha256 (double-click in Finder, or `bash Sonic-0.1.0.command
+  --dry-run` first). Signed/notarised .dmg when the Apple dev account
+  lands; signing does not block 0.1.0.
+- **Offline / CmMint:** Classic Modern Mint Ventoy USB (official Mint
+  22.3 ISO unmodified, Sonic skin, reversible capsule). Reference-USB
+  boot test is gate 1 for the 0.1.0 tag.
+- **Source:** GitHub release tarball + checksums. MIT licence.
+
+See [docs/RELEASE-PLAN.md](docs/RELEASE-PLAN.md),
+[docs/HOST-INSTALLATION.md](docs/HOST-INSTALLATION.md) and
+[docs/FRESH-HOST-PROOF.md](docs/FRESH-HOST-PROOF.md).
 
 ## Start here
 
@@ -25,17 +54,15 @@ it does not duplicate their platform services.
 
 ## Development
 
-Create the virtual environment at the repository root, not inside `cli/`. The
-workspace rule in `../AGENTS.md` makes the environment product-owned and
-gitignored (`<repo>/.venv/`), and that is the interpreter the shared local
-verification gate runs.
+One venv per device is a critical health metric: the canonical
+`~/Code/MarkSmith/backend/.venv` is the only venv, and Sonic runs from
+it via PYTHONPATH. Never sprout a per-repo venv; a missing package is
+added to the canonical venv (`uv add` in MarkSmith/backend).
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -e 'cli[dev]'
-.venv/bin/sonic --help
-.venv/bin/sonic diagnostics health
-.venv/bin/python -m pytest -q cli/tests
+PYTHONPATH=cli ~/Code/MarkSmith/backend/.venv/bin/python -m sonic --help
+PYTHONPATH=cli ~/Code/MarkSmith/backend/.venv/bin/python -m sonic diagnostics health
+~/Code/MarkSmith/backend/.venv/bin/python -m pytest -q cli/tests
 ```
 
 The test tree is `cli/tests`. There is no `sonic-tests` directory in the

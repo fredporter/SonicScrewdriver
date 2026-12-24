@@ -1,5 +1,59 @@
 # Changelog
 
 ## Unreleased
-- Host install: Muse Code pinned build (1.5.5-R11585.1) with Depot PIN record, installer-rerun upgrade path, honest skills/MCP apply results (no silent MCP skip), and check proof for version/skills/MCP. MacBook brought to parity 2026-12-24. 🧰
-- Preparing first stable release: licence, docs index, Reader collation.
+
+## 0.1.0 — prepared 2026-12-24, tag pending gate 1
+
+First stable release: the host-installer + CmMint release. Sonic is
+the family distribution mechanism — install, update, rollback,
+registry, Depot, capsules. Tag and GitHub Release publish only after
+gate 1 (CmMint reference USB boot test on a Fred-confirmed blank
+128GB stick) passes alongside gate 2.
+
+- Host installer: `sonic host plan|apply|check|story` for linux-host,
+  apple-host and workstation. Apply clones the family (never
+  overwriting present/dirty trees), installs pinned tools user-local
+  (uv, Node 22.24.0, pnpm 9.15.9, gh 2.83.2 on Linux x86_64; honest
+  manual path elsewhere), syncs the canonical venv and frontend deps,
+  writes Dell-proven systemd user units with linger, persists apply
+  receipts, and emits clean JSON with `--json`. Setup Stories cover
+  AI Shortcuts, Snackbar bridge, Mint browsers and the feed relay.
+- Linux `.deb` bootstrap: Depends is git/curl/ca-certificates only.
+  The `/usr/bin/sonic` launcher bootstraps uv user-local, clones
+  MarkSmith + SonicScrewdriver, `uv sync --locked` the canonical
+  `MarkSmith/backend/.venv` and execs the CLI from it — no system
+  pydantic dependency (Mint/Ubuntu ship v1).
+- One venv per device is a critical health metric: the canonical
+  `MarkSmith/backend/.venv` is the only venv; family tools run from
+  it via PYTHONPATH. `sonic host check` reports `venv_count`,
+  `venv_canonical_only` and `extra_venvs`.
+- CmMint (Classic Modern Mint): official Mint 22.3 Cinnamon ISO
+  unmodified and sha256-verified in Depot, Ventoy pinned with Sonic
+  skin, reversible post-install capsule packed, USB layout assembled
+  dry. `sonic cmmint plan|pack|layout`.
+- Depot: `~/Code/Depot` same layout/manifest/hashes on every host,
+  pinned third-party artifacts only (ISO, Ventoy, browsers, QEMU,
+  Sonic artifacts), each with version/source/sha256/licence in PIN.md.
+  `sonic depot manifest`, `sonic host capabilities`.
+- Muse Code pinned build (1.5.5-R11585.1) with Depot PIN record,
+  installer-rerun upgrade path, honest skills/MCP apply results (no
+  silent MCP skip), check proof for version/skills/MCP.
+- Gate 2 fresh-host proof passed for the Linux clean-host path
+  (2026-12-24): fresh Ubuntu VM, install only via the rebuilt .deb,
+  units active as generated, backend health 200, frontend 200,
+  linger yes, exactly one venv, reboot survival, clean `--json`.
+  Full CLI suite 202 passed. See docs/FRESH-HOST-PROOF.md.
+- Release decisions locked (Fred, 2026-12-24): GitHub Releases with
+  one platform-detected install link; interim
+  `Sonic-0.1.0.command` launcher + sha256 for macOS (signed/notarised
+  .dmg when the Apple dev account lands; signing does not block
+  0.1.0); VM proof first, reference-USB boot test when a blank stick
+  is attached; tag after both gates.
+- Licence: MIT. README install section current.
+
+Honest unproven list at 0.1.0 prep: gate 1 CmMint reference USB
+write/boot/first-run (awaiting blank 128GB stick); GitHub
+private-repo credential clone flow (VM proof used local mirrors);
+Muse sign-in (manual by design); MCP gateway build/registration;
+Tailscale Serve; browsers on a fresh host; full Mint GUI install;
+frontend build memory floor (OOM at 3GiB without swap/heap flag).

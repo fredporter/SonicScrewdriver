@@ -1,7 +1,9 @@
 # SonicScrewdriver release plan
 
-Current: `0.1.0.dev0`, Unreleased changelog. First stable target:
-**0.1.0** — the host-installer + CmMint release. Sonic is the family
+Current: `0.1.0` prepared 2026-12-24 (gates 3+4 prepped; gate 2
+passed; gate 1 awaiting Fred's blank 128GB stick). First stable
+target: **0.1.0** — the host-installer + CmMint release. No tag and
+no GitHub Release publish until both proof gates pass. Sonic is the family
 distribution mechanism: install, update, rollback, registry, Depot,
 capsules. Lean documented runtime over overdeveloped product.
 
@@ -13,17 +15,25 @@ capsules. Lean documented runtime over overdeveloped product.
 - `sonic cmmint plan|pack|layout` — ISO checksum verified, Ventoy
   pinned in Depot, capsule packed, USB layout + Sonic skin dry-run.
 - Distribution/deployment + core distros docs; registry.toml family.
-- Full CLI suite green (184 tests at host-story commit).
+- Full CLI suite green (202 tests at gate-2 proof commit 4d69691).
 
 ## 0.1.0 gates (must pass before tag)
 
 1. Reference USB written to a Fred-confirmed blank 128GB stick and
    boot-tested: Try / Inspect / Install, first-run story proof.
+   **Pending** — no blank stick attached yet (2026-12-24).
 2. Fresh-host proof: one clean Linux or Mac install from the story
-   alone, receipts recorded, health checks green.
+   alone, receipts recorded, health checks green. **Passed**
+   2026-12-24 for the Linux clean-host path (VM, .deb-only install;
+   docs/FRESH-HOST-PROOF.md), modulo the honest unproven list there.
 3. CHANGELOG Unreleased -> 0.1.0 with date; version file bumped;
-   licence + README install section current.
-4. Release artifacts built and sha256-published (below).
+   licence + README install section current. **Prepped** 2026-12-24:
+   version 0.1.0 in `version` + `cli/sonic/__init__.py`, MIT licence,
+   README install section per locked decisions. Changelog entry
+   dated at prep; finalise date at tag.
+4. Release artifacts built and sha256-published (below). **Prepped**
+   2026-12-24 in Depot with sha256sums + draft release notes
+   (docs/RELEASE-NOTES-0.1.0.md); publish at tag, after gate 1.
 
 ## Artifacts per platform
 
