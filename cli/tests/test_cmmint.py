@@ -67,3 +67,16 @@ def test_pack_capsule_manifest_digests(tmp_path):
     assert manifest["entry"] == "scripts/first-run.sh"
     assert all(len(e["sha256"]) == 64 for e in manifest["files"])
     assert Path(result["capsule"]).exists()
+
+
+def test_assemble_usb_layout(tmp_path):
+    import json
+    from sonic.lib.cmmint import assemble_usb_layout
+    (tmp_path / "cmmint").mkdir()
+    (tmp_path / "cmmint" / "classic-modern-mint-20261224.tar.gz").write_bytes(b"x")
+    result = assemble_usb_layout(tmp_path)
+    layout = Path(result["layout"])
+    assert json.loads((layout / "ventoy" / "ventoy.json").read_text())
+    assert (layout / "ventoy" / "theme" / "sonic" / "theme.txt").exists()
+    assert result["capsule_files"] == ["classic-modern-mint-20261224.tar.gz"]
+    assert result["write_allowed"] is False
