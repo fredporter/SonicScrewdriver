@@ -294,3 +294,57 @@ to the proof depot — real Depot PIN refresh rides the commit):
 Item E GitHub credential clone: **proven both ways**. Remaining E items:
 Muse sign-in (manual by design), MCP build/registration, Tailscale
 Serve, browsers, gate 1 reference USB.
+
+## Update 2026-12-24 evening — item E remainder (MCP, Tailscale, browsers)
+
+Fresh VM (~/VMs/e-proof on dell-mint, separate disk/port 2224 so the
+parallel GitHub-credential VM on 2223 was undisturbed; verified Ubuntu
+24.04 cloud image overlay, 2 cores, 2.5GiB, mirrors). Install via
+Depot .deb, `sonic host apply --role linux-host --family-source
+~/mirrors --json`.
+
+- **MCP gap reproduced, then fixed**: first apply (mirror head)
+  reported `mcp_skipped: build/index.js missing` — plan step says
+  auto build+register, apply only registered if already built. Fix in
+  host.py: apply builds the gateway itself (npm ci + npm test, which
+  builds; offline/npm-missing reported honestly, never silent).
+  Fixed host.py overlaid into the VM clone (same overlay method as
+  the A-D re-proof; .deb rebuild happens at tag), apply re-run:
+  applied includes `mcp`, notes mcp_npm_ci_exit 0,
+  mcp_npm_test_exit 0, mcp_add_exit 0; Muse settings register
+  stdio server `marksmith` -> build/index.js, UCORE_URL
+  http://127.0.0.1:8484. Stdio probe: initialize udos-mcp 2.0.0,
+  tools/list returns 17 read-only tools (system.health.get,
+  knowledge.search, flow.tasks.list, snackbar.sync.get, ...).
+  HTTP transport fail-closed: no MCP_TOKEN set, POST /mcp returns
+  401 unauthorised with no auth and with a wrong bearer token
+  (token lives in the Snackbar Secret Store; none was provisioned
+  into the VM). Check: muse_mcp_marksmith true,
+  mcp_build_present true, backend health ok, frontend 200,
+  venv_count 1, family_complete true.
+- **Tailscale**: new manual plan step `tailscale` (install, sudo
+  tailscale up as yourself, tailscale serve --bg --https=8443
+  http://127.0.0.1:5175, never Funnel; no auth key bundled/stored).
+  Check now reports tailscale_present + tailscale_serve. In VM:
+  official install script, tailscale 1.106.6, tailscaled enabled,
+  `tailscale status` = Logged out, `tailscale serve status` =
+  No serve config, serve attempt refused while logged out.
+  Boundary is exactly Fred-interactive: `sudo tailscale up`
+  authentication; Serve config itself is the one documented
+  command. No Fred credentials used.
+- **Browsers**: manual story step verified honest. Before: check
+  browsers firefox/google-chrome false, browser_versions {},
+  depot_browsers_pin false (VM Depot empty). Chrome stable .deb
+  from Google (sha256 41145cd1...ede84) installed: Google Chrome
+  159.0.8154.112, headless dump-dom works; check then reports
+  google-chrome true with version, firefox still false.
+  Firefox in Ubuntu noble is snap-only (candidate
+  1:1snap1-0ubuntu5) — story correctly says Mint repo, never the
+  Ubuntu snap, so Firefox proof belongs to CmMint/Mint installs
+  (Dell-Mint itself: Firefox 162.0.2, Chrome 159.0.8154.112,
+  Depot/browsers/PIN.md). Muse extension sign-in remains manual.
+
+Item E now: GitHub credential clone (parallel lane), Muse sign-in
+(manual by design), Tailscale auth (Fred-interactive), Firefox on
+Mint (gate 1), Chrome extension sign-in (manual). MCP
+build/registration proven.

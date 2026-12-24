@@ -198,6 +198,22 @@ def test_apply_blocks_private_without_github_login(tmp_path, monkeypatch):
                for _, env in calls if _[:2] == ["git", "clone"])
 
 
+def test_linux_plan_has_tailscale_and_browsers_manual():
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert steps["tailscale"]["kind"] == "manual"
+    assert "tailscale serve --bg --https=8443" in steps["tailscale"]["detail"]
+    assert "never Funnel" in steps["tailscale"]["detail"]
+    assert steps["browsers"]["kind"] == "manual"
+    assert steps["mcp"]["kind"] == "auto"
+
+
+def test_check_reports_tailscale_and_browser_versions(tmp_path):
+    c = check(tmp_path, "linux")
+    assert c["tailscale_present"] is False
+    assert c["tailscale_serve"] is None
+    assert c["browser_versions"] == {}
+
+
 def test_memory_info_floor_and_heap(monkeypatch):
     import sonic.commands.host as host_mod
     # 3GiB RAM, no swap: below floor, warning names swap remedy

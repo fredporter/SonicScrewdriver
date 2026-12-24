@@ -205,6 +205,8 @@ def plan(role: str, plat: str) -> list[dict]:
         ]
     else:
         steps += [
+            {"id": "tailscale", "title": "Tailscale + Serve (tailnet-only)",
+             "kind": "manual", "detail": "Install Tailscale from tailscale.com/download, then run sudo tailscale up and authenticate as yourself (account step: never automated, no auth key is bundled or stored by Sonic). Then expose MarkSmith tailnet-only: tailscale serve --bg --https=8443 http://127.0.0.1:5175 (8443 because 443 may be held; never Funnel for MarkSmith). Proof: tailscale serve status shows the 8443 proxy and the frontend answers on the tailnet name; without sign-in Serve cannot start and check reports tailscale_present honestly."},
             {"id": "cronova", "title": "Cronova scheduler on Linux",
              "kind": "manual", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
             {"id": "browsers", "title": "Mint Firefox + Google Chrome (Depot-handled)",
@@ -300,6 +302,30 @@ def check(home: Path, plat: str) -> dict:
             out["browsers"][b] = local or (real_home and shutil.which(b) is not None)
         out["browsers_source"] = "host-path" if real_home else "home-local-only (sandbox: host PATH not counted)"
         out["depot_browsers_pin"] = (code / "Depot" / "browsers" / "PIN.md").exists()
+        out["browser_versions"] = {}
+        for b in ("firefox", "google-chrome"):
+            exe = shutil.which(b) if real_home else None
+            local = home / ".local" / "bin" / b
+            if local.exists():
+                exe = str(local)
+            if exe:
+                try:
+                    r = subprocess.run([exe, "--version"], capture_output=True,
+                                       text=True, timeout=20)
+                    out["browser_versions"][b] = (r.stdout or r.stderr).strip().splitlines()[:1]
+                except (OSError, subprocess.TimeoutExpired):
+                    out["browser_versions"][b] = []
+        ts = shutil.which("tailscale") if real_home else None
+        local_ts = home / ".local" / "bin" / "tailscale"
+        out["tailscale_present"] = bool(ts) or local_ts.exists()
+        out["tailscale_serve"] = None
+        if ts:
+            try:
+                r = subprocess.run([ts, "serve", "status"], capture_output=True,
+                                   text=True, timeout=20)
+                out["tailscale_serve"] = (r.stdout or r.stderr).strip().splitlines()[:5]
+            except (OSError, subprocess.TimeoutExpired):
+                out["tailscale_serve"] = []
     out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
                     (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
                     for t in TOOLS}
@@ -550,7 +576,28 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
         if len(skill_results) == len(SKILLS) and all(
                 rc == 0 for r in skill_results.values() for rc in r.values()):
             done.append("skills")
-    mcp_build = home / "Code/MarkSmith/backend/app/mcp/udos_mcp/build/index.js"
+    mcp_dir = home / "Code/MarkSmith/backend/app/mcp/udos_mcp"
+    mcp_build = mcp_dir / "build/index.js"
+    npm = home / ".local" / "bin" / "npm"
+    if muse.exists() and not mcp_build.exists() and (mcp_dir / "package.json").exists():
+        # Plan step is auto build+register: build the gateway here
+        # (npm ci + npm test, which builds) instead of skipping.
+        if offline:
+            notes["mcp_skipped"] = "offline: MCP gateway not built"
+        elif npm.exists() or shutil.which("npm"):
+            env = {**os.environ, "HOME": str(home),
+                   "PATH": f"{home}/.local/bin:" + os.environ.get("PATH", "")}
+            ci = subprocess.run([str(npm) if npm.exists() else "npm", "ci"],
+                                cwd=mcp_dir, capture_output=True, text=True,
+                                timeout=600, env=env)
+            notes["mcp_npm_ci_exit"] = ci.returncode
+            if ci.returncode == 0:
+                t = subprocess.run([str(npm) if npm.exists() else "npm", "test"],
+                                   cwd=mcp_dir, capture_output=True, text=True,
+                                   timeout=600, env=env)
+                notes["mcp_npm_test_exit"] = t.returncode
+        else:
+            notes["mcp_skipped"] = "npm missing; tools step must install Node first"
     if muse.exists() and mcp_build.exists():
         r = subprocess.run([str(muse), "mcp", "add", "marksmith", "--user",
                             "-e", "UCORE_URL=http://127.0.0.1:8484", "--",
