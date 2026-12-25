@@ -192,6 +192,8 @@ def plan(role: str, plat: str) -> list[dict]:
          "One backend venv: MarkSmith/backend/.venv."},
         {"id": "github-login", "title": "Sign in to GitHub",
          "kind": "manual", "detail": "Private family repos (Snackbar, Feedmachine, PublishSmith, wp-operations) clone only with your own GitHub credentials; public repos clone regardless. " + GITHUB_LOGIN_REMEDY + " Account step: never automated, no token is stored by Sonic. Without sign-in, apply clones the public repos and reports each private repo blocked with this remedy; it never hangs on a credential prompt."},
+        {"id": "ssh-lockdown", "title": "Refresh + lock down SSH keys (Secret Store passphrases)",
+         "kind": "manual", "detail": "Private keys stay encrypted in ~/.ssh (700/600); passphrases live only in the Snackbar Secret Store under snackbar/ssh/<host>/<purpose>-passphrase, never in files or chat. In Terminal or the Setup Story in-page action (Keychain needs the GUI session): cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys audit, then refresh-github --host <host> for a fresh encrypted github_ed25519, paste the printed public key at https://github.com/settings/ssh/new, and verify-github must authenticate as fredporter before any old key is revoked at https://github.com/settings/keys. Client config per host: IdentitiesOnly yes, ForwardAgent no, StrictHostKeyChecking accept-new, AddKeysToAgent + UseKeychain on macOS. sonic host check reports ssh_keys metadata (fingerprint/encrypted/permissions) only."},
         {"id": "family", "title": "Clone/update the family into ~/Code",
          "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (Snackbar, Feedmachine, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
@@ -557,6 +559,50 @@ def apply_ollama(home: Path, plat: str, role: str,
     return notes
 
 
+def ssh_check(home: Path) -> dict:
+    """SSH lockdown metadata only: key fingerprints, encrypted or not,
+    permissions, github IdentitiesOnly. Never reads key material or
+    passphrases. Encrypted check: ssh-keygen -y with empty passphrase
+    succeeds only for unencrypted keys."""
+    ssh_dir = home / ".ssh"
+    keys = []
+    if ssh_dir.is_dir():
+        for pub in sorted(ssh_dir.rglob("*.pub")):
+            priv = pub.with_suffix("")
+            if not priv.is_file():
+                continue
+            fp = subprocess.run(["ssh-keygen", "-lf", str(pub)],
+                                capture_output=True, text=True, timeout=15)
+            parts = fp.stdout.split()
+            empty = subprocess.run(
+                ["ssh-keygen", "-y", "-P", "", "-f", str(priv)],
+                capture_output=True, text=True, timeout=15)
+            keys.append({
+                "key": str(priv.relative_to(home)),
+                "fingerprint": parts[1] if len(parts) > 1 else None,
+                "encrypted": empty.returncode != 0,
+                "permissions": oct(priv.stat().st_mode & 0o777),
+            })
+    cfg = ssh_dir / "config"
+    github_identities_only = False
+    if cfg.is_file():
+        in_github = False
+        for line in cfg.read_text(errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("Host "):
+                in_github = s.split()[1:] == ["github.com"]
+            elif in_github and s.lower().startswith("identitiesonly"):
+                github_identities_only = s.split()[-1].lower() == "yes"
+    ak = ssh_dir / "authorized_keys"
+    return {
+        "ssh_keys": keys,
+        "ssh_all_encrypted": bool(keys) and all(k["encrypted"] for k in keys),
+        "ssh_dir_permissions": oct(ssh_dir.stat().st_mode & 0o777) if ssh_dir.is_dir() else None,
+        "ssh_authorized_keys_permissions": oct(ak.stat().st_mode & 0o777) if ak.is_file() else None,
+        "ssh_github_identities_only": github_identities_only,
+    }
+
+
 def check(home: Path, plat: str, role: str = "workstation") -> dict:
     code = home / "Code"
     out: dict = {"platform": plat, "home": str(home)}
@@ -641,6 +687,7 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
                      for n in FAMILY}
     out["family_complete"] = all(out["family"].values())
     out["github_authenticated"] = github_authenticated(home)
+    out.update(ssh_check(home))
     out["github_private_family"] = sorted(PRIVATE_FAMILY)
     out.update(venv_scan(home))
     out.update(memory_info())
@@ -1070,8 +1117,8 @@ def story_html(role: str, plat: str) -> str:
         for s in steps)
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Setup Steps — {len(steps)} steps to complete</title>
-<style>body{{font-family:system-ui;margin:0}}.step{{min-height:100vh;display:flex;
-flex-direction:column;justify-content:center;padding:2rem;box-sizing:border-box}}
+<style>body{{font-family:system-ui;margin:0}}html{{scroll-snap-type:y mandatory}}.step{{height:100dvh;overflow-y:auto;scroll-snap-align:start;display:flex;
+flex-direction:column;justify-content:flex-start;padding:2rem;box-sizing:border-box}}
 .kind{{text-transform:uppercase;letter-spacing:.1em;opacity:.6}}</style></head>
 <body><header class="step"><h1>Setup Steps — {len(steps)} steps to complete</h1>
 <p>Role: {html.escape(role)} · Platform: {html.escape(plat)}. Automatic steps run
