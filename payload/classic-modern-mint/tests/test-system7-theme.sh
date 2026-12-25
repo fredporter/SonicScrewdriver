@@ -49,6 +49,28 @@ bash "$HERE/scripts/apply-system7-theme.sh" --revert --apply > "$TMP/r.log"
 [ ! -e "$CMMINT_HOME/.config/autostart/cmmint-system7-theme.desktop" ] || fail "autostart not removed"
 grep -q "Original-name" "$CMMINT_HOME/gsettings.log" || fail "original theme not restored"
 
+echo "== v1.0: version, Chicago labels, flat mono, patterns =="
+[ "$(cat "$HERE/VERSION")" = "1.0.0" ] || fail "VERSION not 1.0.0"
+grep -q 'version = "1.0.0"' "$HERE/config/system7-theme.toml" || fail "config version"
+cat > "$TMP/fc-list" <<'EOF2'
+#!/usr/bin/env bash
+echo "/home/x/.local/share/fonts/ChicagoFLF.ttf: ChicagoFLF:style=Regular"
+EOF2
+chmod +x "$TMP/fc-list"
+CMMINT_FC_LIST="$TMP/fc-list" bash "$HERE/scripts/apply-system7-theme.sh" > "$TMP/chicago.log"
+grep -q "org.nemo.desktop font ChicagoFLF 14" "$TMP/chicago.log" || fail "desktop ChicagoFLF 14 not planned"
+grep -q "titlebar-font ChicagoFLF 14" "$TMP/chicago.log" || fail "titlebar ChicagoFLF 14 not planned"
+for css in "$HERE/src/themes/CmMint-System7/gtk-3.0/gtk.css" \
+           "$HERE/src/themes/CmMint-System7/gtk-4.0/gtk.css" \
+           "$HERE/src/themes/CmMint-System7/cinnamon/cinnamon.css"; do
+  grep -q "inset" "$css" && fail "bevel inset shadow remains in $css"
+done
+grep -q "nemo-canvas-item" "$HERE/src/themes/CmMint-System7/gtk-3.0/gtk.css" || fail "plaque label CSS missing"
+grep -q "background-color: #ffffff" "$HERE/src/themes/CmMint-System7/gtk-3.0/gtk.css" || fail "white plaque missing"
+for p in gray-50 dots diagonal weave bricks pinstripe; do
+  [ -f "$HERE/src/wallpaper/patterns/pattern-$p.png" ] || fail "pattern $p missing"
+done
+
 echo "== assets =="
 python3 - "$HERE" <<'PY'
 import pathlib, sys

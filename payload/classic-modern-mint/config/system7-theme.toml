@@ -2,6 +2,9 @@
 # Retro Mac mono pattern + Bootstrap 5 colour blocks/grid.
 [theme]
 name = "CmMint-System7"
+version = "1.0.0"   # Classic Modern style v1.0 (VERSION file)
+border_style = "flat-mono"   # no bevels/inset shadows anywhere
+pattern = "mono-dither-50"   # + src/wallpaper/patterns/ 8x8 set
 cinnamon = "CmMint-System7"
 gtk = "CmMint-System7"
 window_manager = "CmMint-System7"
@@ -15,12 +18,24 @@ button_layout = "close:minimize,maximize"   # System 7: close box left, zoom/col
 # SF-style fonts are detect-only, never bundled: SF Pro is
 # Apple-licensed (do not redistribute), ChicagoFLF licence unverified,
 # Sanfrisco referenced only if already on the host. Inter fallback.
-titlebar_preferred = "Sanfrisco 15"        # else SF Pro Semibold 14, ChicagoFLF 14
+titlebar_preferred = "ChicagoFLF 14"       # else Sanfrisco 15 / SF Pro Semibold 14
 titlebar_fallback = "Inter SemiBold 12"
-ui = "Inter 12"          # 10-foot: x1.2 text scaling = ~14.4pt effective
-desktop = "Sanfrisco 13" # icon titles; else SF Pro Medium 13 / ChicagoFLF 13 / Inter SemiBold 12
+ui = "Inter 12"          # body text; x1.2 text scaling = ~14.4pt effective
+desktop = "ChicagoFLF 14" # desktop icon labels, white plaque/black text
+desktop_label_style = "white-plaque-black-text"
+desktop_label_selected = "black-plaque-white-text"
+menu_toolbar = "ChicagoFLF 12"  # menus + toolbars (GTK + Cinnamon)
 mono = "JetBrains Mono 12"
 text_scaling_factor = 1.2
+
+[compact]
+# Compact somewhat (v1.0); alerts/dialogs/panel stay large.
+toolbar_button = 28
+toolbar_icon = 20
+headerbar_height = 44
+menu_row = 36
+nemo_thumbnail_size = 64
+nemo_icon_zoom = "large"
 
 [colours.system7]
 paper = "#ffffff"

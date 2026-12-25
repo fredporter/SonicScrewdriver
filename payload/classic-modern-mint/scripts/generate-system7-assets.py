@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate CmMint System 7 mono-pattern wallpaper + preview mockup.
+"""Generate CmMint Classic Modern v1.0 mono-pattern wallpaper, pattern
+set + preview mockup.
 
 Deterministic, PIL-only. Retro Mac dither pattern + Bootstrap colour
 blocks/grid. No Apple artwork: the smiling computer is generic line art.
@@ -27,6 +28,7 @@ BOOTSTRAP = [
 FONT_CANDIDATES = {
     "chicago": ["~/.local/share/fonts/ChicagoFLF.ttf",
                 "~/.local/share/fonts/1ChicagoFLF.ttf"],
+    "pressstart": ["~/Code/Depot/fonts/press-start-2p/PressStart2P-Regular.ttf"],
     "inter": ["/usr/share/fonts/opentype/inter/Inter-Bold.otf",
               "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
               "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],
@@ -46,17 +48,92 @@ def font(kind, size):
     return ImageFont.load_default()
 
 
-def mono_pattern(w, h, cell=4):
-    """Classic 50% dither desktop pattern, scaled up chunky (10-foot)."""
+def mono_pattern(w, h, cell=6):
+    """Refined v1.0 checkerboard: larger 6px cells, softer mono contrast
+    (calm behind the centre hero + white-plaque Chicago labels, no
+    moire at 10-foot). Reference: system7.style pattern, design only."""
     img = Image.new("RGB", (w, h), (168, 168, 168))
     d = ImageDraw.Draw(img)
     for y in range(0, h, cell):
         for x in range(0, w, cell):
-            if (x // cell + y // cell) % 2 == 0:
-                d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=(192, 192, 192))
-            else:
-                d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=(144, 144, 144))
+            tone = (188, 188, 188) if (x // cell + y // cell) % 2 == 0 else (148, 148, 148)
+            d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=tone)
     return img
+
+# Winking cool pixel Mac face: original pixel bitmap (no Apple artwork).
+# '#' ink, 'R' Bootstrap red cheek/tongue, 'C' cyan cheek, '.' paper.
+PIXEL_MAC = [
+    "....################....",
+    "..##................##..",
+    ".#....................#.",
+    "#...################...#",
+    "#..#................#..#",
+    "#..#..###......##...#..#",
+    "#..#.#...#....#..#..#..#",
+    "#..#.#...#...######.#..#",
+    "#..#..###............#..#",
+    "#..#......##.........#..#",
+    "#..#....##..##.......#..#",
+    "#..#..RR........CC...#..#",
+    "#..#....########.....#..#",
+    "#..#................#..#",
+    "#...################...#",
+    "#......................#",
+    "#......##########......#",
+    ".#....................#.",
+    "..####################..",
+    "......############......",
+]
+
+def pixel_mac(d, cx, cy, px=16):
+    rows, cols = len(PIXEL_MAC), len(PIXEL_MAC[0])
+    x0, y0 = cx - cols * px // 2, cy - rows * px // 2
+    colours = {"#": INK, "R": BOOTSTRAP[5], "C": BOOTSTRAP[3]}
+    d.rectangle([x0 - px, y0 - px, x0 + cols * px + px, y0 + rows * px + px],
+                fill=PAPER)
+    for y, row in enumerate(PIXEL_MAC):
+        for x, ch in enumerate(row):
+            if ch in colours:
+                d.rectangle([x0 + x * px, y0 + y * px,
+                             x0 + x * px + px - 1, y0 + y * px + px - 1],
+                            fill=colours[ch])
+    return (x0, y0, x0 + cols * px, y0 + rows * px)
+
+# Classic 8x8 desktop patterns (original bitmaps in the System 7
+# idiom; no Apple pattern data copied). 1 = ink, 0 = paper.
+PATTERNS = {
+    "gray-50": ["10101010", "01010101"] * 4,
+    "dots": ["10001000", "00000000", "00100010", "00000000",
+             "10001000", "00000000", "00100010", "00000000"],
+    "diagonal": ["10000001", "01000010", "00100100", "00011000",
+                 "00011000", "00100100", "01000010", "10000001"],
+    "weave": ["11001100", "11001100", "00110011", "00110011"] * 2,
+    "bricks": ["11111111", "10001000", "11111111", "00100010"] * 2,
+    "pinstripe": ["11111111", "00000000", "11111111", "00000000"] * 2,
+}
+
+def pattern_tile(name, size=64, cell=4):
+    rows = PATTERNS[name]
+    img = Image.new("RGB", (size, size), PAPER)
+    d = ImageDraw.Draw(img)
+    for ty in range(0, size, 8 * cell):
+        for tx in range(0, size, 8 * cell):
+            for y, row in enumerate(rows):
+                for x, bit in enumerate(row):
+                    if bit == "1":
+                        d.rectangle([tx + x * cell, ty + y * cell,
+                                     tx + x * cell + cell - 1,
+                                     ty + y * cell + cell - 1], fill=INK)
+    return img
+
+def pattern_set(directory):
+    os.makedirs(directory, exist_ok=True)
+    out = []
+    for name in PATTERNS:
+        path = os.path.join(directory, f"pattern-{name}.png")
+        pattern_tile(name).save(path)
+        out.append(path)
+    return out
 
 
 def pinstripes(d, box):
@@ -105,20 +182,41 @@ def colour_grid(d, x, y, cols=8, cell=44, gap=6):
 
 
 def wallpaper(path, w=1920, h=1080):
-    img = mono_pattern(w, h, cell=4)
+    """Centre hero: ClassicModern(TM) wordmark + winking cool pixel Mac
+    on a white plaque over the refined mono checkerboard."""
+    img = mono_pattern(w, h, cell=6)
     d = ImageDraw.Draw(img)
-    # Bootstrap block grid, bottom-right, chunky teletext-style
-    colour_grid(d, w - 8 * 64 - 60, h - 2 * 64 - 56, cols=8, cell=56, gap=8)
-    # small generic smiling computer, bottom-left in a platinum badge
-    d.rectangle([56, h - 264, 316, h - 56], fill=PLATINUM, outline=INK, width=3)
-    smiling_computer(d, 186, h - 168, s=1.15)
-    d.text((76, h - 96), "CmMint", font=font("chicago", 34), fill=INK)
+    cx, cy = w // 2, h // 2 - 30
+    plaque = (cx - 470, cy - 330, cx + 470, cy + 330)
+    d.rectangle([plaque[0] + 14, plaque[1] + 14, plaque[2] + 14, plaque[3] + 14],
+                fill=INK)
+    d.rectangle(plaque, fill=PAPER, outline=INK, width=4)
+    # pinstripe header inside plaque
+    for y in range(plaque[1] + 10, plaque[1] + 54, 8):
+        d.line([plaque[0] + 4, y, plaque[2] - 4, y], fill=PLAT_DARK, width=3)
+    d.line([plaque[0], plaque[1] + 58, plaque[2], plaque[1] + 58], fill=INK, width=3)
+    pixel_mac(d, cx, cy - 105, px=15)
+    word = "ClassicModern\u2122"
+    f = font("chicago", 84)
+    tw = d.textlength(word, font=f)
+    d.text((cx - tw / 2, cy + 92), word, font=f, fill=INK)
+    sub = "CLASSIC MODERN MINT  v1.0"
+    f2 = font("pressstart", 22)
+    tw2 = d.textlength(sub, font=f2)
+    d.text((cx - tw2 / 2, cy + 196), sub, font=f2, fill=INK)
+    # Bootstrap colour blocks row
+    bw, gap = 64, 10
+    x = cx - (8 * bw + 7 * gap) // 2
+    for i, c in enumerate(BOOTSTRAP):
+        d.rectangle([x + i * (bw + gap), cy + 248,
+                     x + i * (bw + gap) + bw, cy + 248 + 44],
+                    fill=c, outline=INK, width=3)
     img.save(path)
     return img.size
 
 
 def tile(path):
-    mono_pattern(64, 64, cell=4).save(path)
+    mono_pattern(64, 64, cell=6).save(path)
 
 
 def preview(path, w=1600, h=1000):
@@ -160,7 +258,7 @@ def preview(path, w=1600, h=1000):
         y = 610 + i * 130
         d.rectangle([1330, y, 1422, y + 72], fill=PAPER, outline=INK, width=3)
         d.rectangle([1330, y, 1422, y + 18], fill=BOOTSTRAP[i * 2 + 2], outline=INK, width=3)
-        f = font("inter", 26)
+        f = font("chicago", 28)
         tw = d.textlength(label, font=f)
         d.rectangle([1376 - tw / 2 - 8, y + 80, 1376 + tw / 2 + 8, y + 116], fill=PAPER)
         d.text((1376 - tw / 2, y + 84), label, font=f, fill=INK)
@@ -176,6 +274,8 @@ def main():
     ap.add_argument("--wallpaper", default=os.path.normpath(default_wp))
     ap.add_argument("--tile", default=None)
     ap.add_argument("--preview", default=None)
+    ap.add_argument("--patterns", default=None,
+                    help="directory for the 8x8 mono pattern set")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(args.wallpaper)), exist_ok=True)
     print("wallpaper", args.wallpaper, wallpaper(args.wallpaper))
@@ -184,6 +284,9 @@ def main():
         print("tile", args.tile, (64, 64))
     if args.preview:
         print("preview", args.preview, preview(args.preview))
+    if args.patterns:
+        for path in pattern_set(args.patterns):
+            print("pattern", path)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- CmMint System 7 window decorations (Muffin/Metacity).
-     Pinstripe titlebar, ink frame, square bevel buttons, big targets.
+     Pinstripe titlebar, ink frame, flat square buttons (no bevel, v1.0).
      Button layout is set by the apply script: close:minimize,maximize -->
 <metacity_theme>
   <info>
@@ -8,7 +8,7 @@
     <author>Classic Modern Mint</author>
     <copyright>MIT</copyright>
     <date>2026-12-25</date>
-    <description>Retro Mac System 7 pinstripes + Bootstrap accents, 10-foot scale</description>
+    <description>Classic Modern v1.0: pinstripes, flat mono borders, no bevels</description>
   </info>
 
   <frame_geometry name="normal" title_scale="large"
@@ -80,23 +80,19 @@
   </draw_ops>
 
   <draw_ops name="button_normal">
-    <rectangle color="#dddddd" x="2" y="2" width="width-4" height="height-4" filled="true"/>
+    <rectangle color="#ffffff" x="2" y="2" width="width-4" height="height-4" filled="true"/>
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
-    <line color="#ffffff" x1="4" y1="4" x2="width-5" y2="4" width="2"/>
-    <line color="#ffffff" x1="4" y1="4" x2="4" y2="height-5" width="2"/>
-    <line color="#bbbbbb" x1="4" y1="height-5" x2="width-5" y2="height-5" width="2"/>
-    <line color="#bbbbbb" x1="width-5" y1="4" x2="width-5" y2="height-5" width="2"/>
   </draw_ops>
   <draw_ops name="button_hover_close">
-    <include name="button_normal"/>
-    <rectangle color="#dc3545" x="6" y="6" width="width-12" height="height-12" filled="true"/>
+    <rectangle color="#dc3545" x="2" y="2" width="width-4" height="height-4" filled="true"/>
+    <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
   </draw_ops>
   <draw_ops name="button_hover">
-    <include name="button_normal"/>
-    <rectangle color="#ffc107" x="6" y="6" width="width-12" height="height-12" filled="true"/>
+    <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="true"/>
+    <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
   </draw_ops>
   <draw_ops name="button_pressed">
-    <rectangle color="#0d6efd" x="2" y="2" width="width-4" height="height-4" filled="true"/>
+    <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="true"/>
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
   </draw_ops>
   <draw_ops name="glyph_close">

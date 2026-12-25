@@ -7,7 +7,7 @@ DESKTOP_STYLE = "classic-modern"
 DESKTOP_THEME_PACK = "usx"
 DESKTOP_SESSION = "cinnamon"
 DESKTOP_WALLPAPER = "system7-pattern"
-DESKTOP_ICON_SIZE = 48
+DESKTOP_ICON_SIZE = 64
 DESKTOP_SHOW_ICONS = true
 # Colours
 DESKTOP_COLOR_PRIMARY = "#0d6efd"
@@ -41,6 +41,23 @@ DESKTOP_BROWSER = "chrome"
 DESKTOP_BROWSER_SECONDARY = "firefox"
 DESKTOP_BROWSER_HOMEPAGE = "about:blank"
 DESKTOP_TERMINAL = "sonic-terminal"
+# Classic Modern v1.0 style (flat mono, no bevels)
+DESKTOP_THEME_VERSION = "1.0.0"
+DESKTOP_BORDER_STYLE = "flat-mono"
+DESKTOP_PATTERN = "mono-dither-50"
+DESKTOP_FONT_DESKTOP_ICONS = "ChicagoFLF 14"
+DESKTOP_ICON_LABEL_STYLE = "white-plaque-black-text"
+DESKTOP_FONT_MENU_TOOLBAR = "ChicagoFLF 12"
+DESKTOP_TOOLBAR_BUTTON = 28
+DESKTOP_TOOLBAR_ICON = 20
+# Finder (Nemo) compact chrome; alerts/toasts/panel stay large
+DESKTOP_NEMO_ICON_ZOOM = "large"
+DESKTOP_NEMO_THUMBNAIL_SIZE = 64
+DESKTOP_NEMO_TOOLBAR_BUTTON = 28
+DESKTOP_NEMO_TOOLBAR_ICON = 20
+DESKTOP_NEMO_SCROLLBAR_WIDTH = 10
+DESKTOP_TITLEBAR_FONT = "ChicagoFLF 14"
+DESKTOP_TITLEBAR_STYLE = "system7-pinstripe-centred"
 # Ventoy & USB
 VENTOY_MENU_STYLE = "sonic-terminal"
 VENTOY_TIMEOUT_SECONDS = 10
@@ -90,3 +107,16 @@ persistence = "$VENTOY_PERSISTENCE"
 [usb]
 label = "$USB_LABEL"
 filesystem = "$USB_FILESYSTEM"
+
+[finder]
+icon_zoom = "$DESKTOP_NEMO_ICON_ZOOM"
+thumbnail_size = "$DESKTOP_NEMO_THUMBNAIL_SIZE"
+toolbar_button = "$DESKTOP_NEMO_TOOLBAR_BUTTON"
+toolbar_icon = "$DESKTOP_NEMO_TOOLBAR_ICON"
+scrollbar_width = "$DESKTOP_NEMO_SCROLLBAR_WIDTH"
+titlebar_font = "$DESKTOP_TITLEBAR_FONT"
+desktop_icon_font = "$DESKTOP_FONT_DESKTOP_ICONS"
+menu_toolbar_font = "$DESKTOP_FONT_MENU_TOOLBAR"
+border_style = "$DESKTOP_BORDER_STYLE"
+pattern = "$DESKTOP_PATTERN"
+theme_version = "$DESKTOP_THEME_VERSION"

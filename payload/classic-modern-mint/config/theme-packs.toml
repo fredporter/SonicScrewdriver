@@ -9,6 +9,7 @@ available = ["classic", "flat"]
 
 [packs.classic]
 label = "Classic (System 7)"
+version = "1.0.0"
 theme = "CmMint-System7"
 icons = "CmMint-System7"
 config = "config/system7-theme.toml"

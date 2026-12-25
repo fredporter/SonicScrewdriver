@@ -236,7 +236,7 @@ def plan(role: str, plat: str) -> list[dict]:
             {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
              "kind": "manual", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
             {"id": "popcorn-linux", "title": "Popcorn tray (Linux)",
-             "kind": "auto", "detail": "systemd user unit popcorn-tray.service (Snackbar deploy/popcorn-tray.service) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
+             "kind": "auto", "detail": "systemd user units popcorn-tray.service + snackbar-rest-api.service (Sonic linux_units, WantedBy=default.target + linger: Cinnamon never activates graphical-session.target) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running + snackbar_rest_api_running/enabled. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
             {"id": "feed-relay", "title": "Feedmachine incoming + Snackbar feed relay",
              "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
@@ -740,14 +740,26 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
         out["popcorn_tray_unit"] = (
             home / ".config/systemd/user/popcorn-tray.service").exists()
         out["popcorn_running"] = False
+        out["snackbar_rest_api_unit"] = (
+            home / ".config/systemd/user/snackbar-rest-api.service").exists()
+        out["snackbar_rest_api_running"] = False
+        out["popcorn_tray_enabled"] = False
+        out["snackbar_rest_api_enabled"] = False
         if home.resolve() == Path.home().resolve() and shutil.which("systemctl"):
-            try:
-                r = subprocess.run(["systemctl", "--user", "is-active",
-                                    "popcorn-tray"], capture_output=True,
-                                   text=True, timeout=15)
-                out["popcorn_running"] = r.stdout.strip() == "active"
-            except (OSError, subprocess.TimeoutExpired):
-                out["popcorn_running"] = False
+            env = {**os.environ}
+            env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+            for unit, key in (("popcorn-tray", "popcorn_tray"),
+                              ("snackbar-rest-api", "snackbar_rest_api")):
+                try:
+                    r = subprocess.run(["systemctl", "--user", "is-active", unit],
+                                       capture_output=True, text=True, timeout=15, env=env)
+                    out[f"{key}_running"] = r.stdout.strip() == "active"
+                    r = subprocess.run(["systemctl", "--user", "is-enabled", unit],
+                                       capture_output=True, text=True, timeout=15, env=env)
+                    out[f"{key}_enabled"] = r.stdout.strip() == "enabled"
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            out["popcorn_running"] = out.get("popcorn_tray_running", False)
     out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
                     (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
                     for t in TOOLS}
@@ -837,19 +849,32 @@ def linux_units(home: Path) -> dict:
             "[Install]\nWantedBy=default.target\n",
         # Popcorn Linux tray: repo-owned module, system Python for
         # PyGObject/Ayatana (distro packages, not canonical venv).
-        # Mirrors Snackbar deploy/popcorn-tray.service.
+        # Mint/Cinnamon never activates graphical-session.target, so
+        # WantedBy=default.target (+ linger in apply) or the tray dies
+        # at login (proven dell-mint 2026-12-25).
         "popcorn-tray.service":
             "[Unit]\nDescription=Snackbar Popcorn tray (Linux)\n"
-            "After=graphical-session.target\n"
-            "Requires=graphical-session.target\n\n"
+            "After=default.target\n\n"
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/Snackbar\n"
             f"Environment=PYTHONPATH={home}/Code/Snackbar\n"
             "Environment=DISPLAY=:0\n"
+            f"Environment=XAUTHORITY={home}/.Xauthority\n"
             "Environment=XDG_RUNTIME_DIR=%t\n"
             "ExecStart=/usr/bin/python3 -m snackbar.popcorn.linux_tray\n"
-            "Restart=on-failure\nRestartSec=5\n\n"
-            "[Install]\nWantedBy=graphical-session.target\n",
+            "Restart=always\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
+        # Snackbar REST API host (loopback; tailnet via Serve).
+        "snackbar-rest-api.service":
+            "[Unit]\nDescription=Snackbar rest_api Linux snack host (loopback)\n"
+            "After=network-online.target\nWants=network-online.target\n\n"
+            "[Service]\nType=simple\n"
+            f"WorkingDirectory={home}/Code/Snackbar\n"
+            f"Environment=PYTHONPATH={home}/Code/Snackbar\n"
+            "ExecStart=/usr/bin/python3 -m snackbar.rest_api "
+            "--host 127.0.0.1 --port 8498\n"
+            "Restart=always\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
     }
 
 
@@ -1153,11 +1178,14 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
             notes["popcorn_tray_module"] = tray_module.exists()
             if tray_module.exists():
                 r = subprocess.run(["systemctl", "--user", "enable",
-                                    "--now", "popcorn-tray"],
+                                    "--now", "popcorn-tray",
+                                    "snackbar-rest-api"],
                                    capture_output=True, timeout=60)
                 notes["popcorn_tray_enabled"] = r.returncode == 0
+                notes["snackbar_rest_api_enabled"] = r.returncode == 0
                 if r.returncode == 0:
                     done.append("popcorn-linux")
+                    done.append("snackbar-rest-api")
         done.append("marksmith-units")
     notes["ollama"] = apply_ollama(home, plat, role, offline=offline)
     if role == "apple-host" and not notes["ollama"].get("skipped"):
