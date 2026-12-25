@@ -10,7 +10,7 @@ stage {
 }
 .label-shadow { color: rgba(0,0,0,0); }
 
-/* ---------- buttons: platinum bevel, big target ---------- */
+/* ---------- buttons: flat, big target ---------- */
 .sound-button, .notification-button, .notification-icon-button,
 .modal-dialog-button, .dialog-button {
   min-height: 44px;
@@ -45,39 +45,49 @@ StEntry, .run-dialog-entry, #menu-search-entry, #appmenu-search-entry {
 }
 StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
 
-/* ---------- panel surface (paint only) ---------- */
+/* ---------- panel/toolbar: FLAT ClassicModern (Fred 2026-12-25)
+   No boxed highlight, no bevel, no shadow. Hover = flat tint only,
+   active/focus = flat ink fill + Bootstrap underline bar. ---------- */
 .panel-top, .panel-bottom, .panel-left, .panel-right {
   background-color: #dddddd;
-  border-top: 2px solid #000000;
-  border-bottom: 2px solid #000000;
+  border: none; box-shadow: none;
   color: #000000;
   font-size: 12pt;
   font-weight: bold;
 }
-.panel-button, .panel-status-button {
+.panel-bottom { border-top: 1px solid #000000; }
+.panel-top { border-bottom: 1px solid #000000; }
+.panel-button, .panel-status-button, .applet-box {
   min-width: 44px; min-height: 40px;
   padding: 4px 10px;
-  border-radius: 0;
+  border: none; border-radius: 0; box-shadow: none;
+  background-color: transparent;
   color: #000000;
 }
-.panel-button:hover, .panel-status-button:hover { background-color: #ffffff; }
-.panel-button:active, .panel-status-button:active {
-  background-color: #000000; color: #ffffff;
+.panel-button:hover, .panel-status-button:hover, .applet-box:hover {
+  background-color: #eeeeee; border: none; box-shadow: none;
+}
+.panel-button:active, .panel-status-button:active, .applet-box:active {
+  background-color: #000000; color: #ffffff; border: none; box-shadow: none;
 }
 .window-list-item-box, .grouped-window-list-item-box {
   min-height: 40px; padding: 4px 12px;
-  border: 2px solid transparent; border-radius: 0; color: #000000;
+  border: none; border-bottom: 3px solid transparent;
+  border-radius: 0; box-shadow: none;
+  background-color: transparent; color: #000000;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
-  background-color: #ffffff; border-color: #000000;
+  background-color: #eeeeee; border: none;
+  border-bottom: 3px solid #bbbbbb; box-shadow: none;
 }
 .window-list-item-box:active, .grouped-window-list-item-box:active,
 .grouped-window-list-item-box:focus {
-  background-color: #0d6efd; color: #ffffff; border-color: #000000;
+  background-color: transparent; color: #000000; border: none;
+  border-bottom: 3px solid #0d6efd; box-shadow: none;
 }
 .grouped-window-list-badge {
   background-color: #dc3545; color: #ffffff;
-  border: 2px solid #000000; border-radius: 0;
+  border: none; border-radius: 0; box-shadow: none;
   font-size: 10pt; font-weight: bold; padding: 1px 6px;
 }
 

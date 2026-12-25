@@ -231,3 +231,25 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
   background-color: #000000;
   text-shadow: 1px 1px #000000, -1px -1px #000000, 1px -1px #000000, -1px 1px #000000;
 }
+
+/* FLAT toolbar (Fred 2026-12-25): no boxed highlight, no bevel/shadow */
+toolbar, .toolbar, .primary-toolbar, headerbar, .titlebar {
+  background-color: #dddddd; box-shadow: none;
+}
+toolbar button, .toolbar button, .primary-toolbar button,
+headerbar button, .titlebar button {
+  border: none; border-radius: 0; box-shadow: none;
+  background-color: transparent; background-image: none;
+}
+toolbar button:hover, .toolbar button:hover, headerbar button:hover {
+  background-color: #eeeeee; border: none; box-shadow: none;
+}
+toolbar button:active, toolbar button:checked,
+.toolbar button:active, .toolbar button:checked {
+  background-color: #000000; color: #ffffff; border: none; box-shadow: none;
+}
+button.flat:hover { border-color: transparent; background-color: #eeeeee; }
+.nemo-window button, .nemo-window toolbar button {
+  border: none; background-color: transparent; box-shadow: none;
+}
+.nemo-window button:hover { background-color: #eeeeee; border: none; }
