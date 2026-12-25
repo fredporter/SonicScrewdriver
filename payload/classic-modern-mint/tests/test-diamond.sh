@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Diamond tests: launcher logic, both styles, config, applet, and
+# configure-diamond.sh dry-run / apply / undo in a fake HOME with
+# stubbed gsettings/dconf (never touches the live desktop).
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+bash -n "$HERE/scripts/configure-diamond.sh"
+bash "$HERE/scripts/configure-diamond.sh" --check >/dev/null \
+  || fail "--check"
+command -v node >/dev/null 2>&1 && \
+  node --check "$HERE/src/diamond/applet/diamond@cmmint/applet.js"
+
+python3 - "$HERE" <<'PYEOF'
+import importlib.util, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location(
+    "diamond", root / "src/diamond/diamond.py")
+d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
+
+cfg, apps = d.load_config(str(root / "config/diamond.toml"))
+names = [a["name"] for a in apps]
+assert names[:7] == ["MarkSmith", "Popcorn", "Sonic Terminal",
+                     "Setup Stories", "Files", "Chrome", "Steam"], names
+assert len(apps) == 12 and cfg["columns"] == 4 and cfg["show_search"]
+assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["Sonic Terminal"]
+assert len(d.filter_apps(apps, "")) == 12
+assert d.filter_apps(apps, "zzz") == []
+
+# Resolve: first runnable candidate; missing app -> None (dimmed).
+fake_which = lambda p: "/usr/bin/" + p if p in ("xdg-open", "steam") else None
+by = {a["name"]: a for a in apps}
+assert d.resolve(by["Steam"], which=fake_which) == ["steam"]
+assert d.resolve(by["Chrome"], which=fake_which) is None
+assert d.resolve(by["MarkSmith"], home="/nonexistent",
+                 which=fake_which) == ["xdg-open", "http://127.0.0.1:5175/"]
+assert d.expand(["{home}/x"], home="/home/mint") == ["/home/mint/x"]
+
+# Styles: Classic square platinum/ink, Flat rounded fog/mist,
+# both 10-foot (27px names, 64px glyphs) and Bootstrap accents.
+classic, flat = d.css_for("classic"), d.css_for("flat")
+assert "#dddddd" in classic and "border-radius: 0px" in classic
+assert "6px 6px 0 #777777" in classic  # hard System 7 shadow
+assert "#f5f5f7" in flat and "border-radius: 20px" in flat
+for css in (classic, flat):
+    assert "font-size: 27px" in css and "font-size: 64px" in css
+    assert "#0d6efd" in css and "sidebar" not in css.lower()
+
+# Toggle pidfile: stale/garbage pid never signals anything.
+pf = Path(sys.argv[1]) / "tests" / ".tmp-pid"
+pf.write_text("999999999")
+assert d.running_pid(pf) is None and d.toggle_close(pf) is False
+pf.unlink()
+print("launcher logic OK")
+PYEOF
+
+# --- configure script in fake HOME -----------------------------------
+mkdir -p "$TMP/bin" "$TMP/home/.local/share/applications"
+cat > "$TMP/bin/gsettings" <<'EOF'
+#!/usr/bin/env bash
+echo "gsettings $*" >> "$STUB_LOG"
+if [ "$1" = get ] && [ "$3" = enabled-applets ]; then
+  echo "['panel1:left:0:menu@cinnamon.org:1', 'panel1:left:1:grouped-window-list@cinnamon.org:2', 'panel1:right:0:calendar@cinnamon.org:3']"
+elif [ "$1" = get ] && [ "$3" = next-applet-id ]; then echo 4; fi
+EOF
+cat > "$TMP/bin/dconf" <<'EOF'
+#!/usr/bin/env bash
+echo "dconf $*" >> "$STUB_LOG"
+[ "$1" = dump ] && echo "[/org/cinnamon/ fake]"
+[ "$1" = load ] && cat >/dev/null
+exit 0
+EOF
+printf '#!/usr/bin/env bash\nexit 0\n' > "$TMP/bin/update-desktop-database"
+chmod +x "$TMP/bin/"*
+export STUB_LOG="$TMP/stub.log"; : > "$STUB_LOG"
+echo "SENTINEL-OLD-ENTRY" > "$TMP/home/.local/share/applications/cmmint-diamond.desktop"
+run_cfg() { HOME="$TMP/home" PATH="$TMP/bin:$PATH" \
+  bash "$HERE/scripts/configure-diamond.sh" "$@"; }
+
+# Dry-run writes nothing.
+OUT="$(run_cfg --style flat)"
+echo "$OUT" | grep -q "dry-run:.*diamond@cmmint" || fail "dry-run panel plan"
+echo "$OUT" | grep -q "remove menu@cinnamon.org" || fail "dry-run menu plan"
+[ "$(find "$TMP/home" -type f | wc -l)" = 1 ] || fail "dry-run wrote files"
+
+# Apply (Flat): installs, ◆ first, stock menu out, style seeded.
+run_cfg --apply --style flat >/dev/null
+H="$TMP/home"
+[ -x "$H/.local/share/cmmint/diamond/diamond.py" ] || fail "launcher install"
+[ -f "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" ] || fail "applet install"
+grep -q '^style = "flat"' "$H/.local/share/cmmint/diamond/diamond.toml" || fail "toml style"
+grep -q -- '--style flat' "$H/.local/share/applications/cmmint-diamond.desktop" || fail "entry style"
+grep -q '"value": "flat"' "$H/.config/cinnamon/spices/diamond@cmmint/4.json" || fail "spice style"
+grep "enabled-applets" "$STUB_LOG" | tail -1 | \
+  grep -q "panel1:left:0:diamond@cmmint:4" || fail "◆ not first in panel"
+grep "enabled-applets" "$STUB_LOG" | tail -1 | \
+  grep -q "menu@cinnamon.org" && fail "stock menu should be replaced"
+
+# Undo: sentinel restored, installed files + spice removed, dconf loaded.
+run_cfg --undo >/dev/null
+grep -q SENTINEL-OLD-ENTRY "$H/.local/share/applications/cmmint-diamond.desktop" \
+  || fail "undo did not restore prior entry"
+[ ! -e "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" ] || fail "undo applet"
+[ ! -e "$H/.config/cinnamon/spices/diamond@cmmint/4.json" ] || fail "undo spice"
+grep -q "dconf load" "$STUB_LOG" || fail "undo dconf"
+
+# --keep-menu keeps the stock menu alongside ◆.
+: > "$STUB_LOG"
+run_cfg --apply --keep-menu >/dev/null
+grep "enabled-applets" "$STUB_LOG" | tail -1 | \
+  grep -q "menu@cinnamon.org" || fail "--keep-menu dropped stock menu"
+run_cfg --undo >/dev/null
+
+# Previews: both packs, 1920x1080 (when Pillow is available).
+python3 - "$HERE" <<'PYEOF'
+import sys
+from pathlib import Path
+try:
+    from PIL import Image
+except ImportError:
+    print("Pillow absent, preview size check skipped"); raise SystemExit
+for style in ("classic", "flat"):
+    p = Path(sys.argv[1]) / f"cmmint-diamond-{style}.png"
+    assert p.is_file(), f"missing preview {p}"
+    with Image.open(p) as im:
+        assert im.size == (1920, 1080), (style, im.size)
+print("previews OK")
+PYEOF
+echo "diamond tests OK"

@@ -1,3 +1,4 @@
+# 10-foot retro sizing: menu 28, labels/terminal 20, generous targets (Pico/USX)
 # GridCore uCode Terminal theme for Ventoy (CmMint)
 # Sonic-owned skin, upstream Ventoy unmodified. PressStart2P (OFL 1.1,
 # see OFL.txt) converted to GRUB .pf2; glyphs ▶ ▲ ▼ ◀ ★ ◊ ♪ are in-font.
@@ -6,7 +7,7 @@
 desktop-image: "background.png"
 desktop-color: "#212529"
 terminal-box: "terminal_box_*.png"
-terminal-font: "Press Start 2P Regular 16"
+terminal-font: "Press Start 2P Regular 20"
 title-text: ""
 title-color: "#f8f9fa"
 
@@ -15,11 +16,11 @@ title-color: "#f8f9fa"
   top = 24%
   width = 72%
   height = 52%
-  item_font = "Press Start 2P Regular 20"
+  item_font = "Press Start 2P Regular 28"
   item_color = "#f8f9fa"
   selected_item_color = "#f8f9fa"
-  item_height = 64
-  item_padding = 18
+  item_height = 88
+  item_padding = 24
   item_spacing = 14
   item_icon_space = 0
   menu_pixmap_style = "menu_*.png"
@@ -36,7 +37,7 @@ title-color: "#f8f9fa"
   align = "left"
   text = "▲▼ SELECT  ▶ BOOT  ◀ BACK  ★ F6 SONIC TERMINAL"
   color = "#ffc107"
-  font = "Press Start 2P Regular 16"
+  font = "Press Start 2P Regular 20"
 }
 
 + label {
@@ -46,5 +47,5 @@ title-color: "#f8f9fa"
   align = "left"
   text = "CmMint capsule: /classic-modern-mint — reversible post-install"
   color = "#0dcaf0"
-  font = "Press Start 2P Regular 16"
+  font = "Press Start 2P Regular 20"
 }

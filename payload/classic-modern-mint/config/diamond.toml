@@ -1,0 +1,109 @@
+# Diamond start menu / dashboard — docs/DIAMOND.md
+# ◆ panel button, large icon grid, NO sidebar, 10-foot type.
+# Installed to ~/.local/share/cmmint/diamond/diamond.toml by
+# scripts/configure-diamond.sh (dry-run default, --undo restores).
+[diamond]
+style = "classic"            # classic = System 7 · flat = Flat Modern
+columns = 4                  # 4x3 grid at 1280x860
+show_search = true           # search is optional (--no-search / applet setting)
+close_on_focus_loss = true
+width = 1280
+height = 860
+
+# First runnable candidate wins; {home} expands. Tiles with no
+# runnable candidate render dimmed ("not installed yet"), never crash.
+[[apps]]
+name = "MarkSmith"
+subtitle = "Mission Control · UIHub"
+glyph = "▦"
+icon = "applications-internet"
+accent = "primary"
+commands = [["gtk-launch", "marksmith-webapp.desktop"], ["xdg-open", "http://127.0.0.1:5175/"]]
+
+[[apps]]
+name = "Popcorn"
+subtitle = "Surfaces · runners · status"
+glyph = "◉"
+icon = "popcorn-time"
+accent = "warning"
+commands = [["{home}/.local/share/cmmint/popcorn-launch.sh"]]
+
+[[apps]]
+name = "Sonic Terminal"
+subtitle = "Host check · Sonic menu"
+glyph = "▶"
+icon = "utilities-terminal"
+accent = "info"
+commands = [["gtk-launch", "sonic-terminal.desktop"], ["gnome-terminal", "--title=Sonic Terminal"]]
+
+[[apps]]
+name = "Setup Stories"
+subtitle = "Setup Steps, one at a time"
+glyph = "★"
+icon = "preferences-system"
+accent = "success"
+commands = [["gtk-launch", "cmmint-setup-stories.desktop"], ["xdg-open", "http://127.0.0.1:5175/setup"]]
+
+[[apps]]
+name = "Files"
+subtitle = "Home · Vault · Documents"
+glyph = "▤"
+icon = "system-file-manager"
+accent = "primary"
+commands = [["nemo", "{home}"], ["xdg-open", "{home}"]]
+
+[[apps]]
+name = "Chrome"
+subtitle = "Web browser"
+glyph = "◎"
+icon = "google-chrome"
+accent = "danger"
+commands = [["google-chrome"], ["chromium"], ["chromium-browser"]]
+
+[[apps]]
+name = "Steam"
+subtitle = "Games · HomeNook"
+glyph = "●"
+icon = "steam"
+accent = "dark"
+commands = [["steam"]]
+
+[[apps]]
+name = "Firefox"
+subtitle = "Web browser"
+glyph = "◐"
+icon = "firefox"
+accent = "warning"
+commands = [["firefox"]]
+
+[[apps]]
+name = "Terminal"
+subtitle = "Shell"
+glyph = ">_"
+icon = "utilities-terminal"
+accent = "dark"
+commands = [["gnome-terminal"], ["xterm"]]
+
+[[apps]]
+name = "Settings"
+subtitle = "Cinnamon settings"
+glyph = "⚙"
+icon = "preferences-system"
+accent = "secondary"
+commands = [["cinnamon-settings"]]
+
+[[apps]]
+name = "Software"
+subtitle = "Software Manager"
+glyph = "⬇"
+icon = "mintinstall"
+accent = "success"
+commands = [["mintinstall"], ["gnome-software"]]
+
+[[apps]]
+name = "Vault"
+subtitle = "Documents · binders"
+glyph = "◆"
+icon = "folder-documents"
+accent = "info"
+commands = [["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]

@@ -1,0 +1,51 @@
+# CmMint Flat Modern theme tokens — docs/FLATMODERN-THEME.md
+# Flat modern macOS-like surfaces + Bootstrap 5 / GridCore accents.
+# Opt-in pack; Classic (System 7) stays the USB default.
+[theme]
+name = "CmMint-FlatModern"
+cinnamon = "CmMint-FlatModern"
+gtk = "CmMint-FlatModern"
+window_manager = "CmMint-FlatModern"
+icons = "CmMint-FlatModern"   # flat squircle variant, Inherits=Papirus,hicolor
+cursor = "DMZ-White"
+wallpaper = "src/wallpaper/cmmint-flatmodern-1920x1080.png"
+wallpaper_options = "zoom"
+button_layout = "close:minimize,maximize"   # traffic lights, left
+
+[fonts]
+# SF-style fonts are detect-only, never bundled: SF Pro is
+# Apple-licensed (do not redistribute); Sanfrisco referenced only if
+# already on the host. Inter is the shipped fallback.
+titlebar_preferred = "Sanfrisco 15"        # else SF Pro Semibold 14
+titlebar_fallback = "Inter SemiBold 12"
+ui_preferred = "SF Pro 12"                 # else Sanfrisco 13
+ui_fallback = "Inter 12"                   # 10-foot: x1.2 scaling = ~14.4pt effective
+desktop = "SF Pro Medium 13"               # else Sanfrisco 13 / Inter SemiBold 12
+mono = "JetBrains Mono 12"
+text_scaling_factor = 1.2
+
+[colours.flat]
+paper = "#ffffff"
+fog = "#f5f5f7"
+mist = "#e8e8ed"
+line = "#d1d1d6"
+ink = "#1d1d1f"
+muted = "#6e6e73"
+traffic_close = "#ff5f57"
+traffic_minimize = "#febc2e"
+traffic_maximize = "#28c840"
+
+[colours.bootstrap]
+primary = "#0d6efd"
+secondary = "#6c757d"
+success = "#198754"
+info = "#0dcaf0"
+warning = "#ffc107"
+danger = "#dc3545"
+light = "#f8f9fa"
+dark = "#212529"
+
+[colours.gridcore]
+# GridCore = Bootstrap palette on a faint grid (Ventoy/boot + wallpaper)
+grid_line = "rgba(255,255,255,0.14)"
+accent = "#0dcaf0"

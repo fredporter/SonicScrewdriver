@@ -1,0 +1,221 @@
+/* CmMint System 7 — Cinnamon (St) theme.
+   Retro Mac mono/platinum + Bootstrap colour blocks.
+   Pico/USX 10-foot scale: generous targets (menu rows >=40px,
+   buttons >=44px), large type, chunky 2px ink borders, square corners.
+   Panel *layout/height* is owned by the panel lane — this file only
+   paints surfaces. */
+stage {
+  font-family: ChicagoFLF; /* single family: St parser; fontconfig falls back */
+  font-size: 13pt;
+  color: #000000;
+}
+.label-shadow { color: rgba(0,0,0,0); }
+
+/* ---------- buttons: platinum bevel, big target ---------- */
+.sound-button, .notification-button, .notification-icon-button,
+.modal-dialog-button, .dialog-button {
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  color: #000000;
+  background-color: #dddddd;
+  border: 2px solid #000000;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #bbbbbb;
+  font-weight: bold;
+}
+.sound-button:hover, .notification-button:hover, .modal-dialog-button:hover {
+  background-color: #ffffff;
+}
+.sound-button:active, .notification-button:active, .modal-dialog-button:active {
+  color: #ffffff; background-color: #0d6efd; border-color: #000000;
+  box-shadow: inset 2px 2px 0 #084298;
+}
+.modal-dialog-button:default {
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #bbbbbb, 0 0 0 3px #000000;
+}
+
+/* ---------- entries ---------- */
+StEntry, .run-dialog-entry, #menu-search-entry, #appmenu-search-entry {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 0;
+  color: #000000;
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  selection-background-color: #0d6efd;
+  selected-color: #ffffff;
+  caret-color: #000000;
+}
+StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
+
+/* ---------- panel surface (paint only) ---------- */
+.panel-top, .panel-bottom, .panel-left, .panel-right {
+  background-color: #dddddd;
+  border-top: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  color: #000000;
+  font-size: 13pt;
+  font-weight: bold;
+}
+.panel-button, .panel-status-button {
+  min-width: 48px; min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 0;
+  color: #000000;
+}
+.panel-button:hover, .panel-status-button:hover { background-color: #ffffff; }
+.panel-button:active, .panel-status-button:active {
+  background-color: #000000; color: #ffffff;
+}
+.window-list-item-box, .grouped-window-list-item-box {
+  min-height: 44px; padding: 6px 14px;
+  border: 2px solid transparent; border-radius: 0; color: #000000;
+}
+.window-list-item-box:hover, .grouped-window-list-item-box:hover {
+  background-color: #ffffff; border-color: #000000;
+}
+.window-list-item-box:active, .grouped-window-list-item-box:active,
+.grouped-window-list-item-box:focus {
+  background-color: #0d6efd; color: #ffffff; border-color: #000000;
+}
+.grouped-window-list-badge {
+  background-color: #dc3545; color: #ffffff;
+  border: 2px solid #000000; border-radius: 0;
+  font-size: 10pt; font-weight: bold; padding: 1px 6px;
+}
+
+/* ---------- menus / popups: white, ink frame, hard shadow ---------- */
+.menu, .popup-menu-content {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.55);
+  color: #000000;
+  padding: 6px;
+}
+.popup-menu-item {
+  min-height: 40px;
+  padding: 10px 16px;
+  spacing: 12px;
+  border-radius: 0;
+  color: #000000;
+  font-size: 13pt;
+}
+.popup-menu-item:active, .popup-menu-item:hover, .popup-menu-item:focus {
+  background-color: #0d6efd; color: #ffffff;
+}
+.popup-menu-item:insensitive { color: #6c757d; }
+.popup-separator-menu-item {
+  height: 2px; margin: 6px 8px;
+  background-color: #000000; border: none;
+}
+.menu-category-button, .menu-application-button {
+  min-height: 44px; padding: 10px 14px; border-radius: 0; color: #000000;
+}
+.menu-category-button:hover, .menu-application-button:hover,
+.menu-category-button-selected, .menu-application-button-selected {
+  background-color: #000000; color: #ffffff;
+}
+.menu-favorites-button, .menu-places-button {
+  min-width: 56px; min-height: 56px; padding: 10px;
+  border: 2px solid transparent; border-radius: 0; color: #000000;
+}
+.menu-favorites-button:hover, .menu-places-button:hover {
+  background-color: #ffc107; border-color: #000000; color: #000000;
+}
+.popup-menu .popup-submenu { background-color: #f8f9fa; border-left: 6px solid #0dcaf0; }
+
+/* ---------- calendar ---------- */
+.calendar { padding: 14px; spacing: 6px; }
+.calendar-month-label { font-size: 15pt; font-weight: bold; color: #000000; padding: 8px; }
+.calendar-day-base {
+  min-width: 44px; min-height: 44px; padding: 8px;
+  border-radius: 0; color: #000000; font-size: 12pt;
+}
+.calendar-day-base:hover { background-color: #ffc107; }
+.calendar-today {
+  background-color: #0d6efd; color: #ffffff;
+  border: 2px solid #000000; font-weight: bold;
+}
+.calendar-other-month-day { color: #6c757d; }
+.calendar-day-heading { color: #212529; font-weight: bold; padding: 6px; }
+
+/* ---------- notifications / dialogs / switcher ---------- */
+#notification, .notification {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.55);
+  padding: 16px; spacing: 12px; font-size: 13pt;
+}
+.modal-dialog, .run-dialog, .prompt-dialog {
+  background-color: #dddddd; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.55);
+  padding: 24px;
+}
+.switcher-list {
+  background-color: #dddddd; border: 2px solid #000000; border-radius: 0;
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.55); padding: 16px;
+}
+.switcher-list .item-box {
+  min-width: 120px; min-height: 96px; padding: 14px;
+  border: 2px solid transparent; border-radius: 0; color: #000000;
+}
+.switcher-list .item-box:selected {
+  background-color: #ffffff; border-color: #000000;
+  box-shadow: inset 0 -8px 0 #0d6efd;
+}
+.workspace-thumbnails { spacing: 12px; padding: 12px; }
+.workspace-thumbnail {
+  border: 2px solid #000000; border-radius: 0; background-color: #a8a8a8;
+}
+.expo-background, .workspace-overview-background-shade {
+  background-color: rgba(33,37,41,0.92);
+}
+
+/* ---------- check / radio / slider / scrollbar ---------- */
+.check-box, .radiobutton { spacing: 12px; min-height: 40px; padding: 6px; }
+.check-box StBin {
+  width: 28px; height: 28px;
+  background-image: url("assets/checkbox-unchecked.svg");
+}
+.check-box:checked StBin { background-image: url("assets/checkbox-checked.svg"); }
+.check-box:focus StBin, .radiobutton:focus StBin { border: 2px solid #0d6efd; }
+.radiobutton StBin {
+  width: 28px; height: 28px;
+  background-image: url("assets/radio-unchecked.svg");
+}
+.radiobutton:checked StBin { background-image: url("assets/radio-checked.svg"); }
+.slider {
+  height: 14px; -slider-height: 14px;
+  -slider-background-color: #ffffff;
+  -slider-border-color: #000000; -slider-border-width: 2px;
+  -slider-active-background-color: #198754;
+  -slider-active-border-color: #000000;
+  -slider-handle-radius: 11px;
+}
+StScrollBar { min-width: 20px; min-height: 20px; }
+StScrollBar StBin#trough {
+  background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
+}
+StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
+  background-color: #bbbbbb; border: 2px solid #000000; border-radius: 0;
+  min-width: 18px; min-height: 44px;
+}
+StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
+  background-color: #0dcaf0;
+}
+.tooltip {
+  background-color: #ffffcc; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  padding: 10px 14px; font-size: 12pt;
+}
+.desklet { color: #000000; }
+.desklet-with-borders {
+  background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.55); padding: 16px;
+}
+.tile-preview, .tile-hud {
+  background-color: rgba(13,202,240,0.35);
+  border: 3px solid #0d6efd; border-radius: 0;
+}

@@ -78,7 +78,7 @@ if [ "$APPLY" = 1 ]; then
 Type=Application
 Name=Sonic Terminal
 Comment=CmMint Sonic shell: host check, menu, GridCore theme
-Exec=gnome-terminal --profile="Sonic Terminal" --title="Sonic Terminal" -- env SONIC_TERMINAL_CHECK=1 bash -lic 'sonic-menu; exec bash'
+Exec=gnome-terminal --profile="Sonic Terminal" --title="Sonic Terminal" -- env SONIC_TERMINAL_CHECK=1 bash -lic "sonic-menu; exec bash"
 Icon=utilities-terminal
 Terminal=false
 Categories=System;TerminalEmulator;

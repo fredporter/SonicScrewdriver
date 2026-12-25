@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=CmMint System 7
+Comment=Classic Modern Mint: retro Mac System 7 mono pattern, pinstripe windows, Bootstrap colour blocks
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CmMint-System7
+MetacityTheme=CmMint-System7
+IconTheme=Papirus
+CursorTheme=DMZ-White
+CursorSize=32
+ButtonLayout=close:minimize,maximize

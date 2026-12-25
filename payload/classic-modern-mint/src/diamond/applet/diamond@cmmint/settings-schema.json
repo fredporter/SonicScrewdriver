@@ -1,0 +1,1 @@
+{"show-search":{"default":true,"description":"Show search box in the dashboard","type":"checkbox"},"style":{"default":"classic","description":"Dashboard style","options":{"Classic (System 7)":"classic","Flat Modern":"flat"},"type":"combobox"}}

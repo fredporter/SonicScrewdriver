@@ -1,0 +1,261 @@
+#!/usr/bin/env bash
+# CmMint System 7 theme — capsule first-run / live auto-apply.
+#
+# Dry-run by default. --apply changes the current user's desktop only.
+# Backup-first: the FIRST apply records every original gsettings value
+# (and any pre-existing ~/.themes/CmMint-System7) under
+# ~/.local/share/cmmint/system7/ ; later applies never overwrite that
+# backup, so re-running (live-session autostart, first-run story) is
+# idempotent. --revert --apply restores the recorded originals and
+# removes only files this script installed (marker-checked).
+#
+# Live USB: run once from the capsule, or --apply --install-autostart
+# to re-apply on every login of that session/profile. No silent
+# autostart: the .desktop entry is written only with that explicit
+# flag. See docs/SYSTEM7-THEME.md for Ventoy-persistence vs capsule.
+#
+# Test hooks: CMMINT_HOME (default $HOME), CMMINT_GSETTINGS (default
+# gsettings), CMMINT_FC_LIST (default fc-list).
+set -euo pipefail
+
+APPLY=0; REVERT=0; CHECK=0; AUTOSTART=0; QUIET=0
+for arg in "$@"; do
+  case "$arg" in
+    --apply) APPLY=1 ;;
+    --revert) REVERT=1 ;;
+    --check) CHECK=1 ;;
+    --install-autostart) AUTOSTART=1 ;;
+    --quiet) QUIET=1 ;;
+    -h|--help)
+      echo "usage: $0 [--apply] [--revert] [--check] [--install-autostart]"
+      echo "  default: dry-run plan. --apply: backup-first apply."
+      echo "  --revert --apply: restore backup, remove installed files."
+      exit 0 ;;
+    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+  esac
+done
+
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+THEME_SRC="$HERE/src/themes/CmMint-System7"
+WALL_SRC="$HERE/src/wallpaper/cmmint-system7-mono-1920x1080.png"
+UHOME="${CMMINT_HOME:-$HOME}"
+GS="${CMMINT_GSETTINGS:-gsettings}"
+STATE="$UHOME/.local/share/cmmint/system7"
+BACKUP="$STATE/backup.env"
+THEME_DST="$UHOME/.themes/CmMint-System7"
+ICON_SRC="$HERE/src/icons/CmMint-System7"
+ICON_DST="$UHOME/.local/share/icons/CmMint-System7"
+WALL_DST="$UHOME/.local/share/backgrounds/cmmint-system7-mono.png"
+FONTCONF_DST="$UHOME/.config/fontconfig/conf.d/60-cmmint-system7.conf"
+AUTOSTART_DST="$UHOME/.config/autostart/cmmint-system7-theme.desktop"
+MARKER=".cmmint-system7-installed"
+
+log(){ [ "$QUIET" = 1 ] || echo "$@"; }
+run(){ if [ "$APPLY" = 1 ]; then log "+ $*"; "$@"; else log "dry-run: $*"; fi; }
+
+# SF-style window/icon-title fonts, detect-only: Sanfrisco / SF Pro /
+# ChicagoFLF are referenced if already on the host, NEVER bundled
+# (SF Pro is Apple-licensed; ChicagoFLF licence unverified).
+# Inter is the shipped fallback. 10-foot sizes throughout.
+host_fonts(){ "${CMMINT_FC_LIST:-fc-list}" 2>/dev/null || true; }
+titlebar_font(){
+  case "$(host_fonts)" in
+    *Sanfrisco*) echo "Sanfrisco 15" ;;
+    *"SF Pro"*) echo "SF Pro Semibold 14" ;;
+    *ChicagoFLF*) echo "ChicagoFLF 14" ;;
+    *) echo "Inter SemiBold 12" ;;
+  esac
+}
+desktop_font(){
+  case "$(host_fonts)" in
+    *Sanfrisco*) echo "Sanfrisco 13" ;;
+    *"SF Pro"*) echo "SF Pro Medium 13" ;;
+    *ChicagoFLF*) echo "ChicagoFLF 13" ;;
+    *) echo "Inter SemiBold 12" ;;
+  esac
+}
+
+# schema|key|value rows applied (value may contain spaces)
+settings_rows(){
+  cat <<EOF
+org.cinnamon.theme|name|CmMint-System7
+org.cinnamon.desktop.interface|gtk-theme|CmMint-System7
+org.cinnamon.desktop.wm.preferences|theme|CmMint-System7
+org.cinnamon.desktop.wm.preferences|button-layout|close:minimize,maximize
+org.cinnamon.desktop.wm.preferences|titlebar-font|$(titlebar_font)
+org.cinnamon.desktop.interface|font-name|Inter 12
+org.cinnamon.desktop.interface|text-scaling-factor|1.2
+org.nemo.desktop|font|$(desktop_font)
+org.cinnamon.desktop.interface|icon-theme|CmMint-System7
+org.gnome.desktop.background|picture-uri|file://$WALL_DST
+org.gnome.desktop.background|picture-uri-dark|file://$WALL_DST
+org.cinnamon.desktop.background|picture-uri|file://$WALL_DST
+org.cinnamon.desktop.background|picture-options|zoom
+EOF
+}
+
+backup_first(){
+  if [ -f "$BACKUP" ]; then
+    log "backup: keeping original $BACKUP (idempotent re-apply)"
+    if [ "$APPLY" = 1 ]; then
+      # record originals for any settings added since first apply
+      while IFS='|' read -r schema key _value; do
+        grep -q "^$schema|$key|" "$BACKUP" || \
+          printf '%s|%s|%s\n' "$schema" "$key" \
+            "$("$GS" get "$schema" "$key" 2>/dev/null || echo "''")" >> "$BACKUP"
+      done <<EOF2
+$(settings_rows)
+EOF2
+    fi
+    return
+  fi
+  if [ "$APPLY" != 1 ]; then
+    log "dry-run: record original gsettings + any existing theme -> $BACKUP"
+    return
+  fi
+  mkdir -p "$STATE"
+  : > "$BACKUP.tmp"
+  while IFS='|' read -r schema key _value; do
+    printf '%s|%s|%s\n' "$schema" "$key" "$("$GS" get "$schema" "$key" 2>/dev/null || echo "''")" >> "$BACKUP.tmp"
+  done <<EOF
+$(settings_rows)
+EOF
+  mv "$BACKUP.tmp" "$BACKUP"
+  if [ -d "$THEME_DST" ] && [ ! -f "$THEME_DST/$MARKER" ]; then
+    cp -a "$THEME_DST" "$STATE/theme-backup"
+    log "backup: pre-existing theme -> $STATE/theme-backup"
+  fi
+  log "backup: $BACKUP"
+}
+
+install_files(){
+  run mkdir -p "$UHOME/.themes" "$(dirname "$WALL_DST")" "$(dirname "$FONTCONF_DST")"
+  if [ "$APPLY" = 1 ]; then
+    rm -rf "$THEME_DST.tmp"
+    cp -a "$THEME_SRC" "$THEME_DST.tmp"
+    touch "$THEME_DST.tmp/$MARKER"
+    rm -rf "$THEME_DST"
+    mv "$THEME_DST.tmp" "$THEME_DST"
+    cp -f "$WALL_SRC" "$WALL_DST"
+    cat > "$FONTCONF_DST" <<'XML'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <!-- CmMint System 7: Chicago-like first, Inter fallback (10-foot UI) -->
+  <alias><family>CmMint SF</family>
+    <prefer><family>Sanfrisco</family><family>SF Pro</family>
+    <family>ChicagoFLF</family><family>Inter</family>
+    <family>DejaVu Sans</family></prefer></alias>
+  <alias><family>CmMint Chicago</family>
+    <prefer><family>ChicagoFLF</family><family>Sanfrisco</family>
+    <family>SF Pro</family><family>Inter</family>
+    <family>DejaVu Sans</family></prefer></alias>
+  <alias><family>sans-serif</family>
+    <prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias>
+</fontconfig>
+XML
+    rm -rf "$ICON_DST.tmp"; mkdir -p "$(dirname "$ICON_DST")"
+    cp -a "$ICON_SRC" "$ICON_DST.tmp"; touch "$ICON_DST.tmp/$MARKER"
+    rm -rf "$ICON_DST"; mv "$ICON_DST.tmp" "$ICON_DST"
+    command -v gtk-update-icon-cache >/dev/null 2>&1 && \
+      gtk-update-icon-cache -q -t "$ICON_DST" 2>/dev/null || true
+    log "+ installed icons -> $ICON_DST"
+    log "+ installed theme -> $THEME_DST"
+    log "+ installed wallpaper -> $WALL_DST"
+    log "+ installed fontconfig -> $FONTCONF_DST"
+  else
+    log "dry-run: cp -a $THEME_SRC -> $THEME_DST (+marker)"
+    log "dry-run: cp -a $ICON_SRC -> $ICON_DST (+marker, icon cache)"
+    log "dry-run: cp $WALL_SRC -> $WALL_DST"
+    log "dry-run: write $FONTCONF_DST (Sanfrisco/SF Pro/ChicagoFLF -> Inter fallback)"
+  fi
+}
+
+apply_settings(){
+  while IFS='|' read -r schema key value; do
+    run "$GS" set "$schema" "$key" "$value"
+  done <<EOF
+$(settings_rows)
+EOF
+}
+
+install_autostart(){
+  [ "$AUTOSTART" = 1 ] || return 0
+  if [ "$APPLY" = 1 ]; then
+    mkdir -p "$(dirname "$AUTOSTART_DST")"
+    cat > "$AUTOSTART_DST" <<EOF
+[Desktop Entry]
+Type=Application
+Name=CmMint System 7 theme (capsule auto-apply)
+Comment=Idempotent, backup-first; remove this file or run apply-system7-theme.sh --revert --apply to undo
+Exec=/bin/bash "$HERE/scripts/apply-system7-theme.sh" --apply --quiet
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
+EOF
+    log "+ autostart -> $AUTOSTART_DST"
+  else
+    log "dry-run: write autostart $AUTOSTART_DST"
+  fi
+}
+
+do_revert(){
+  if [ ! -f "$BACKUP" ]; then
+    echo "no backup at $BACKUP — nothing to revert" >&2; exit 1
+  fi
+  while IFS='|' read -r schema key value; do
+    # value is gsettings' own printed form ('quoted', numbers): pass as-is
+    if [ "$APPLY" = 1 ]; then
+      log "+ $GS set $schema $key $value"
+      "$GS" set "$schema" "$key" "$value" || true
+    else
+      log "dry-run: $GS set $schema $key $value"
+    fi
+  done < "$BACKUP"
+  if [ -f "$THEME_DST/$MARKER" ]; then
+    run rm -rf "$THEME_DST"
+  else
+    log "keep: $THEME_DST has no CmMint marker, not removing"
+  fi
+  if [ -d "$STATE/theme-backup" ]; then
+    run cp -a "$STATE/theme-backup" "$THEME_DST"
+  fi
+  if [ -f "$ICON_DST/$MARKER" ]; then run rm -rf "$ICON_DST"; fi
+  run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
+  log "revert done (apply=$APPLY); backup kept at $BACKUP"
+}
+
+do_check(){
+  local fail=0
+  for f in "$THEME_SRC/index.theme" "$THEME_SRC/cinnamon/cinnamon.css" \
+           "$THEME_SRC/gtk-3.0/gtk.css" "$THEME_SRC/gtk-4.0/gtk.css" \
+           "$THEME_SRC/metacity-1/metacity-theme-3.xml" "$WALL_SRC"; do
+    if [ -f "$f" ]; then log "ok: $f"; else echo "MISSING: $f" >&2; fail=1; fi
+  done
+  python3 - "$THEME_SRC" <<'PY' || fail=1
+import sys, xml.etree.ElementTree as ET, pathlib
+root = pathlib.Path(sys.argv[1])
+ET.parse(root / "metacity-1/metacity-theme-3.xml")
+for css in root.rglob("*.css"):
+    text = css.read_text()
+    assert text.count("{") == text.count("}"), f"unbalanced braces: {css}"
+print("ok: metacity XML parses, CSS braces balanced")
+PY
+  [ -f "$ICON_SRC/index.theme" ] && log "ok: $ICON_SRC/index.theme" || { echo "MISSING icons" >&2; fail=1; }
+  log "icons: $(find "$ICON_SRC" -name '*.svg' 2>/dev/null | wc -l) svg"
+  log "titlebar font would be: $(titlebar_font); desktop/icon font: $(desktop_font)"
+  log "current cinnamon theme: $("$GS" get org.cinnamon.theme name 2>/dev/null || echo unknown)"
+  [ "$fail" = 0 ] && log "check: PASS" || { echo "check: FAIL" >&2; exit 1; }
+}
+
+[ -d "$ICON_SRC" ] || { echo "icon source missing: $ICON_SRC" >&2; exit 1; }
+[ -d "$THEME_SRC" ] || { echo "theme source missing: $THEME_SRC" >&2; exit 1; }
+[ -f "$WALL_SRC" ] || { echo "wallpaper missing (run scripts/generate-system7-assets.py): $WALL_SRC" >&2; exit 1; }
+
+if [ "$CHECK" = 1 ]; then do_check; exit 0; fi
+if [ "$REVERT" = 1 ]; then do_revert; exit 0; fi
+
+backup_first
+install_files
+apply_settings
+install_autostart
+log "System 7 theme done (apply=$APPLY). Undo: $0 --revert --apply"

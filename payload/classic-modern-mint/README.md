@@ -14,3 +14,5 @@ Mono 11, 110x32), shell banner/menu/aliases from
 `src/terminal/sonic-terminal.sh`, and a Sonic Terminal launcher.
 Boot side: F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
 - Webapp window: scripts/configure-webapps.sh (MarkSmith + UIHub in one window, separate from daily Chrome)
+- Panel/menu/Popcorn: scripts/configure-panel.sh (64px 10-foot panel, CmMint start menu, Popcorn autostart; docs/PANEL.md, preview src/panel/panel-preview.html)
+- Theme packs: scripts/apply-theme-pack.sh --pack classic|flat (dry-run default; config/theme-packs.toml). Classic (System 7, docs/SYSTEM7-THEME.md) is the USB/first-run default; Flat Modern (docs/FLATMODERN-THEME.md) is the opt-in Setup/first-run alternative: first-run.sh [--apply] [--theme-pack flat]

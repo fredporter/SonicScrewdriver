@@ -1,7 +1,7 @@
 # SonicScrewdriver release plan
 
 Current: `0.1.0` prepared 2026-12-24 (gates 3+4 prepped; gate 2
-passed; gate 1 awaiting Fred's blank 128GB stick). First stable
+passed; gate 1 PASSED 2026-12-25). First stable
 target: **0.1.0** — the host-installer + CmMint release. No tag and
 no GitHub Release publish until both proof gates pass. Sonic is the family
 distribution mechanism: install, update, rollback, registry, Depot,
@@ -80,3 +80,8 @@ browsers) with version/source/sha256/licence/receipt.
 - Proof order: **VM fresh-host proof first** (gate 2), reference-USB
   boot test (gate 1) when a Fred-confirmed blank 128GB stick is
   attached to dell-mint. 0.1.0 tags after both gates pass.
+
+
+## Gate 1 PASS — 2026-12-25
+
+Fred booted the CmMint USB (8GB stick serial 92072331FD905612879, ISO hash verified on-stick): "starts up great". GridCore Ventoy menu + Mint live session confirmed. Follow-ups: PressStart2P 10-foot sizing all pre-Mint surfaces, System 7 mono-pattern + Bootstrap theme in live session, Popcorn/panel/start-menu MarkSmith customisation.

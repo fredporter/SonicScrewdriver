@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- CmMint panel/menu preview mockup (not the live desktop).
+     10-foot UI: retro large type, Pico/USX generous targets.
+     Sizes mirror scripts/configure-panel.sh: 64px panel, 40px menu
+     icon, 48px menu app icons, 900x620 start menu, scaling 1.3. -->
+<html lang="en"><head><meta charset="utf-8">
+<title>CmMint Panel + Start Menu — Preview</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;
+    background:#212529;color:#f8f9fa;min-height:100vh;display:flex;flex-direction:column}
+  .wall{flex:1;padding:32px;background:
+    repeating-linear-gradient(0deg,#212529 0 39px,#2b3035 39px 40px),
+    repeating-linear-gradient(90deg,#212529 0 39px,#2b3035 39px 40px)}
+  .brand{font-family:"Press Start 2P",monospace;color:#ffc107;font-size:20px;letter-spacing:1px}
+  .sub{color:#0dcaf0;font-size:20px;margin-top:10px}
+  .menu{margin-top:28px;width:900px;max-width:96vw;height:620px;max-height:62vh;
+    background:#2b3035;border:3px solid #0d6efd;border-radius:16px;display:flex;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .side{width:240px;background:#212529;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .side .who{font-size:22px;font-weight:700}.side .fav{font-size:18px;color:#adb5bd;
+    text-transform:uppercase;letter-spacing:2px;margin-top:8px}
+  .favbtn{display:flex;align-items:center;gap:14px;font-size:22px;padding:14px 16px;
+    border-radius:12px;background:#343a40;color:#f8f9fa;border:2px solid transparent}
+  .favbtn.hot{border-color:#ffc107}.ico{font-size:32px;line-height:1}
+  .apps{flex:1;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+  .app{display:flex;gap:18px;align-items:center;padding:18px;border-radius:14px;background:#343a40}
+  .app .ico{font-size:48px}.app b{font-size:26px;display:block}
+  .app span{font-size:19px;color:#ced4da}
+  .pop{position:absolute;right:36px;bottom:96px;width:380px;background:#2b3035;
+    border:3px solid #ffc107;border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .pop h2{margin:0 0 12px;font-size:26px}.pop div{font-size:23px;padding:13px 14px;border-radius:10px}
+  .pop div:hover{background:#0d6efd}.pop .dim{color:#adb5bd;font-size:19px}
+  .panel{height:64px;background:#171a1d;border-top:3px solid #0d6efd;display:flex;
+    align-items:center;gap:10px;padding:0 14px;font-size:21px}
+  .start{display:flex;align-items:center;gap:12px;background:#0d6efd;color:#fff;font-weight:800;
+    font-size:24px;padding:10px 22px;border-radius:12px}
+  .pin{width:52px;height:52px;display:grid;place-items:center;font-size:34px;
+    background:#343a40;border-radius:12px}.pin.hot{outline:3px solid #ffc107}
+  .spacer{flex:1}.tray{display:flex;gap:18px;align-items:center;font-size:26px}
+  .clock{font-size:22px;font-weight:700;background:#343a40;padding:10px 18px;border-radius:12px}
+  .note{padding:14px 32px;color:#adb5bd;font-size:18px;background:#171a1d}
+</style></head><body>
+<div class="wall">
+  <div class="brand">★ CLASSIC MODERN MINT</div>
+  <div class="sub">MarkSmith distro live session — panel, start menu &amp; Popcorn, 10-foot UI preview</div>
+  <div class="menu" aria-label="Start menu mockup">
+    <div class="side">
+      <div class="who">◉ mint</div><div class="fav">Favourites</div>
+      <div class="favbtn hot"><span class="ico">▦</span>MarkSmith</div>
+      <div class="favbtn"><span class="ico">🍿</span>Popcorn</div>
+      <div class="favbtn"><span class="ico">▶</span>Sonic Terminal</div>
+      <div class="favbtn"><span class="ico">★</span>Setup Stories</div>
+      <div class="fav">Places</div>
+      <div class="favbtn"><span class="ico">⌂</span>Home</div>
+      <div class="favbtn"><span class="ico">⬇</span>Downloads</div>
+    </div>
+    <div class="apps">
+      <div class="app"><span class="ico">▦</span><div><b>MarkSmith</b><span>Mission Control · UIHub · one window</span></div></div>
+      <div class="app"><span class="ico">🍿</span><div><b>Popcorn</b><span>Surfaces, runners, Ollama status</span></div></div>
+      <div class="app"><span class="ico">▶</span><div><b>Sonic Terminal</b><span>Host check + Sonic menu</span></div></div>
+      <div class="app"><span class="ico">★</span><div><b>Setup Stories</b><span>Setup Steps, one at a time</span></div></div>
+      <div class="app"><span class="ico">🦊</span><div><b>Firefox</b><span>Web browser</span></div></div>
+      <div class="app"><span class="ico">🗂</span><div><b>Files</b><span>Vault, Documents, Public</span></div></div>
+    </div>
+  </div>
+  <div class="pop" aria-label="Popcorn tray menu mockup">
+    <h2>🍿 Popcorn</h2>
+    <div>🟢 MarkSmith — running</div>
+    <div>🟢 UIHub — open</div>
+    <div>⚫ Ollama — iMac only</div>
+    <div>★ Setup Stories</div>
+    <div class="dim">Large type · generous targets</div>
+  </div>
+</div>
+<div class="panel" aria-label="Panel mockup">
+  <div class="start">◎ CmMint</div>
+  <div class="pin hot" title="MarkSmith">▦</div>
+  <div class="pin" title="Popcorn">🍿</div>
+  <div class="pin" title="Sonic Terminal">▶</div>
+  <div class="pin" title="Setup Stories">★</div>
+  <div class="spacer"></div>
+  <div class="tray"><span title="Popcorn tray">🍿</span><span>🔔</span><span>📶</span><span>🔊</span><span>🔋</span></div>
+  <div class="clock">Tue 25 Dec&nbsp;&nbsp;12:00</div>
+</div>
+<div class="note">Preview mockup only — apply with <code>scripts/configure-panel.sh --apply</code> (dry-run default, <code>--undo</code> restores). 64px panel · 40px pinned icons · 48px menu icons · 900×620 menu · text scaling 1.3.</div>
+</body></html>

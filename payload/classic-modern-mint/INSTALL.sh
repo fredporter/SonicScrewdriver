@@ -8,6 +8,7 @@ run(){ if [ "$APPLY" = 1 ]; then echo "+ $*"; "$@"; else echo "dry-run: $*"; fi;
 
 # Dispatcher: backup first, then first-run story steps in order.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-bash "$HERE/scripts/backup-mint-settings.sh" ${1:-}
-bash "$HERE/scripts/first-run.sh" ${1:-}
+B=""; for a in "$@"; do [ "$a" = "--apply" ] && B="--apply"; done
+bash "$HERE/scripts/backup-mint-settings.sh" $B
+bash "$HERE/scripts/first-run.sh" "$@"  # forwards --apply / --theme-pack classic|flat
 echo "Done. Undo: scripts/restore-mint-settings.sh --apply"

@@ -1,0 +1,41 @@
+# CmMint System 7 theme tokens — docs/SYSTEM7-THEME.md
+# Retro Mac mono pattern + Bootstrap 5 colour blocks/grid.
+[theme]
+name = "CmMint-System7"
+cinnamon = "CmMint-System7"
+gtk = "CmMint-System7"
+window_manager = "CmMint-System7"
+icons = "CmMint-System7"     # own flattened mono set, Inherits=Papirus,hicolor
+cursor = "DMZ-White"
+wallpaper = "src/wallpaper/cmmint-system7-mono-1920x1080.png"
+wallpaper_options = "zoom"
+button_layout = "close:minimize,maximize"   # System 7: close box left, zoom/collapse right
+
+[fonts]
+# SF-style fonts are detect-only, never bundled: SF Pro is
+# Apple-licensed (do not redistribute), ChicagoFLF licence unverified,
+# Sanfrisco referenced only if already on the host. Inter fallback.
+titlebar_preferred = "Sanfrisco 15"        # else SF Pro Semibold 14, ChicagoFLF 14
+titlebar_fallback = "Inter SemiBold 12"
+ui = "Inter 12"          # 10-foot: x1.2 text scaling = ~14.4pt effective
+desktop = "Sanfrisco 13" # icon titles; else SF Pro Medium 13 / ChicagoFLF 13 / Inter SemiBold 12
+mono = "JetBrains Mono 12"
+text_scaling_factor = 1.2
+
+[colours.system7]
+paper = "#ffffff"
+platinum = "#dddddd"
+platinum_dark = "#bbbbbb"
+ink = "#000000"
+shadow = "#777777"
+desktop_pattern = "#a8a8a8"
+
+[colours.bootstrap]
+primary = "#0d6efd"
+secondary = "#6c757d"
+success = "#198754"
+info = "#0dcaf0"
+warning = "#ffc107"
+danger = "#dc3545"
+light = "#f8f9fa"
+dark = "#212529"

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=CmMint Flat Modern
+Comment=Classic Modern Mint: flat modern macOS-like surfaces, Bootstrap/GridCore accents, 10-foot scale
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CmMint-FlatModern
+MetacityTheme=CmMint-FlatModern
+IconTheme=CmMint-FlatModern
+CursorTheme=DMZ-White
+CursorSize=32
+ButtonLayout=close:minimize,maximize

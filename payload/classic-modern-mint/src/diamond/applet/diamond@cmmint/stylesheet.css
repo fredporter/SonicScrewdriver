@@ -1,0 +1,12 @@
+/* ◆ Diamond panel button — 10-foot target in the 64px panel.
+   Paint only; panel height/zones belong to configure-panel.sh.
+   Works on both packs: ink glyph on platinum (Classic) and on
+   fog (Flat) — the panel theme supplies the surface. */
+.diamond-applet {
+    font-size: 30px;
+    font-weight: 800;
+    padding: 4px 18px;
+}
+.applet-label.diamond-applet {
+    font-size: 30px;
+}

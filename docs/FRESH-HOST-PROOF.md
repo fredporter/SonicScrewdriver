@@ -348,3 +348,8 @@ Item E now: GitHub credential clone (parallel lane), Muse sign-in
 (manual by design), Tailscale auth (Fred-interactive), Firefox on
 Mint (gate 1), Chrome extension sign-in (manual). MCP
 build/registration proven.
+
+
+## Gate 1 PASS — 2026-12-25
+
+Fred booted the CmMint USB (8GB stick serial 92072331FD905612879, ISO hash verified on-stick): "starts up great". GridCore Ventoy menu + Mint live session confirmed. Follow-ups: PressStart2P 10-foot sizing all pre-Mint surfaces, System 7 mono-pattern + Bootstrap theme in live session, Popcorn/panel/start-menu MarkSmith customisation.

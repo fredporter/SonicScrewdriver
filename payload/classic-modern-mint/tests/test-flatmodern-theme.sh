@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# CmMint Flat Modern + theme-pack selector tests: dry-run purity,
+# classic default, invalid pack, backup-first idempotent flat apply
+# (stubbed gsettings, temp HOME), revert, asset sanity.
+# Never touches the live desktop.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+export CMMINT_HOME="$TMP/home"; mkdir -p "$CMMINT_HOME"
+
+cat > "$TMP/gsettings" <<'EOS'
+#!/usr/bin/env bash
+if [ "$1" = get ]; then echo "'Original-$3'"; else echo "set $2 $3 $4" >> "$CMMINT_HOME/gsettings.log"; fi
+EOS
+chmod +x "$TMP/gsettings"
+export CMMINT_GSETTINGS="$TMP/gsettings"
+export CMMINT_FC_LIST=/bin/false   # force Inter fallback path
+
+fail(){ echo "FAIL: $*" >&2; exit 1; }
+
+echo "== selector: classic is default, dry-run changes nothing =="
+bash "$HERE/scripts/apply-theme-pack.sh" > "$TMP/default.log"
+grep -q "theme pack: classic" "$TMP/default.log" || fail "default pack is not classic"
+grep -q "CmMint-System7" "$TMP/default.log" || fail "classic dry-run does not plan System7"
+[ ! -e "$CMMINT_HOME/gsettings.log" ] || fail "dry-run set gsettings"
+bash "$HERE/scripts/apply-theme-pack.sh" --list > "$TMP/list.log"
+grep -q "^classic" "$TMP/list.log" && grep -q "^flat" "$TMP/list.log" || fail "--list incomplete"
+if bash "$HERE/scripts/apply-theme-pack.sh" --pack bogus 2>/dev/null; then
+  fail "bogus pack accepted"
+fi
+
+echo "== flat dry-run + check =="
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat > "$TMP/dry.log"
+grep -q "theme pack: flat" "$TMP/dry.log" || fail "flat pack not selected"
+grep -q "dry-run" "$TMP/dry.log" || fail "dry-run not announced"
+[ ! -e "$CMMINT_HOME/.themes" ] || fail "dry-run installed theme"
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --check > "$TMP/check.log"
+grep -q "check: PASS" "$TMP/check.log" || fail "check did not pass"
+
+echo "== flat apply twice: backup-first + idempotent =="
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply --install-autostart > "$TMP/a1.log"
+[ -f "$CMMINT_HOME/.themes/CmMint-FlatModern/cinnamon/cinnamon.css" ] || fail "theme not installed"
+[ -f "$CMMINT_HOME/.themes/CmMint-FlatModern/.cmmint-flatmodern-installed" ] || fail "marker missing"
+[ -f "$CMMINT_HOME/.local/share/backgrounds/cmmint-flatmodern.png" ] || fail "wallpaper missing"
+[ -f "$CMMINT_HOME/.config/autostart/cmmint-flatmodern-theme.desktop" ] || fail "autostart missing"
+grep -q "icon-theme CmMint-FlatModern" "$CMMINT_HOME/gsettings.log" || fail "icon-theme not set"
+grep -q "font-name Inter 12" "$CMMINT_HOME/gsettings.log" || fail "Inter fallback UI font not set"
+grep -q "text-scaling-factor 1.2" "$CMMINT_HOME/gsettings.log" || fail "10-foot scaling not set"
+cp "$CMMINT_HOME/.local/share/cmmint/flatmodern/backup.env" "$TMP/backup.first"
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply > "$TMP/a2.log"
+cmp "$TMP/backup.first" "$CMMINT_HOME/.local/share/cmmint/flatmodern/backup.env" \
+  || fail "second apply overwrote original backup"
+
+echo "== flat revert restores + removes only ours =="
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --revert --apply > "$TMP/r.log"
+[ ! -e "$CMMINT_HOME/.themes/CmMint-FlatModern" ] || fail "theme not removed"
+[ ! -e "$CMMINT_HOME/.local/share/icons/CmMint-FlatModern" ] || fail "icons not removed"
+[ ! -e "$CMMINT_HOME/.config/autostart/cmmint-flatmodern-theme.desktop" ] || fail "autostart not removed"
+grep -q "Original-name" "$CMMINT_HOME/gsettings.log" || fail "original theme not restored"
+
+echo "== assets =="
+python3 - "$HERE" <<'PY'
+import pathlib, sys
+from PIL import Image
+import xml.etree.ElementTree as ET
+root = pathlib.Path(sys.argv[1])
+wp = Image.open(root / "src/wallpaper/cmmint-flatmodern-1920x1080.png")
+assert wp.size == (1920, 1080), wp.size
+flat = sorted((root / "src/icons/CmMint-FlatModern").rglob("*.svg"))
+classic = sorted((root / "src/icons/CmMint-System7").rglob("*.svg"))
+assert len(flat) >= 100, len(flat)
+assert [p.name for p in flat] == [p.name for p in classic], "flat icon names != classic"
+for i in flat: ET.parse(i)
+assert 'rx="14"' in flat[0].read_text(), "squircle tile missing"
+print(f"ok: wallpaper 1920x1080, {len(flat)} flat icons parse, names match classic")
+PY
+
+echo "ALL PASS"

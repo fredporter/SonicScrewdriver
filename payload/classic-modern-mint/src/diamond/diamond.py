@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""Diamond — CmMint start menu / dashboard (10-foot, no sidebar).
+
+Lean launcher app: one Python file, Gtk 3 via system PyGObject
+(/usr/bin/python3 on Mint; no venv, no extra deps). The ◆ panel
+button is a tiny Cinnamon applet (applet/diamond@cmmint) that only
+spawns this with --toggle; all layout/style/search lives here, so
+the same dashboard works from a .desktop entry or a keybinding.
+
+Styles: classic (System 7 platinum/ink, square, hard shadow) and
+flat (Flat Modern fog/mist, rounded squircle tiles, soft shadow).
+Both use the Bootstrap 5 accent palette from the CmMint defaults.
+
+Apps come from diamond.toml beside this file (installed copy) or
+../../config/diamond.toml (capsule checkout); built-in defaults
+below mirror that file so a lone copy still works. A tile whose
+commands are all missing (e.g. Popcorn before Snackbar installs,
+Steam on a bare stick) renders dimmed and explains itself instead
+of crashing.
+
+Importable without Gtk for tests: Gtk is imported inside main().
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+APP_ID = "org.cmmint.Diamond"
+STYLES = ("classic", "flat")
+
+# Bootstrap 5 accents (docs/DEFAULTS.md) + System 7 / Flat tokens.
+TOKENS = {
+    "classic": dict(paper="#ffffff", surface="#dddddd", surface2="#bbbbbb",
+                    ink="#000000", muted="#444444", frame="#000000",
+                    radius=0, tile_radius=0, shadow="6px 6px 0 #777777",
+                    header="#ffffff", search_bg="#ffffff"),
+    "flat": dict(paper="#ffffff", surface="#f5f5f7", surface2="#e8e8ed",
+                 ink="#1d1d1f", muted="#6e6e73", frame="#d1d1d6",
+                 radius=24, tile_radius=20, shadow="0 18px 50px rgba(0,0,0,0.25)",
+                 header="#f5f5f7", search_bg="#e8e8ed"),
+}
+ACCENTS = {"primary": "#0d6efd", "secondary": "#6c757d", "success": "#198754",
+           "info": "#0dcaf0", "warning": "#ffc107", "danger": "#dc3545",
+           "dark": "#212529"}
+
+# name, subtitle, glyph (fallback), icon-name, accent, candidate commands.
+# First candidate whose program exists wins; {home} expands at runtime.
+DEFAULT_APPS = [
+    dict(name="MarkSmith", subtitle="Mission Control · UIHub", glyph="▦",
+         icon="applications-internet", accent="primary",
+         commands=[["gtk-launch", "marksmith-webapp.desktop"],
+                   ["xdg-open", "http://127.0.0.1:5175/"]]),
+    dict(name="Popcorn", subtitle="Surfaces · runners · status", glyph="◉",
+         icon="popcorn-time", accent="warning",
+         commands=[["{home}/.local/share/cmmint/popcorn-launch.sh"]]),
+    dict(name="Sonic Terminal", subtitle="Host check · Sonic menu", glyph="▶",
+         icon="utilities-terminal", accent="info",
+         commands=[["gtk-launch", "sonic-terminal.desktop"],
+                   ["gnome-terminal", "--title=Sonic Terminal"]]),
+    dict(name="Setup Stories", subtitle="Setup Steps, one at a time", glyph="★",
+         icon="preferences-system", accent="success",
+         commands=[["gtk-launch", "cmmint-setup-stories.desktop"],
+                   ["xdg-open", "http://127.0.0.1:5175/setup"]]),
+    dict(name="Files", subtitle="Home · Vault · Documents", glyph="▤",
+         icon="system-file-manager", accent="primary",
+         commands=[["nemo", "{home}"], ["xdg-open", "{home}"]]),
+    dict(name="Chrome", subtitle="Web browser", glyph="◎",
+         icon="google-chrome", accent="danger",
+         commands=[["google-chrome"], ["chromium"], ["chromium-browser"]]),
+    dict(name="Steam", subtitle="Games · HomeNook", glyph="●",
+         icon="steam", accent="dark",
+         commands=[["steam"]]),
+    dict(name="Firefox", subtitle="Web browser", glyph="◐",
+         icon="firefox", accent="warning",
+         commands=[["firefox"]]),
+    dict(name="Terminal", subtitle="Shell", glyph=">_",
+         icon="utilities-terminal", accent="dark",
+         commands=[["gnome-terminal"], ["xterm"]]),
+    dict(name="Settings", subtitle="Cinnamon settings", glyph="⚙",
+         icon="preferences-system", accent="secondary",
+         commands=[["cinnamon-settings"]]),
+    dict(name="Software", subtitle="Software Manager", glyph="⬇",
+         icon="mintinstall", accent="success",
+         commands=[["mintinstall"], ["gnome-software"]]),
+    dict(name="Vault", subtitle="Documents · binders", glyph="◆",
+         icon="folder-documents", accent="info",
+         commands=[["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]),
+]
+DEFAULTS = dict(style="classic", columns=4, show_search=True,
+                close_on_focus_loss=True, width=1280, height=860)
+
+
+def load_config(explicit=None):
+    """Config = DEFAULTS + diamond.toml (if found) ; apps likewise."""
+    cfg = dict(DEFAULTS)
+    apps = [dict(a) for a in DEFAULT_APPS]
+    candidates = [Path(explicit)] if explicit else [
+        Path(__file__).with_name("diamond.toml"),
+        Path(__file__).resolve().parents[2] / "config" / "diamond.toml",
+        Path.home() / ".config/cmmint/diamond.toml",
+    ]
+    for path in candidates:
+        if path and path.is_file():
+            try:
+                import tomllib
+                data = tomllib.loads(path.read_text())
+            except Exception as exc:  # bad config must not kill the menu
+                print(f"diamond: ignoring {path}: {exc}", file=sys.stderr)
+                break
+            cfg.update({k: v for k, v in data.get("diamond", {}).items()
+                        if k in DEFAULTS})
+            if data.get("apps"):
+                apps = data["apps"]
+            break
+    if cfg["style"] not in STYLES:
+        cfg["style"] = "classic"
+    cfg["columns"] = max(2, min(6, int(cfg["columns"])))
+    return cfg, apps
+
+
+def expand(argv, home=None):
+    home = str(home or Path.home())
+    return [a.replace("{home}", home) for a in argv]
+
+
+def _desktop_exists(desktop_id, home=None):
+    home = Path(home or Path.home())
+    dirs = [home / ".local/share/applications",
+            Path("/usr/share/applications"),
+            Path("/var/lib/flatpak/exports/share/applications"),
+            home / ".local/share/flatpak/exports/share/applications"]
+    return any((d / desktop_id).is_file() for d in dirs)
+
+
+def resolve(app, home=None, which=shutil.which):
+    """First runnable candidate argv for an app, or None (dimmed tile)."""
+    for cand in app.get("commands", []):
+        argv = expand(cand, home)
+        if not argv:
+            continue
+        prog = argv[0]
+        if prog == "gtk-launch":
+            if len(argv) > 1 and _desktop_exists(argv[1], home) and which(prog):
+                return argv
+            continue
+        if "/" in prog:
+            if os.access(prog, os.X_OK):
+                return argv
+        elif which(prog):
+            return argv
+    return None
+
+
+def filter_apps(apps, query):
+    q = (query or "").strip().lower()
+    if not q:
+        return list(apps)
+    return [a for a in apps
+            if q in a["name"].lower() or q in a.get("subtitle", "").lower()]
+
+
+def css_for(style):
+    t = TOKENS[style]
+    accents = "\n".join(
+        f".accent-{k} {{ background: {v}; color: "
+        f"{'#212529' if k in ('warning', 'info') else '#ffffff'}; }}"
+        for k, v in ACCENTS.items())
+    pinstripe = ("background-image: repeating-linear-gradient("
+                 "180deg, #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);"
+                 if style == "classic" else "")
+    return f"""
+window.diamond {{ background: {t['surface']}; color: {t['ink']};
+  border: {'3px solid ' + t['frame'] if style == 'classic' else '1px solid ' + t['frame']};
+  border-radius: {t['radius']}px; box-shadow: {t['shadow']}; }}
+.diamond-header {{ background: {t['header']}; {pinstripe}
+  border-bottom: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
+  padding: 18px 28px; }}
+.diamond-title {{ font-size: 40px; font-weight: 800; }}
+.diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
+entry.diamond-search {{ font-size: 26px; padding: 14px 20px;
+  background: {t['search_bg']}; color: {t['ink']};
+  border: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
+  border-radius: {0 if style == 'classic' else 999}px; }}
+button.diamond-tile {{ background: {t['paper']}; color: {t['ink']};
+  border: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
+  border-radius: {t['tile_radius']}px; padding: 22px 12px; }}
+button.diamond-tile:hover, button.diamond-tile:focus {{
+  border: 4px solid #0d6efd;
+  background: {'#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
+button.diamond-tile:disabled {{ opacity: 0.45; }}
+.diamond-glyph {{ font-size: 64px; font-weight: 800;
+  border-radius: {0 if style == 'classic' else 28}px; padding: 10px 26px; }}
+.diamond-name {{ font-size: 27px; font-weight: 700; }}
+.diamond-sub {{ font-size: 16px; color: {t['muted']}; }}
+.diamond-status {{ font-size: 19px; color: {t['muted']}; padding: 8px 28px 18px; }}
+button.diamond-close {{ font-size: 26px; font-weight: 800; padding: 6px 18px;
+  background: {'#ffffff' if style == 'classic' else '#ff5f57'};
+  color: {'#dc3545' if style == 'classic' else '#ffffff'};
+  border: {'2px solid #000000' if style == 'classic' else 'none'};
+  border-radius: {0 if style == 'classic' else 999}px; }}
+{accents}
+"""
+
+
+# ---- single-instance toggle (◆ click opens, ◆ click again closes) ----
+def pidfile():
+    base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    return base / "cmmint" / "diamond.pid"
+
+
+def running_pid(path=None):
+    path = path or pidfile()
+    try:
+        pid = int(path.read_text().strip())
+    except Exception:
+        return None
+    if pid == os.getpid():
+        return None
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return None
+    # Guard against pid reuse: cmdline must mention diamond.
+    try:
+        cmd = Path(f"/proc/{pid}/cmdline").read_bytes()
+        if b"diamond" not in cmd:
+            return None
+    except OSError:
+        pass
+    return pid
+
+
+def toggle_close(path=None):
+    pid = running_pid(path)
+    if pid:
+        os.kill(pid, signal.SIGTERM)
+        return True
+    return False
+
+
+def launch(argv):
+    subprocess.Popen(argv, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Diamond CmMint dashboard")
+    ap.add_argument("--style", choices=STYLES)
+    ap.add_argument("--config")
+    ap.add_argument("--no-search", action="store_true")
+    ap.add_argument("--toggle", action="store_true",
+                    help="close the dashboard if it is already open")
+    ap.add_argument("--list", action="store_true",
+                    help="print resolved apps and exit (no Gtk)")
+    args = ap.parse_args(argv)
+
+    cfg, apps = load_config(args.config)
+    if args.style:
+        cfg["style"] = args.style
+    if args.no_search:
+        cfg["show_search"] = False
+
+    if args.list:
+        for app in apps:
+            print(f"{app['name']}\t{resolve(app) or 'NOT INSTALLED'}")
+        return 0
+    if args.toggle and toggle_close():
+        return 0
+
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+        from gi.repository import Gdk, Gtk
+    except Exception as exc:
+        print(f"diamond: Gtk 3 / PyGObject unavailable ({exc}); "
+              "on Mint use /usr/bin/python3", file=sys.stderr)
+        return 1
+
+    pf = pidfile()
+    pf.parent.mkdir(parents=True, exist_ok=True)
+    pf.write_text(str(os.getpid()))
+
+    win = Gtk.Window(title="◆ Diamond")
+    win.set_name("diamond")
+    win.get_style_context().add_class("diamond")
+    win.set_default_size(cfg["width"], cfg["height"])
+    win.set_decorated(False)
+    win.set_keep_above(True)
+    win.set_skip_taskbar_hint(True)
+    win.set_position(Gtk.WindowPosition.CENTER)
+
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css_for(cfg["style"]).encode())
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+    win.add(root)
+
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+    header.get_style_context().add_class("diamond-header")
+    title = Gtk.Label(label="◆ Diamond")
+    title.get_style_context().add_class("diamond-title")
+    title.set_xalign(0)
+    sub = Gtk.Label(label=("Classic Modern Mint" if cfg["style"] == "classic"
+                           else "Classic Modern Mint · Flat Modern"))
+    sub.get_style_context().add_class("diamond-subtitle")
+    sub.set_xalign(0)
+    titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    titles.pack_start(title, False, False, 0)
+    titles.pack_start(sub, False, False, 0)
+    header.pack_start(titles, True, True, 0)
+    close = Gtk.Button(label="✕")
+    close.get_style_context().add_class("diamond-close")
+    close.set_valign(Gtk.Align.CENTER)
+    close.connect("clicked", lambda *_: Gtk.main_quit())
+    header.pack_end(close, False, False, 0)
+    root.pack_start(header, False, False, 0)
+
+    status = Gtk.Label(label="Arrow keys + Enter, or click a tile. Esc closes.")
+    status.get_style_context().add_class("diamond-status")
+    status.set_xalign(0)
+
+    grid = Gtk.Grid(column_spacing=20, row_spacing=20,
+                    margin_top=24, margin_bottom=8,
+                    margin_start=28, margin_end=28)
+    grid.set_column_homogeneous(True)
+    grid.set_row_homogeneous(True)
+
+    icon_theme = Gtk.IconTheme.get_default()
+    tiles = {}
+
+    def make_tile(app):
+        argv = resolve(app)
+        btn = Gtk.Button()
+        btn.get_style_context().add_class("diamond-tile")
+        btn.set_can_focus(True)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        icon_name = app.get("icon", "")
+        if icon_name and icon_theme.has_icon(icon_name):
+            img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DIALOG)
+            img.set_pixel_size(88)
+            box.pack_start(img, False, False, 0)
+        else:
+            glyph = Gtk.Label(label=app.get("glyph", "◆"))
+            glyph.get_style_context().add_class("diamond-glyph")
+            glyph.get_style_context().add_class(
+                f"accent-{app.get('accent', 'primary')}")
+            glyph.set_halign(Gtk.Align.CENTER)
+            box.pack_start(glyph, False, False, 0)
+        name = Gtk.Label(label=app["name"])
+        name.get_style_context().add_class("diamond-name")
+        box.pack_start(name, False, False, 0)
+        sub_lbl = Gtk.Label(label=app.get("subtitle", ""))
+        sub_lbl.get_style_context().add_class("diamond-sub")
+        sub_lbl.set_line_wrap(True)
+        sub_lbl.set_justify(Gtk.Justification.CENTER)
+        box.pack_start(sub_lbl, False, False, 0)
+        btn.add(box)
+        if argv is None:
+            btn.set_sensitive(False)
+            btn.set_tooltip_text(f"{app['name']} is not installed yet — "
+                                 "see Setup Stories")
+        else:
+            btn.connect("clicked",
+                        lambda *_a, a=argv: (launch(a), Gtk.main_quit()))
+        return btn
+
+    def rebuild(query=""):
+        for child in grid.get_children():
+            grid.remove(child)
+        shown = filter_apps(apps, query)
+        for i, app in enumerate(shown):
+            tile = tiles.get(app["name"]) or make_tile(app)
+            tiles[app["name"]] = tile
+            grid.attach(tile, i % cfg["columns"], i // cfg["columns"], 1, 1)
+        if not shown:
+            status.set_text(f"No apps match “{query}”.")
+        grid.show_all()
+
+    if cfg["show_search"]:
+        search = Gtk.SearchEntry()
+        search.get_style_context().add_class("diamond-search")
+        search.set_placeholder_text("Search apps…")
+        search.set_margin_top(22)
+        search.set_margin_start(28)
+        search.set_margin_end(28)
+        search.connect("search-changed",
+                       lambda e: rebuild(e.get_text()))
+        search.connect("activate", lambda *_: _activate_first(grid))
+        root.pack_start(search, False, False, 0)
+    else:
+        search = None
+
+    root.pack_start(grid, True, True, 0)
+    root.pack_start(status, False, False, 0)
+    rebuild()
+
+    def on_key(_win, event):
+        if event.keyval == Gdk.KEY_Escape:
+            Gtk.main_quit()
+            return True
+        return False
+
+    win.connect("key-press-event", on_key)
+    win.connect("destroy", lambda *_: Gtk.main_quit())
+    if cfg["close_on_focus_loss"]:
+        win.connect("focus-out-event",
+                    lambda *_: (not win.is_active()) and Gtk.main_quit())
+    signal.signal(signal.SIGTERM, lambda *_: Gtk.main_quit())
+
+    win.show_all()
+    # Sit bottom-left above the 64px panel, like a start menu.
+    display = Gdk.Display.get_default()
+    monitor = display.get_primary_monitor() or display.get_monitor(0)
+    if monitor:
+        geo = monitor.get_geometry()
+        w, h = win.get_size()
+        win.move(geo.x + 16, geo.y + geo.height - h - 80)
+    if search:
+        search.grab_focus()
+    try:
+        Gtk.main()
+    finally:
+        try:
+            if pf.read_text().strip() == str(os.getpid()):
+                pf.unlink()
+        except OSError:
+            pass
+    return 0
+
+
+def _activate_first(grid):
+    for child in grid.get_children():
+        if child.get_sensitive():
+            child.clicked()
+            return
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

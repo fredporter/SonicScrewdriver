@@ -1,0 +1,220 @@
+/* CmMint Flat Modern — Cinnamon (St) theme.
+   Flat modern macOS-like surfaces (fog/mist, rounded, soft shadow)
+   + Bootstrap 5 / GridCore accents. 10-foot scale: menu rows >=44px,
+   buttons >=48px, large type. Panel layout/height is the panel
+   lane's — this file only paints surfaces. No Apple artwork. */
+stage {
+  font-family: CmMintFlat; /* fontconfig alias: Sanfrisco/SF Pro -> Inter */
+  font-size: 13pt;
+  color: #1d1d1f;
+}
+.label-shadow { color: rgba(0,0,0,0); }
+
+/* ---------- buttons: flat pill, big target ---------- */
+.sound-button, .notification-button, .notification-icon-button,
+.modal-dialog-button, .dialog-button {
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: 12px;
+  color: #1d1d1f;
+  background-color: #e8e8ed;
+  border: 1px solid #d1d1d6;
+  font-weight: bold;
+}
+.sound-button:hover, .notification-button:hover, .modal-dialog-button:hover {
+  background-color: #f5f5f7;
+}
+.sound-button:active, .notification-button:active, .modal-dialog-button:active {
+  color: #ffffff; background-color: #0d6efd; border-color: #0d6efd;
+}
+.modal-dialog-button:default {
+  color: #ffffff; background-color: #0d6efd; border-color: #0d6efd;
+}
+
+/* ---------- entries ---------- */
+StEntry, .run-dialog-entry, #menu-search-entry, #appmenu-search-entry {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #1d1d1f;
+  background-color: #ffffff;
+  border: 1px solid #d1d1d6;
+  selection-background-color: #0d6efd;
+  selected-color: #ffffff;
+  caret-color: #0d6efd;
+}
+StEntry:focus, #menu-search-entry:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.35);
+}
+
+/* ---------- panel surface (paint only): frosted fog ---------- */
+.panel-top, .panel-bottom, .panel-left, .panel-right {
+  background-color: rgba(245,245,247,0.92);
+  border-top: 1px solid #d1d1d6;
+  border-bottom: 1px solid #d1d1d6;
+  color: #1d1d1f;
+  font-size: 13pt;
+  font-weight: bold;
+}
+.panel-button, .panel-status-button {
+  min-width: 52px; min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  color: #1d1d1f;
+}
+.panel-button:hover, .panel-status-button:hover { background-color: #e8e8ed; }
+.panel-button:active, .panel-status-button:active {
+  background-color: #0d6efd; color: #ffffff;
+}
+.window-list-item-box, .grouped-window-list-item-box {
+  min-height: 48px; padding: 6px 16px;
+  border: 1px solid transparent; border-radius: 12px; color: #1d1d1f;
+}
+.window-list-item-box:hover, .grouped-window-list-item-box:hover {
+  background-color: #e8e8ed;
+}
+.window-list-item-box:active, .grouped-window-list-item-box:active,
+.grouped-window-list-item-box:focus {
+  background-color: #0d6efd; color: #ffffff;
+}
+.grouped-window-list-badge {
+  background-color: #dc3545; color: #ffffff;
+  border-radius: 999px;
+  font-size: 10pt; font-weight: bold; padding: 2px 8px;
+}
+
+/* ---------- menus / popups: white card, soft shadow ---------- */
+.menu, .popup-menu-content {
+  background-color: rgba(255,255,255,0.97);
+  border: 1px solid #d1d1d6;
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+  color: #1d1d1f;
+  padding: 8px;
+}
+.popup-menu-item {
+  min-height: 44px;
+  padding: 11px 18px;
+  spacing: 12px;
+  border-radius: 10px;
+  color: #1d1d1f;
+  font-size: 13pt;
+}
+.popup-menu-item:active, .popup-menu-item:hover, .popup-menu-item:focus {
+  background-color: #0d6efd; color: #ffffff;
+}
+.popup-menu-item:insensitive { color: #6e6e73; }
+.popup-separator-menu-item {
+  height: 1px; margin: 6px 10px;
+  background-color: #d1d1d6; border: none;
+}
+.menu-category-button, .menu-application-button {
+  min-height: 48px; padding: 11px 16px; border-radius: 10px; color: #1d1d1f;
+}
+.menu-category-button:hover, .menu-application-button:hover,
+.menu-category-button-selected, .menu-application-button-selected {
+  background-color: #0d6efd; color: #ffffff;
+}
+.menu-favorites-button, .menu-places-button {
+  min-width: 60px; min-height: 60px; padding: 10px;
+  border: 1px solid transparent; border-radius: 14px; color: #1d1d1f;
+}
+.menu-favorites-button:hover, .menu-places-button:hover {
+  background-color: #e8e8ed;
+}
+.popup-menu .popup-submenu { background-color: #f5f5f7; border-left: 4px solid #0dcaf0; }
+
+/* ---------- calendar ---------- */
+.calendar { padding: 16px; spacing: 6px; }
+.calendar-month-label { font-size: 16pt; font-weight: bold; color: #1d1d1f; padding: 8px; }
+.calendar-day-base {
+  min-width: 48px; min-height: 48px; padding: 9px;
+  border-radius: 999px; color: #1d1d1f; font-size: 12pt;
+}
+.calendar-day-base:hover { background-color: #e8e8ed; }
+.calendar-today {
+  background-color: #0d6efd; color: #ffffff; font-weight: bold;
+}
+.calendar-other-month-day { color: #6e6e73; }
+.calendar-day-heading { color: #6e6e73; font-weight: bold; padding: 6px; }
+
+/* ---------- notifications / dialogs / switcher ---------- */
+#notification, .notification {
+  background-color: rgba(255,255,255,0.97); color: #1d1d1f;
+  border: 1px solid #d1d1d6; border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+  padding: 18px; spacing: 12px; font-size: 13pt;
+}
+.modal-dialog, .run-dialog, .prompt-dialog {
+  background-color: #f5f5f7; color: #1d1d1f;
+  border: 1px solid #d1d1d6; border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.32);
+  padding: 26px;
+}
+.switcher-list {
+  background-color: rgba(245,245,247,0.95);
+  border: 1px solid #d1d1d6; border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.32); padding: 18px;
+}
+.switcher-list .item-box {
+  min-width: 132px; min-height: 104px; padding: 16px;
+  border: 2px solid transparent; border-radius: 16px; color: #1d1d1f;
+}
+.switcher-list .item-box:selected {
+  background-color: #ffffff; border-color: #0d6efd;
+}
+.workspace-thumbnails { spacing: 12px; padding: 12px; }
+.workspace-thumbnail {
+  border: 1px solid #d1d1d6; border-radius: 12px; background-color: #e8e8ed;
+}
+.expo-background, .workspace-overview-background-shade {
+  background-color: rgba(33,37,41,0.88);
+}
+
+/* ---------- check / radio / slider / scrollbar ---------- */
+.check-box, .radiobutton { spacing: 12px; min-height: 44px; padding: 6px; }
+.check-box StBin {
+  width: 28px; height: 28px;
+  background-image: url("assets/checkbox-unchecked.svg");
+}
+.check-box:checked StBin { background-image: url("assets/checkbox-checked.svg"); }
+.check-box:focus StBin, .radiobutton:focus StBin { border: 2px solid #0d6efd; border-radius: 8px; }
+.radiobutton StBin {
+  width: 28px; height: 28px;
+  background-image: url("assets/radio-unchecked.svg");
+}
+.radiobutton:checked StBin { background-image: url("assets/radio-checked.svg"); }
+.slider {
+  height: 8px; -slider-height: 8px;
+  -slider-background-color: #e8e8ed;
+  -slider-border-color: #d1d1d6; -slider-border-width: 1px;
+  -slider-active-background-color: #198754;
+  -slider-active-border-color: #198754;
+  -slider-handle-radius: 13px;
+}
+StScrollBar { min-width: 16px; min-height: 16px; }
+StScrollBar StBin#trough {
+  background-color: transparent; border-radius: 999px;
+}
+StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
+  background-color: #c7c7cc; border-radius: 999px;
+  min-width: 12px; min-height: 48px;
+}
+StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
+  background-color: #0dcaf0;
+}
+.tooltip {
+  background-color: rgba(29,29,31,0.92); color: #ffffff;
+  border-radius: 10px;
+  padding: 10px 16px; font-size: 12pt;
+}
+.desklet { color: #1d1d1f; }
+.desklet-with-borders {
+  background-color: rgba(255,255,255,0.95); border: 1px solid #d1d1d6;
+  border-radius: 18px; box-shadow: 0 18px 48px rgba(0,0,0,0.24); padding: 18px;
+}
+.tile-preview, .tile-hud {
+  background-color: rgba(13,202,240,0.28);
+  border: 3px solid #0d6efd; border-radius: 16px;
+}

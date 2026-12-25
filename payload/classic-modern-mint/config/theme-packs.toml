@@ -1,0 +1,24 @@
+# CmMint theme packs — selectable in Setup / first-run.
+# Classic is the USB / capsule default; Flat Modern is the opt-in
+# alternative. Apply with: scripts/apply-theme-pack.sh --pack classic|flat
+# (dry-run by default; add --apply to change the current user).
+# Docs: docs/FLATMODERN-THEME.md + docs/SYSTEM7-THEME.md
+[packs]
+default = "classic"          # USB stick + first-run default
+available = ["classic", "flat"]
+
+[packs.classic]
+label = "Classic (System 7)"
+theme = "CmMint-System7"
+icons = "CmMint-System7"
+config = "config/system7-theme.toml"
+apply = "scripts/apply-system7-theme.sh"
+docs = "docs/SYSTEM7-THEME.md"
+
+[packs.flat]
+label = "Flat Modern"
+theme = "CmMint-FlatModern"
+icons = "CmMint-FlatModern"
+config = "config/flatmodern-theme.toml"
+apply = "scripts/apply-flatmodern-theme.sh"
+docs = "docs/FLATMODERN-THEME.md"

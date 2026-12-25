@@ -1,0 +1,168 @@
+/* CmMint System 7 — GTK3. Platinum/mono + Bootstrap blocks.
+   Pico/USX 10-foot: >=44px targets, 12pt+ type, 2px ink borders. */
+@define-color s7_paper #ffffff;
+@define-color s7_platinum #dddddd;
+@define-color s7_platinum_dark #bbbbbb;
+@define-color s7_ink #000000;
+@define-color bs_primary #0d6efd;
+@define-color bs_secondary #6c757d;
+@define-color bs_success #198754;
+@define-color bs_info #0dcaf0;
+@define-color bs_warning #ffc107;
+@define-color bs_danger #dc3545;
+@define-color bs_light #f8f9fa;
+@define-color bs_dark #212529;
+@define-color theme_bg_color @s7_platinum;
+@define-color theme_fg_color @s7_ink;
+@define-color theme_base_color @s7_paper;
+@define-color theme_text_color @s7_ink;
+@define-color theme_selected_bg_color @bs_primary;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_fg_color @bs_secondary;
+@define-color borders @s7_ink;
+
+* {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+  font-size: 12pt;
+  outline-color: @bs_primary;
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+window, .background { background-color: @s7_platinum; color: @s7_ink; }
+
+/* pinstripe titlebar */
+headerbar, .titlebar {
+  min-height: 52px;
+  padding: 6px 12px;
+  color: @s7_ink;
+  background-image: repeating-linear-gradient(to bottom,
+    #ffffff 0, #ffffff 2px, #bbbbbb 2px, #bbbbbb 4px);
+  border-bottom: 2px solid @s7_ink;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-weight: bold;
+}
+headerbar:backdrop, .titlebar:backdrop {
+  background-image: none; background-color: @s7_platinum; color: @bs_secondary;
+}
+headerbar button.titlebutton {
+  min-width: 36px; min-height: 36px; padding: 2px;
+  border: 2px solid @s7_ink; border-radius: 0;
+  background-color: @s7_platinum; color: @s7_ink;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 @s7_platinum_dark;
+}
+headerbar button.titlebutton:hover { background-color: @bs_warning; }
+headerbar button.titlebutton.close:hover { background-color: @bs_danger; color: #ffffff; }
+
+button {
+  min-height: 44px; min-width: 44px;
+  padding: 10px 20px;
+  border: 2px solid @s7_ink; border-radius: 8px;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 @s7_platinum_dark;
+}
+button:hover { background-color: #ffffff; }
+button:active, button:checked {
+  background-color: @bs_primary; color: #ffffff;
+  box-shadow: inset 2px 2px 0 #084298;
+}
+button.suggested-action { background-color: @bs_primary; color: #ffffff; }
+button.destructive-action { background-color: @bs_danger; color: #ffffff; }
+button:disabled { color: @bs_secondary; border-color: @bs_secondary; box-shadow: none; }
+button.flat { border-color: transparent; box-shadow: none; background-color: transparent; }
+button.flat:hover { border-color: @s7_ink; background-color: #ffffff; }
+
+entry, spinbutton, combobox button {
+  min-height: 44px; padding: 8px 14px;
+  border: 2px solid @s7_ink; border-radius: 0;
+  background-color: @s7_paper; color: @s7_ink;
+  caret-color: @s7_ink;
+}
+entry:focus { border-color: @bs_primary; box-shadow: 0 0 0 2px @bs_info; }
+entry selection, textview text selection, label selection {
+  background-color: @bs_primary; color: #ffffff;
+}
+checkbutton, radiobutton { min-height: 40px; padding: 6px; }
+check, radio {
+  min-width: 26px; min-height: 26px;
+  border: 2px solid @s7_ink; background-color: @s7_paper; color: @s7_ink;
+}
+check { border-radius: 0; }
+radio { border-radius: 50%; }
+check:checked, radio:checked { background-color: @bs_primary; color: #ffffff; }
+switch {
+  min-width: 64px; min-height: 34px;
+  border: 2px solid @s7_ink; border-radius: 0; background-color: #ffffff;
+}
+switch:checked { background-color: @bs_success; }
+switch slider {
+  min-width: 28px; min-height: 28px; border: 2px solid @s7_ink;
+  border-radius: 0; background-color: @s7_platinum;
+}
+
+menu, .menu, popover, popover.background {
+  background-color: @s7_paper; color: @s7_ink;
+  border: 2px solid @s7_ink; border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.55);
+  padding: 6px;
+}
+menuitem, modelbutton {
+  min-height: 40px; padding: 10px 16px; border-radius: 0;
+}
+menuitem:hover, modelbutton:hover { background-color: @bs_primary; color: #ffffff; }
+separator { background-color: @s7_ink; min-height: 2px; min-width: 2px; margin: 6px 8px; }
+
+notebook > header { background-color: @s7_platinum_dark; border-bottom: 2px solid @s7_ink; }
+notebook > header tab {
+  min-height: 44px; padding: 10px 20px;
+  border: 2px solid @s7_ink; border-bottom: none; border-radius: 0;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+}
+notebook > header tab:checked { background-color: @s7_paper; box-shadow: inset 0 6px 0 @bs_primary; }
+/* no stack background: Nemo desktop is a stack, must stay transparent */
+notebook > stack { background-color: transparent; }
+
+treeview.view, iconview.view, list, .view {
+  background-color: @s7_paper; color: @s7_ink;
+}
+treeview.view:selected, iconview.view:selected, row:selected {
+  background-color: @bs_primary; color: #ffffff;
+}
+row { min-height: 44px; padding: 8px 12px; }
+treeview.view header button { border-radius: 0; min-height: 40px; }
+
+scrollbar { background-color: #ffffff; border: 2px solid @s7_ink; }
+scrollbar slider {
+  min-width: 18px; min-height: 48px;
+  background-color: @s7_platinum_dark; border: 2px solid @s7_ink; border-radius: 0;
+}
+scrollbar slider:hover { background-color: @bs_info; }
+progressbar trough { min-height: 22px; border: 2px solid @s7_ink; background-color: #ffffff; border-radius: 0; }
+progressbar progress { background-color: @bs_success; border-radius: 0; }
+scale trough { min-height: 14px; border: 2px solid @s7_ink; background-color: #ffffff; border-radius: 0; }
+scale highlight { background-color: @bs_primary; }
+scale slider {
+  min-width: 30px; min-height: 30px; border: 2px solid @s7_ink;
+  border-radius: 0; background-color: @s7_platinum;
+}
+tooltip {
+  background-color: #ffffcc; color: @s7_ink;
+  border: 2px solid @s7_ink; border-radius: 0; padding: 10px 14px;
+}
+.sidebar, placessidebar { background-color: @s7_platinum; color: @s7_ink; }
+.sidebar row, placessidebar row { min-height: 48px; }
+.sidebar row:selected, placessidebar row:selected { background-color: @s7_ink; color: #ffffff; }
+infobar.info { background-color: @bs_info; color: @s7_ink; border-bottom: 2px solid @s7_ink; }
+infobar.warning { background-color: @bs_warning; color: @s7_ink; border-bottom: 2px solid @s7_ink; }
+infobar.error { background-color: @bs_danger; color: #ffffff; border-bottom: 2px solid @s7_ink; }
+frame > border, .frame { border: 2px solid @s7_ink; border-radius: 0; }
+
+/* Nemo desktop must stay transparent so the mono pattern shows */
+.nemo-desktop, .nemo-desktop.view, .nemo-desktop .view,
+.nemo-desktop iconview, .nemo-desktop iconview.view,
+window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
+  background-color: transparent; background-image: none;
+}
+.nemo-desktop.nemo-canvas-item { color: #000000; font-weight: bold; }
+.nemo-desktop.nemo-canvas-item:selected {
+  background-color: #0d6efd; color: #ffffff;
+}
