@@ -135,3 +135,37 @@ def test_default_discovery_paths(tmp_path):
     (iso_dir / "linuxmint-22.3-cinnamon-64bit.iso").write_bytes(b"x")
     assert default_iso_path(tmp_path).name == "linuxmint-22.3-cinnamon-64bit.iso"
     assert default_iso_path(tmp_path / "empty") is None
+
+
+def test_sonic_terminal_ventoy_menu(tmp_path):
+    import json
+    from sonic.lib.cmmint import assemble_usb_layout
+    (tmp_path / "cmmint").mkdir()
+    result = assemble_usb_layout(tmp_path)
+    layout = Path(result["layout"])
+    cfg = (layout / "ventoy" / "ventoy_grub.cfg").read_text()
+    assert "SONIC TERMINAL" in cfg and "multi-user.target" in cfg
+    assert "nomodeset" in cfg and "VTOY_RET" in cfg
+    assert "/casper/vmlinuz" in cfg and "/casper/initrd.lz" in cfg
+    tips = json.loads((layout / "ventoy" / "ventoy.json").read_text())["menu_tip"]["tips"]
+    assert any("F6 SONIC TERMINAL" in t for t in tips)
+    assert "F6 SONIC TERMINAL" in (layout / "ventoy" / "theme" / "gridcore" / "theme.txt").read_text()
+    assert result["sonic_terminal_menu"] is True
+    assert result["write_allowed"] is False
+
+
+def test_sonic_terminal_desktop_assets():
+    import subprocess
+    payload = Path(__file__).resolve().parents[2] / "payload" / "classic-modern-mint"
+    shell = payload / "src" / "terminal" / "sonic-terminal.sh"
+    configure = payload / "scripts" / "configure-terminal.sh"
+    assert shell.exists() and configure.exists()
+    for script in (shell, configure):
+        subprocess.run(["bash", "-n", str(script)], check=True)
+    text = shell.read_text()
+    assert "SONIC TERMINAL" in text and "sonic-menu" in text and "scheck" in text
+    assert "#0d6efd" in configure.read_text() or "13 110 253" in text
+    out = subprocess.run(["bash", str(configure)], capture_output=True,
+                         text=True, check=True).stdout
+    assert "dry-run" in out and "Sonic Terminal" in out
+    assert "configure-terminal" in (payload / "scripts" / "first-run.sh").read_text()

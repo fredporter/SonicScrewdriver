@@ -34,7 +34,7 @@ title-color: "#f8f9fa"
   left = 14%
   width = 72%
   align = "left"
-  text = "▲▼ SELECT   ▶ BOOT   ◀ BACK   ★ TRY / INSTALL / INSPECT IN MINT MENU"
+  text = "▲▼ SELECT  ▶ BOOT  ◀ BACK  ★ F6 SONIC TERMINAL"
   color = "#ffc107"
   font = "Press Start 2P Regular 16"
 }

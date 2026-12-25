@@ -11,6 +11,7 @@ bash "$HERE/scripts/backup-mint-settings.sh" ${1:-}
 run sudo apt install -y firefox
 run flatpak install -y flathub io.github.zen_browser.zen
 bash "$HERE/scripts/install-obsidian.sh" ${1:-}
+bash "$HERE/scripts/configure-terminal.sh" ${1:-}
 run mkdir -p "$HOME/Documents/Vault/.obsidian/snippets" "$HOME/Documents/Shared" "$HOME/Public"
 for s in "$HERE"/src/obsidian/snippets/*.css; do
   run cp -n "$s" "$HOME/Documents/Vault/.obsidian/snippets/"

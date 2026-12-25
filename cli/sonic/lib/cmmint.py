@@ -199,6 +199,7 @@ def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
             _shutil.copy2(src, theme_dst / src.name)
             theme_files.append(src.name)
     _shutil.copy2(skin / "ventoy.json", layout / "ventoy" / "ventoy.json")
+    _shutil.copy2(skin / "ventoy_grub.cfg", layout / "ventoy" / "ventoy_grub.cfg")
     copied = []
     for src in sorted((depot / "cmmint").glob("classic-modern-mint-*")):
         if src.is_file():
@@ -212,12 +213,14 @@ def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
         "- `/linuxmint-22.3-cinnamon-64bit.iso` — official ISO, checksum-verified "
         f"(referenced from Depot, exists={iso.exists()})\n"
         "- `/classic-modern-mint/` — CmMint capsule + manifest (reversible post-install)\n"
-        "- `/ventoy/ventoy.json` + `/ventoy/theme/gridcore/` — GridCore uCode Terminal skin (PressStart2P OFL), upstream Ventoy unmodified\n\n"
+        "- `/ventoy/ventoy.json` + `/ventoy/theme/gridcore/` — GridCore uCode Terminal skin (PressStart2P OFL), upstream Ventoy unmodified\n"
+        "- `/ventoy/ventoy_grub.cfg` — F6 Sonic Terminal menu (text console / safe graphics / inspect)\n\n"
         "Write step (tomorrow, explicit blank device only): Ventoy2Disk.sh from "
         "Depot ventoy pin, then copy this layout to the stick.\n")
     return {"layout": str(layout), "capsule_files": copied, "theme_files": theme_files,
             "iso_referenced": str(iso), "iso_exists": iso.exists(),
-            "ventoy_json_valid": True, "write_allowed": False}
+            "ventoy_json_valid": True, "sonic_terminal_menu": True,
+            "write_allowed": False}
 
 
 # --- Payload audit (dry-run, read-only) -------------------------------------

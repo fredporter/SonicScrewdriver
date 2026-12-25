@@ -115,7 +115,7 @@ def preview(bg):
         ("▶ TRY CLASSIC MODERN MINT", True),
         ("★ INSTALL CLASSIC MODERN MINT", False),
         ("◊ INSPECT THIS PC", False),
-        ("♪ VENTOY TOOLS", False),
+        ("♪ F6 SONIC TERMINAL", False),
     ]
     iy = y + 60
     for text, selected in items:
@@ -125,7 +125,7 @@ def preview(bg):
         else:
             d.text((x + 48, iy), text, font=font(28), fill=LIGHT)
         iy += 110
-    d.text((x + 24, y + h - 56), "▲▼ SELECT   ▶ BOOT   ◀ BACK",
+    d.text((x + 24, y + h - 56), "▲▼ SELECT  ▶ BOOT  ◀ BACK  ★ F6 SONIC TERMINAL",
            font=font(18), fill=WARNING)
     d.text((int(W * .05), int(H * .88)),
            "CmMint capsule: /classic-modern-mint — reversible post-install",

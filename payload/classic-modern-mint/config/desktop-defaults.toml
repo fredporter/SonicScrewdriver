@@ -1,0 +1,53 @@
+# CmMint canonical desktop defaults — see docs/DEFAULTS.md
+[fonts]
+ui = "Inter 10"
+titlebar = "Inter SemiBold 10"
+desktop = "Inter 10"
+reading = "Merriweather 11"
+mono = "JetBrains Mono 10"
+boot = "Press Start 2P"          # Ventoy only, never body text
+text_scaling_factor = 1.2
+display_scaling = 1.0
+reference_resolution = "1920x1080"
+
+[colours]  # Bootstrap 5
+primary = "#0d6efd"
+secondary = "#6c757d"
+success = "#198754"
+info = "#0dcaf0"
+warning = "#ffc107"
+danger = "#dc3545"
+light = "#f8f9fa"
+dark = "#212529"
+
+[theme]
+gtk = "Mint-Y-Dark-Blue"
+cinnamon = "Mint-Y-Dark-Blue"
+window_manager = "Mint-Y-Dark-Blue"
+icons = "Papirus-Dark"
+cursor = "DMZ-White"
+cursor_size = 32
+wallpaper = "src/wallpaper/cmmint-gridcore-bootstrap-1920x1080.png"
+wallpaper_options = "zoom"
+
+[panel]
+position = "bottom"
+height = 48
+right_icon_size = 24
+left = ["menu@cinnamon.org", "separator@cinnamon.org", "grouped-window-list@cinnamon.org"]
+right = ["systray@cinnamon.org", "xapp-status@cinnamon.org", "notifications@cinnamon.org",
+         "printers@cinnamon.org", "removable-drives@cinnamon.org", "keyboard@cinnamon.org",
+         "favorites@cinnamon.org", "network@cinnamon.org", "sound@cinnamon.org",
+         "power@cinnamon.org", "calendar@cinnamon.org", "cornerbar@cinnamon.org"]
+clock_24h = true
+clock_show_date = true
+menu_icons = true
+
+[windows]
+button_layout = ":minimize,maximize,close"
+
+[ventoy]
+theme = "gridcore"
+palette = "bootstrap"
+font = "Press Start 2P"
+menu_alias = "▶ TRY / ★ INSTALL / ◊ INSPECT — CLASSIC MODERN MINT"

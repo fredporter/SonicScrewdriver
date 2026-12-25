@@ -31,3 +31,21 @@ theme/, TTF pinned in Depot fonts/press-start-2p) converted to GRUB .pf2
 (16/20/28). In-font glyphs: ▶ ▲ ▼ ◀ ★ ◊ ♪. Regenerate assets with
 generate_theme.py <PressStart2P-Regular.ttf> theme/ then grub-mkfont.
 Menu alias: TRY / INSTALL / INSPECT. preview.png shows the menu.
+
+## Sonic Terminal at startup (F6, 2026-12-25)
+
+`ventoy_grub.cfg` is Ventoy's official Menu Extension Plugin: copy it to
+`/ventoy/ventoy_grub.cfg` on the stick and press **F6** in the Ventoy boot
+menu. Entries (GridCore theme + PressStart2P apply automatically):
+
+- **▶ SONIC TERMINAL** — loopbacks the Mint ISO on the stick and boots it
+  as a text console (`systemd.unit=multi-user.target`), no desktop.
+- **◊ SONIC TERMINAL safe graphics** — same with `nomodeset`.
+- **♪ SONIC INSPECT** — Ventoy/partition/platform readout in GRUB,
+  read-only; `c` drops to the GRUB console.
+- Return entry uses Ventoy's `vtoyret` built-in.
+
+Text-console boot is pending gate-1 boot-test on a reliable stick.
+Desktop side: CmMint capsule `scripts/configure-terminal.sh` installs the
+Sonic Terminal GNOME Terminal profile, shell banner/menu/aliases and a
+launcher (Bootstrap palette, JetBrains Mono).
