@@ -23,6 +23,10 @@ from pathlib import Path
 
 import click
 
+from sonic.lib.depot_manifest import (OLLAMA_ARTIFACT_FILE, OLLAMA_MODEL,
+                                      OLLAMA_SHA256, OLLAMA_VERSION,
+                                      ollama_pin_text)
+
 MUSE_INSTALL_URL = "https://dev.meta.ai/install.sh"
 # Pinned Muse Code build verified on dell-mint, iMac and MacBook
 # 2026-12-24. Depot record: ~/Code/Depot/muse-code/PIN.md (per host).
@@ -54,10 +58,10 @@ def memory_info() -> dict:
         try:
             r = subprocess.run(["sysctl", "-n", "vm.swapusage"],
                                capture_output=True, text=True, timeout=10)
-            for tok in r.stdout.replace("=", " ").split():
+            for tok in (r.stdout or "").replace("=", " ").split():
                 if tok.endswith("M") and tok[:-1].replace(".", "").isdigit():
                     swap = int(float(tok[:-1])); break
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, subprocess.TimeoutExpired, AttributeError):
             pass
     total = (ram or 0) + (swap or 0)
     heap = max(1024, min(4096, total // 2)) if total else 2048
@@ -124,6 +128,13 @@ TOOLS = ["uv", "node", "pnpm", "gh", "git"]
 NODE_VERSION = "22.24.0"
 PNPM_VERSION = "9.15.9"
 GH_VERSION = "2.83.2"
+# Ollama (Fred 2026-12-24/25): Apple-host only, one general model,
+# loopback-only behind the authenticated Snackbar bridge. linux-host
+# and workstation are clients and never install Ollama or a model.
+OLLAMA_LABEL = "com.udos.ollama-imac"
+OLLAMA_BIND = "127.0.0.1:11434"
+OLLAMA_MIN_CHIP = 4          # Apple M4 or later
+OLLAMA_MIN_RAM_MB = 16 * 1024  # 16GB nominal (qwen3.5:9b loads ~8.3GB)
 CACHE_DIRS = ["Google", "Adobe", "electron", "electron-builder",
               "Homebrew", "pip", "node-gyp", "org.swift.swiftpm"]
 
@@ -163,7 +174,15 @@ def github_authenticated(home: Path) -> bool:
     return r.returncode == 0
 
 
+def effective_platform(role: str, plat: str) -> str:
+    """Host roles name their platform, so an apple-host plan dry-runs
+    correctly from the Linux host (and vice versa); workstation keeps
+    the platform it runs on."""
+    return {"linux-host": "linux", "apple-host": "macos"}.get(role, plat)
+
+
 def plan(role: str, plat: str) -> list[dict]:
+    plat = effective_platform(role, plat)
     steps = [
         {"id": "tools", "title": "Install user-local tools (uv, Node 22, pnpm, gh)",
          "kind": "auto", "detail": "No sudo, nothing system-wide. Linux x86_64: apply installs uv, Node "
@@ -220,6 +239,21 @@ def plan(role: str, plat: str) -> list[dict]:
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
         ]
+    if role == "apple-host":
+        steps += [
+            {"id": "ollama-app", "title": "Ollama app from Depot (Apple host only)",
+             "kind": "auto", "detail": f"Gate first: Apple M{OLLAMA_MIN_CHIP} or later and 16GB RAM; below gate this step skips gracefully and the host stays a bridge client (no install, no model). Eligible: install Ollama {OLLAMA_VERSION} from the pinned Depot artifact ~/Code/Depot/ollama/{OLLAMA_ARTIFACT_FILE} (sha256 {OLLAMA_SHA256[:16]}…, Depot manifest entry + PIN.md receipt) into ~/Applications/Ollama.app. Idempotent: a present app is left alone, never reinstalled. Missing or hash-mismatched artifact fails closed with a remedy — apply never auto-downloads Ollama."},
+            {"id": "ollama-agent", "title": "Ollama LaunchAgent (loopback-only)",
+             "kind": "auto", "detail": f"LaunchAgent {OLLAMA_LABEL} runs ~/Applications/Ollama.app/Contents/Resources/ollama serve with OLLAMA_HOST={OLLAMA_BIND}, RunAtLoad + KeepAlive, logs in ~/Code/.udos/logs/. Raw 11434 is loopback-only and never exposed (no Serve, no Funnel); idempotent — an unchanged, loaded agent is not restarted."},
+            {"id": "ollama-model", "title": f"Pull the one general model ({OLLAMA_MODEL})",
+             "kind": "auto", "detail": f"Exactly one general-purpose model: {OLLAMA_MODEL}, pulled with the app binary only when /api/tags shows it absent (present model is never re-pulled). No model-per-agent, no cloud grunt work; Apple Intelligence stays first via the Snackbar bridge."},
+            {"id": "ollama-bridge", "title": "Ollama via the authenticated Snackbar bridge",
+             "kind": "manual", "detail": "Bridge config reference: Snackbar bridge /ollama/{status,generate,embed} on tailnet 8490, bearer token from the Snackbar Secret Store only (Setup Story stores it; never in a plist, .env or repo), 3m keep-alive, think:false default. Clients call the bridge, never raw 11434; iMac offline fails closed, no silent cloud fallback."},
+        ]
+    else:
+        steps.append(
+            {"id": "ollama-client", "title": "Ollama client only (no local Ollama)",
+             "kind": "manual", "detail": f"This role never installs Ollama or a model locally. Calls go to the Apple host through the snack CLI / Snackbar bridge client (/ollama/* on the tailnet bridge, {OLLAMA_MODEL} on the iMac, 3m keep-alive, think:false default). Setup Story: provision the bridge bearer token into the Snackbar Secret Store on this host (exact entry shown in the story; the value never lands in config, a plist, .env or git). Apple host offline fails closed — queue, never a silent cloud or local-model fallback."})
     steps.append({"id": "proof", "title": "Live proof",
                   "kind": "auto", "detail": "sonic host check: every step verified on the real surface, not claimed."})
     return steps
@@ -265,7 +299,265 @@ def venv_scan(home: Path) -> dict:
             "redundant_venv_symlinks": sorted(redundant_links)}
 
 
-def check(home: Path, plat: str) -> dict:
+def apple_silicon_gate(chip: str | None, ram_mb: int | None) -> dict:
+    """M4+/16GB gate for hosting Ollama. Unknown chip/RAM fails closed
+    as ineligible-with-reason, never as a crash or a silent install."""
+    import re as _re
+    m = _re.search(r"\bM(\d+)\b", chip or "")
+    generation = int(m.group(1)) if m else None
+    reasons = []
+    if generation is None:
+        reasons.append(f"chip {chip!r} is not a recognised Apple M-series")
+    elif generation < OLLAMA_MIN_CHIP:
+        reasons.append(f"Apple M{generation} is below the M{OLLAMA_MIN_CHIP}+ gate")
+    if not ram_mb:
+        reasons.append("RAM unknown")
+    elif ram_mb < OLLAMA_MIN_RAM_MB:
+        reasons.append(f"{ram_mb}MiB RAM is below the 16GB gate")
+    return {"chip": chip, "chip_generation": generation, "ram_mb": ram_mb,
+            "min_chip": f"M{OLLAMA_MIN_CHIP}", "min_ram_mb": OLLAMA_MIN_RAM_MB,
+            "eligible": not reasons,
+            "reason": "; ".join(reasons) if reasons else None}
+
+
+def _detect_chip() -> str | None:
+    if platform.system() != "Darwin":
+        return None
+    try:
+        r = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                           capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() or None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def _ollama_api(path: str) -> dict | None:
+    try:
+        with urllib.request.urlopen(f"http://{OLLAMA_BIND}{path}",
+                                    timeout=5) as resp:
+            return json.loads(resp.read())
+    except Exception:
+        return None
+
+
+def ollama_status(home: Path, plat: str, role: str,
+                  chip: str | None = None, ram_mb: int | None = None,
+                  probe_api: bool | None = None) -> dict:
+    """Ollama present/healthy proof. Read-only: never installs, pulls,
+    restarts or writes. API probe only on the real home (a sandbox
+    home must not borrow the host's running service as its proof)."""
+    depot = home / "Code" / "Depot" / "ollama"
+    artifact = depot / OLLAMA_ARTIFACT_FILE
+    app = home / "Applications" / "Ollama.app"
+    binary = app / "Contents" / "Resources" / "ollama"
+    plist_path = home / "Library" / "LaunchAgents" / f"{OLLAMA_LABEL}.plist"
+    agent = {"present": plist_path.is_file(), "label": None,
+             "loopback_only": False}
+    if agent["present"]:
+        try:
+            data = plistlib.loads(plist_path.read_bytes())
+            agent["label"] = data.get("Label")
+            agent["loopback_only"] = (
+                data.get("EnvironmentVariables", {}).get("OLLAMA_HOST")
+                == OLLAMA_BIND)
+        except Exception:
+            pass
+    artifact_sha = None
+    if artifact.is_file():
+        import hashlib as _hashlib
+        h = _hashlib.sha256()
+        with artifact.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        artifact_sha = h.hexdigest()
+    if chip is None and plat == "macos" and home.resolve() == Path.home().resolve():
+        chip = _detect_chip()
+    if ram_mb is None:
+        ram_mb = memory_info()["ram_mb"]
+    gate = apple_silicon_gate(chip, ram_mb)
+    if probe_api is None:
+        probe_api = plat == "macos" and home.resolve() == Path.home().resolve()
+    version = models = None
+    if probe_api:
+        v = _ollama_api("/api/version")
+        version = v.get("version") if v else None
+        t = _ollama_api("/api/tags")
+        models = [m.get("name") for m in t.get("models", [])] if t else None
+    status = {
+        "role": role,
+        "hosting": role == "apple-host",
+        "gate": gate,
+        "pinned_version": OLLAMA_VERSION,
+        "pinned_model": OLLAMA_MODEL,
+        "depot_artifact_present": artifact.is_file(),
+        "depot_artifact_sha256_matches_pin": (
+            artifact_sha == OLLAMA_SHA256 if artifact_sha else None),
+        "depot_pin_present": (depot / "PIN.md").is_file(),
+        "app_present": app.is_dir(),
+        "binary_present": binary.is_file(),
+        "launchagent": agent,
+        "api_version": version,
+        "api_models": models,
+        "model_present": (OLLAMA_MODEL in models) if models is not None else None,
+    }
+    if role != "apple-host":
+        # Client roles: healthy = no local Ollama, bridge client present.
+        status["local_ollama_present"] = bool(
+            app.is_dir() or (home / ".ollama").is_dir())
+        status["bridge_client_present"] = (
+            (home / "Code" / "Snackbar").is_dir()
+            or (home / ".local" / "bin" / "snack").exists())
+        status["token_provisioning"] = "snackbar-secret-store (Setup Story)"
+        status["healthy"] = (not status["local_ollama_present"]
+                             and status["bridge_client_present"])
+        status["skipped"] = True
+        status["skip_reason"] = ("client role: no local Ollama/model by "
+                                 "design; calls use the Snackbar bridge")
+    elif plat != "macos":
+        status["healthy"] = False
+        status["skipped"] = True
+        status["skip_reason"] = "apple-host Ollama needs macOS"
+    elif not gate["eligible"]:
+        status["healthy"] = False
+        status["skipped"] = True
+        status["skip_reason"] = f"below gate: {gate['reason']}"
+    else:
+        status["skipped"] = False
+        status["skip_reason"] = None
+        status["healthy"] = bool(
+            status["app_present"] and status["binary_present"]
+            and agent["present"] and agent["label"] == OLLAMA_LABEL
+            and agent["loopback_only"]
+            and version == OLLAMA_VERSION
+            and status["model_present"])
+    return status
+
+
+def ollama_launchagent(home: Path) -> dict:
+    logs = home / "Code" / ".udos" / "logs"
+    return {"Label": OLLAMA_LABEL,
+            "ProgramArguments": [
+                str(home / "Applications/Ollama.app/Contents/Resources/ollama"),
+                "serve"],
+            "EnvironmentVariables": {"OLLAMA_HOST": OLLAMA_BIND},
+            "RunAtLoad": True, "KeepAlive": True,
+            "StandardOutPath": str(logs / "ollama-imac.log"),
+            "StandardErrorPath": str(logs / "ollama-imac.log")}
+
+
+def apply_ollama(home: Path, plat: str, role: str,
+                 offline: bool = False) -> dict:
+    """Idempotent Ollama apply. Client roles and below-gate hosts skip
+    gracefully; a present app/model/agent is never redone; a missing
+    or hash-mismatched Depot artifact fails closed (no download)."""
+    if role != "apple-host":
+        return {"skipped": True,
+                "reason": "client role: no local Ollama/model; bridge only"}
+    if plat != "macos":
+        return {"skipped": True, "reason": "apple-host Ollama needs macOS"}
+    real_home = home.resolve() == Path.home().resolve()
+    chip = _detect_chip() if real_home else None
+    gate = apple_silicon_gate(chip, memory_info()["ram_mb"])
+    if real_home and not gate["eligible"]:
+        return {"skipped": True, "gate": gate,
+                "reason": f"below gate: {gate['reason']}"}
+    notes: dict = {"gate": gate}
+    depot = home / "Code" / "Depot" / "ollama"
+    artifact = depot / OLLAMA_ARTIFACT_FILE
+    # PIN.md receipt: write when absent; never overwrite a differing
+    # receipt silently (drift is reported, Fred decides).
+    pin = depot / "PIN.md"
+    if artifact.is_file() or pin.is_file():
+        if not pin.is_file():
+            pin.parent.mkdir(parents=True, exist_ok=True)
+            pin.write_text(ollama_pin_text(), encoding="utf-8")
+            notes["pin"] = "written"
+        elif pin.read_text(encoding="utf-8", errors="replace") == ollama_pin_text():
+            notes["pin"] = "present"
+        else:
+            notes["pin"] = "present (differs from generated receipt; kept)"
+    app = home / "Applications" / "Ollama.app"
+    if app.is_dir():
+        notes["app"] = "present (left alone)"
+    elif not artifact.is_file():
+        notes["app"] = (f"blocked: Depot artifact {artifact} missing; "
+                        "place the pinned zip there and re-run "
+                        "(apply never auto-downloads Ollama)")
+        return notes
+    else:
+        import hashlib as _hashlib
+        h = _hashlib.sha256()
+        with artifact.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != OLLAMA_SHA256:
+            notes["app"] = ("blocked: Depot artifact sha256 does not "
+                            "match the pin; not installed")
+            return notes
+        (home / "Applications").mkdir(parents=True, exist_ok=True)
+        r = _run_quiet(["/usr/bin/ditto", "-x", "-k", str(artifact),
+                        str(home / "Applications")], timeout=600)
+        notes["app"] = ("installed from Depot" if r.returncode == 0
+                        and app.is_dir() else f"ditto exit {r.returncode}")
+        if not app.is_dir():
+            return notes
+    plist_path = home / "Library" / "LaunchAgents" / f"{OLLAMA_LABEL}.plist"
+    plist_path.parent.mkdir(parents=True, exist_ok=True)
+    (home / "Code" / ".udos" / "logs").mkdir(parents=True, exist_ok=True)
+    desired = ollama_launchagent(home)
+    current = None
+    if plist_path.is_file():
+        try:
+            current = plistlib.loads(plist_path.read_bytes())
+        except Exception:
+            current = None
+    if current == desired:
+        notes["launchagent"] = "present (unchanged)"
+    else:
+        plist_path.write_bytes(plistlib.dumps(desired))
+        notes["launchagent"] = "written"
+    if real_home:
+        r = subprocess.run(["launchctl", "list"], capture_output=True,
+                           text=True, timeout=15)
+        loaded = OLLAMA_LABEL in r.stdout
+        if loaded and current == desired:
+            notes["launchagent_loaded"] = "already loaded (not restarted)"
+        else:
+            uid = os.getuid()
+            subprocess.run(["launchctl", "bootout",
+                            f"gui/{uid}/{OLLAMA_LABEL}"],
+                           capture_output=True, timeout=15)
+            for _ in range(5):
+                r = subprocess.run(["launchctl", "bootstrap",
+                                    f"gui/{uid}", str(plist_path)],
+                                   capture_output=True, timeout=15)
+                if r.returncode == 0:
+                    break
+                time.sleep(1)
+            notes["launchagent_loaded"] = r.returncode == 0
+    # Model: pull only when the live API proves it absent.
+    tags = _ollama_api("/api/tags") if real_home else None
+    models = [m.get("name") for m in tags.get("models", [])] if tags else None
+    if models is not None and OLLAMA_MODEL in models:
+        notes["model"] = "present (not re-pulled)"
+    elif offline:
+        notes["model"] = "offline: pull skipped"
+    elif not real_home:
+        notes["model"] = "sandbox home: pull skipped"
+    elif models is None:
+        notes["model"] = "blocked: Ollama API not answering; not pulled"
+    else:
+        binary = app / "Contents" / "Resources" / "ollama"
+        r = _run_quiet([str(binary), "pull", OLLAMA_MODEL], timeout=3600,
+                       env={**os.environ, "OLLAMA_HOST": OLLAMA_BIND})
+        notes["model"] = (f"pulled {OLLAMA_MODEL}" if r.returncode == 0
+                          else f"pull exit {r.returncode}")
+    notes["bridge"] = ("/ollama/* via Snackbar bridge, bearer from "
+                       "Secret Store (Setup Story); no secret written")
+    return notes
+
+
+def check(home: Path, plat: str, role: str = "workstation") -> dict:
     code = home / "Code"
     out: dict = {"platform": plat, "home": str(home)}
     out["seed_folders"] = all(d.is_dir() for d in seed_dirs(home))
@@ -377,6 +669,9 @@ def check(home: Path, plat: str) -> dict:
             out["snackbar_bridge"] = False
         out["clipboard_capture_flag"] = (code / ".udos" / "runtime" /
                                          "clipboard-capture-enabled").exists()
+    out["role"] = role
+    out["ollama"] = ollama_status(home, plat, role)
+    out["ollama_healthy"] = out["ollama"]["healthy"]
     return out
 
 
@@ -516,7 +811,8 @@ def install_linux_tools(home: Path, tools: dict) -> dict:
 
 
 def apply(home: Path, plat: str, cleanup_caches: bool = False,
-          offline: bool = False, family_source: str | None = None) -> dict:
+          offline: bool = False, family_source: str | None = None,
+          role: str = "workstation") -> dict:
     done: list[str] = []
     notes: dict = {}
     # family clone/update (idempotent, never overwrite dirty trees)
@@ -747,7 +1043,13 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                 if r.returncode == 0:
                     done.append("popcorn-linux")
         done.append("marksmith-units")
-    result = {"applied": done, "notes": notes, "check": check(home, plat)}
+    notes["ollama"] = apply_ollama(home, plat, role, offline=offline)
+    if role == "apple-host" and not notes["ollama"].get("skipped"):
+        done.append("ollama")
+    elif role != "apple-host":
+        done.append("ollama-client")
+    result = {"applied": done, "notes": notes,
+              "check": check(home, plat, role)}
     runtime = home / "Code" / ".udos" / "runtime"
     runtime.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -760,6 +1062,7 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
 
 
 def story_html(role: str, plat: str) -> str:
+    plat = effective_platform(role, plat)
     steps = plan(role, plat)
     cards = "\n".join(
         f'<section class="step"><p class="kind">{html.escape(s["kind"])}</p>'
@@ -792,9 +1095,10 @@ def _opts(fn):
 @host_cmd.command("plan")
 @_opts
 def plan_cmd(role, home, as_json):
-    steps = plan(role, _platform())
+    plat = effective_platform(role, _platform())
+    steps = plan(role, plat)
     if as_json:
-        click.echo(json.dumps({"role": role, "platform": _platform(),
+        click.echo(json.dumps({"role": role, "platform": plat,
                                "steps": steps}, indent=2))
     else:
         for i, s in enumerate(steps, 1):
@@ -804,7 +1108,7 @@ def plan_cmd(role, home, as_json):
 @host_cmd.command("check")
 @_opts
 def check_cmd(role, home, as_json):
-    result = check(Path(home), _platform())
+    result = check(Path(home), _platform(), role)
     click.echo(json.dumps(result, indent=2) if as_json else
                "\n".join(f"{k}: {v}" for k, v in result.items()))
 
@@ -816,7 +1120,8 @@ def check_cmd(role, home, as_json):
 @click.option("--offline", is_flag=True, help="Skip network steps (family clone, installers).")
 @click.option("--family-source", default=None, help="Clone family from this dir/URL prefix instead of GitHub.")
 def apply_cmd(role, home, as_json, cleanup_caches, offline, family_source):
-    result = apply(Path(home), _platform(), cleanup_caches, offline, family_source)
+    result = apply(Path(home), _platform(), cleanup_caches, offline,
+                   family_source, role)
     click.echo(json.dumps(result, indent=2))
 
 

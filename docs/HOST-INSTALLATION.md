@@ -115,10 +115,10 @@ sonic host story --role <role> [--out path]
 12. Linux only — Cronova scheduler on the Linux host with capability
     declarations (shadow run live, report-only; per-job approval to go
     live); `apple-*` jobs dispatch/queue to the iMac executor,
-    fail-closed. No Ollama on Dell; Apple Intelligence only via the
-    Snackbar bridge (tailnet 8490). CmMint/USB readiness via
-    `sonic cmmint plan` and the pinned Depot ISO; reference-USB boot
-    test pending a blank 128GB stick (gate 1).
+    fail-closed. No Ollama on Dell (client role, item 15); Apple
+    Intelligence via the Snackbar bridge (tailnet 8490). CmMint/USB
+    readiness via `sonic cmmint plan` and the pinned Depot ISO;
+    reference-USB boot test pending a blank 128GB stick (gate 1).
 13. Optional, after install — Developer Mode tools (never required,
     never in user mode; "Developer Mode" is the name, not Advanced or
     Engineering): Muse Code (item 4–7), keys in the Snackbar
@@ -127,14 +127,38 @@ sonic host story --role <role> [--out path]
     Feedmachine is Dell-canonical and Google integration is Dell-only,
     so a workstation/apple-host install does not start a second
     Feedmachine poller.
+15. Ollama, Apple-host only (Fred 2026-12-24/25): pinned 0.40.25 in
+    Depot (`~/Code/Depot/ollama/Ollama-darwin.zip` + `SHA256SUMS`,
+    sha256 `f5aef5fd…765c2d`; `sonic depot manifest` lists it and
+    apply writes the `PIN.md` receipt). The apple-host plan/story
+    carries four steps — app install from Depot, LaunchAgent
+    `com.udos.ollama-imac` (`OLLAMA_HOST=127.0.0.1:11434`,
+    loopback-only, raw port never exposed), pull of the one general
+    model `qwen3.5:9b`, and the bridge config reference — behind an
+    **M4-or-later + 16GB RAM gate**: below gate apply skips Ollama
+    gracefully and the host stays a bridge client. Idempotent
+    throughout: present app/model/agent are left alone (no reinstall,
+    no re-pull, no restart), and a missing or hash-mismatched Depot
+    artifact fails closed with a remedy — apply never auto-downloads
+    Ollama. `linux-host` and `workstation` get a client-only step
+    instead: snack CLI / Snackbar bridge client calls to
+    `/ollama/{status,generate,embed}` (tailnet 8490, bearer token from
+    the Snackbar Secret Store via Setup Story, 3m keep-alive,
+    `think:false` default), explicitly no local Ollama and no local
+    model; Apple host offline fails closed, never a cloud fallback.
+    `sonic host check` proves it per role under `ollama` /
+    `ollama_healthy`: gate verdict, Depot artifact + pin, app,
+    loopback LaunchAgent, API version against the pin and model
+    presence on the Apple host; no-local-Ollama + bridge client on
+    client roles. No secret ever lands in config, a plist or git.
 
 ## Roles
 
 | Role | Host | Duties |
 |---|---|---|
-| `linux-host` | dell-mint | MarkSmith, Cronova, CmMint/USB, Depot mirror, Popcorn Linux tray |
-| `apple-host` | iMac | Apple Intelligence bridge, Apple adapters, Snackbar Popcorn + secret store |
-| `workstation` | MacBook / new user | Same install, no host duties |
+| `linux-host` | dell-mint | MarkSmith, Cronova, CmMint/USB, Depot mirror, Popcorn Linux tray, Ollama bridge client only |
+| `apple-host` | iMac | Apple Intelligence bridge, Ollama host (M4+/16GB gate), Apple adapters, Snackbar Popcorn + secret store |
+| `workstation` | MacBook / new user | Same install, no host duties, Ollama bridge client only |
 
 MacBook returned 2026-12-24 and was brought to parity the same day
 (workstation role): Muse Code 1.4.28 (Depot binary only) ->
@@ -165,6 +189,16 @@ Outline, Classify). sonic host check verifies each by name
 health (snackbar_bridge, loopback 8490, tailnet Serve only).
 Missing Shortcuts fail closed in the bridge with a remedy; there is
 no cloud fallback and no Dell-local model.
+
+## Ollama (apple-host) + bridge clients
+
+See item 15 above. The plan is role-aware: `sonic host plan --role
+apple-host` renders the macOS steps (including the four Ollama steps)
+from any host as a dry-run, and `--role linux-host` renders the Linux
+steps; `workstation` follows the platform it runs on. Check/apply
+always act on the real platform. The Setup Story renders the same
+steps one per screen, so the gate, the loopback rule and the
+Secret Store token entry are story steps, not folklore.
 
 ## First five minutes (new user)
 

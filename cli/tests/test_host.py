@@ -260,3 +260,118 @@ def test_linux_popcorn_tray_plan_check_units(tmp_path):
     apply(tmp_path, "linux", offline=True)
     assert (tmp_path / ".config/systemd/user/popcorn-tray.service").exists()
     assert check(tmp_path, "linux")["popcorn_tray_unit"] is True
+
+
+def test_ollama_apple_host_plan_steps():
+    steps = {s["id"]: s for s in plan("apple-host", "macos")}
+    for sid in ("ollama-app", "ollama-agent", "ollama-model"):
+        assert steps[sid]["kind"] == "auto"
+    assert steps["ollama-bridge"]["kind"] == "manual"
+    assert "M4" in steps["ollama-app"]["detail"]
+    assert "16GB" in steps["ollama-app"]["detail"]
+    assert "never reinstalled" in steps["ollama-app"]["detail"]
+    assert "127.0.0.1:11434" in steps["ollama-agent"]["detail"]
+    assert "qwen3.5:9b" in steps["ollama-model"]["detail"]
+    assert "never re-pulled" in steps["ollama-model"]["detail"]
+    assert "Secret Store" in steps["ollama-bridge"]["detail"]
+    assert "ollama-client" not in steps
+    # apple-host plan dry-runs from Linux too (role names its platform)
+    from sonic.commands.host import effective_platform
+    assert effective_platform("apple-host", "linux") == "macos"
+    assert effective_platform("linux-host", "macos") == "linux"
+    assert "ollama-app" in {s["id"] for s in plan("apple-host", "linux")}
+
+
+def test_ollama_client_roles_never_install_locally():
+    for role, plat in (("linux-host", "linux"), ("workstation", "macos"),
+                       ("workstation", "linux")):
+        steps = {s["id"]: s for s in plan(role, plat)}
+        assert "ollama-client" in steps
+        assert "ollama-app" not in steps
+        assert "never installs Ollama" in steps["ollama-client"]["detail"]
+        assert "Secret Store" in steps["ollama-client"]["detail"]
+        assert "Setup Story" in steps["ollama-client"]["detail"]
+
+
+def test_ollama_gate():
+    from sonic.commands.host import apple_silicon_gate
+    assert apple_silicon_gate("Apple M4", 16384)["eligible"] is True
+    assert apple_silicon_gate("Apple M4 Pro", 24576)["eligible"] is True
+    assert apple_silicon_gate("Apple M5", 16384)["eligible"] is True
+    low_chip = apple_silicon_gate("Apple M2", 16384)
+    assert low_chip["eligible"] is False and "below" in low_chip["reason"]
+    low_ram = apple_silicon_gate("Apple M4", 8192)
+    assert low_ram["eligible"] is False and "16GB" in low_ram["reason"]
+    assert apple_silicon_gate(None, 16384)["eligible"] is False
+    assert apple_silicon_gate("Intel", None)["eligible"] is False
+
+
+def test_ollama_check_client_and_below_gate(tmp_path):
+    c = check(tmp_path, "linux", "linux-host")
+    assert c["ollama"]["hosting"] is False
+    assert c["ollama"]["skipped"] is True
+    assert c["ollama"]["local_ollama_present"] is False
+    (tmp_path / "Code" / "Snackbar").mkdir(parents=True)
+    c = check(tmp_path, "linux", "linux-host")
+    assert c["ollama_healthy"] is True
+    # below-gate apple host: skipped with reason, not healthy, no crash
+    from sonic.commands.host import ollama_status
+    st = ollama_status(tmp_path, "macos", "apple-host",
+                       chip="Apple M1", ram_mb=8192, probe_api=False)
+    assert st["skipped"] is True and st["healthy"] is False
+    assert "below gate" in st["skip_reason"]
+
+
+def test_ollama_check_healthy_fabricated(tmp_path, monkeypatch):
+    import plistlib
+
+    import sonic.commands.host as host
+    app = tmp_path / "Applications" / "Ollama.app" / "Contents" / "Resources"
+    app.mkdir(parents=True)
+    (app / "ollama").write_text("#!/bin/sh\n")
+    plist = tmp_path / "Library" / "LaunchAgents" / "com.udos.ollama-imac.plist"
+    plist.parent.mkdir(parents=True)
+    plist.write_bytes(plistlib.dumps(host.ollama_launchagent(tmp_path)))
+
+    def fake_api(path):
+        return ({"/api/version": {"version": host.OLLAMA_VERSION},
+                 "/api/tags": {"models": [{"name": "qwen3.5:9b"}]}}[path])
+
+    monkeypatch.setattr(host, "_ollama_api", fake_api)
+    st = host.ollama_status(tmp_path, "macos", "apple-host",
+                            chip="Apple M4", ram_mb=16384, probe_api=True)
+    assert st["healthy"] is True
+    assert st["launchagent"]["loopback_only"] is True
+    assert st["model_present"] is True
+
+
+def test_ollama_apply_idempotent_and_client_skip(tmp_path):
+    from sonic.commands.host import apply_ollama
+    # client role: skip, creates nothing Ollama-shaped
+    notes = apply_ollama(tmp_path, "linux", "linux-host")
+    assert notes["skipped"] is True
+    assert not (tmp_path / "Applications").exists()
+    # apple-host sandbox: present app + artifact -> pin written once,
+    # app left alone, agent written then unchanged on rerun
+    app = tmp_path / "Applications" / "Ollama.app"
+    app.mkdir(parents=True)
+    depot = tmp_path / "Code" / "Depot" / "ollama"
+    depot.mkdir(parents=True)
+    (depot / "Ollama-darwin.zip").write_bytes(b"pinned-placeholder")
+    first = apply_ollama(tmp_path, "macos", "apple-host", offline=True)
+    assert first["pin"] == "written"
+    assert first["app"] == "present (left alone)"
+    assert first["launchagent"] == "written"
+    assert first["model"] == "offline: pull skipped"
+    second = apply_ollama(tmp_path, "macos", "apple-host", offline=True)
+    assert second["pin"] == "present"
+    assert second["launchagent"] == "present (unchanged)"
+    assert "qwen3.5:9b" in (depot / "PIN.md").read_text()
+
+
+def test_ollama_apply_missing_artifact_fails_closed(tmp_path):
+    from sonic.commands.host import apply_ollama
+    notes = apply_ollama(tmp_path, "macos", "apple-host", offline=True)
+    assert notes["app"].startswith("blocked:")
+    assert "never auto-downloads" in notes["app"]
+    assert not (tmp_path / "Applications" / "Ollama.app").exists()

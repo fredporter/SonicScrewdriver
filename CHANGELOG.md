@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Ollama joins the host installer (2026-12-25): pinned 0.40.25 Depot
+  artifact (`ollama/Ollama-darwin.zip`, sha256 from the existing
+  SHA256SUMS pin) now listed by `sonic depot manifest` (PIN.md
+  receipt written by apply). apple-host plan/apply/check/story gain
+  app-from-Depot, loopback-only LaunchAgent `com.udos.ollama-imac`,
+  one-model (`qwen3.5:9b`) pull and bridge-config steps behind an
+  M4+/16GB gate (below gate: graceful skip, bridge client only);
+  idempotent, fail-closed on missing/mismatched artifact, never
+  auto-downloads. linux-host/workstation get a client-only step
+  (snack CLI / Snackbar bridge, Secret Store token via Setup Story,
+  explicitly no local Ollama/model). Role-aware plan dry-runs from
+  any host.
+
 - Cline joins Depot for Developer Mode only (2026-12-24): cline
   3.0.77 pinned in `Depot/cline` (tarball + offline npm cache,
   sha256 in PIN.md), surfaced only in Developer Mode, host check

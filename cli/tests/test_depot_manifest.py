@@ -56,3 +56,38 @@ def test_capabilities_cli(tmp_path):
                                            "--no-bridge-check"])
     assert result.exit_code == 0
     assert "capabilities" in json.loads(result.output)
+
+
+def test_manifest_ollama_from_sha256sums_without_pin(tmp_path):
+    from sonic.lib.depot_manifest import OLLAMA_SHA256, OLLAMA_VERSION
+    depot = tmp_path / "Depot"
+    (depot / "ollama").mkdir(parents=True)
+    (depot / "ollama" / "Ollama-darwin.zip").write_bytes(b"zip")
+    (depot / "ollama" / "SHA256SUMS").write_text(
+        f"{OLLAMA_SHA256}  Ollama-darwin.zip\n")
+    m = build_manifest(depot)
+    entry = next(a for a in m["artifacts"] if a["artifact"] == "ollama")
+    assert entry["version"] == OLLAMA_VERSION == "0.40.25"
+    assert entry["sha256"] == OLLAMA_SHA256
+    assert entry["sha256_matches_pin"] is True
+    assert entry["pin_present"] is False
+    assert entry["model"] == "qwen3.5:9b"
+    assert entry["platform"] == "darwin-arm64"
+
+
+def test_manifest_ollama_pin_receipt_wins(tmp_path):
+    from sonic.lib.depot_manifest import OLLAMA_SHA256, ollama_pin_text
+    depot = tmp_path / "Depot"
+    (depot / "ollama").mkdir(parents=True)
+    (depot / "ollama" / "PIN.md").write_text(ollama_pin_text())
+    m = build_manifest(depot)
+    entries = [a for a in m["artifacts"] if a["artifact"] == "ollama"]
+    assert len(entries) == 1
+    assert entries[0]["version"] == "0.40.25"
+    assert entries[0]["sha256"] == OLLAMA_SHA256
+    assert entries[0]["file"] == "Ollama-darwin.zip"
+
+
+def test_manifest_no_ollama_when_absent(tmp_path):
+    m = build_manifest(_depot(tmp_path))
+    assert all(a["artifact"] != "ollama" for a in m["artifacts"])
