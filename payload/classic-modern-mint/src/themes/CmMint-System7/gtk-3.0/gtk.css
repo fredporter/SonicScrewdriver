@@ -166,3 +166,19 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-desktop.nemo-canvas-item:selected {
   background-color: #0d6efd; color: #ffffff;
 }
+
+/* Nemo (Finder) compact chrome — Fred 2026-12-25: icons/buttons/scrollbar
+   downsized in file windows only; alerts/toasts/panel stay 10-foot. */
+.nemo-window button, .nemo-window toolbar button, .nemo-window headerbar button {
+  min-width: 30px; min-height: 30px; padding: 4px 8px;
+}
+.nemo-window button image, .nemo-window toolbar image { min-width:18px; min-height:18px; }
+.nemo-window scrollbar { border-width: 1px; }
+.nemo-window scrollbar slider { min-width: 10px; min-height: 32px; border-width: 1px; }
+.nemo-window .sidebar row, .nemo-window placessidebar row { min-height: 34px; padding: 4px 8px; }
+.nemo-window row { min-height: 32px; padding: 4px 8px; }
+.nemo-window entry, .nemo-window combobox button { min-height: 32px; padding: 4px 10px; }
+.nemo-window scrollbar.vertical slider { min-width: 10px; min-height: 32px; }
+.nemo-window scrollbar.horizontal slider { min-width: 32px; min-height: 10px; }
+.nemo-window scrollbar.horizontal { min-height: 12px; }
+.nemo-window scrollbar.vertical { min-width: 12px; }
