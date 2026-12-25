@@ -375,3 +375,38 @@ def test_ollama_apply_missing_artifact_fails_closed(tmp_path):
     assert notes["app"].startswith("blocked:")
     assert "never auto-downloads" in notes["app"]
     assert not (tmp_path / "Applications" / "Ollama.app").exists()
+
+
+def test_secret_audit_check_metadata_only(tmp_path):
+    import os
+    import subprocess as sp
+    from sonic.commands.host import secret_audit_check
+    udos = tmp_path / "Code/.udos/secrets"
+    udos.mkdir(parents=True)
+    os.chmod(tmp_path / "Code/.udos", 0o755)
+    audit_log = udos / "secrets.audit.jsonl"
+    audit_log.write_text("{}\n")
+    os.chmod(audit_log, 0o644)
+    repo = tmp_path / "Code/MarkSmith"
+    repo.mkdir(parents=True)
+    sp.run(["git", "init", "-q", str(repo)], check=True)
+    env = repo / ".env"
+    env.write_text("MODE=local\n")
+    os.chmod(env, 0o644)
+    sp.run(["git", "-C", str(repo), "remote", "add", "origin",
+            "https://user:pass1234@example.invalid/repo.git"], check=True)
+    result = secret_audit_check(tmp_path)
+    assert result["secret_audit_clean"] is False
+    loose = result["secret_audit"]["loose_paths"]
+    assert "Code/.udos" in loose
+    assert "Code/.udos/secrets/secrets.audit.jsonl" in loose
+    assert "Code/MarkSmith/.env" in loose
+    assert result["secret_audit"]["embedded_remote_credentials"] == [
+        "MarkSmith remote origin"]
+    assert "pass1234" not in str(result)
+    os.chmod(tmp_path / "Code/.udos", 0o700)
+    os.chmod(audit_log, 0o600)
+    os.chmod(env, 0o600)
+    sp.run(["git", "-C", str(repo), "remote", "set-url", "origin",
+            "git@github.com:fredporter/MarkSmith.git"], check=True)
+    assert secret_audit_check(tmp_path)["secret_audit_clean"] is True

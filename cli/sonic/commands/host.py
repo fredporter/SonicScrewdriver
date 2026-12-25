@@ -14,6 +14,7 @@ import html
 import json
 import os
 import platform
+import re
 import plistlib
 import shutil
 import subprocess
@@ -603,6 +604,73 @@ def ssh_check(home: Path) -> dict:
     }
 
 
+def secret_audit_check(home: Path) -> dict:
+    """Secret-adjacent metadata only: .udos/clipboard permissions,
+    loose .env/auth/key files and embedded remote credentials.
+    Paths, modes and counts only — never values."""
+    code = home / "Code"
+    loose = []
+    targets = [code / ".udos",
+               code / ".udos/secrets/secrets.audit.jsonl",
+               code / ".udos/runtime/secret-audit.log",
+               code / ".udos/config.yaml",
+               code / ".udos/workspaces.json",
+               home / "Library/Application Support/Snackbar/clipboard.db",
+               home / "Library/Application Support/Snackbar/clipboard.jsonl",
+               home / ".local/share/Snackbar/clipboard.db",
+               home / ".local/share/Snackbar/clipboard.jsonl"]
+    secrets_dir = code / ".udos/secrets"
+    if secrets_dir.is_dir():
+        targets += [p for p in secrets_dir.iterdir() if p.is_file()]
+    checked = 0
+    for path in dict.fromkeys(targets):
+        if not path.exists():
+            continue
+        checked += 1
+        if path.stat().st_mode & 0o077:
+            loose.append(str(path.relative_to(home)))
+    env_auth = 0
+    embedded = []
+    prune = {"node_modules", ".venv", "venv", "__pycache__", "dist",
+             "build", ".git", "Depot"}
+    if code.is_dir():
+        for repo in sorted(code.iterdir()):
+            if not (repo / ".git").exists():
+                continue
+            remotes = subprocess.run(
+                ["git", "-C", str(repo), "remote"], capture_output=True,
+                text=True, timeout=30, check=False).stdout.splitlines()
+            for remote in remotes:
+                url = subprocess.run(
+                    ["git", "-C", str(repo), "remote", "get-url", remote],
+                    capture_output=True, text=True, timeout=30,
+                    check=False).stdout.strip()
+                if re.match(r"https?://[^/@]+:[^/@]+@", url):
+                    embedded.append(f"{repo.name} remote {remote}")
+            for dirpath, dirnames, filenames in os.walk(repo):
+                dirnames[:] = [d for d in dirnames if d not in prune]
+                for name in filenames:
+                    low = name.lower()
+                    if not (low == ".env" or low.startswith(".env.") or
+                            low in {"auth.txt", "auth.json", "credentials",
+                                    "credentials.json", ".netrc"} or
+                            low.endswith((".pem", ".key", ".p12"))):
+                        continue
+                    if low.endswith((".example", ".sample")) or \
+                            re.search(r"(?i)test|fixture|example|sample|mock",
+                                      name):
+                        continue
+                    env_auth += 1
+                    path = Path(dirpath) / name
+                    if path.stat().st_mode & 0o077:
+                        loose.append(str(path.relative_to(home)))
+    audit = {"permission_checks": checked, "env_auth_files": env_auth,
+             "loose_paths": sorted(set(loose))[:20],
+             "embedded_remote_credentials": embedded}
+    return {"secret_audit": audit,
+            "secret_audit_clean": not loose and not embedded}
+
+
 def check(home: Path, plat: str, role: str = "workstation") -> dict:
     code = home / "Code"
     out: dict = {"platform": plat, "home": str(home)}
@@ -688,6 +756,7 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
     out["family_complete"] = all(out["family"].values())
     out["github_authenticated"] = github_authenticated(home)
     out.update(ssh_check(home))
+    out.update(secret_audit_check(home))
     out["github_private_family"] = sorted(PRIVATE_FAMILY)
     out.update(venv_scan(home))
     out.update(memory_info())
