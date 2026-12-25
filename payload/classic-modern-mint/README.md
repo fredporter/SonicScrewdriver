@@ -13,4 +13,4 @@ the Sonic Terminal GNOME Terminal profile (Bootstrap palette, JetBrains
 Mono 11, 110x32), shell banner/menu/aliases from
 `src/terminal/sonic-terminal.sh`, and a Sonic Terminal launcher.
 Boot side: F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
-- Webapp windows: scripts/configure-webapps.sh (MarkSmith + UIHub, separate from daily Chrome)
+- Webapp window: scripts/configure-webapps.sh (MarkSmith + UIHub in one window, separate from daily Chrome)

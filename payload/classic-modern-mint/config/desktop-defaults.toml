@@ -52,8 +52,7 @@ palette = "bootstrap"
 font = "Press Start 2P"
 menu_alias = "▶ TRY / ★ INSTALL / ◊ INSPECT — CLASSIC MODERN MINT"
 
-[webapps]  # standalone windows, separate from daily Chrome/Muse extension
-engine = "chrome --app, dedicated profile per app, --disable-extensions"
-marksmith = "http://127.0.0.1:5175/workflow?tab=mission-control"
-uihub = "http://127.0.0.1:5175/"
+[webapps]  # one standalone window, separate from daily Chrome/Muse extension
+engine = "chrome --app, one dedicated profile, --disable-extensions"
+marksmith = "http://127.0.0.1:5175/  # UIHub home; Mission Control via in-app nav / launcher action"
 launcher_script = "scripts/configure-webapps.sh"

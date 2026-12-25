@@ -98,7 +98,7 @@ Depot `cmmint/usb-layout/`. Committed Sonic `03ec5f5`.
 | Window buttons | right min/max/close | same (kept) |
 | Obsidian colours | Material green `#4CAF50` | Bootstrap tokens |
 
-## Webapp windows (MarkSmith + UIHub)
+## Webapp window (MarkSmith + UIHub, one window)
 
 Standalone app windows separate from daily Chrome and its Muse
 extension: Chrome `--app` with a dedicated `--user-data-dir` per app
