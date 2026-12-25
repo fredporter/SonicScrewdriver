@@ -8,8 +8,11 @@ Owner: SonicScrewdriver (distribution). CmMint is a profile + payload, not a for
 Standard first, customize second:
 1. Official Linux Mint ISO, unmodified, checksum-verified, pinned in the Depot.
 2. Sonic packages it with the CmMint payload capsule and a Ventoy boot layout.
-3. CmMint applies as a reversible post-install layer on first run
-   (Setup Story: exact step, proof at the end), never baked into a forked ISO.
+3. CmMint applies as a reversible layer, never baked into a forked ISO:
+   Try/live auto-presents via Ventoy persistence (autosel, seeded
+   casper-rw overlay + live-apply autostart), Install stages via
+   preseed success_command and first login loads MarkSmith through
+   Sonic. Detail: payload/classic-modern-mint/docs/LIVE-AND-INSTALL.md.
 
 Boot provider is the unmodified upstream Ventoy release pinned in the Depot,
 with a Sonic skin (`ventoy.json` + theme) as a separate artifact. No fork,
@@ -56,6 +59,7 @@ data drive is never a target by default.
       against the current Sonic profile; drop failed scripts, rebuild reversible
 - [ ] CmMint profile in `mint_profiles.yaml` (done 2026-12-24)
 - [ ] Capsule manifest: id, edition, digests, provenance, entry page, recovery
+- [x] Live auto-present + install hook (persistence/injection/conf_replace, 2026-12-25)
 - [ ] First-run Setup Story (theme, desktop, Sonic + family install, proof)
 - [ ] Ventoy pin + Sonic skin artifact; theme assets freely redistributable
 - [ ] Reference USB boot test matrix: UEFI PC, legacy BIOS, Intel Mac;

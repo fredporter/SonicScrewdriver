@@ -1,0 +1,92 @@
+# CmMint desktop / USB config sheet — edit values, keep $NAMES.
+# Schema: Sonic docs/config/desktop/README.md · Parser: MarkSmith desktop_compiler_api
+
+[variables]
+# Desktop
+DESKTOP_STYLE = "flat-modern"
+DESKTOP_THEME_PACK = "usx"
+DESKTOP_SESSION = "cinnamon"
+DESKTOP_WALLPAPER = "flat-gradient"
+DESKTOP_ICON_SIZE = 48
+DESKTOP_SHOW_ICONS = true
+# Colours
+DESKTOP_COLOR_PRIMARY = "#0d6efd"
+DESKTOP_COLOR_SECONDARY = "#6c757d"
+DESKTOP_COLOR_SUCCESS = "#198754"
+DESKTOP_COLOR_DANGER = "#dc3545"
+DESKTOP_COLOR_WARNING = "#ffc107"
+DESKTOP_COLOR_INFO = "#0dcaf0"
+DESKTOP_COLOR_BACKGROUND = "#ffffff"
+DESKTOP_COLOR_SURFACE = "#f8f9fa"
+DESKTOP_COLOR_TEXT = "#212529"
+DESKTOP_DARK_MODE = false
+# Fonts
+DESKTOP_FONT_UI = "Inter"
+DESKTOP_FONT_MONO = "JetBrains Mono"
+DESKTOP_FONT_PRE_MINT = "PressStart2P"
+DESKTOP_FONT_SIZE_UI = 11
+DESKTOP_FONT_SIZE_PRE_MINT = 32
+DESKTOP_TEXT_SCALE = 100
+# Panel & menu
+DESKTOP_PANEL_POSITION = "bottom"
+DESKTOP_PANEL_HEIGHT = 48
+DESKTOP_MENU_STYLE = "diamond"
+DESKTOP_DASHBOARD = "diamond-large-icons"
+DESKTOP_DASHBOARD_SIDEBAR = false
+DESKTOP_POPCORN_ENABLED = true
+DESKTOP_POPCORN_POSITION = "panel-end"
+# Apps
+DESKTOP_APPS = ["marksmith", "snackbar", "feedmachine", "libreoffice", "vlc", "gimp", "vscode"]
+DESKTOP_BROWSER = "chrome"
+DESKTOP_BROWSER_SECONDARY = "firefox"
+DESKTOP_BROWSER_HOMEPAGE = "about:blank"
+DESKTOP_TERMINAL = "sonic-terminal"
+# Ventoy & USB
+VENTOY_MENU_STYLE = "flat-modern"
+VENTOY_TIMEOUT_SECONDS = 10
+VENTOY_DEFAULT_IMAGE = "CmMint.iso"
+VENTOY_PERSISTENCE = false
+USB_LABEL = "SONIC"
+USB_FILESYSTEM = "exfat"
+
+[desktop]
+style = "$DESKTOP_STYLE"
+session = "$DESKTOP_SESSION"
+wallpaper = "$DESKTOP_WALLPAPER"
+icon_size = "$DESKTOP_ICON_SIZE"
+
+[theme]
+theme_pack = "$DESKTOP_THEME_PACK"
+primary = "$DESKTOP_COLOR_PRIMARY"
+background = "$DESKTOP_COLOR_BACKGROUND"
+text = "$DESKTOP_COLOR_TEXT"
+dark_mode = "$DESKTOP_DARK_MODE"
+
+[fonts]
+ui = "$DESKTOP_FONT_UI"
+mono = "$DESKTOP_FONT_MONO"
+pre_mint = "$DESKTOP_FONT_PRE_MINT"
+ui_size = "$DESKTOP_FONT_SIZE_UI"
+
+[panel]
+position = "$DESKTOP_PANEL_POSITION"
+height = "$DESKTOP_PANEL_HEIGHT"
+menu = "$DESKTOP_MENU_STYLE"
+dashboard = "$DESKTOP_DASHBOARD"
+popcorn = "$DESKTOP_POPCORN_ENABLED"
+
+[apps]
+installed = "$DESKTOP_APPS"
+browser = "$DESKTOP_BROWSER"
+homepage = "$DESKTOP_BROWSER_HOMEPAGE"
+terminal = "$DESKTOP_TERMINAL"
+
+[ventoy]
+menu_style = "$VENTOY_MENU_STYLE"
+timeout_seconds = "$VENTOY_TIMEOUT_SECONDS"
+default_image = "$VENTOY_DEFAULT_IMAGE"
+persistence = "$VENTOY_PERSISTENCE"
+
+[usb]
+label = "$USB_LABEL"
+filesystem = "$USB_FILESYSTEM"

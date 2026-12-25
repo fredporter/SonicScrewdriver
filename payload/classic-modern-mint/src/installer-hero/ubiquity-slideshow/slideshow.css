@@ -1,0 +1,9 @@
+/* GridCore block styling: Bootstrap palette on dark, 10-foot type. */
+body { background: #212529; color: #f8f9fa; font-family: sans-serif;
+       margin: 0; text-align: center; }
+.slide img { max-width: 92%; border: 6px solid #0dcaf0; margin-top: 24px; }
+.slide h1 { font-size: 44px; letter-spacing: 4px; margin: 18px 0 6px; }
+#slide-try h1 { color: #0dcaf0; }
+#slide-install h1 { color: #ffc107; }
+#slide-first-run h1 { color: #198754; }
+.slide p { font-size: 24px; color: #dddddd; }

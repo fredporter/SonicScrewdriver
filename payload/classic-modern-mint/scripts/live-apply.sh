@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# CmMint live / first-login auto-apply: Classic Modern (System 7) or
+# Flat Modern, Diamond dashboard, 64px Popcorn panel, Sonic Terminal.
+#
+# This is the zero-touch presenter for the Try/live session (planted as
+# a Cinnamon autostart entry seeded into the Ventoy persistence
+# overlay by scripts/create-persistence.sh) and for the first login of an installed system (scripts/first-login.sh).
+# Local only: no apt, no flatpak, no network, no sudo. Every step is
+# the existing backup-first, idempotent, reversible payload script, so
+# re-running on every login (persistence overlay, repeat autostart) is
+# safe and converges to the same desktop.
+#
+#   live-apply.sh                 # dry-run plan (payload convention)
+#   live-apply.sh --apply         # apply Classic (USB default)
+#   live-apply.sh --apply --pack flat
+set -uo pipefail
+
+APPLY=0; PACK=classic
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --apply) APPLY=1; shift ;;
+    --pack) PACK="${2:?--pack needs classic|flat}"; shift 2 ;;
+    --pack=*) PACK="${1#--pack=}"; shift ;;
+    -h|--help) echo "usage: $0 [--apply] [--pack classic|flat]"; exit 0 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+case "$PACK" in classic|flat) ;; *) echo "pack must be classic|flat" >&2; exit 2 ;; esac
+
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+STATE="$HOME/.local/share/cmmint"
+LOG="$STATE/live-apply.log"
+if [ "$APPLY" = 1 ]; then
+  mkdir -p "$STATE"
+  exec >>"$LOG" 2>&1
+fi
+echo "=== cmmint live-apply $(date -Is 2>/dev/null || date) pack=$PACK apply=$APPLY user=$(id -un) home=$HOME"
+
+APPLY_ARG=""; [ "$APPLY" = 1 ] && APPLY_ARG="--apply"
+FAIL=0
+step() { # name, command...
+  local name="$1"; shift
+  echo "--- $name: $*"
+  if "$@"; then echo "ok: $name"; else echo "FAILED: $name (continuing)"; FAIL=1; fi
+}
+
+# Order matters: panel first (geometry, launchers, Popcorn autostart),
+# Diamond second (replaces the stock menu applet in the panel the panel
+# script just built), theme pack last (colours/icons/wallpaper over
+# both). Terminal is independent and goes first so its launcher exists
+# before the panel pins it.
+step terminal bash "$HERE/scripts/configure-terminal.sh" $APPLY_ARG
+step panel    bash "$HERE/scripts/configure-panel.sh" $APPLY_ARG
+step diamond  bash "$HERE/scripts/configure-diamond.sh" $APPLY_ARG --style "$PACK"
+step theme    bash "$HERE/scripts/apply-theme-pack.sh" --pack "$PACK" $APPLY_ARG
+
+if [ "$APPLY" = 1 ] && [ "$FAIL" = 0 ]; then
+  printf 'pack=%s\napplied=%s\n' "$PACK" "$(date -Is 2>/dev/null || date)" \
+    > "$STATE/live-applied"
+  echo "CmMint live-apply complete: $PACK + Diamond + Popcorn panel."
+  command -v notify-send >/dev/null 2>&1 && \
+    notify-send "Classic Modern Mint" "Diamond ◆ + Popcorn panel ready. Install icon installs CmMint too." 2>/dev/null || true
+elif [ "$APPLY" = 1 ]; then
+  echo "CmMint live-apply finished with failures; see $LOG (autostart retries next login)."
+else
+  echo "dry-run only; re-run with --apply (the USB autostart does this for you)."
+fi
+exit "$FAIL"

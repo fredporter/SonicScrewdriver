@@ -1,0 +1,36 @@
+# CmMint Hero — Plymouth script theme (staged by apply-installer-hero.sh;
+# system install is the explicit sudo step in docs/INSTALLER-HERO.md).
+# Background already carries the GridCore hero; logo + progress blocks
+# animate over it. Bootstrap palette: primary #0d6efd, info #0dcaf0,
+# success #198754, warning #ffc107, danger #dc3545 on dark #212529.
+Window.SetBackgroundTopColor(0.13, 0.15, 0.17);
+Window.SetBackgroundBottomColor(0.13, 0.15, 0.17);
+
+bg_image = Image("background.png");
+bg_sprite = Sprite(bg_image);
+bg_sprite.SetPosition(
+  Window.GetWidth() / 2 - bg_image.GetWidth() / 2,
+  Window.GetHeight() / 2 - bg_image.GetHeight() / 2, 0);
+
+logo_image = Image("logo.png").Scale(192, 192);
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetPosition(
+  Window.GetWidth() / 2 - logo_image.GetWidth() / 2,
+  Window.GetHeight() * 0.62, 1);
+
+progress = 0;
+fun refresh() {
+  progress++;
+  # Pulse the Diamond logo like a teletext block cursor.
+  logo_sprite.SetOpacity(0.75 + 0.25 * Math.Cos(progress / 8));
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun message(text) {
+  msg_image = Image.Text(text, 0.97, 0.98, 0.98, 1, "Sans Bold 20");
+  msg_sprite = Sprite(msg_image);
+  msg_sprite.SetPosition(
+    Window.GetWidth() / 2 - msg_image.GetWidth() / 2,
+    Window.GetHeight() * 0.88, 2);
+}
+Plymouth.SetMessageFunction(message);

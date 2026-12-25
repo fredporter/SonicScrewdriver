@@ -1,0 +1,88 @@
+# CmMint live presentation + install hook
+
+Fred's 2026-12-25 boot feedback: the stick opened plain Mint — no
+Classic Modern, Diamond or Popcorn — and the Install icon was stock
+Ubiquity. Cause: the stick carried only the official ISO, the Ventoy
+skin and the capsule tarball. Nothing told the live session to apply
+CmMint, and nothing hooked the installer. This page is the fix.
+The ISO stays the unmodified, checksum-verified official Mint 22.3
+image; everything below is Ventoy plugins + payload scripts.
+
+## Mechanism (chosen route)
+
+| Lane | Mechanism | Why |
+|---|---|---|
+| Try/live auto-present | Ventoy **persistence** plugin, `autosel: 1`, no `timeout` → no prompt, boots straight into the casper overlay. Backend `persistence/cmmint.dat` (ext4, label `casper-rw`) seeded by `scripts/create-persistence.sh` with the payload at `upper/opt/cmmint/` and a Cinnamon autostart entry for the live `mint` user running `scripts/live-apply.sh --apply`. | Upstream-supported for Mint (casper-rw), zero manual steps, applied settings persist between boots, plain-Mint escape hatch stays in the boot menu (`nopersistent`). |
+| Boot menu | Ventoy **conf_replace**: `boot/cmmint-grub.cfg` replaces `/boot/grub/grub.cfg`, `boot/cmmint-live.cfg` replaces `/isolinux/live.cfg`, at boot time only. Entries: Try CmMint (default, 5s), Install CmMint (`only-ubiquity`), compatibility, plain Mint, OEM, firmware/memtest. | Try vs Install is explicit; stock kernel lines/uuid pinned and verified against the Depot ISO by `scripts/build-injection.sh --iso`. |
+| Install hook | Ventoy **injection**: archive containing only `preseed.cfg`, extracted at `/` in the initramfs; stock casper preseed loading puts `ubiquity/success_command` into debconf. It fires for the Install entry **and** the desktop Install icon. | No ISO remaster, no custom initramfs code, installer questions untouched. |
+| Post-install | `scripts/post-install.sh` (root, in live env, always exits 0): copies payload from the persistence overlay `/opt/cmmint` to `/target/opt/cmmint`, plants first-login autostart for created users + `/etc/skel`, writes `/etc/cmmint/installed-by-usb`. Log: `/target/var/log/cmmint-post-install.log`. | Staging only — no network/apt/clone inside the installer, so it cannot hang or fail the install. |
+| First login | `scripts/first-login.sh`: `live-apply.sh` (Classic Modern theme, Diamond applet, Popcorn panel + tray autostart, Sonic Terminal), then detached `sonic host apply` (clones MarkSmith + family, user-local uv/node/pnpm/gh, no sudo). Markers in `~/.local/share/cmmint/`; unfinished halves retry next login. Private family repos wait for `gh auth login` and say so in the log/notification. | Settings/extensions land immediately in the user's session; MarkSmith load is honest about network/credentials. |
+
+`live-apply.sh` order is terminal → panel → Diamond → theme pack,
+local only (no apt/flatpak/network/sudo), each step the existing
+backup-first idempotent script. Classic is the default pack;
+`--pack flat` selects Flat Modern. First Try boot shows stock Mint
+for a few seconds until the autostart applies, then the panel/theme
+swap in place; later boots start from the persisted applied desktop.
+
+## Stick layout (what the coordinator copies)
+
+```
+/linuxmint-22.3-cinnamon-64bit.iso      official ISO, unmodified
+/sonic-terminal.iso                     existing Sonic Terminal image
+/persistence/cmmint.dat                 2GB casper-rw backend, seeded
+/cmmint/cmmint-injection.tar.gz         preseed.cfg only
+/cmmint/cmmint-grub.cfg                 conf_replace (UEFI)
+/cmmint/cmmint-live.cfg                 conf_replace (legacy)
+/cmmint/preseed.cfg                     inspection copy of the hook
+/classic-modern-mint/*.tar.gz + manifest  capsule (recovery/manual)
+/ventoy/ventoy.json + theme + ventoy_grub.cfg   skin + plugin config
+```
+
+`ventoy.json` gains three plugin arrays for the Mint ISO:
+`persistence` (backend `/persistence/cmmint.dat`, `autosel: 1`),
+`injection` (archive `/cmmint/cmmint-injection.tar.gz`) and
+`conf_replace` (two entries, grub + isolinux). `sonic cmmint layout`
+assembles all of it in the Depot; `sonic cmmint pack` refreshes the
+capsule. Persistence creation/reseed:
+
+```sh
+bash payload/classic-modern-mint/scripts/create-persistence.sh \
+  --apply --out ~/Code/Depot/cmmint/usb-layout/persistence/cmmint.dat
+# later payload updates, keeping live state:
+bash payload/classic-modern-mint/scripts/create-persistence.sh \
+  --apply --reseed --out .../persistence/cmmint.dat
+```
+
+## Limitations, plainly
+
+- Persistence state drifts per stick by design (it is a live
+  workspace now): mistakes/secrets in the live session persist.
+  Reseed updates the payload; deleting `cmmint.dat` and recreating
+  it is the factory reset. The plain-Mint menu entry bypasses it.
+- 2GB backend on the 8GB stick (4.6GB was free): enough for settings
+  + payload + light live use, not for cloning the family in the live
+  session. Extend with upstream `ExtendPersistentImg.sh` on a bigger
+  stick; the layout is 128GB-class ready.
+- Install hook payload source is the persistence overlay
+  (`/opt/cmmint`), which `autosel` guarantees on the normal path.
+  Booting plain (`nopersistent`) and installing from there produces
+  a plain Mint install; the capsule on the stick + first-run story
+  is the recovery path, and the post-install log says so.
+- Preseed answers nothing: disk/user/password are always asked.
+  There is no unattended/erase path in this design.
+- MarkSmith itself loads at first login via Sonic, not inside
+  Ubiquity; offline first login still gets the full desktop and
+  retries the family load next login.
+- Ventoy normal boot mode is required for conf_replace/injection;
+  if a mode menu ever appears, choose Normal.
+
+## Proof
+
+Unit: `tests/test-live-install.sh` (dry-run purity, preseed
+hook-only, boot menus, injection archive contents, persistence
+create+label, post-install staging into a fake target, live-apply
+plan). QEMU: Ventoy disk image built from the Depot layout, booted
+headless — Try presents CmMint, Install entry reaches Ubiquity with
+the hook staged. See the lane report for screenshots/log excerpts;
+real-hardware boot on serial 92072331FD905612879 is the final gate.

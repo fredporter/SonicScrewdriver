@@ -1,8 +1,17 @@
 {
   "control": [
-    { "VTOY_DEFAULT_MENU_MODE": "0" },
-    { "VTOY_MENU_TIMEOUT": "30" },
-    { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" }
+    {
+      "VTOY_DEFAULT_MENU_MODE": "0"
+    },
+    {
+      "VTOY_MENU_TIMEOUT": "30"
+    },
+    {
+      "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
+    },
+    {
+      "VTOY_SECONDARY_BOOT_MENU": "0"
+    }
   ],
   "theme": {
     "file": "/ventoy/theme/gridcore/theme.txt",
@@ -16,14 +25,43 @@
     {
       "image": "/linuxmint-22.3-cinnamon-64bit.iso",
       "alias": "▶ TRY / ★ INSTALL / ◊ INSPECT — CLASSIC MODERN MINT"
+    },
+    {
+      "image": "/sonic-terminal.iso",
+      "alias": "★ SONIC TERMINAL — SonicScrewdriver text console / inspect"
     }
   ],
   "menu_tip": {
     "left": "5%",
     "top": "88%",
     "tips": [
-      "★ CmMint capsule: /classic-modern-mint (post-install, reversible)",
-      "▶ F6 SONIC TERMINAL — text console / inspect"
+      "★ SONIC TERMINAL entry below — F6 SONIC TERMINAL anywhere",
+      "◆ CmMint capsule: /classic-modern-mint (Classic default, Flat selectable)"
     ]
-  }
+  },
+  "persistence": [
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "backend": "/persistence/cmmint.dat",
+      "autosel": 1
+    }
+  ],
+  "injection": [
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "archive": "/cmmint/cmmint-injection.tar.gz"
+    }
+  ],
+  "conf_replace": [
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "org": "/boot/grub/grub.cfg",
+      "new": "/cmmint/cmmint-grub.cfg"
+    },
+    {
+      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
+      "org": "/isolinux/live.cfg",
+      "new": "/cmmint/cmmint-live.cfg"
+    }
+  ]
 }

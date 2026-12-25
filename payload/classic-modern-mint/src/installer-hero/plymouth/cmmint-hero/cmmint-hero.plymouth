@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CmMint Hero
+Description=Classic Modern Mint GridCore block splash (Try / Install / First Run)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/cmmint-hero
+ScriptFile=/usr/share/plymouth/themes/cmmint-hero/cmmint-hero.script

@@ -169,3 +169,24 @@ def test_sonic_terminal_desktop_assets():
                          text=True, check=True).stdout
     assert "dry-run" in out and "Sonic Terminal" in out
     assert "configure-terminal" in (payload / "scripts" / "first-run.sh").read_text()
+
+
+def test_assemble_layout_live_install_boot_files(tmp_path):
+    import tarfile
+    from sonic.lib.cmmint import assemble_usb_layout
+    (tmp_path / "cmmint").mkdir()
+    result = assemble_usb_layout(tmp_path)
+    layout = Path(result["layout"])
+    for name in ("cmmint-injection.tar.gz", "cmmint-grub.cfg",
+                 "cmmint-live.cfg", "preseed.cfg"):
+        assert (layout / "cmmint" / name).exists(), name
+        assert name in result["boot_files"]
+    with tarfile.open(layout / "cmmint" / "cmmint-injection.tar.gz") as tar:
+        assert tar.getnames() == ["preseed.cfg"]
+    preseed = (layout / "cmmint" / "preseed.cfg").read_text()
+    assert "ubiquity/success_command" in preseed
+    assert "partman" not in preseed and "passwd/" not in preseed
+    grub = (layout / "cmmint" / "cmmint-grub.cfg").read_text()
+    assert "Try Classic Modern Mint" in grub and "only-ubiquity" in grub
+    assert result["persistence_exists"] is False  # explicit create step
+    assert result["write_allowed"] is False

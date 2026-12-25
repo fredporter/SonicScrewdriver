@@ -16,3 +16,10 @@ Boot side: F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
 - Webapp window: scripts/configure-webapps.sh (MarkSmith + UIHub in one window, separate from daily Chrome)
 - Panel/menu/Popcorn: scripts/configure-panel.sh (64px 10-foot panel, CmMint start menu, Popcorn autostart; docs/PANEL.md, preview src/panel/panel-preview.html)
 - Theme packs: scripts/apply-theme-pack.sh --pack classic|flat (dry-run default; config/theme-packs.toml). Classic (System 7, docs/SYSTEM7-THEME.md) is the USB/first-run default; Flat Modern (docs/FLATMODERN-THEME.md) is the opt-in Setup/first-run alternative: first-run.sh [--apply] [--theme-pack flat]
+- Installer hero: scripts/apply-installer-hero.sh [--apply] [--pack classic|flat] (GridCore block wallpaper/splash/panels, Plymouth + Ubiquity slideshow staged user-local; docs/INSTALLER-HERO.md, preview cmmint-installer-hero-preview.png)
+- Live + install: docs/LIVE-AND-INSTALL.md — Try auto-presents Classic
+  Modern/Diamond/Popcorn via Ventoy persistence (autosel, seeded
+  casper-rw backend, scripts/create-persistence.sh + live-apply.sh);
+  Install (boot entry or desktop icon) stages CmMint via preseed
+  success_command (boot/preseed.cfg, scripts/post-install.sh) and
+  first login loads MarkSmith via sonic host apply (first-login.sh).

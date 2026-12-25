@@ -47,6 +47,8 @@ def _inventory(payload: Path) -> dict[str, Any]:
         "inventory_sha256": digest.hexdigest(),
         "first_run": (payload / "scripts" / "first-run.sh").exists(),
         "install_script": (payload / "INSTALL.sh").exists(),
+        "live_apply": (payload / "scripts" / "live-apply.sh").exists(),
+        "post_install_hook": (payload / "boot" / "preseed.cfg").exists(),
     }
 
 
@@ -105,7 +107,7 @@ def plan_cmmint_usb(
             "boot_provider": "ventoy-upstream-pinned",
             "sonic_skin": "ventoy.json + theme (separate artifact, no fork)",
             "base": "official Linux Mint ISO, checksum-verified, unmodified",
-            "payload_kind": "reversible post-install layer (first-run setup story)",
+            "payload_kind": "live persistence overlay + preseed post-install layer (reversible)",
         },
         "outputs": list(OUTPUTS),
         "payload": payload,
@@ -118,9 +120,10 @@ def plan_cmmint_usb(
         "next_steps": [
             "pin + checksum-verify official Mint ISO in the Depot",
             "pack CmMint payload as a Sonic capsule with manifest + digests",
-            "assemble Ventoy layout + Sonic skin, dry-run verify",
-            "write reference USB only to an explicitly confirmed blank device",
-            "boot-test: Try / Inspect this PC / Install, then first-run story",
+            "assemble Ventoy layout (skin + injection + boot menus), dry-run verify",
+            "create/reseed persistence backend (scripts/create-persistence.sh)",
+            "write USB only to an explicitly confirmed device, then sync",
+            "boot-test: Try presents CmMint, Install stages CmMint, plain escape works",
         ],
     }
 
@@ -176,19 +179,27 @@ def pack_cmmint_capsule(payload_dir: Path, out_dir: Path) -> dict[str, Any]:
             "capsule_bytes": manifest["capsule_bytes"]}
 
 
-def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
+def assemble_usb_layout(depot_dir: Path,
+                        payload_dir: Optional[Path] = None) -> dict[str, Any]:
     """Assemble the Ventoy USB file layout in the Depot (dry-run).
 
-    Layout mirrors the future stick: ISO at root, CmMint capsule under
-    classic-modern-mint/, GridCore skin at ventoy/ventoy.json + theme/gridcore.
-    The 2.9G ISO is referenced, not copied. No disk writes.
+    Layout mirrors the stick: ISO at root (referenced, not copied),
+    capsule under classic-modern-mint/, GridCore skin at
+    ventoy/ventoy.json + theme/gridcore, live/install boot files under
+    cmmint/ (injection archive with the preseed hook, conf_replace
+    menus), persistence backend under persistence/ (created/reseeded
+    explicitly via payload scripts/create-persistence.sh, never here:
+    it is 2GB and seeding loop-mounts it). No disk writes.
     """
     import json
     import shutil as _shutil
+    import subprocess
 
     depot = Path(depot_dir).expanduser()
     layout = depot / "cmmint" / "usb-layout"
     (layout / "classic-modern-mint").mkdir(parents=True, exist_ok=True)
+    (layout / "cmmint").mkdir(parents=True, exist_ok=True)
+    (layout / "persistence").mkdir(parents=True, exist_ok=True)
     # GridCore uCode Terminal skin: assets are source of truth
     skin = Path(__file__).resolve().parent.parent / "assets" / "ventoy-skin"
     theme_dst = layout / "ventoy" / "theme" / "gridcore"
@@ -207,17 +218,48 @@ def assemble_usb_layout(depot_dir: Path) -> dict[str, Any]:
             _shutil.copy2(src, dst)
             copied.append(src.name)
     iso = depot / "iso" / "linuxmint-22.3-cinnamon-64bit.iso"
+    # Live/install boot files from the payload (docs/LIVE-AND-INSTALL.md):
+    # injection archive (preseed success_command hook), conf_replace
+    # menus, inspection copy of the preseed.
+    payload = Path(payload_dir).expanduser() if payload_dir else default_payload_dir()
+    boot_files = []
+    injection = layout / "cmmint" / "cmmint-injection.tar.gz"
+    build = payload / "scripts" / "build-injection.sh"
+    if build.is_file():
+        cmd = ["bash", str(build), "--out", str(injection)]
+        if iso.exists():
+            cmd += ["--iso", str(iso)]
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        boot_files.append(injection.name)
+        for name in ("cmmint-grub.cfg", "cmmint-live.cfg", "preseed.cfg"):
+            src = payload / "boot" / name
+            if src.is_file():
+                _shutil.copy2(src, layout / "cmmint" / name)
+                boot_files.append(name)
+    persistence = layout / "persistence" / "cmmint.dat"
     readme = layout / "LAYOUT.md"
     readme.write_text(
         "# CmMint USB layout (dry-run, no disk written)\n\n"
         "- `/linuxmint-22.3-cinnamon-64bit.iso` — official ISO, checksum-verified "
         f"(referenced from Depot, exists={iso.exists()})\n"
-        "- `/classic-modern-mint/` — CmMint capsule + manifest (reversible post-install)\n"
-        "- `/ventoy/ventoy.json` + `/ventoy/theme/gridcore/` — GridCore uCode Terminal skin (PressStart2P OFL), upstream Ventoy unmodified\n"
-        "- `/ventoy/ventoy_grub.cfg` — F6 Sonic Terminal menu (text console / safe graphics / inspect)\n\n"
-        "Write step (tomorrow, explicit blank device only): Ventoy2Disk.sh from "
-        "Depot ventoy pin, then copy this layout to the stick.\n")
+        "- `/classic-modern-mint/` — CmMint capsule + manifest (recovery/manual)\n"
+        "- `/persistence/cmmint.dat` — casper-rw backend, seeded with payload + "
+        "live autostart; Try presents Classic Modern + Diamond + Popcorn, no prompt "
+        f"(exists={persistence.exists()}; create/reseed via payload "
+        "scripts/create-persistence.sh)\n"
+        "- `/cmmint/cmmint-injection.tar.gz` — preseed success_command hook "
+        "(Install stages CmMint, first login loads MarkSmith)\n"
+        "- `/cmmint/cmmint-grub.cfg` + `/cmmint/cmmint-live.cfg` — Try/Install/"
+        "plain boot menus via conf_replace\n"
+        "- `/ventoy/ventoy.json` + `/ventoy/theme/gridcore/` — GridCore skin + "
+        "persistence/injection/conf_replace plugin config, upstream Ventoy unmodified\n"
+        "- `/ventoy/ventoy_grub.cfg` — F6 Sonic Terminal menu\n\n"
+        "Write step (explicit device + confirmation only): Ventoy2Disk.sh from "
+        "Depot ventoy pin, then copy this layout + ISO to the stick and sync.\n")
     return {"layout": str(layout), "capsule_files": copied, "theme_files": theme_files,
+            "boot_files": boot_files,
+            "persistence_backend": str(persistence),
+            "persistence_exists": persistence.exists(),
             "iso_referenced": str(iso), "iso_exists": iso.exists(),
             "ventoy_json_valid": True, "sonic_terminal_menu": True,
             "write_allowed": False}
