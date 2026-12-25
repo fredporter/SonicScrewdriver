@@ -14,14 +14,14 @@
   <frame_geometry name="normal" title_scale="large"
       rounded_top_left="false" rounded_top_right="false"
       rounded_bottom_left="false" rounded_bottom_right="false">
-    <distance name="left_width" value="3"/>
-    <distance name="right_width" value="3"/>
-    <distance name="bottom_height" value="3"/>
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
     <distance name="left_titlebar_edge" value="10"/>
     <distance name="right_titlebar_edge" value="10"/>
-    <distance name="button_width" value="36"/>
-    <distance name="button_height" value="36"/>
-    <distance name="title_vertical_pad" value="10"/>
+    <distance name="button_width" value="22"/>
+    <distance name="button_height" value="22"/>
+    <distance name="title_vertical_pad" value="6"/>
     <border name="title_border" left="8" right="8" top="4" bottom="4"/>
     <border name="button_border" left="4" right="4" top="4" bottom="4"/>
   </frame_geometry>
