@@ -97,3 +97,16 @@ Depot `cmmint/usb-layout/`. Committed Sonic `03ec5f5`.
 | Wallpaper | blueprint iPhone 7680×4320 | GridCore Bootstrap 1920×1080 |
 | Window buttons | right min/max/close | same (kept) |
 | Obsidian colours | Material green `#4CAF50` | Bootstrap tokens |
+
+## Webapp windows (MarkSmith + UIHub)
+
+Standalone app windows separate from daily Chrome and its Muse
+extension: Chrome `--app` with a dedicated `--user-data-dir` per app
+and `--disable-extensions`, own WM class/icon/taskbar entry.
+MarkSmith → `127.0.0.1:5175/workflow?tab=mission-control`,
+UIHub → `127.0.0.1:5175/` (dashboard cards).
+Mint WebApp Manager (Firefox isolated profile per app, GUI-created)
+and plain Firefox were rejected as heavier; Firefox dropped SSB.
+Install/refresh: `scripts/configure-webapps.sh --apply` (dry-run
+default, wired into first-run). Reverse: delete the two
+`~/.local/share/applications/*-webapp.desktop` files + profile dirs.

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# CmMint webapp windows: MarkSmith + UIHub as standalone app windows,
+# separate from daily Chrome (Muse extension profile untouched).
+# Leanest route: Chrome --app with a dedicated --user-data-dir per app
+# and --disable-extensions. Mint WebApp Manager = Firefox isolated
+# profile per app (heavier, GUI-only creation); Firefox dropped SSB.
+# Default dry-run; --apply writes launchers. Reversible: delete the
+# two .desktop files + profile dirs printed below.
+set -euo pipefail
+APPLY=0; [ "${1:-}" = "--apply" ] && APPLY=1
+BASE="${MARKSMITH_URL:-http://127.0.0.1:5175}"
+CHROME="$(command -v google-chrome || command -v chromium || true)"
+[ -n "$CHROME" ] || { echo "no chrome/chromium found" >&2; exit 1; }
+APPS="$HOME/.local/share/applications"
+ICONS="$HOME/.local/share/icons/hicolor/512x512/apps"
+SRC_ICON="$HOME/Code/MarkSmith/frontend-vue/public/icon-512.png"
+
+make_app() { # name slug url class comment
+  local name="$1" slug="$2" url="$3" class="$4" comment="$5"
+  local profile="$HOME/.local/share/$slug-webapp-profile"
+  local desktop="$APPS/$slug-webapp.desktop"
+  local icon="$ICONS/$slug-webapp.png"
+  echo "== $name -> $url (profile $profile)"
+  [ "$APPLY" = 1 ] || { echo "dry-run: write $desktop"; return; }
+  mkdir -p "$APPS" "$ICONS" "$profile"
+  [ -f "$SRC_ICON" ] && cp "$SRC_ICON" "$icon" || icon="applications-internet"
+  cat > "$desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=$name
+Comment=$comment
+Exec=$CHROME --app="$url" --user-data-dir=$profile --class=$class --disable-extensions --no-first-run --no-default-browser-check
+Icon=$icon
+Terminal=false
+Categories=Utility;
+StartupWMClass=$class
+StartupNotify=true
+EOF
+  chmod +x "$desktop"
+}
+make_app "MarkSmith" "marksmith" "$BASE/workflow?tab=mission-control" "MarkSmithWebApp" "MarkSmith Mission Control (webapp window, no extensions)"
+make_app "UIHub" "uihub" "$BASE/" "UIHubWebApp" "UIHub dashboard cards (webapp window, no extensions)"
+[ "$APPLY" = 1 ] && command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" || true
+echo "Webapps done (apply=$APPLY). Daily Chrome profile/extensions untouched."
