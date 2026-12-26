@@ -150,16 +150,23 @@ def register_artifact(
             f"Checksum mismatch for {file_path.name}: expected {expected_sha256}, calculated {actual_sha}"
         )
 
-    target_depot = depot_dir or (state_root() / "depot").resolve()
+    target_depot = (depot_dir or (state_root() / "depot")).resolve()
     target_depot.mkdir(parents=True, exist_ok=True)
 
-    rel_path = file_path.name
-    dest_path = target_depot / file_path.name
+    try:
+        nested = file_path.relative_to(target_depot)
+    except ValueError:
+        nested = None
 
-    # If file is not already in depot, copy or link it
-    if file_path.parent != target_depot:
-        import shutil
+    if nested is not None:
+        rel_path = nested.as_posix()
+        dest_path = file_path
+    else:
+        rel_path = file_path.name
+        dest_path = target_depot / file_path.name
+        # If file is not already in depot, copy or link it
         if not dest_path.exists():
+            import shutil
             # For large ISOs, copy atomically
             shutil.copy2(file_path, dest_path)
 
