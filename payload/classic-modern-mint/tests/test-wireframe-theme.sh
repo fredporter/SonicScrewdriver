@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# CmMint Wireframe theme tests: dry-run purity, backup-first idempotent
+# apply (stubbed gsettings, temp HOME), revert, asset sanity.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+export CMMINT_HOME="$TMP/home"; mkdir -p "$CMMINT_HOME"
+
+# gsettings stub: get prints a canned original, set appends to a log
+cat > "$TMP/gsettings" <<'EOS'
+#!/usr/bin/env bash
+if [ "$1" = get ]; then echo "'Original-$3'"; else echo "set $2 $3 $4" >> "$CMMINT_HOME/gsettings.log"; fi
+EOS
+chmod +x "$TMP/gsettings"
+export CMMINT_GSETTINGS="$TMP/gsettings"
+export CMMINT_FC_LIST=/bin/false   # force Inter fallback path
+
+fail(){ echo "FAIL: $*" >&2; exit 1; }
+
+echo "== dry-run changes nothing =="
+bash "$HERE/scripts/apply-wireframe-theme.sh" > "$TMP/dry.log"
+[ ! -e "$CMMINT_HOME/.themes" ] || fail "dry-run installed theme"
+[ ! -e "$CMMINT_HOME/gsettings.log" ] || fail "dry-run set gsettings"
+grep -q "dry-run" "$TMP/dry.log" || fail "dry-run not announced"
+
+echo "== check =="
+bash "$HERE/scripts/apply-wireframe-theme.sh" --check > "$TMP/check.log"
+grep -q "check: PASS" "$TMP/check.log" || fail "check did not pass"
+
+echo "== apply twice: backup-first + idempotent =="
+bash "$HERE/scripts/apply-wireframe-theme.sh" --apply --install-autostart > "$TMP/a1.log"
+[ -f "$CMMINT_HOME/.themes/CmMint-Wireframe/cinnamon/cinnamon.css" ] || fail "theme not installed"
+[ -f "$CMMINT_HOME/.themes/CmMint-Wireframe/.cmmint-wireframe-installed" ] || fail "marker missing"
+[ -f "$CMMINT_HOME/.local/share/backgrounds/cmmint-wireframe-checker.png" ] || fail "wallpaper missing"
+[ -f "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop" ] || fail "autostart missing"
+grep -q "Inter SemiBold 12" "$CMMINT_HOME/gsettings.log" || fail "Inter fallback titlebar not set"
+[ -f "$CMMINT_HOME/.local/share/icons/CmMint-Wireframe/index.theme" ] || fail "icon theme not installed"
+grep -q "icon-theme CmMint-Wireframe" "$CMMINT_HOME/gsettings.log" || fail "icon-theme not set"
+grep -q "Inter 12" "$CMMINT_HOME/gsettings.log" || fail "10-foot UI font not set"
+cp "$CMMINT_HOME/.local/share/cmmint/wireframe/backup.env" "$TMP/backup.first"
+bash "$HERE/scripts/apply-wireframe-theme.sh" --apply > "$TMP/a2.log"
+cmp "$TMP/backup.first" "$CMMINT_HOME/.local/share/cmmint/wireframe/backup.env" \
+  || fail "second apply overwrote original backup"
+
+echo "== revert restores + removes only ours =="
+bash "$HERE/scripts/apply-wireframe-theme.sh" --revert --apply > "$TMP/r.log"
+[ ! -e "$CMMINT_HOME/.themes/CmMint-Wireframe" ] || fail "theme not removed"
+[ ! -e "$CMMINT_HOME/.local/share/icons/CmMint-Wireframe" ] || fail "icons not removed"
+[ ! -e "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop" ] || fail "autostart not removed"
+grep -q "Original-name" "$CMMINT_HOME/gsettings.log" || fail "original theme not restored"
+
+echo "== v1.0: version, Chicago labels, flat mono, patterns =="
+grep -q 'version = "1.1.0"' "$HERE/config/wireframe-theme.toml" || fail "config version"
+cat > "$TMP/fc-list" <<'EOF2'
+#!/usr/bin/env bash
+echo "/home/x/.local/share/fonts/ChicagoFLF.ttf: ChicagoFLF:style=Regular"
+EOF2
+chmod +x "$TMP/fc-list"
+CMMINT_FC_LIST="$TMP/fc-list" bash "$HERE/scripts/apply-wireframe-theme.sh" > "$TMP/chicago.log"
+grep -q "org.nemo.desktop font ChicagoFLF 12" "$TMP/chicago.log" || fail "desktop ChicagoFLF 12 not planned"
+grep -q "titlebar-font ChicagoFLF 12" "$TMP/chicago.log" || fail "titlebar ChicagoFLF 12 not planned"
+for css in "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+           "$HERE/src/themes/CmMint-Wireframe/gtk-4.0/gtk.css" \
+           "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css"; do
+  grep -q "inset" "$css" && fail "bevel inset shadow remains in $css"
+done
+grep -q "nemo-canvas-item" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" || fail "plaque label CSS missing"
+grep -q "background-color: #ffffff" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" || fail "white plaque missing"
+for p in gray-50 dots diagonal weave bricks pinstripe; do
+  [ -f "$HERE/src/wallpaper/patterns/pattern-$p.png" ] || fail "pattern $p missing"
+done
+
+echo "== assets =="
+python3 - "$HERE" <<'PY'
+import pathlib, sys
+from PIL import Image
+root = pathlib.Path(sys.argv[1])
+wp = Image.open(root / "src/wallpaper/cmmint-wireframe-checker-1920x1080.png")
+assert wp.size == (1920, 1080), wp.size
+tile = Image.open(root / "src/wallpaper/cmmint-wireframe-pattern-tile.png")
+assert tile.size == (64, 64), tile.size
+import xml.etree.ElementTree as ET
+icons = list((root / "src/icons/CmMint-Wireframe").rglob("*.svg"))
+assert len(icons) >= 100, len(icons)
+for i in icons: ET.parse(i)
+print(f"ok: wallpaper 1920x1080, tile 64x64, {len(icons)} icons parse")
+PY
+
+echo "== v1.1 wireframe: menu bar top, 1-bit only =="
+grep -q "panels-enabled" "$CMMINT_HOME/gsettings.log" || fail "panel position not set"
+grep -q "1:0:top" "$CMMINT_HOME/gsettings.log" || fail "menu bar not on top"
+python3 - "$HERE" <<'PY2'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1]) / "src/themes/CmMint-Wireframe"
+allowed = {"#000000", "#ffffff", "#000", "#fff"}
+for f in list(root.rglob("*.css")) + list(root.rglob("*.xml")):
+    hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{3,6}\b", f.read_text())}
+    bad = hexes - allowed
+    assert not bad, f"colour in {f}: {bad}"
+print("ok: wireframe theme is 1-bit (black/white only)")
+PY2
+
+echo "ALL PASS"

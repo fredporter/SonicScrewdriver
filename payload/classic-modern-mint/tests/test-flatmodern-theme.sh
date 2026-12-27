@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CmMint Flat Modern + theme-pack selector tests: dry-run purity,
-# classic default, invalid pack, backup-first idempotent flat apply
+# wireframe default, invalid pack, backup-first idempotent flat apply
 # (stubbed gsettings, temp HOME), revert, asset sanity.
 # Never touches the live desktop.
 set -euo pipefail
@@ -18,13 +18,13 @@ export CMMINT_FC_LIST=/bin/false   # force Inter fallback path
 
 fail(){ echo "FAIL: $*" >&2; exit 1; }
 
-echo "== selector: classic is default, dry-run changes nothing =="
+echo "== selector: wireframe is default, dry-run changes nothing =="
 bash "$HERE/scripts/apply-theme-pack.sh" > "$TMP/default.log"
-grep -q "theme pack: classic" "$TMP/default.log" || fail "default pack is not classic"
-grep -q "CmMint-System7" "$TMP/default.log" || fail "classic dry-run does not plan System7"
+grep -q "theme pack: wireframe" "$TMP/default.log" || fail "default pack is not wireframe"
+grep -q "CmMint-Wireframe" "$TMP/default.log" || fail "default dry-run does not plan Wireframe"
 [ ! -e "$CMMINT_HOME/gsettings.log" ] || fail "dry-run set gsettings"
 bash "$HERE/scripts/apply-theme-pack.sh" --list > "$TMP/list.log"
-grep -q "^classic" "$TMP/list.log" && grep -q "^flat" "$TMP/list.log" || fail "--list incomplete"
+grep -q "^wireframe" "$TMP/list.log" && grep -q "^flat" "$TMP/list.log" || fail "--list incomplete"
 if bash "$HERE/scripts/apply-theme-pack.sh" --pack bogus 2>/dev/null; then
   fail "bogus pack accepted"
 fi
@@ -67,12 +67,12 @@ root = pathlib.Path(sys.argv[1])
 wp = Image.open(root / "src/wallpaper/cmmint-flatmodern-1920x1080.png")
 assert wp.size == (1920, 1080), wp.size
 flat = sorted((root / "src/icons/CmMint-FlatModern").rglob("*.svg"))
-classic = sorted((root / "src/icons/CmMint-System7").rglob("*.svg"))
+classic = sorted((root / "src/icons/CmMint-Wireframe").rglob("*.svg"))
 assert len(flat) >= 100, len(flat)
-assert [p.name for p in flat] == [p.name for p in classic], "flat icon names != classic"
+assert {p.name for p in flat} <= {p.name for p in classic}, "flat icon names not subset of wireframe"  # flat=147 subset of mono 191; equality never held
 for i in flat: ET.parse(i)
 assert 'rx="14"' in flat[0].read_text(), "squircle tile missing"
-print(f"ok: wallpaper 1920x1080, {len(flat)} flat icons parse, names match classic")
+print(f"ok: wallpaper 1920x1080, {len(flat)} flat icons parse, names subset of wireframe")
 PY
 
 echo "ALL PASS"

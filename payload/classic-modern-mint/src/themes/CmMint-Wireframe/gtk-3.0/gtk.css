@@ -1,0 +1,335 @@
+/* CmMint Classic Modern v1.1 Wireframe — GTK. Flat mono, NO bevels (Fred
+   2026-12-25): 1-2px ink borders, square corners, Chicago menus/
+   toolbars/desktop labels, compact toolbars, mono dither patterns. */
+@define-color s7_paper #ffffff;
+@define-color s7_platinum #ffffff;
+@define-color s7_platinum_dark #ffffff;
+@define-color s7_ink #000000;
+@define-color bs_primary #000000;
+@define-color bs_secondary #000000;
+@define-color bs_success #000000;
+@define-color bs_info #ffffff;
+@define-color bs_warning #ffffff;
+@define-color bs_danger #000000;
+@define-color bs_light #ffffff;
+@define-color bs_dark #000000;
+@define-color theme_bg_color @s7_platinum;
+@define-color theme_fg_color @s7_ink;
+@define-color theme_base_color @s7_paper;
+@define-color theme_text_color @s7_ink;
+@define-color theme_selected_bg_color @bs_primary;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_fg_color @bs_secondary;
+@define-color borders @s7_ink;
+
+* {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+  font-size: 12pt;
+  outline-color: @bs_primary;
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+window, .background { background-color: @s7_platinum; color: @s7_ink; }
+
+/* pinstripe titlebar */
+headerbar, .titlebar {
+  min-height: 44px;
+  padding: 6px 12px;
+  color: @s7_ink;
+  background-image: repeating-linear-gradient(to bottom,
+    #ffffff 0, #ffffff 2px, #ffffff 2px, #ffffff 4px);
+  border-bottom: 2px solid @s7_ink;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-weight: bold;
+}
+headerbar:backdrop, .titlebar:backdrop {
+  background-image: none; background-color: @s7_platinum; color: @bs_secondary;
+}
+headerbar button.titlebutton {
+  min-width: 30px; min-height: 30px; padding: 2px;
+  border: 2px solid @s7_ink; border-radius: 0;
+  background-color: @s7_platinum; color: @s7_ink;
+}
+headerbar button.titlebutton:hover { background-color: @bs_warning; }
+headerbar button.titlebutton.close:hover { background-color: @bs_danger; color: #ffffff; }
+
+button {
+  min-height: 40px; min-width: 40px;
+  padding: 8px 16px;
+  border: 2px solid @s7_ink; border-radius: 0;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+}
+button:hover { background-color: #ffffff; }
+button:active, button:checked {
+  background-color: @s7_ink; color: #ffffff;
+}
+button.suggested-action { background-color: @bs_primary; color: #ffffff; }
+button.destructive-action { background-color: @bs_danger; color: #ffffff; }
+button:disabled { color: @bs_secondary; border-color: @bs_secondary; box-shadow: none; }
+button.flat { border-color: transparent; box-shadow: none; background-color: transparent; }
+button.flat:hover { border-color: @s7_ink; background-color: #ffffff; }
+
+entry, spinbutton, combobox button {
+  min-height: 40px; padding: 6px 12px;
+  border: 2px solid @s7_ink; border-radius: 0;
+  background-color: @s7_paper; color: @s7_ink;
+  caret-color: @s7_ink;
+}
+entry:focus { border-color: @bs_primary; box-shadow: 0 0 0 2px @bs_info; }
+entry selection, textview text selection, label selection {
+  background-color: @bs_primary; color: #ffffff;
+}
+checkbutton, radiobutton { min-height: 40px; padding: 6px; }
+check, radio {
+  min-width: 26px; min-height: 26px;
+  border: 2px solid @s7_ink; background-color: @s7_paper; color: @s7_ink;
+}
+check { border-radius: 0; }
+radio { border-radius: 50%; }
+check:checked, radio:checked { background-color: @bs_primary; color: #ffffff; }
+switch {
+  min-width: 64px; min-height: 34px;
+  border: 2px solid @s7_ink; border-radius: 0; background-color: #ffffff;
+}
+switch:checked { background-color: @bs_success; }
+switch slider {
+  min-width: 28px; min-height: 28px; border: 2px solid @s7_ink;
+  border-radius: 0; background-color: @s7_platinum;
+}
+
+menu, .menu, popover, popover.background {
+  background-color: @s7_paper; color: @s7_ink;
+  border: 2px solid @s7_ink; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000;
+  padding: 6px;
+}
+menuitem, modelbutton {
+  min-height: 36px; padding: 7px 14px; border-radius: 0;
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
+}
+menuitem:hover, modelbutton:hover { background-color: @s7_ink; color: #ffffff; }
+/* Chicago menus + toolbars, compact (v1.0) */
+menubar, .menubar, toolbar, .toolbar, headerbar label, .titlebar label {
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
+}
+toolbar button, .toolbar button, menubar > menuitem {
+  min-width: 28px; min-height: 28px; padding: 3px 8px;
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
+}
+toolbar button image, .toolbar button image { min-width: 20px; min-height: 20px; }
+menuitem image, .menu image { min-width: 20px; min-height: 20px; }
+headerbar button image, .titlebar button image { min-width: 20px; min-height: 20px; }
+.sidebar row image, placessidebar row image { min-width: 22px; min-height: 22px; }
+separator { background-color: @s7_ink; min-height: 2px; min-width: 2px; margin: 6px 8px; }
+
+notebook > header { background-color: @s7_platinum_dark; border-bottom: 2px solid @s7_ink; }
+notebook > header tab {
+  min-height: 38px; padding: 7px 16px;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  border: 2px solid @s7_ink; border-bottom: none; border-radius: 0;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+}
+notebook > header tab:checked { background-color: @s7_paper; }
+/* no stack background: Nemo desktop is a stack, must stay transparent */
+notebook > stack { background-color: transparent; }
+
+treeview.view, iconview.view, list, .view {
+  background-color: @s7_paper; color: @s7_ink;
+}
+treeview.view:selected, iconview.view:selected, row:selected {
+  background-color: @bs_primary; color: #ffffff;
+}
+row { min-height: 38px; padding: 6px 10px; }
+treeview.view header button { border-radius: 0; min-height: 40px; }
+
+scrollbar { background-color: #ffffff; border: 2px solid @s7_ink; }
+scrollbar slider {
+  min-width: 18px; min-height: 48px;
+  background-color: @s7_platinum_dark; border: 2px solid @s7_ink; border-radius: 0;
+}
+scrollbar slider:hover { background-color: @bs_info; }
+progressbar trough { min-height: 22px; border: 2px solid @s7_ink; background-color: #ffffff; border-radius: 0; }
+progressbar progress { background-color: @bs_success; border-radius: 0; }
+scale trough { min-height: 14px; border: 2px solid @s7_ink; background-color: #ffffff; border-radius: 0; }
+scale highlight { background-color: @bs_primary; }
+scale slider {
+  min-width: 30px; min-height: 30px; border: 2px solid @s7_ink;
+  border-radius: 0; background-color: @s7_platinum;
+}
+tooltip {
+  background-color: #ffffff; color: @s7_ink;
+  border: 2px solid @s7_ink; border-radius: 0; padding: 10px 14px;
+}
+.sidebar, placessidebar { background-color: @s7_platinum; color: @s7_ink; }
+.sidebar row, placessidebar row { min-height: 48px; }
+.sidebar row:selected, placessidebar row:selected { background-color: @s7_ink; color: #ffffff; }
+infobar.info { background-color: @bs_info; color: @s7_ink; border-bottom: 2px solid @s7_ink; }
+infobar.warning { background-color: @bs_warning; color: @s7_ink; border-bottom: 2px solid @s7_ink; }
+infobar.error { background-color: @bs_danger; color: #ffffff; border-bottom: 2px solid @s7_ink; }
+frame > border, .frame { border: 2px solid @s7_ink; border-radius: 0; }
+
+/* Nemo desktop must stay transparent so the mono pattern shows */
+.nemo-desktop, .nemo-desktop.view, .nemo-desktop .view,
+.nemo-desktop iconview, .nemo-desktop iconview.view,
+window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
+  background-color: transparent; background-image: none;
+}
+/* Desktop icon labels v1.0: ChicagoFLF, white plaque, black text;
+   selected = black plaque, white text (System 1 wireframe inverse, no bevel). */
+
+
+/* Nemo (Finder) compact chrome — Fred 2026-12-25: icons/buttons/scrollbar
+   downsized in file windows only; alerts/toasts/panel stay 10-foot. */
+.nemo-window button, .nemo-window toolbar button, .nemo-window headerbar button {
+  min-width: 28px; min-height: 28px; padding: 3px 7px;
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
+}
+.nemo-window menubar, .nemo-window menubar menuitem, .nemo-window toolbar label {
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
+}
+.nemo-window button image, .nemo-window toolbar image { min-width:20px; min-height:20px; }
+.nemo-window scrollbar { border-width: 1px; }
+.nemo-window scrollbar slider { min-width: 10px; min-height: 32px; border-width: 1px; }
+.nemo-window .sidebar row, .nemo-window placessidebar row { min-height: 32px; padding: 3px 8px; }
+.nemo-window row { min-height: 30px; padding: 3px 8px; }
+.nemo-window entry, .nemo-window combobox button { min-height: 30px; padding: 3px 9px; }
+.nemo-window scrollbar.vertical slider { min-width: 10px; min-height: 32px; }
+.nemo-window scrollbar.horizontal slider { min-width: 32px; min-height: 10px; }
+.nemo-window scrollbar.horizontal { min-height: 12px; }
+.nemo-window scrollbar.vertical { min-width: 12px; }
+
+/* Nemo authentic System 1 wireframe (ref system7.style / Kelsidavis System7) */
+.nemo-window { background-color:#ffffff; }
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  background-color:#ffffff; border-bottom:1px solid #000; padding:4px 6px; }
+.nemo-window button { border-radius:0; border:1px solid #000; background-color:#ffffff; font-weight:normal; }
+.nemo-window button:active, .nemo-window button:checked { background-color:#000; color:#fff; box-shadow:none; }
+.nemo-window entry { border:1px solid #000; background:#fff; }
+.nemo-window .sidebar, .nemo-window placessidebar { background-color:#fff; border-right:1px solid #000; }
+.nemo-window .sidebar row:selected, .nemo-window placessidebar row:selected { background-color:#000; color:#fff; }
+.nemo-window .view, .nemo-window iconview.view, .nemo-window treeview.view { background-color:#fff; color:#000; }
+.nemo-window treeview.view:selected, .nemo-window iconview.view:selected { background-color:#000; color:#fff; }
+.nemo-window statusbar, .nemo-window .statusbar {
+  background-color:#ffffff; border-top:1px solid #000; font-family:"ChicagoFLF","Inter",sans-serif; font-size:10pt; padding:2px 8px; }
+.nemo-window scrollbar { background-color:#ffffff; border:1px solid #000;
+  background-image: repeating-linear-gradient(45deg,#fff 0,#fff 2px,#ffffff 2px,#ffffff 4px); }
+.nemo-window scrollbar slider { background-color:#ffffff; border:1px solid #000; border-radius:0; }
+.nemo-window scrollbar slider:hover { background-color:#fff; }
+.nemo-window headerbar .title, .nemo-window .titlebar .title {
+  font-family:"ChicagoFLF","Inter",sans-serif; font-size:13pt; }
+
+/* Desktop labels LAST for cascade: Chicago (gsettings font) black on
+   white plaque. Nemo canvas draw honours color/text-shadow; plaque
+   background-color is declared for canvas implementations that paint it. */
+.nemo-desktop.nemo-canvas-item {
+  color: #000000;
+  background-color: #ffffff;
+  text-shadow: 1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff;
+}
+.nemo-desktop.nemo-canvas-item:selected {
+  color: #ffffff;
+  background-color: #000000;
+  text-shadow: 1px 1px #000000, -1px -1px #000000, 1px -1px #000000, -1px 1px #000000;
+}
+
+/* FLAT toolbar (Fred 2026-12-25): no boxed highlight, no bevel/shadow */
+toolbar, .toolbar, .primary-toolbar, headerbar, .titlebar {
+  background-color: #ffffff; box-shadow: none;
+}
+toolbar button, .toolbar button, .primary-toolbar button,
+headerbar button, .titlebar button {
+  border: none; border-radius: 0; box-shadow: none;
+  background-color: transparent; background-image: none;
+}
+toolbar button:hover, .toolbar button:hover, headerbar button:hover {
+  background-color: #ffffff; border: none; box-shadow: none;
+}
+toolbar button:active, toolbar button:checked,
+.toolbar button:active, .toolbar button:checked {
+  background-color: #000000; color: #ffffff; border: none; box-shadow: none;
+}
+button.flat:hover { border-color: transparent; background-color: #ffffff; }
+.nemo-window button, .nemo-window toolbar button {
+  border: none; background-color: transparent; box-shadow: none;
+}
+.nemo-window button:hover { background-color: #ffffff; border: none; }
+
+/* ===== CmMint Wireframe v1.1 (System 1 base, Fred 2026-12-28) =====
+   1-bit only: white surfaces, black ink, pattern greys. No colour,
+   no bevel, no blur; hard offset shadow; square buttons; default
+   button extra ring; dithered scrollbar trough. */
+window, .background, .sidebar, placessidebar, toolbar, .toolbar,
+headerbar, .titlebar { background-color: #ffffff; }
+headerbar, .titlebar {
+  background-image: repeating-linear-gradient(to bottom,
+    #ffffff 0, #ffffff 2px, #000000 2px, #000000 3px, #ffffff 3px, #ffffff 5px);
+  border-bottom: 2px solid #000000; box-shadow: none;
+}
+headerbar:backdrop, .titlebar:backdrop {
+  background-image: none; background-color: #ffffff; color: #000000;
+}
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 16px; min-height: 16px; padding: 0;
+  border: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover,
+headerbar button.titlebutton.close:hover {
+  background-color: #000000; color: #ffffff;
+}
+button {
+  border: 2px solid #000000; border-radius: 0; background-color: #ffffff;
+  color: #000000; box-shadow: none; font-weight: normal;
+}
+button:hover { background-color: #ffffff; outline: 1px solid #000000; outline-offset: -4px; }
+button:active, button:checked { background-color: #000000; color: #ffffff; }
+button.suggested-action, button.default {
+  background-color: #ffffff; color: #000000;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+}
+button.destructive-action { background-color: #000000; color: #ffffff; }
+entry, spinbutton, combobox button {
+  border: 2px solid #000000; border-radius: 0; background-color: #ffffff;
+  box-shadow: none;
+}
+entry:focus { border-color: #000000; box-shadow: 0 0 0 1px #000000; }
+entry selection, textview text selection, label selection,
+treeview.view:selected, iconview.view:selected, row:selected {
+  background-color: #000000; color: #ffffff;
+}
+check:checked, radio:checked { background-color: #000000; color: #ffffff; }
+switch:checked { background-color: #000000; }
+menu, .menu, popover, popover.background {
+  background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
+  box-shadow: 3px 3px 0 #000000;
+}
+menuitem:hover, modelbutton:hover { background-color: #000000; color: #ffffff; }
+scrollbar {
+  background-color: #ffffff; border: 1px solid #000000;
+  background-image: repeating-linear-gradient(45deg, #ffffff 0, #ffffff 2px, #000000 2px, #000000 3px);
+  background-size: 2px 2px;
+}
+scrollbar slider {
+  min-width: 14px; min-height: 40px; background-color: #ffffff;
+  border: 2px solid #000000; border-radius: 0;
+}
+scrollbar slider:hover { background-color: #000000; }
+progressbar trough, scale trough {
+  border: 2px solid #000000; background-color: #ffffff; border-radius: 0;
+}
+progressbar progress, scale highlight { background-color: #000000; }
+tooltip { background-color: #ffffff; border: 2px solid #000000; border-radius: 0; }
+.nemo-window, .nemo-window toolbar, .nemo-window .primary-toolbar,
+.nemo-window statusbar, .nemo-window .statusbar { background-color: #ffffff; }
+.nemo-window scrollbar {
+  background-image: repeating-linear-gradient(45deg, #ffffff 0, #ffffff 2px, #000000 2px, #000000 3px);
+  background-size: 2px 2px;
+}
+.nemo-desktop.nemo-canvas-item {
+  color: #000000; background-color: #ffffff;
+  text-shadow: 2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff;
+}
+.nemo-desktop.nemo-canvas-item:selected {
+  color: #ffffff; background-color: #000000;
+  text-shadow: 2px 0 #000000, -2px 0 #000000, 0 2px #000000, 0 -2px #000000;
+}

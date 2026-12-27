@@ -1,0 +1,33 @@
+# CmMint Wireframe theme tokens — docs/WIREFRAME-THEME.md
+# Classic Modern v1.1 System 1 wireframe base (Fred locked 2026-12-28).
+# 1-bit only; System 7 / 7.5 colour are selectable layers, Platinum out.
+[theme]
+name = "CmMint-Wireframe"
+version = "1.1.0"
+base = "system1-wireframe"
+border_style = "flat-1bit"     # no bevels, no blur, hard offset shadow
+pattern = "checkerboard-2px"   # desktop is a pattern, not a wallpaper
+cinnamon = "CmMint-Wireframe"
+gtk = "CmMint-Wireframe"
+window_manager = "CmMint-Wireframe"
+icons = "CmMint-Wireframe"     # mono outline set (ex-System7), white plaques
+cursor = "DMZ-White"
+wallpaper = "src/wallpaper/cmmint-wireframe-checker-1920x1080.png"
+wallpaper_options = "zoom"
+button_layout = "close:minimize,maximize"  # close box left, zoom right
+panel = "top"                  # menu bar: Diamond left, clock right
+
+[fonts]
+titlebar_preferred = "ChicagoFLF 12"
+titlebar_fallback = "Inter SemiBold 12"
+ui = "Inter 12"                # Geneva-style small labels/body
+desktop = "ChicagoFLF 12"
+desktop_label_style = "white-plaque-black-text"
+desktop_label_selected = "black-plaque-white-text"
+menu_toolbar = "ChicagoFLF 12"
+text_scaling_factor = 1.2
+
+[colours.wireframe]
+paper = "#ffffff"
+ink = "#000000"
+grey = "pattern"               # checkerboard/dither only, never solid

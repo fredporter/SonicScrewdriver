@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate CmMint Flat Modern flat icon variant.
 
-Derives from our own CmMint-System7 geometric set (same 147 names):
+Derives from our own CmMint-Wireframe geometric set (same 147 names):
 softens ink/platinum to flat-modern greys, keeps the sparing
 Bootstrap accent, and seats each glyph on a white squircle tile
 (macOS-like flat app-icon treatment, original artwork only).
@@ -12,7 +12,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "src/icons/CmMint-System7"
+SRC = ROOT / "src/icons/CmMint-Wireframe"
 DST = ROOT / "src/icons/CmMint-FlatModern"
 
 # flat palette swap: hard mono -> soft flat greys, accents unchanged

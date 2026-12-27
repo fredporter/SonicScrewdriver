@@ -1,20 +1,12 @@
 # CmMint theme packs — selectable in Setup / first-run.
-# Classic is the USB / capsule default; Flat Modern is the opt-in
-# alternative. Apply with: scripts/apply-theme-pack.sh --pack classic|flat
+# Wireframe (v1.1) is the capsule default; Flat Modern is the opt-in
+# alternative. Apply with: scripts/apply-theme-pack.sh --pack wireframe|flat
 # (dry-run by default; add --apply to change the current user).
-# Docs: docs/FLATMODERN-THEME.md + docs/SYSTEM7-THEME.md
+# Docs: docs/WIREFRAME-THEME.md + docs/FLATMODERN-THEME.md
 [packs]
-default = "classic"          # USB stick + first-run default
-available = ["classic", "flat"]
+default = "wireframe"        # v1.1 System 1 wireframe base (Fred 2026-12-28)
+available = ["wireframe", "flat"]
 
-[packs.classic]
-label = "Classic (System 7)"
-version = "1.0.0"
-theme = "CmMint-System7"
-icons = "CmMint-System7"
-config = "config/system7-theme.toml"
-apply = "scripts/apply-system7-theme.sh"
-docs = "docs/SYSTEM7-THEME.md"
 
 [packs.flat]
 label = "Flat Modern"
@@ -23,3 +15,12 @@ icons = "CmMint-FlatModern"
 config = "config/flatmodern-theme.toml"
 apply = "scripts/apply-flatmodern-theme.sh"
 docs = "docs/FLATMODERN-THEME.md"
+
+[packs.wireframe]
+label = "Classic Wireframe (System 1)"
+version = "1.1.0"
+theme = "CmMint-Wireframe"
+icons = "CmMint-Wireframe"
+config = "config/wireframe-theme.toml"
+apply = "scripts/apply-wireframe-theme.sh"
+docs = "docs/WIREFRAME-THEME.md"
