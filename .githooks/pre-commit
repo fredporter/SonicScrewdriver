@@ -1,0 +1,3 @@
+#!/bin/sh
+# Guardrail hook — see guardrail.py / Sonic docs/GUARDRAILS.md
+GUARDRAIL_HOOK=pre-commit exec python3 "$(dirname "$0")/guardrail.py" "$@"
