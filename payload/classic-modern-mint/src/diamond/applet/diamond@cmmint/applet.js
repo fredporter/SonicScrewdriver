@@ -1,7 +1,7 @@
 // Diamond ◆ panel button for Classic Modern Mint.
 // Deliberately tiny: the button only toggles the Python Gtk
 // dashboard (~/.local/share/cmmint/diamond/diamond.py --toggle).
-// Grid, search and Classic/Flat styling live in the launcher, so
+// Grid, search and Wireframe/Classic/Flat styling live in the launcher, so
 // there is exactly one implementation to maintain/test.
 const Applet = imports.ui.applet;
 const GLib = imports.gi.GLib;
@@ -18,10 +18,13 @@ class DiamondApplet extends Applet.TextApplet {
             this, metadata.uuid, instanceId);
         this.settings.bind("style", "style", () => {});
         this.settings.bind("show-search", "showSearch", () => {});
-        this.style = this.style || "classic";
+        this.style = this.style || "wireframe";
         this.showSearch = this.showSearch !== false;
 
         // Right-click: switch pack without opening Settings.
+        const wireframe = new PopupMenu.PopupMenuItem("◆ Wireframe (System 1)");
+        wireframe.connect("activate", () => { this.style = "wireframe"; });
+        this._applet_context_menu.addMenuItem(wireframe);
         const classic = new PopupMenu.PopupMenuItem("◆ Classic (System 7)");
         classic.connect("activate", () => { this.style = "classic"; });
         this._applet_context_menu.addMenuItem(classic);

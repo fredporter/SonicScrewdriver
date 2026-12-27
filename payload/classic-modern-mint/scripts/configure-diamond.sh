@@ -6,7 +6,7 @@
 #
 #   bash scripts/configure-diamond.sh                 # dry-run plan
 #   bash scripts/configure-diamond.sh --style flat    # dry-run, Flat
-#   bash scripts/configure-diamond.sh --apply         # Classic (default)
+#   bash scripts/configure-diamond.sh --apply         # Wireframe (default)
 #   bash scripts/configure-diamond.sh --apply --style flat --keep-menu
 #   bash scripts/configure-diamond.sh --undo
 #
@@ -17,7 +17,7 @@
 # --keep-menu; either way --undo restores the exact prior panel
 # from the dconf backup. Panel height/zones stay configure-panel.sh's.
 set -euo pipefail
-MODE="dry-run"; STYLE="classic"; KEEP_MENU=0
+MODE="dry-run"; STYLE="wireframe"; KEEP_MENU=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) MODE="apply" ;;
@@ -25,13 +25,13 @@ while [ $# -gt 0 ]; do
     --check) MODE="check" ;;
     --preview) MODE="preview" ;;
     --keep-menu) KEEP_MENU=1 ;;
-    --style) STYLE="${2:?--style needs classic|flat}"; shift ;;
+    --style) STYLE="${2:?--style needs wireframe|classic|flat}"; shift ;;
     --style=*) STYLE="${1#--style=}" ;;
-    *) echo "usage: $0 [--apply|--undo|--check|--preview] [--style classic|flat] [--keep-menu]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--apply|--undo|--check|--preview] [--style wireframe|classic|flat] [--keep-menu]" >&2; exit 2 ;;
   esac
   shift
 done
-case "$STYLE" in classic|flat) ;; *) echo "style must be classic|flat" >&2; exit 2 ;; esac
+case "$STYLE" in wireframe|classic|flat) ;; *) echo "style must be wireframe|classic|flat" >&2; exit 2 ;; esac
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CMMINT_DIR="$HOME/.local/share/cmmint"
 APPLET_DIR="$HOME/.local/share/cinnamon/applets/diamond@cmmint"
@@ -66,8 +66,10 @@ compile((root / "src/diamond/diamond.py").read_text(), "diamond.py", "exec")
 meta = json.loads((root / need[3]).read_text())
 assert meta["uuid"] == "diamond@cmmint", meta
 schema = json.loads((root / need[4]).read_text())
-assert schema["style"]["options"] == {"Classic (System 7)": "classic",
+assert schema["style"]["options"] == {"Wireframe (System 1)": "wireframe",
+                                      "Classic (System 7)": "classic",
                                       "Flat Modern": "flat"}
+assert schema["style"]["default"] == "wireframe"
 js = (root / need[2]).read_text()
 assert "◆" in js and "--toggle" in js and "diamond.py" in js
 if tomllib:
@@ -77,7 +79,7 @@ if tomllib:
                  "Files", "Chrome", "Steam"]:
         assert want in names, f"app missing: {want}"
     assert cfg["diamond"]["columns"] == 4
-print("diamond check OK: launcher, applet, config, 12 apps, both styles")
+print("diamond check OK: launcher, applet, config, 12 apps, three styles")
 PYEOF
   exit 0
 fi
@@ -177,7 +179,7 @@ if [ "$APPLY" = 1 ]; then
 import re, sys
 from pathlib import Path
 p, style = Path(sys.argv[1]), sys.argv[2]
-p.write_text(re.sub(r'^style = "(classic|flat)"', f'style = "{style}"',
+p.write_text(re.sub(r'^style = "(wireframe|classic|flat)"', f'style = "{style}"',
                     p.read_text(), count=1, flags=re.M))
 PYEOF
   mkdir -p "$HOME/.local/share/applications"

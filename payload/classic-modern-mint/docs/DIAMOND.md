@@ -1,12 +1,14 @@
 # Diamond ◆ start menu / dashboard (2026-12-25)
 
 The CmMint start menu: a **◆ button first in the panel** opening a
-large **icon-grid dashboard — no sidebar**, 10-foot type, in both
-packs: **Classic** (System 7 platinum/ink, square, hard shadow,
-pinstripe header) and **Flat Modern** (fog/mist, rounded squircle
-tiles, soft shadow). Bootstrap 5 accents in both. Classic is the
-default, matching the theme-pack default; Flat is chosen, never
-silent.
+large **icon-grid dashboard — no sidebar**, 10-foot type, in
+three packs: **Wireframe** (System 1 base, 1-bit black/white,
+Chicago, pinstripe header, drops from the top menu bar — the
+default since v1.1, 2026-12-28), **Classic** (System 7
+platinum/ink, square, hard shadow, pinstripe header) and **Flat
+Modern** (fog/mist, rounded squircle tiles, soft shadow).
+Bootstrap 5 accents in Classic/Flat only; Wireframe is strictly
+monochrome. Flat/Classic are chosen, never silent.
 
 ## Shape: tiny applet + lean Gtk launcher
 
@@ -67,7 +69,7 @@ they are never dead tiles. `diamond.py --list` prints resolution.
 ```bash
 bash scripts/configure-diamond.sh                  # dry-run plan
 bash scripts/configure-diamond.sh --style flat     # dry-run, Flat
-bash scripts/configure-diamond.sh --apply          # Classic
+bash scripts/configure-diamond.sh --apply          # Wireframe
 bash scripts/configure-diamond.sh --apply --style flat --keep-menu
 bash scripts/configure-diamond.sh --undo
 bash scripts/configure-diamond.sh --check
@@ -95,5 +97,5 @@ both style token sets/toggle pidfile), applet JS syntax,
 fake HOME with stubbed gsettings/dconf — the live desktop is
 never touched. Preview PNGs are size-checked (1920×1080).
 
-Not yet proven live: Gtk rendering + applet load on Cinnamon
-(needs one `--apply` on Dell or the stick, then `--undo`).
+Proven live on everland 2026-12-28: `--apply` (wireframe)
+put ◆ top-left replacing the stock menu; screenshot verified.

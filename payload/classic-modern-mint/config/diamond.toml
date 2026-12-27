@@ -3,7 +3,7 @@
 # Installed to ~/.local/share/cmmint/diamond/diamond.toml by
 # scripts/configure-diamond.sh (dry-run default, --undo restores).
 [diamond]
-style = "classic"            # classic = System 7 · flat = Flat Modern
+style = "wireframe"          # wireframe = System 1 base · classic = System 7 · flat = Flat Modern
 columns = 4                  # 4x3 grid at 1280x860
 show_search = true           # search is optional (--no-search / applet setting)
 close_on_focus_loss = true

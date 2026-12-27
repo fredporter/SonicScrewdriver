@@ -1,12 +1,15 @@
-/* ◆ Diamond panel button — 10-foot target in the 64px panel.
-   Paint only; panel height/zones belong to configure-panel.sh.
-   Works on both packs: ink glyph on platinum (Classic) and on
-   fog (Flat) — the panel theme supplies the surface. */
+/* ◆ Diamond panel button — Apple-menu role in the top menu bar.
+   Wireframe base: black glyph on white, Chicago, square hover
+   handled by the Cinnamon theme (.applet-box). */
 .diamond-applet {
-    font-size: 30px;
+    font-family: ChicagoFLF;
+    font-size: 22px;
     font-weight: 800;
-    padding: 4px 18px;
+    color: #000000;
+    padding: 2px 14px;
 }
 .applet-label.diamond-applet {
-    font-size: 30px;
+    font-family: ChicagoFLF;
+    font-size: 22px;
+    color: #000000;
 }

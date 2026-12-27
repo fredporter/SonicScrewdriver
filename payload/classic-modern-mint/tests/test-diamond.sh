@@ -49,6 +49,14 @@ for css in (classic, flat):
     assert "font-size: 27px" in css and "font-size: 64px" in css
     assert "#0d6efd" in css and "sidebar" not in css.lower()
 
+# Wireframe: System 1 base, strictly 1-bit, Chicago, square.
+wire = d.css_for("wireframe")
+assert "ChicagoFLF" in wire and "border-radius: 0px" in wire
+assert "3px 3px 0 #000000" in wire
+for colour in d.ACCENTS.values():
+    assert colour not in wire, colour
+assert d.DEFAULTS["style"] == "wireframe"
+
 # Toggle pidfile: stale/garbage pid never signals anything.
 pf = Path(sys.argv[1]) / "tests" / ".tmp-pid"
 pf.write_text("999999999")
@@ -80,7 +88,9 @@ echo "SENTINEL-OLD-ENTRY" > "$TMP/home/.local/share/applications/cmmint-diamond.
 run_cfg() { HOME="$TMP/home" PATH="$TMP/bin:$PATH" \
   bash "$HERE/scripts/configure-diamond.sh" "$@"; }
 
-# Dry-run writes nothing.
+# Dry-run writes nothing. Default style is wireframe.
+OUT="$(run_cfg)"
+echo "$OUT" | grep -q "Diamond ◆ (wireframe" || fail "default style not wireframe"
 OUT="$(run_cfg --style flat)"
 echo "$OUT" | grep -q "dry-run:.*diamond@cmmint" || fail "dry-run panel plan"
 echo "$OUT" | grep -q "remove menu@cinnamon.org" || fail "dry-run menu plan"

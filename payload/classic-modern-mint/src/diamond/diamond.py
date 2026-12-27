@@ -7,9 +7,11 @@ button is a tiny Cinnamon applet (applet/diamond@cmmint) that only
 spawns this with --toggle; all layout/style/search lives here, so
 the same dashboard works from a .desktop entry or a keybinding.
 
-Styles: classic (System 7 platinum/ink, square, hard shadow) and
-flat (Flat Modern fog/mist, rounded squircle tiles, soft shadow).
-Both use the Bootstrap 5 accent palette from the CmMint defaults.
+Styles: wireframe (System 1 base, 1-bit black/white, Chicago,
+default), classic (System 7 platinum/ink, square, hard shadow)
+and flat (Flat Modern fog/mist, rounded squircle tiles, soft
+shadow). Classic/flat use the Bootstrap 5 accent palette;
+wireframe is strictly monochrome.
 
 Apps come from diamond.toml beside this file (installed copy) or
 ../../config/diamond.toml (capsule checkout); built-in defaults
@@ -31,10 +33,14 @@ import sys
 from pathlib import Path
 
 APP_ID = "org.cmmint.Diamond"
-STYLES = ("classic", "flat")
+STYLES = ("wireframe", "classic", "flat")
 
 # Bootstrap 5 accents (docs/DEFAULTS.md) + System 7 / Flat tokens.
 TOKENS = {
+    "wireframe": dict(paper="#ffffff", surface="#ffffff", surface2="#ffffff",
+                      ink="#000000", muted="#000000", frame="#000000",
+                      radius=0, tile_radius=0, shadow="3px 3px 0 #000000",
+                      header="#ffffff", search_bg="#ffffff"),
     "classic": dict(paper="#ffffff", surface="#dddddd", surface2="#bbbbbb",
                     ink="#000000", muted="#444444", frame="#000000",
                     radius=0, tile_radius=0, shadow="6px 6px 0 #777777",
@@ -91,7 +97,7 @@ DEFAULT_APPS = [
          icon="folder-documents", accent="info",
          commands=[["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]),
 ]
-DEFAULTS = dict(style="classic", columns=4, show_search=True,
+DEFAULTS = dict(style="wireframe", columns=4, show_search=True,
                 close_on_focus_loss=True, width=1280, height=860)
 
 
@@ -118,7 +124,7 @@ def load_config(explicit=None):
                 apps = data["apps"]
             break
     if cfg["style"] not in STYLES:
-        cfg["style"] = "classic"
+        cfg["style"] = "wireframe"
     cfg["columns"] = max(2, min(6, int(cfg["columns"])))
     return cfg, apps
 
@@ -166,43 +172,49 @@ def filter_apps(apps, query):
 
 def css_for(style):
     t = TOKENS[style]
-    accents = "\n".join(
-        f".accent-{k} {{ background: {v}; color: "
-        f"{'#212529' if k in ('warning', 'info') else '#ffffff'}; }}"
-        for k, v in ACCENTS.items())
+    if style == "wireframe":  # 1-bit: every accent is ink on paper
+        accents = "\n".join(
+            f".accent-{k} {{ background: #ffffff; color: #000000; "
+            f"border: 2px solid #000000; }}" for k in ACCENTS)
+    else:
+        accents = "\n".join(
+            f".accent-{k} {{ background: {v}; color: "
+            f"{'#212529' if k in ('warning', 'info') else '#ffffff'}; }}"
+            for k, v in ACCENTS.items())
     pinstripe = ("background-image: repeating-linear-gradient("
                  "180deg, #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);"
-                 if style == "classic" else "")
+                 if style in ("classic", "wireframe") else "")
     return f"""
 window.diamond {{ background: {t['surface']}; color: {t['ink']};
-  border: {'3px solid ' + t['frame'] if style == 'classic' else '1px solid ' + t['frame']};
+  font-family: {"ChicagoFLF, Geneva, sans-serif" if style == "wireframe" else "sans-serif"};
+  border: {'2px solid ' + t['frame'] if style == 'wireframe' else '3px solid ' + t['frame'] if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {t['radius']}px; box-shadow: {t['shadow']}; }}
 .diamond-header {{ background: {t['header']}; {pinstripe}
-  border-bottom: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
+  border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   padding: 18px 28px; }}
 .diamond-title {{ font-size: 40px; font-weight: 800; }}
 .diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
 entry.diamond-search {{ font-size: 26px; padding: 14px 20px;
   background: {t['search_bg']}; color: {t['ink']};
-  border: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
-  border-radius: {0 if style == 'classic' else 999}px; }}
+  border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-radius: {0 if style in ('classic', 'wireframe') else 999}px; }}
 button.diamond-tile {{ background: {t['paper']}; color: {t['ink']};
-  border: {'2px solid #000000' if style == 'classic' else '1px solid ' + t['frame']};
+  border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {t['tile_radius']}px; padding: 22px 12px; }}
 button.diamond-tile:hover, button.diamond-tile:focus {{
-  border: 4px solid #0d6efd;
-  background: {'#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
+  border: 4px solid {'#000000' if style == 'wireframe' else '#0d6efd'};
+  background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
 button.diamond-tile:disabled {{ opacity: 0.45; }}
 .diamond-glyph {{ font-size: 64px; font-weight: 800;
-  border-radius: {0 if style == 'classic' else 28}px; padding: 10px 26px; }}
+  border-radius: {0 if style in ('classic', 'wireframe') else 28}px; padding: 10px 26px; }}
 .diamond-name {{ font-size: 27px; font-weight: 700; }}
 .diamond-sub {{ font-size: 16px; color: {t['muted']}; }}
 .diamond-status {{ font-size: 19px; color: {t['muted']}; padding: 8px 28px 18px; }}
 button.diamond-close {{ font-size: 26px; font-weight: 800; padding: 6px 18px;
-  background: {'#ffffff' if style == 'classic' else '#ff5f57'};
-  color: {'#dc3545' if style == 'classic' else '#ffffff'};
-  border: {'2px solid #000000' if style == 'classic' else 'none'};
-  border-radius: {0 if style == 'classic' else 999}px; }}
+  background: {'#ffffff' if style in ('classic', 'wireframe') else '#ff5f57'};
+  color: {'#000000' if style == 'wireframe' else '#dc3545' if style == 'classic' else '#ffffff'};
+  border: {'2px solid #000000' if style in ('classic', 'wireframe') else 'none'};
+  border-radius: {0 if style in ('classic', 'wireframe') else 999}px; }}
 {accents}
 """
 
@@ -309,8 +321,9 @@ def main(argv=None):
     title = Gtk.Label(label="◆ Diamond")
     title.get_style_context().add_class("diamond-title")
     title.set_xalign(0)
-    sub = Gtk.Label(label=("Classic Modern Mint" if cfg["style"] == "classic"
-                           else "Classic Modern Mint · Flat Modern"))
+    sub = Gtk.Label(label={"wireframe": "Classic Modern Mint · Wireframe",
+                           "classic": "Classic Modern Mint",
+                           "flat": "Classic Modern Mint · Flat Modern"}[cfg["style"]])
     sub.get_style_context().add_class("diamond-subtitle")
     sub.set_xalign(0)
     titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -417,13 +430,15 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: Gtk.main_quit())
 
     win.show_all()
-    # Sit bottom-left above the 64px panel, like a start menu.
+    # Wireframe: drop from the top menu bar, Apple-menu style.
+    # Classic/flat: sit bottom-left above the panel, like a start menu.
     display = Gdk.Display.get_default()
     monitor = display.get_primary_monitor() or display.get_monitor(0)
     if monitor:
         geo = monitor.get_geometry()
         w, h = win.get_size()
-        win.move(geo.x + 16, geo.y + geo.height - h - 80)
+        win.move(geo.x + 8, geo.y + 56 if cfg["style"] == "wireframe"
+                 else geo.y + geo.height - h - 80)
     if search:
         search.grab_focus()
     try:
