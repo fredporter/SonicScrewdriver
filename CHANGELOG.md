@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Agent guardrails (2026-12-27): protected main + sandbox worktrees for
+  the whole family. Identical .githooks/guardrail.py in every repo
+  (hash-checked), hooksPath pinned to the primary checkout, pre-commit
+  secret/conflict/USX/setup-story scans + fast tests, commit-msg approval
+  trailer, pre-push force-push block, pre-rebase main block, bypass log.
+  New: sonic host guardrails check|apply|install|sandbox|backup; host
+  plan/apply/check report guardrails_ok. docs/GUARDRAILS.md.
+
 - Ollama joins the host installer (2026-12-25): pinned 0.40.25 Depot
   artifact (`ollama/Ollama-darwin.zip`, sha256 from the existing
   SHA256SUMS pin) now listed by `sonic depot manifest` (PIN.md

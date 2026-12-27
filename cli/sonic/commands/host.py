@@ -197,6 +197,8 @@ def plan(role: str, plat: str) -> list[dict]:
          "kind": "manual", "detail": "Private keys stay encrypted in ~/.ssh (700/600); passphrases live only in the Snackbar Secret Store under snackbar/ssh/<host>/<purpose>-passphrase, never in files or chat. In Terminal or the Setup Story in-page action (Keychain needs the GUI session): cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys audit, then refresh-github --host <host> for a fresh encrypted github_ed25519, paste the printed public key at https://github.com/settings/ssh/new, and verify-github must authenticate as fredporter before any old key is revoked at https://github.com/settings/keys. Client config per host: IdentitiesOnly yes, ForwardAgent no, StrictHostKeyChecking accept-new, AddKeysToAgent + UseKeychain on macOS. sonic host check reports ssh_keys metadata (fingerprint/encrypted/permissions) only."},
         {"id": "family", "title": "Clone/update the family into ~/Code",
          "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (Snackbar, Feedmachine, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
+        {"id": "guardrails", "title": "Agent guardrails: protected main + sandbox worktrees",
+         "kind": "auto", "detail": "Every family repo carries .githooks/guardrail.py (identical, hash-checked); apply pins core.hooksPath to the primary checkout so a sandbox branch cannot weaken its own hook, writes the ~/Code/AGENTS.md workspace contract and creates ~/Code/.sandboxes + .guardrail-backups. Agents (Cursor/Codex/Gemini/Grok/Claude/Copilot/wizolt/Muse Code) work only in sandbox worktrees on agent/<shell>/<slug>; main lands only with Fred's approval (MARKSMITH_APPROVED_MAIN=1 + Approved-by: Fred trailer; late-shift exception global-knowledge/uCode). No SSH-key changes, no Setup Story bloat, no rebase/force-push of main, destructive ops need approval, backup before risky ops (sonic host guardrails backup). sonic host check reports guardrails_ok per repo; docs/GUARDRAILS.md is the full text."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
          "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
         {"id": "muse-code", "title": "Install Muse Code CLI",
@@ -797,6 +799,8 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
             out["snackbar_bridge"] = False
         out["clipboard_capture_flag"] = (code / ".udos" / "runtime" /
                                          "clipboard-capture-enabled").exists()
+    from sonic.lib.guardrails import guardrail_status
+    out.update(guardrail_status(home))
     out["role"] = role
     out["ollama"] = ollama_status(home, plat, role)
     out["ollama_healthy"] = out["ollama"]["healthy"]
@@ -1001,6 +1005,12 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
     for d in seed_dirs(home):
         d.mkdir(parents=True, exist_ok=True)
     done.append("seed-folders")
+    # agent guardrails: pin hooksPath + workspace contract (never writes
+    # into repo working trees; docs/GUARDRAILS.md)
+    from sonic.lib.guardrails import apply_guardrails
+    notes["guardrails"] = apply_guardrails(home)
+    if notes["guardrails"]["status"]["guardrails_ok"]:
+        done.append("guardrails")
     muse = home / ".local" / "bin" / "muse"
     version_file = home / ".local" / "bin" / ".muse-version"
     installed_version = (version_file.read_text().strip()
@@ -1289,3 +1299,54 @@ def capabilities_cmd(home, bridge_url, no_bridge_check):
     from sonic.lib.capabilities import host_capabilities
     click.echo(json.dumps(host_capabilities(Path(home), bridge_url,
                                             check_bridge=not no_bridge_check), indent=2))
+
+
+@host_cmd.group("guardrails")
+def guardrails_cmd():
+    """Protected main + agent sandboxes (docs/GUARDRAILS.md)."""
+
+
+@guardrails_cmd.command("check")
+@click.option("--home", default=str(Path.home()))
+def guardrails_check_cmd(home):
+    from sonic.lib.guardrails import guardrail_status
+    click.echo(json.dumps(guardrail_status(Path(home)), indent=2))
+
+
+@guardrails_cmd.command("apply")
+@click.option("--home", default=str(Path.home()))
+def guardrails_apply_cmd(home):
+    """Pin hooksPath + workspace contract. Never writes into repos."""
+    from sonic.lib.guardrails import apply_guardrails
+    click.echo(json.dumps(apply_guardrails(Path(home)), indent=2))
+
+
+@guardrails_cmd.command("install")
+@click.argument("repo")
+@click.option("--home", default=str(Path.home()))
+def guardrails_install_cmd(repo, home):
+    """Write hooks + agent contract into one repo (commit via sandbox)."""
+    from sonic.lib.guardrails import install_into_repo
+    click.echo(json.dumps(
+        install_into_repo(Path(home) / "Code" / repo), indent=2))
+
+
+@guardrails_cmd.command("sandbox")
+@click.argument("repo")
+@click.argument("shell")
+@click.argument("slug")
+@click.option("--home", default=str(Path.home()))
+def guardrails_sandbox_cmd(repo, shell, slug, home):
+    """Create ~/Code/.sandboxes/<repo>/<shell>-<slug> on agent/<shell>/<slug>."""
+    from sonic.lib.guardrails import make_sandbox
+    click.echo(json.dumps(make_sandbox(Path(home), repo, shell, slug),
+                          indent=2))
+
+
+@guardrails_cmd.command("backup")
+@click.argument("repo")
+@click.option("--home", default=str(Path.home()))
+def guardrails_backup_cmd(repo, home):
+    """Bundle + diff + status snapshot before a risky op."""
+    from sonic.lib.guardrails import backup_repo
+    click.echo(json.dumps(backup_repo(Path(home), repo), indent=2))
