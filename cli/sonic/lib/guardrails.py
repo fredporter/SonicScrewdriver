@@ -41,6 +41,11 @@ TEST_CMDS = {
     "uCode": f"{_PY} scripts/check_docs_drift.py && "
              f"{_PY} -m pytest -q tests/test_docs_drift.py",
     "global-knowledge": "",
+    # site plugin checkouts live only in the primary (gitignored), so this
+    # one test cannot pass in a sandbox worktree; it still gates primary runs
+    "wp-operations": f"PYTHONPATH=. {_PY} -m pytest -q -x --deselect "
+                     "framework/tests/test_wp.py::SiteSafety::"
+                     "test_project_sources_exist",
 }
 DEFAULT_TEST_CMD = f"PYTHONPATH=. {_PY} -m pytest -q -x"
 
@@ -262,7 +267,9 @@ def install_into_repo(repo: Path) -> dict:
             p.write_text(POINTER.format(name=name))
             written.append(fname)
     rule = repo / ".cursor" / "rules" / "guardrails.mdc"
-    if not rule.is_file():
+    if (repo / ".cursor" / "rules" / "universal.mdc").is_file():
+        skipped.append(".cursor/rules/guardrails.mdc (universal.mdc covers it)")
+    elif not rule.is_file():
         rule.parent.mkdir(parents=True, exist_ok=True)
         rule.write_text(CURSOR_RULE)
         written.append(".cursor/rules/guardrails.mdc")
