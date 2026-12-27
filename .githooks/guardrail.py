@@ -202,8 +202,12 @@ def pre_commit() -> int:
                 "$HOME", str(Path.home()))
             print(f"GUARDRAIL: running fast tests: {cmd}", file=sys.stderr)
             root = git("rev-parse", "--show-toplevel").stdout.strip()
+            test_env = {k: v for k, v in os.environ.items()
+                        if not k.startswith(("GIT_", "MARKSMITH_"))
+                        and k not in ("GUARDRAIL_SKIP_TESTS",
+                                      "GUARDRAIL_HOOK")}
             r = subprocess.run(cmd, shell=True, cwd=root or None,
-                               timeout=900)
+                               timeout=900, env=test_env)
             if r.returncode != 0:
                 return fail("fast tests failed — fix in the sandbox, do not "
                             "commit red work (GUARDRAIL_SKIP_TESTS=1 is "
