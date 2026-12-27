@@ -1,0 +1,14 @@
+[Unit]
+Description=CmMint agent IRC status bot (sonicbot in #agents/#sonic)
+After=cmmint-agent-irc.service
+Requires=cmmint-agent-irc.service
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 %h/.local/share/cmmint/agent-irc/agent_irc.py bot --host 127.0.0.1 --port 6667 --nick sonicbot
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

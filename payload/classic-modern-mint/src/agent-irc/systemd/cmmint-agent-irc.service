@@ -1,0 +1,17 @@
+[Unit]
+Description=CmMint agent IRC server (loopback + tailnet only)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Bind addresses are written by configure-agent-irc.sh --apply into the
+# environment file (loopback + this host's Tailscale IP). The server itself
+# refuses any non-local bind address, fail-closed.
+EnvironmentFile=%h/.config/cmmint/agent-irc.env
+ExecStart=/usr/bin/python3 %h/.local/share/cmmint/agent-irc/agent_irc.py server --port ${AGENT_IRC_PORT} --bind ${AGENT_IRC_BIND_LOOPBACK} --bind ${AGENT_IRC_BIND_TAILNET}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
