@@ -197,6 +197,8 @@ def plan(role: str, plat: str) -> list[dict]:
          "kind": "manual", "detail": "Private keys stay encrypted in ~/.ssh (700/600); passphrases live only in the Snackbar Secret Store under snackbar/ssh/<host>/<purpose>-passphrase, never in files or chat. In Terminal or the Setup Story in-page action (Keychain needs the GUI session): cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys audit, then refresh-github --host <host> for a fresh encrypted github_ed25519, paste the printed public key at https://github.com/settings/ssh/new, and verify-github must authenticate as fredporter before any old key is revoked at https://github.com/settings/keys. Client config per host: IdentitiesOnly yes, ForwardAgent no, StrictHostKeyChecking accept-new, AddKeysToAgent + UseKeychain on macOS. sonic host check reports ssh_keys metadata (fingerprint/encrypted/permissions) only."},
         {"id": "family", "title": "Clone/update the family into ~/Code",
          "kind": "auto", "detail": "MarkSmith, Snackbar, Feedmachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (Snackbar, Feedmachine, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
+        {"id": "guardrails", "title": "Agent guardrails: protected main + sandbox worktrees",
+         "kind": "auto", "detail": "Every family repo carries .githooks/guardrail.py (identical, hash-checked); apply pins core.hooksPath to the primary checkout so a sandbox branch cannot weaken its own hook, writes the ~/Code/AGENTS.md workspace contract and creates ~/Code/.sandboxes + .guardrail-backups. Agents (Cursor/Codex/Gemini/Grok/Claude/Copilot/wizolt/Muse Code) work only in sandbox worktrees on agent/<shell>/<slug>; main lands only with Fred's approval (MARKSMITH_APPROVED_MAIN=1 + Approved-by: Fred trailer; late-shift exception global-knowledge/uCode). No SSH-key changes, no Setup Story bloat, no rebase/force-push of main, destructive ops need approval, backup before risky ops (sonic host guardrails backup). sonic host check reports guardrails_ok per repo; docs/GUARDRAILS.md is the full text."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
          "kind": "auto", "detail": "Documents/Binder (6 binders), Documents/Vault (Sandbox/Memory/index), Documents/Shared/shared-seed, Documents/Sandbox, ~/Public/global-knowledge + doc-sites, ~/Code/Depot. Ensured, never overwritten."},
         {"id": "muse-code", "title": "Install Muse Code CLI",
@@ -236,7 +238,7 @@ def plan(role: str, plat: str) -> list[dict]:
             {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
              "kind": "manual", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
             {"id": "popcorn-linux", "title": "Popcorn tray (Linux)",
-             "kind": "auto", "detail": "systemd user unit popcorn-tray.service (Snackbar deploy/popcorn-tray.service) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
+             "kind": "auto", "detail": "systemd user units popcorn-tray.service + snackbar-rest-api.service (Sonic linux_units, WantedBy=default.target + linger: Cinnamon never activates graphical-session.target) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running + snackbar_rest_api_running/enabled. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
             {"id": "feed-relay", "title": "Feedmachine incoming + Snackbar feed relay",
              "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
@@ -740,14 +742,26 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
         out["popcorn_tray_unit"] = (
             home / ".config/systemd/user/popcorn-tray.service").exists()
         out["popcorn_running"] = False
+        out["snackbar_rest_api_unit"] = (
+            home / ".config/systemd/user/snackbar-rest-api.service").exists()
+        out["snackbar_rest_api_running"] = False
+        out["popcorn_tray_enabled"] = False
+        out["snackbar_rest_api_enabled"] = False
         if home.resolve() == Path.home().resolve() and shutil.which("systemctl"):
-            try:
-                r = subprocess.run(["systemctl", "--user", "is-active",
-                                    "popcorn-tray"], capture_output=True,
-                                   text=True, timeout=15)
-                out["popcorn_running"] = r.stdout.strip() == "active"
-            except (OSError, subprocess.TimeoutExpired):
-                out["popcorn_running"] = False
+            env = {**os.environ}
+            env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+            for unit, key in (("popcorn-tray", "popcorn_tray"),
+                              ("snackbar-rest-api", "snackbar_rest_api")):
+                try:
+                    r = subprocess.run(["systemctl", "--user", "is-active", unit],
+                                       capture_output=True, text=True, timeout=15, env=env)
+                    out[f"{key}_running"] = r.stdout.strip() == "active"
+                    r = subprocess.run(["systemctl", "--user", "is-enabled", unit],
+                                       capture_output=True, text=True, timeout=15, env=env)
+                    out[f"{key}_enabled"] = r.stdout.strip() == "enabled"
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            out["popcorn_running"] = out.get("popcorn_tray_running", False)
     out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
                     (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
                     for t in TOOLS}
@@ -785,6 +799,8 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
             out["snackbar_bridge"] = False
         out["clipboard_capture_flag"] = (code / ".udos" / "runtime" /
                                          "clipboard-capture-enabled").exists()
+    from sonic.lib.guardrails import guardrail_status
+    out.update(guardrail_status(home))
     out["role"] = role
     out["ollama"] = ollama_status(home, plat, role)
     out["ollama_healthy"] = out["ollama"]["healthy"]
@@ -837,19 +853,32 @@ def linux_units(home: Path) -> dict:
             "[Install]\nWantedBy=default.target\n",
         # Popcorn Linux tray: repo-owned module, system Python for
         # PyGObject/Ayatana (distro packages, not canonical venv).
-        # Mirrors Snackbar deploy/popcorn-tray.service.
+        # Mint/Cinnamon never activates graphical-session.target, so
+        # WantedBy=default.target (+ linger in apply) or the tray dies
+        # at login (proven dell-mint 2026-12-25).
         "popcorn-tray.service":
             "[Unit]\nDescription=Snackbar Popcorn tray (Linux)\n"
-            "After=graphical-session.target\n"
-            "Requires=graphical-session.target\n\n"
+            "After=default.target\n\n"
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/Snackbar\n"
             f"Environment=PYTHONPATH={home}/Code/Snackbar\n"
             "Environment=DISPLAY=:0\n"
+            f"Environment=XAUTHORITY={home}/.Xauthority\n"
             "Environment=XDG_RUNTIME_DIR=%t\n"
             "ExecStart=/usr/bin/python3 -m snackbar.popcorn.linux_tray\n"
-            "Restart=on-failure\nRestartSec=5\n\n"
-            "[Install]\nWantedBy=graphical-session.target\n",
+            "Restart=always\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
+        # Snackbar REST API host (loopback; tailnet via Serve).
+        "snackbar-rest-api.service":
+            "[Unit]\nDescription=Snackbar rest_api Linux snack host (loopback)\n"
+            "After=network-online.target\nWants=network-online.target\n\n"
+            "[Service]\nType=simple\n"
+            f"WorkingDirectory={home}/Code/Snackbar\n"
+            f"Environment=PYTHONPATH={home}/Code/Snackbar\n"
+            "ExecStart=/usr/bin/python3 -m snackbar.rest_api "
+            "--host 127.0.0.1 --port 8498\n"
+            "Restart=always\nRestartSec=5\n\n"
+            "[Install]\nWantedBy=default.target\n",
     }
 
 
@@ -976,6 +1005,12 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
     for d in seed_dirs(home):
         d.mkdir(parents=True, exist_ok=True)
     done.append("seed-folders")
+    # agent guardrails: pin hooksPath + workspace contract (never writes
+    # into repo working trees; docs/GUARDRAILS.md)
+    from sonic.lib.guardrails import apply_guardrails
+    notes["guardrails"] = apply_guardrails(home)
+    if notes["guardrails"]["status"]["guardrails_ok"]:
+        done.append("guardrails")
     muse = home / ".local" / "bin" / "muse"
     version_file = home / ".local" / "bin" / ".muse-version"
     installed_version = (version_file.read_text().strip()
@@ -1153,11 +1188,14 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
             notes["popcorn_tray_module"] = tray_module.exists()
             if tray_module.exists():
                 r = subprocess.run(["systemctl", "--user", "enable",
-                                    "--now", "popcorn-tray"],
+                                    "--now", "popcorn-tray",
+                                    "snackbar-rest-api"],
                                    capture_output=True, timeout=60)
                 notes["popcorn_tray_enabled"] = r.returncode == 0
+                notes["snackbar_rest_api_enabled"] = r.returncode == 0
                 if r.returncode == 0:
                     done.append("popcorn-linux")
+                    done.append("snackbar-rest-api")
         done.append("marksmith-units")
     notes["ollama"] = apply_ollama(home, plat, role, offline=offline)
     if role == "apple-host" and not notes["ollama"].get("skipped"):
@@ -1261,3 +1299,54 @@ def capabilities_cmd(home, bridge_url, no_bridge_check):
     from sonic.lib.capabilities import host_capabilities
     click.echo(json.dumps(host_capabilities(Path(home), bridge_url,
                                             check_bridge=not no_bridge_check), indent=2))
+
+
+@host_cmd.group("guardrails")
+def guardrails_cmd():
+    """Protected main + agent sandboxes (docs/GUARDRAILS.md)."""
+
+
+@guardrails_cmd.command("check")
+@click.option("--home", default=str(Path.home()))
+def guardrails_check_cmd(home):
+    from sonic.lib.guardrails import guardrail_status
+    click.echo(json.dumps(guardrail_status(Path(home)), indent=2))
+
+
+@guardrails_cmd.command("apply")
+@click.option("--home", default=str(Path.home()))
+def guardrails_apply_cmd(home):
+    """Pin hooksPath + workspace contract. Never writes into repos."""
+    from sonic.lib.guardrails import apply_guardrails
+    click.echo(json.dumps(apply_guardrails(Path(home)), indent=2))
+
+
+@guardrails_cmd.command("install")
+@click.argument("repo")
+@click.option("--home", default=str(Path.home()))
+def guardrails_install_cmd(repo, home):
+    """Write hooks + agent contract into one repo (commit via sandbox)."""
+    from sonic.lib.guardrails import install_into_repo
+    click.echo(json.dumps(
+        install_into_repo(Path(home) / "Code" / repo), indent=2))
+
+
+@guardrails_cmd.command("sandbox")
+@click.argument("repo")
+@click.argument("shell")
+@click.argument("slug")
+@click.option("--home", default=str(Path.home()))
+def guardrails_sandbox_cmd(repo, shell, slug, home):
+    """Create ~/Code/.sandboxes/<repo>/<shell>-<slug> on agent/<shell>/<slug>."""
+    from sonic.lib.guardrails import make_sandbox
+    click.echo(json.dumps(make_sandbox(Path(home), repo, shell, slug),
+                          indent=2))
+
+
+@guardrails_cmd.command("backup")
+@click.argument("repo")
+@click.option("--home", default=str(Path.home()))
+def guardrails_backup_cmd(repo, home):
+    """Bundle + diff + status snapshot before a risky op."""
+    from sonic.lib.guardrails import backup_repo
+    click.echo(json.dumps(backup_repo(Path(home), repo), indent=2))

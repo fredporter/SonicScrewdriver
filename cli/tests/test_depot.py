@@ -58,6 +58,25 @@ def test_register_with_checksum_validation(sample_iso_file: Path, tmp_path: Path
         )
 
 
+def test_register_keeps_nested_pack_path(tmp_path: Path):
+    depot_dir = tmp_path / "test_depot"
+    pack = depot_dir / "packs" / "snacks" / "cogsocial-0.1.0.tar.gz"
+    pack.parent.mkdir(parents=True)
+    pack.write_bytes(b"MOCK_SNACKBOX")
+    rec = register_artifact(
+        file_path=pack,
+        artifact_id="cogsocial-0.1.0",
+        kind="snackbox",
+        version="0.1.0",
+        depot_dir=depot_dir,
+    )
+    assert rec.relative_path == "packs/snacks/cogsocial-0.1.0.tar.gz"
+    assert rec.file_name == "cogsocial-0.1.0.tar.gz"
+    assert not (depot_dir / "cogsocial-0.1.0.tar.gz").exists()
+    ver = verify_artifact("cogsocial-0.1.0", depot_dir=depot_dir)
+    assert ver["healthy"] is True
+
+
 def test_verify_depot_artifact(sample_iso_file: Path, tmp_path: Path):
     depot_dir = tmp_path / "test_depot"
     register_artifact(

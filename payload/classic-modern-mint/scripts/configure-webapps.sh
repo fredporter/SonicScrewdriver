@@ -49,5 +49,31 @@ EOF
   chmod +x "$desktop"
 }
 make_app "MarkSmith" "marksmith" "$BASE/" "MarkSmithWebApp" "MarkSmith + UIHub, one webapp window (no extensions)"
+
+# Diamond desktop launcher: ◆ UIHub opens the same single MarkSmith
+# webapp window (separate profile, daily Chrome untouched).
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+DIAMOND_SRC="$(dirname "$0")/../src/icons/diamond-uihub.png"
+echo "== ◆ UIHub desktop -> $BASE/ (Diamond icon)"
+if [ "$APPLY" = 1 ]; then
+  mkdir -p "$DESKTOP_DIR" "$ICONS"
+  [ -f "$DIAMOND_SRC" ] && cp "$DIAMOND_SRC" "$ICONS/diamond-uihub.png"
+  cat > "$DESKTOP_DIR/diamond-uihub.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=◆ UIHub
+Comment=UIHub in the single MarkSmith webapp window (no extensions)
+Exec=$CHROME --app="$BASE/" --user-data-dir=$HOME/.local/share/marksmith-webapp-profile --class=MarkSmithWebApp --disable-extensions --no-first-run --no-default-browser-check
+Icon=$ICONS/diamond-uihub.png
+Terminal=false
+Categories=Utility;
+StartupWMClass=MarkSmithWebApp
+StartupNotify=true
+EOF
+  chmod +x "$DESKTOP_DIR/diamond-uihub.desktop"
+  command -v gio >/dev/null && gio set "$DESKTOP_DIR/diamond-uihub.desktop" metadata::trusted true 2>/dev/null || true
+fi
+
 [ "$APPLY" = 1 ] && command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" || true
 echo "Webapp done (apply=$APPLY). Daily Chrome profile/extensions untouched."

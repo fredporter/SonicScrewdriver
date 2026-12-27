@@ -1,20 +1,35 @@
 #!/usr/bin/env python3
-"""Generate CmMint System 7 flattened monochrome SVG icons.
+"""Generate CmMint Classic Modern v1.0 flattened monochrome SVG icons.
 
-Our own geometric artwork (no Apple/System 7 assets): black ink,
-white/platinum fills, at most one sparing Bootstrap accent per icon.
-Writes src/icons/CmMint-System7/{scalable/<ctx>,index.theme}.
+Our own geometric artwork (no Apple/System 7 assets; system7.style is
+design reference only, MIT, no assets copied): black ink, white fills,
+1-bit dither shading, square joins, flat borders (no bevels), at most
+one small semantic accent per icon. Writes
+src/icons/CmMint-System7/{scalable/<ctx>,index.theme}.
 Inherits Papirus,hicolor so uncovered names fall back gracefully.
 """
 import os
 
 INK, PAPER, PLAT, GREY = "#000000", "#ffffff", "#dddddd", "#bbbbbb"
 BLUE, GREEN, CYAN, YELLOW, RED = "#0d6efd", "#198754", "#0dcaf0", "#ffc107", "#dc3545"
-S = f'stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"'
+S = f'stroke="{INK}" stroke-width="4" stroke-linejoin="miter" stroke-linecap="square"'
+DITHER = "url(#dither)"
+DITHER_GREY = "url(#dither-grey)"
+
+DEFS = ('<defs>'
+        '<pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse">'
+        '<rect width="4" height="4" fill="#ffffff"/>'
+        '<rect width="2" height="2" fill="#000000"/>'
+        '<rect x="2" y="2" width="2" height="2" fill="#000000"/></pattern>'
+        '<pattern id="dither-grey" width="4" height="4" patternUnits="userSpaceOnUse">'
+        '<rect width="4" height="4" fill="#ffffff"/>'
+        '<rect width="2" height="2" fill="#bbbbbb"/>'
+        '<rect x="2" y="2" width="2" height="2" fill="#bbbbbb"/></pattern>'
+        '</defs>')
 
 def svg(body):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '
-            f'viewBox="0 0 64 64">{body}</svg>\n')
+            f'viewBox="0 0 64 64">{DEFS}{body}</svg>\n')
 
 def box(x, y, w, h, fill=PAPER, r=0):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" {S}/>'
@@ -30,23 +45,24 @@ def poly(points, fill=PAPER):
     return f'<polygon points="{points}" fill="{fill}" {S}/>'
 
 def doc(accent=BLUE, lines=True):
-    b = poly("16,6 40,6 50,16 50,58 16,58") + poly("40,6 40,16 50,16", PLAT)
+    b = poly("16,6 40,6 50,16 50,58 16,58") + poly("40,6 40,16 50,16", DITHER_GREY)
     if lines:
-        b += line(23, 28, 43, 28) + line(23, 37, 43, 37) + line(23, 46, 36, 46)
-    return b + box(16, 6, 34, 6, accent)
+        b += line(23, 28, 43, 28, 3) + line(23, 37, 43, 37, 3) + line(23, 46, 36, 46, 3)
+    return b + box(20, 10, 7, 7, accent)
 
 def folder(accent=YELLOW, open_=False):
     if open_:
-        return (poly("6,20 26,20 32,28 58,28 52,54 10,54", PLAT)
-                + box(6, 14, 24, 10, accent))
+        return (poly("6,20 26,20 32,28 58,28 52,54 10,54", DITHER_GREY)
+                + box(6, 14, 24, 8, PAPER) + box(6, 14, 7, 8, accent))
     return (poly("6,16 26,16 32,24 58,24 58,52 6,52", PAPER)
-            + box(6, 16, 52, 8, accent))
+            + line(6, 32, 58, 32, 3) + box(6, 44, 52, 8, DITHER_GREY)
+            + box(6, 16, 7, 8, accent))
 
 def computer(accent=GREEN):
-    return (box(10, 8, 44, 38, PAPER, 4) + box(16, 14, 32, 24, PLAT)
+    return (box(10, 8, 44, 38, PAPER) + box(16, 14, 32, 24, DITHER_GREY)
             + circ(26, 24, 2.5, INK) + circ(38, 24, 2.5, INK)
             + f'<path d="M24 30 Q32 37 40 30" fill="none" {S}/>'
-            + line(14, 52, 50, 52) + box(28, 46, 8, 6, accent))
+            + line(14, 54, 50, 54) + box(28, 46, 8, 6, INK))
 
 def terminal():
     return (box(6, 10, 52, 44, "#212529") + box(6, 10, 52, 10, PLAT)
@@ -55,8 +71,7 @@ def terminal():
 
 def globe(accent=BLUE):
     return (circ(32, 32, 24) + f'<ellipse cx="32" cy="32" rx="11" ry="24" fill="none" {S}/>'
-            + line(8, 32, 56, 32) + line(13, 18, 51, 18) + line(13, 46, 51, 46)
-            + circ(48, 16, 6, accent))
+            + line(8, 32, 56, 32) + line(13, 18, 51, 18) + line(13, 46, 51, 46))
 
 def gear(accent=BLUE):
     teeth = "".join(
@@ -83,15 +98,16 @@ def battery(level=3, charging=False):
     return b
 
 def trash(full=False):
-    b = poly("16,18 48,18 44,58 20,58", PAPER) + box(12, 10, 40, 8, PLAT)
-    b += line(26, 28, 27, 48) + line(38, 28, 37, 48)
+    b = poly("16,18 48,18 44,58 20,58", PAPER) + box(12, 10, 40, 8, DITHER_GREY)
+    b += line(26, 10, 38, 10, 4) + line(25, 28, 26, 48, 3) + line(32, 28, 32, 48, 3) + line(39, 28, 38, 48, 3)
     if full:
         b += circ(26, 8, 6, PAPER) + circ(40, 6, 5, YELLOW)
     return b
 
 def house(accent=BLUE):
     return (poly("32,6 58,30 50,30 50,56 14,56 14,30 6,30", PAPER)
-            + box(26, 38, 12, 18, accent))
+            + poly("32,6 58,30 50,30 32,14 14,30 6,30", DITHER_GREY)
+            + box(26, 38, 12, 18, INK))
 
 def image_icon():
     return (box(8, 12, 48, 40, PAPER) + circ(22, 24, 5, YELLOW)
@@ -106,8 +122,8 @@ def video():
     return box(8, 14, 48, 36, "#212529") + poly("27,23 42,32 27,41", PAPER)
 
 def mail():
-    return (box(6, 16, 52, 34, PAPER) + poly("6,16 32,36 58,16", PLAT)
-            + circ(50, 14, 7, RED))
+    return (box(6, 16, 52, 34, PAPER) + poly("6,16 32,36 58,16", DITHER_GREY)
+            + circ(50, 14, 6, INK))
 
 def calendar():
     b = box(10, 12, 44, 44, PAPER) + box(10, 12, 44, 12, RED)
@@ -128,8 +144,8 @@ def power(color=RED):
             + line(32, 8, 32, 30, 6, color))
 
 def drive(accent=GREEN):
-    return (box(8, 22, 48, 24, PLAT) + circ(46, 34, 4, accent)
-            + line(14, 34, 34, 34))
+    return (box(8, 22, 48, 24, PAPER) + box(8, 22, 48, 8, DITHER_GREY)
+            + circ(46, 38, 4, accent) + line(14, 38, 34, 38, 3))
 
 def printer():
     return (box(16, 8, 32, 18, PAPER) + box(8, 24, 48, 20, PLAT)
@@ -198,6 +214,18 @@ def camera():
 
 def bluetooth():
     return poly("24,14 42,26 30,34 42,42 24,54 24,14", "none") + line(24, 14, 24, 54) + line(18, 24, 42, 42, 4, BLUE) + line(18, 42, 42, 24, 4, BLUE)
+
+def grid_icon():
+    return box(10, 10, 18, 18, INK) + box(36, 10, 18, 18, PAPER) + box(10, 36, 18, 18, PAPER) + box(36, 36, 18, 18, INK)
+
+def list_icon():
+    return line(22, 16, 54, 16, 6) + line(22, 32, 54, 32, 6) + line(22, 48, 54, 48, 6) + box(8, 12, 8, 8, INK) + box(8, 28, 8, 8, INK) + box(8, 44, 8, 8, INK)
+
+def menu_icon():
+    return line(12, 18, 52, 18, 6) + line(12, 32, 52, 32, 6) + line(12, 46, 52, 46, 6)
+
+def up_arrow():
+    return poly("24,56 24,32 12,32 32,10 52,32 40,32 40,56", INK)
 
 ICONS = {
     "apps": {
@@ -291,6 +319,39 @@ ICONS = {
         "window-maximize": circ(32, 32, 24, PAPER) + box(21, 21, 22, 22, "none"),
         "folder-new": folder(GREEN), "download": arrow("down", GREEN),
         "emblem-favorite": star(), "help-about": help_icon(),
+        # symbolic toolbar/menu glyphs: same flattened mono set
+        "go-previous-symbolic": arrow("left", INK),
+        "go-next-symbolic": arrow("right", INK),
+        "go-up-symbolic": up_arrow(), "go-down-symbolic": arrow("down", INK),
+        "view-grid-symbolic": grid_icon(), "view-list-symbolic": list_icon(),
+        "view-compact-symbolic": list_icon(), "open-menu-symbolic": menu_icon(),
+        "system-search-symbolic": search(), "edit-find-symbolic": search(),
+        "document-new-symbolic": doc(INK), "folder-new-symbolic": folder(INK),
+        "edit-delete-symbolic": trash(), "window-close-symbolic": circ(32, 32, 24, PAPER) + line(22, 22, 42, 42, 6) + line(42, 22, 22, 42, 6),
+        "window-minimize-symbolic": line(16, 44, 48, 44, 7),
+        "window-maximize-symbolic": box(16, 16, 32, 32, "none"),
+        "sidebar-show-symbolic": box(8, 12, 48, 40, PAPER) + box(8, 12, 16, 40, INK),
+        "tab-new-symbolic": plusminus(True), "list-add-symbolic": plusminus(True),
+        "list-remove-symbolic": plusminus(False),
+        "go-home-symbolic": house(), "user-home-symbolic": house(),
+        "folder-symbolic": folder(INK), "user-trash-symbolic": trash(),
+        "network-workgroup-symbolic": globe(), "drive-harddisk-symbolic": drive(INK),
+        "audio-volume-high-symbolic": speaker(3),
+        "audio-volume-medium-symbolic": speaker(2),
+        "audio-volume-low-symbolic": speaker(1),
+        "audio-volume-muted-symbolic": speaker(0),
+        "network-wireless-symbolic": network(INK),
+        "network-wireless-signal-excellent-symbolic": network(INK),
+        "battery-full-symbolic": battery(4), "battery-good-symbolic": battery(3),
+        "battery-low-symbolic": battery(1), "bluetooth-symbolic": bluetooth(),
+        "notifications-symbolic": bell(), "system-shutdown-symbolic": power(INK),
+        "linuxmint-logo-symbolic": computer(INK),
+        "start-here-symbolic": computer(INK),
+    },
+    "emblems": {
+        "emblem-symbolic-link": circ(32, 32, 24, PAPER) + arrow("right", INK),
+        "emblem-important": star(RED), "emblem-favorite": star(),
+        "emblem-default": circ(32, 32, 22, GREEN),
     },
 }
 
@@ -310,7 +371,7 @@ def main():
     with open(os.path.join(root, "index.theme"), "w") as fh:
         fh.write("[Icon Theme]\n"
                  "Name=CmMint System 7\n"
-                 "Comment=Flattened monochrome System 7 style icons, sparing Bootstrap accents\n"
+                 "Comment=Classic Modern v1.0 flattened monochrome icons, 1-bit dither, no bevels\n"
                  "Inherits=Papirus,hicolor\n"
                  f"Directories={','.join(dirs)}\n\n")
         for d in dirs:

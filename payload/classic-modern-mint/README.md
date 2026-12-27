@@ -1,4 +1,8 @@
-# Classic Modern Mint payload (rebuilt 2026-12-24)
+# Classic Modern Mint payload — Classic Modern style v1.0.0 (2026-12-25)
+
+Version: `VERSION` (1.0.0), changes: `CHANGELOG.md`. Flat mono, no
+bevels; ChicagoFLF desktop labels (white plaque), menus and toolbars;
+compact toolbars/icons; refined dither icons/patterns.
 
 Reversible post-install layer for official Linux Mint 22.3 (Zena).
 Dry-run by default; `--apply` to change. Backup first, no silent

@@ -53,24 +53,26 @@ MARKER=".cmmint-system7-installed"
 log(){ [ "$QUIET" = 1 ] || echo "$@"; }
 run(){ if [ "$APPLY" = 1 ]; then log "+ $*"; "$@"; else log "dry-run: $*"; fi; }
 
-# SF-style window/icon-title fonts, detect-only: Sanfrisco / SF Pro /
-# ChicagoFLF are referenced if already on the host, NEVER bundled
-# (SF Pro is Apple-licensed; ChicagoFLF licence unverified).
-# Inter is the shipped fallback. 10-foot sizes throughout.
+# Classic Modern v1.0 fonts, detect-only: ChicagoFLF first for titlebar,
+# desktop icon labels, menus and toolbars (Fred 2026-12-25), referenced
+# if already on the host, NEVER bundled (ChicagoFLF licence unverified;
+# SF Pro is Apple-licensed). Sanfrisco / SF Pro next, Inter fallback.
 host_fonts(){ "${CMMINT_FC_LIST:-fc-list}" 2>/dev/null || true; }
 titlebar_font(){
   case "$(host_fonts)" in
+    *ChicagoFLF*) echo "ChicagoFLF 14" ;;
     *Sanfrisco*) echo "Sanfrisco 15" ;;
     *"SF Pro"*) echo "SF Pro Semibold 14" ;;
-    *ChicagoFLF*) echo "ChicagoFLF 14" ;;
     *) echo "Inter SemiBold 12" ;;
   esac
 }
+# Desktop icon labels: ChicagoFLF 14 on a white plaque (GTK CSS
+# .nemo-desktop.nemo-canvas-item), black text, inverse when selected.
 desktop_font(){
   case "$(host_fonts)" in
+    *ChicagoFLF*) echo "ChicagoFLF 14" ;;
     *Sanfrisco*) echo "Sanfrisco 13" ;;
     *"SF Pro"*) echo "SF Pro Medium 13" ;;
-    *ChicagoFLF*) echo "ChicagoFLF 13" ;;
     *) echo "Inter SemiBold 12" ;;
   esac
 }
@@ -86,6 +88,11 @@ org.cinnamon.desktop.wm.preferences|titlebar-font|$(titlebar_font)
 org.cinnamon.desktop.interface|font-name|Inter 12
 org.cinnamon.desktop.interface|text-scaling-factor|1.2
 org.nemo.desktop|font|$(desktop_font)
+org.nemo.icon-view|default-zoom-level|largest
+org.nemo.icon-view|thumbnail-size|64
+org.nemo.list-view|default-zoom-level|large
+org.cinnamon|panel-zone-icon-sizes|[{"panelId": 1, "left": 32, "center": 32, "right": 28}]
+org.cinnamon|panel-zone-symbolic-icon-sizes|[{"panelId": 1, "left": 28, "center": 28, "right": 28}]
 org.cinnamon.desktop.interface|icon-theme|CmMint-System7
 org.gnome.desktop.background|picture-uri|file://$WALL_DST
 org.gnome.desktop.background|picture-uri-dark|file://$WALL_DST
@@ -163,6 +170,39 @@ XML
     log "+ installed theme -> $THEME_DST"
     log "+ installed wallpaper -> $WALL_DST"
     log "+ installed fontconfig -> $FONTCONF_DST"
+    # Desktop label plaque: Nemo canvas overrides theme-priority CSS
+    # (white text), so the plaque rule must live in user gtk.css.
+    # Marker block, idempotent, removed on revert; existing user CSS kept.
+    for gtkdir in "$UHOME/.config/gtk-3.0" "$UHOME/.config/gtk-4.0"; do
+      mkdir -p "$gtkdir"; touch "$gtkdir/gtk.css"
+      python3 - "$gtkdir/gtk.css" <<'PYEOF'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+t = re.sub(r"/\* cmmint-classic-v1 plaque \*/.*?/\* /cmmint-classic-v1 plaque \*/\n?",
+           "", t, flags=re.S)
+t += """/* cmmint-classic-v1 plaque */
+.nemo-desktop.nemo-canvas-item { color: #000000; background-color: #ffffff;
+  text-shadow: 2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff,
+    2px 2px #ffffff, -2px -2px #ffffff, 2px -2px #ffffff, -2px 2px #ffffff; }
+.nemo-desktop.nemo-canvas-item:selected { color: #ffffff; background-color: #000000;
+  text-shadow: 2px 0 #000000, -2px 0 #000000, 0 2px #000000, 0 -2px #000000,
+    2px 2px #000000, -2px -2px #000000, 2px -2px #000000, -2px 2px #000000; }
+/* /cmmint-classic-v1 plaque */
+"""
+p.write_text(t)
+PYEOF
+    done
+    log "+ installed desktop label plaque -> ~/.config/gtk-3.0/gtk.css (+gtk-4.0)"
+    # Unified icon grid: desktop largest zoom, Finder folders zoom 3.
+    if command -v gio >/dev/null 2>&1; then
+      for d in "$UHOME/Desktop"; do
+        [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 5 2>/dev/null || true
+      done
+      for d in "$UHOME" "$UHOME/Documents" "$UHOME/Downloads" "$UHOME/Pictures"; do
+        [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 3 2>/dev/null || true
+      done
+      log "+ icon grid metadata: desktop zoom 5, Finder folders zoom 3"
+    fi
   else
     log "dry-run: cp -a $THEME_SRC -> $THEME_DST (+marker)"
     log "dry-run: cp -a $ICON_SRC -> $ICON_DST (+marker, icon cache)"
@@ -220,6 +260,17 @@ do_revert(){
     run cp -a "$STATE/theme-backup" "$THEME_DST"
   fi
   if [ -f "$ICON_DST/$MARKER" ]; then run rm -rf "$ICON_DST"; fi
+  if [ "$APPLY" = 1 ]; then
+    for gtkcss in "$UHOME/.config/gtk-3.0/gtk.css" "$UHOME/.config/gtk-4.0/gtk.css"; do
+      [ -f "$gtkcss" ] && python3 - "$gtkcss" <<'PYEOF'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+p.write_text(re.sub(r"/\* cmmint-classic-v1 plaque \*/.*?/\* /cmmint-classic-v1 plaque \*/\n?",
+                    "", p.read_text(), flags=re.S))
+PYEOF
+    done
+    log "+ removed desktop label plaque block from user gtk.css"
+  fi
   run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
   log "revert done (apply=$APPLY); backup kept at $BACKUP"
 }
@@ -242,6 +293,7 @@ print("ok: metacity XML parses, CSS braces balanced")
 PY
   [ -f "$ICON_SRC/index.theme" ] && log "ok: $ICON_SRC/index.theme" || { echo "MISSING icons" >&2; fail=1; }
   log "icons: $(find "$ICON_SRC" -name '*.svg' 2>/dev/null | wc -l) svg"
+  log "theme version: $(cat "$HERE/VERSION" 2>/dev/null || echo unknown)"
   log "titlebar font would be: $(titlebar_font); desktop/icon font: $(desktop_font)"
   log "current cinnamon theme: $("$GS" get org.cinnamon.theme name 2>/dev/null || echo unknown)"
   [ "$fail" = 0 ] && log "check: PASS" || { echo "check: FAIL" >&2; exit 1; }

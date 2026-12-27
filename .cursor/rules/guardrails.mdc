@@ -1,0 +1,21 @@
+---
+description: MarkSmith family guardrails — protected main, agent sandboxes
+alwaysApply: true
+---
+# Guardrails (Fred, 2026-12-27) — read AGENTS.md in this repo and ~/Code/AGENTS.md
+
+- Never commit or push directly to `main`. Work in a sandbox worktree on
+  `agent/cursor/<slug>`: `sonic host guardrails sandbox <repo> cursor <slug>`.
+  Report branch + test proof; Fred approves merges to main.
+- Never forge `MARKSMITH_APPROVED_MAIN=1` / `Approved-by: Fred`, never
+  `--no-verify`, never rebase or force-push `main`, never amend others' commits.
+- Never touch SSH keys, `~/.ssh`, `authorized_keys`, GitHub keys or Tailscale
+  identity. Key work is Fred's via the Setup Story.
+- No Setup Story bloat: no new step/screen/field without Fred's approval.
+- Destructive ops (delete/trash, reset --hard, clean, drop branch/worktree,
+  migrations, deploys) need Fred's explicit approval naming the target.
+- Before risky ops: `sonic host guardrails backup <repo>` and state the
+  restore path.
+- Secrets only via Snackbar Secret Store (`snackbar://...` refs), never values
+  in files/env/chat/commits. USX Recipe frontend: no inline styling.
+- Leave primary checkouts on clean `main`; if dirty/off-main, stop and report.

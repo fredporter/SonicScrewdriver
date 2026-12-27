@@ -1,7 +1,6 @@
-/* CmMint System 7 — Cinnamon (St) theme.
-   Retro Mac mono/platinum + Bootstrap colour blocks.
-   Pico/USX 10-foot scale: generous targets (menu rows >=40px,
-   buttons >=44px), large type, chunky 2px ink borders, square corners.
+/* CmMint Classic Modern v1.0 — Cinnamon (St) theme.
+   Flat mono, NO bevels (Fred 2026-12-25): 2px ink borders, square
+   corners, Chicago menus/panel, compact rows/toolbars, hard shadows.
    Panel *layout/height* is owned by the panel lane — this file only
    paints surfaces. */
 stage {
@@ -11,27 +10,25 @@ stage {
 }
 .label-shadow { color: rgba(0,0,0,0); }
 
-/* ---------- buttons: platinum bevel, big target ---------- */
+/* ---------- buttons: flat, big target ---------- */
 .sound-button, .notification-button, .notification-icon-button,
 .modal-dialog-button, .dialog-button {
   min-height: 44px;
   padding: 10px 22px;
-  border-radius: 8px;
+  border-radius: 0;
   color: #000000;
   background-color: #dddddd;
   border: 2px solid #000000;
-  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #bbbbbb;
   font-weight: bold;
 }
 .sound-button:hover, .notification-button:hover, .modal-dialog-button:hover {
   background-color: #ffffff;
 }
 .sound-button:active, .notification-button:active, .modal-dialog-button:active {
-  color: #ffffff; background-color: #0d6efd; border-color: #000000;
-  box-shadow: inset 2px 2px 0 #084298;
+  color: #ffffff; background-color: #000000; border-color: #000000;
 }
 .modal-dialog-button:default {
-  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #bbbbbb, 0 0 0 3px #000000;
+  box-shadow: 0 0 0 3px #000000;
 }
 
 /* ---------- entries ---------- */
@@ -48,39 +45,49 @@ StEntry, .run-dialog-entry, #menu-search-entry, #appmenu-search-entry {
 }
 StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
 
-/* ---------- panel surface (paint only) ---------- */
+/* ---------- panel/toolbar: FLAT ClassicModern (Fred 2026-12-25)
+   No boxed highlight, no bevel, no shadow. Hover = flat tint only,
+   active/focus = flat ink fill + Bootstrap underline bar. ---------- */
 .panel-top, .panel-bottom, .panel-left, .panel-right {
   background-color: #dddddd;
-  border-top: 2px solid #000000;
-  border-bottom: 2px solid #000000;
+  border: none; box-shadow: none;
   color: #000000;
-  font-size: 13pt;
+  font-size: 12pt;
   font-weight: bold;
 }
-.panel-button, .panel-status-button {
-  min-width: 48px; min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 0;
+.panel-bottom { border-top: 1px solid #000000; }
+.panel-top { border-bottom: 1px solid #000000; }
+.panel-button, .panel-status-button, .applet-box {
+  min-width: 44px; min-height: 40px;
+  padding: 4px 10px;
+  border: none; border-radius: 0; box-shadow: none;
+  background-color: transparent;
   color: #000000;
 }
-.panel-button:hover, .panel-status-button:hover { background-color: #ffffff; }
-.panel-button:active, .panel-status-button:active {
-  background-color: #000000; color: #ffffff;
+.panel-button:hover, .panel-status-button:hover, .applet-box:hover {
+  background-color: #eeeeee; border: none; box-shadow: none;
+}
+.panel-button:active, .panel-status-button:active, .applet-box:active {
+  background-color: #000000; color: #ffffff; border: none; box-shadow: none;
 }
 .window-list-item-box, .grouped-window-list-item-box {
-  min-height: 44px; padding: 6px 14px;
-  border: 2px solid transparent; border-radius: 0; color: #000000;
+  min-height: 40px; padding: 4px 12px;
+  border: none; border-bottom: 3px solid transparent;
+  border-radius: 0; box-shadow: none;
+  background-color: transparent; color: #000000;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
-  background-color: #ffffff; border-color: #000000;
+  background-color: #eeeeee; border: none;
+  border-bottom: 3px solid #bbbbbb; box-shadow: none;
 }
 .window-list-item-box:active, .grouped-window-list-item-box:active,
 .grouped-window-list-item-box:focus {
-  background-color: #0d6efd; color: #ffffff; border-color: #000000;
+  background-color: transparent; color: #000000; border: none;
+  border-bottom: 3px solid #0d6efd; box-shadow: none;
 }
 .grouped-window-list-badge {
   background-color: #dc3545; color: #ffffff;
-  border: 2px solid #000000; border-radius: 0;
+  border: none; border-radius: 0; box-shadow: none;
   font-size: 10pt; font-weight: bold; padding: 1px 6px;
 }
 
@@ -94,15 +101,16 @@ StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
   padding: 6px;
 }
 .popup-menu-item {
-  min-height: 40px;
-  padding: 10px 16px;
-  spacing: 12px;
+  min-height: 36px;
+  padding: 7px 14px;
+  spacing: 10px;
   border-radius: 0;
   color: #000000;
-  font-size: 13pt;
+  font-family: ChicagoFLF;
+  font-size: 12pt;
 }
 .popup-menu-item:active, .popup-menu-item:hover, .popup-menu-item:focus {
-  background-color: #0d6efd; color: #ffffff;
+  background-color: #000000; color: #ffffff;
 }
 .popup-menu-item:insensitive { color: #6c757d; }
 .popup-separator-menu-item {
@@ -110,7 +118,7 @@ StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
   background-color: #000000; border: none;
 }
 .menu-category-button, .menu-application-button {
-  min-height: 44px; padding: 10px 14px; border-radius: 0; color: #000000;
+  min-height: 40px; padding: 7px 12px; border-radius: 0; color: #000000;
 }
 .menu-category-button:hover, .menu-application-button:hover,
 .menu-category-button-selected, .menu-application-button-selected {
@@ -162,12 +170,12 @@ StEntry:focus, #menu-search-entry:focus { border-color: #0d6efd; }
   border: 2px solid transparent; border-radius: 0; color: #000000;
 }
 .switcher-list .item-box:selected {
-  background-color: #ffffff; border-color: #000000;
-  box-shadow: inset 0 -8px 0 #0d6efd;
+  background-color: #000000; color: #ffffff; border-color: #000000;
 }
 .workspace-thumbnails { spacing: 12px; padding: 12px; }
 .workspace-thumbnail {
   border: 2px solid #000000; border-radius: 0; background-color: #a8a8a8;
+  background-image: url("assets/pattern-dither.svg");
 }
 .expo-background, .workspace-overview-background-shade {
   background-color: rgba(33,37,41,0.92);
@@ -219,3 +227,10 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   background-color: rgba(13,202,240,0.35);
   border: 3px solid #0d6efd; border-radius: 0;
 }
+
+/* v1.0 enlarged icons (panel/menu), compact heights kept */
+.popup-menu-icon { icon-size: 28px; }
+.menu-application-button StIcon, .menu-category-button StIcon { icon-size: 32px; }
+.menu-favorites-button StIcon, .menu-places-button StIcon { icon-size: 32px; }
+.panel-button StIcon, .panel-status-button StIcon { icon-size: 28px; }
+.window-list-item-box StIcon, .grouped-window-list-item-box StIcon { icon-size: 28px; }
