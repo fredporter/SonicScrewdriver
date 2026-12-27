@@ -10,7 +10,12 @@ from sonic.lib.guardrails import (AGENTS_BLOCK, GUARDRAIL_REPOS, HOOK_PY,
 
 
 def _git(repo, *args, env=None, check=True):
-    e = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+    # Hermetic: drop hook-context env (approved-main flags, GIT_INDEX_FILE)
+    # so running under the pre-commit hook cannot flip guardrail behaviour.
+    base = {k: v for k, v in os.environ.items()
+            if not k.startswith(("GIT_", "MARKSMITH_"))
+            and k not in ("GUARDRAIL_SKIP_TESTS", "GUARDRAIL_HOOK")}
+    e = {**base, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
          "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
          **(env or {})}
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
