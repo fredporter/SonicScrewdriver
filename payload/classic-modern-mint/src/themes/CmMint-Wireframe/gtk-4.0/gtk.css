@@ -768,3 +768,99 @@ scrollbar slider { margin: 3px; }
 .nemo-window scrollbar slider { margin: 3px; }
 .nemo-window scrollbar.horizontal slider { min-height: 12px; }
 .nemo-window scrollbar.vertical slider { min-width: 12px; }
+
+/* Bottom-bar white gap (Fred 2026-12-28 13:33: "its the white gap
+   along the top of the bottom window bar that makes scrollers
+   appear clipped! just close that gap and theyll align!").
+   Pixel scan: horizontal trough ended y891, white y892-898,
+   statusbar line y899-900 offset 8px each side -- the generic
+   separator rule above (margin: 6px 8px). The line is a
+   horizontal separator SIBLING above the statusbar, not inside
+   it, so the statusbar-separator override never matched it.
+   Zero its margin (top -1px for the 1px box spacing left
+   over, measured live): line sits flush under the trough, full
+   width, scroller aligned with the bottom bar. Menu separators
+   keep their breathing room. */
+.nemo-window separator.horizontal { margin: -1px 0 0 0; }
+.nemo-window menu separator { margin: 6px 8px; }
+
+/* Center divider removed (Fred 2026-12-28 13:39/13:40: "remove
+   middle hr verticle line from window (its already segmented
+   enough)" / "remove the center divider"). Pixel scan: the
+   standalone 2px vertical line at x451-452 between the sidebar
+   scrollbar trough (right border x442) and the content pane is
+   the paned separator, painted by the generic separator rule.
+   Sidebar trough border + content spacing segment enough. */
+.nemo-window paned > separator {
+  background-color: transparent; background-image: none;
+  min-width: 0; min-height: 0; margin: 0; border: none;
+  box-shadow: none;
+}
+
+/* One line weight, one icon size (Fred 2026-12-28 13:34-13:41:
+   "check all window icons again, different sizes present, need
+   them all same sized" / "make all border lines same weight" /
+   "horizontal slider doesnt sit flush... some lines are thinner
+   than others"). Standard: 2px lines, 24px icon canvas.
+   Before (pixel-measured live Finder): Nemo chrome carried 1px
+   variants (toolbar rule, sidebar edge, scrollbar dividers and
+   slider, entry, list header) against 2px generic/menu/outer
+   border; icons ranged 5x10 breadcrumb triangles and 7x5
+   vertical scrollbar chevrons to 18x14 statusbar glyphs, because
+   Nemo requests xsi-* symbolic names the icon theme did not
+   provide (inherited fallback designs at 16px) while the
+   statusbar was already scaled to a 24px canvas.
+   Fix: xsi-* aliases + pan-* triangles added to the icon theme
+   at the same design scale as the chevrons; every 1px chrome
+   line below raised to 2px; toolbar/breadcrumb/menu/titlebar
+   images scaled 16 -> 24px canvas like the statusbar;
+   scrollbar chevrons both brought to the 24px canvas
+   (horizontal was rendering at 32, vertical at 16, hence
+   9x15 vs 7x5 -- transform on the button gadget, measured
+   in a test scrolledwindow: 6x10 vs 12x7 at 0.75/1.5, so
+   0.75/1.3 lands both at the nav-chevron glyph size);
+   statusbar separator min-height 3px so 2px of it shows below
+   the trough after the -1px flush overlap: horizontal slider
+   trough, separator line and bottom bar flush, no white gap,
+   no thin line. Outer border already 2px (box-shadow outline);
+   the black mass at right/bottom is the approved 6px offset
+   shadow behind it, not border weight. */
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  border-bottom: 2px solid #000000;
+}
+.nemo-window entry { border: 2px solid #000000; }
+.nemo-window .sidebar, .nemo-window placessidebar {
+  border-right: 2px solid #000000;
+}
+.nemo-window scrollbar.vertical { border-left: 2px solid #000000; }
+.nemo-window scrollbar.horizontal { border-top: 2px solid #000000; }
+.nemo-window scrollbar slider { border: 2px solid #000000; }
+.nemo-window treeview.view header button {
+  border-bottom: 2px solid #000000; border-right: 2px solid #000000;
+}
+.nemo-window .linked > *:not(:first-child) { margin-left: -2px; }
+.nemo-window separator.horizontal { min-height: 3px; }
+button:hover, button:focus, entry:focus, spinbutton:focus,
+combobox button:focus { outline-width: 2px; }
+entry:focus { box-shadow: 0 0 0 2px #000000; }
+.nemo-window toolbar button image,
+.nemo-window .path-bar button image,
+menuitem image, .menu image,
+headerbar button.titlebutton image, .titlebar button.titlebutton image,
+.titlebutton image, headerbar image, .titlebar image,
+.nemo-window .sidebar image, .nemo-window placessidebar image {
+  -gtk-icon-transform: scale(1.5);
+}
+scrollbar.horizontal button,
+.nemo-window scrollbar.horizontal button {
+  -gtk-icon-transform: scale(0.75);
+}
+scrollbar.vertical button,
+.nemo-window scrollbar.vertical button {
+  -gtk-icon-transform: scale(1.3);
+}
+treeview.view expander {
+  min-width: 24px; min-height: 24px;
+  -gtk-icon-transform: scale(1.5);
+}
+placessidebar { -GtkPlacesSidebar-icon-size: 24; }

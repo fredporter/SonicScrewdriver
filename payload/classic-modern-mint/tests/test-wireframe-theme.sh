@@ -197,4 +197,39 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
 print("ok: scrollbar steppers/handle inset from outer edges gtk3+gtk4")
 PY6
 
+
+echo "== bottom gap / center divider / one weight, one icon size (Fred 2026-12-28) =="
+python3 - "$HERE" <<PY7
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("Bottom-bar white gap",
+                   ".nemo-window separator.horizontal { margin: -1px 0 0 0; }",
+                   "Center divider removed",
+                   ".nemo-window paned > separator {",
+                   "One line weight, one icon size",
+                   ".nemo-window scrollbar.vertical { border-left: 2px solid #000000; }",
+                   ".nemo-window scrollbar.horizontal { border-top: 2px solid #000000; }",
+                   ".nemo-window scrollbar slider { border: 2px solid #000000; }",
+                   ".nemo-window separator.horizontal { min-height: 3px; }",
+                   "scrollbar.horizontal button,",
+                   "-gtk-icon-transform: scale(0.75);",
+                   "-gtk-icon-transform: scale(1.3);",
+                   "-gtk-icon-transform: scale(1.5);"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+icons = root / "src/icons/CmMint-Wireframe/scalable"
+for name in ("actions/xsi-go-previous-symbolic.svg", "actions/xsi-pan-end-symbolic.svg",
+             "actions/pan-end-symbolic.svg", "actions/pan-down-symbolic.svg",
+             "actions/xsi-view-grid-symbolic.svg", "actions/xsi-open-menu-symbolic.svg",
+             "actions/xapp-favorite.svg", "emblems/emblem-xapp-favorite.svg",
+             "places/xsi-computer-symbolic.svg"):
+    assert (icons / name).exists(), f"missing icon {name}"
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert "icon-size: 28px" not in cin and "icon-size: 32px" not in cin
+assert "border-bottom: 3px" not in cin
+print("ok: bottom gap closed, center divider out, 2px lines, 24px Material icons")
+PY7
+
 echo "ALL PASS"

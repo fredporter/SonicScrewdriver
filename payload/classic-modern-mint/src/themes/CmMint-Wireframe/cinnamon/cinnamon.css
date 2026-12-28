@@ -75,18 +75,18 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
 }
 .window-list-item-box, .grouped-window-list-item-box {
   min-height: 40px; padding: 4px 12px;
-  border: none; border-bottom: 3px solid transparent;
+  border: none; border-bottom: 2px solid transparent;
   border-radius: 0; box-shadow: none;
   background-color: transparent; color: #000000;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
   background-color: #ffffff; border: none;
-  border-bottom: 3px solid #ffffff; box-shadow: none;
+  border-bottom: 2px solid #ffffff; box-shadow: none;
 }
 .window-list-item-box:active, .grouped-window-list-item-box:active,
 .grouped-window-list-item-box:focus {
   background-color: transparent; color: #000000; border: none;
-  border-bottom: 3px solid #000000; box-shadow: none;
+  border-bottom: 2px solid #000000; box-shadow: none;
 }
 .grouped-window-list-badge {
   background-color: #000000; color: #ffffff;
@@ -228,15 +228,15 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 }
 .tile-preview, .tile-hud {
   background-color: #ffffff;
-  border: 3px solid #000000; border-radius: 0;
+  border: 2px solid #000000; border-radius: 0;
 }
 
 /* v1.0 enlarged icons (panel/menu), compact heights kept */
-.popup-menu-icon { icon-size: 28px; }
-.menu-application-button StIcon, .menu-category-button StIcon { icon-size: 32px; }
-.menu-favorites-button StIcon, .menu-places-button StIcon { icon-size: 32px; }
-.panel-button StIcon, .panel-status-button StIcon { icon-size: 28px; }
-.window-list-item-box StIcon, .grouped-window-list-item-box StIcon { icon-size: 28px; }
+.popup-menu-icon { icon-size: 24px; }
+.menu-application-button StIcon, .menu-category-button StIcon { icon-size: 24px; }
+.menu-favorites-button StIcon, .menu-places-button StIcon { icon-size: 24px; }
+.panel-button StIcon, .panel-status-button StIcon { icon-size: 24px; }
+.window-list-item-box StIcon, .grouped-window-list-item-box StIcon { icon-size: 24px; }
 
 /* ===== CmMint Wireframe v1.1 menu bar (System 1 base) =====
    White menu bar, black ink, Chicago, hard shadows, no colour. */
@@ -250,10 +250,10 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   background-color: #000000; color: #ffffff;
 }
 .window-list-item-box:hover, .grouped-window-list-item-box:hover {
-  background-color: #ffffff; border-bottom: 3px solid #000000;
+  background-color: #ffffff; border-bottom: 2px solid #000000;
 }
 .window-list-item-box:active, .grouped-window-list-item-box:active,
-.grouped-window-list-item-box:focus { border-bottom: 3px solid #000000; }
+.grouped-window-list-item-box:focus { border-bottom: 2px solid #000000; }
 .grouped-window-list-badge { background-color: #000000; color: #ffffff; }
 .menu, .popup-menu-content {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
@@ -273,7 +273,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   box-shadow: 4px 4px 0 #000000;
 }
 .modal-dialog-button:default { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000; }
-StScrollBar StBin#trough { background-color: #ffffff; border: 1px solid #000000; }
+StScrollBar StBin#trough { background-color: #ffffff; border: 2px solid #000000; }
 StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
 }
@@ -436,3 +436,8 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
 .window-frame, .window-frame:focus, .window-frame:backdrop {
   border: none; box-shadow: none;
 }
+
+/* One line weight / icon size (Fred 2026-12-28): panel rule
+   already 2px in the v1.1 block above; scrollbar trough and
+   window-list indicators normalised to 2px, panel/menu icons
+   to the 24px canvas standard. */
