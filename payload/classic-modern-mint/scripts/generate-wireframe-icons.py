@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate CmMint Classic Modern v1.0 flattened monochrome SVG icons.
+"""RETIRED 2026-12-28 (Fred: Material 3 icons instead of retro-Mac).
+Kept for reference; do not run -- it would overwrite the Material
+Symbols set. Use generate-material-icons.py.
+
+Generate CmMint Classic Modern v1.0 flattened monochrome SVG icons.
 
 Our own geometric artwork (no Apple/System 7 assets; system7.style is
 design reference only, MIT, no assets copied): black ink, white fills,

@@ -10,7 +10,13 @@ replacements. Mac OS 8 Platinum is out (no-bevel direction).
 hard offset window shadow. Menu bar on top (Diamond left, bold app
 name, clock right), no bottom panel. Pinstripe active title bar,
 centred Chicago title, square close/zoom boxes, flat inactive
-windows. Desktop is a checkerboard pattern; outline icons (mono outline set) on white label plaques. Chicago menus/titles,
+windows. Desktop is a checkerboard pattern; Material Symbols icons in monochrome
+(Fred 2026-12-28: Material 3 geometry, black on transparent, 1-bit;
+retro-Mac outline set retired to a Depot backup tarball) on white
+label plaques. Icon source/licence: src/icons/CmMint-Wireframe/
+NOTICE.txt + LICENSE-Material-Symbols.txt (Apache-2.0, pinned
+ google/material-design-icons); regenerate with
+scripts/generate-material-icons.py. Chicago menus/titles,
 Geneva-style small labels. Square buttons, default-button extra ring,
 dithered scrollbar trough.
 
@@ -25,5 +31,5 @@ removes only marker-checked Wireframe files. Flat Modern is untouched. System7 t
 2026-12-28 (recoverable backup tarball in Depot/cmmint/backups).
 
 ## Layers (planned, selectable)
-System 7 colour icons + pattern library; System 7.5 Control Strip.
+Pattern library; System 7.5 Control Strip.
 Flat Modern unchanged.

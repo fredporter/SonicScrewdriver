@@ -100,4 +100,23 @@ for f in list(root.rglob("*.css")) + list(root.rglob("*.xml")):
 print("ok: wireframe theme is 1-bit (black/white only)")
 PY2
 
+echo "== Material Symbols mono icons: count, 1-bit, licence =="
+python3 - "$HERE" <<'PY3'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1]) / "src/icons/CmMint-Wireframe"
+icons = list(root.rglob("*.svg"))
+assert len(icons) >= 206, len(icons)
+for i in icons:
+    hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{3,6}\b", i.read_text())}
+    assert hexes <= {"#000000", "#ffffff"}, f"colour in {i}: {hexes}"
+lic = (root / "LICENSE-Material-Symbols.txt").read_text()
+assert "Apache License" in lic and "Version 2.0" in lic
+notice = (root / "NOTICE.txt").read_text()
+assert "google/material-design-icons" in notice and "folder -> folder" in notice
+assert "Material Symbols" in (root / "index.theme").read_text()
+gen = (root.parent.parent.parent / "scripts/generate-material-icons.py").read_text()
+assert "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7" in gen  # pinned upstream
+print(f"ok: {len(icons)} Material mono icons, 1-bit, Apache-2.0 licence+notice")
+PY3
+
 echo "ALL PASS"
