@@ -46,47 +46,63 @@
 
   <!-- pinstripes: alternating white / platinum-dark 2px bands -->
   <draw_ops name="titlebar_focused">
-    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="3" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="7" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="11" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="15" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="19" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="23" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="27" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="31" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="35" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="39" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe" x="0" y="43" width="width" height="1" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
-    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
+    <rectangle color="#ffffff" x="2" y="2" width="width-4" height="height-2" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="3" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="7" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="11" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="15" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="19" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="23" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="27" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="31" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="35" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="39" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe" x="2" y="43" width="width-4" height="1" filled="true"/>
+    <!-- Outer border wraps the chrome too (Fred 2026-12-28):
+         explicit filled 2px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="titlebar_unfocused">
-    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="3" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="7" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="11" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="15" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="19" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="23" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="27" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="31" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="35" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="39" width="width" height="1" filled="true"/>
-    <rectangle color="C_chrome_stripe_unfocused" x="0" y="43" width="width" height="1" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
-    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
+    <rectangle color="#ffffff" x="2" y="2" width="width-4" height="height-2" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="3" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="7" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="11" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="15" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="19" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="23" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="27" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="31" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="35" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="39" width="width-4" height="1" filled="true"/>
+    <rectangle color="C_chrome_stripe_unfocused" x="2" y="43" width="width-4" height="1" filled="true"/>
+    <!-- Outer border wraps the chrome too (Fred 2026-12-28):
+         explicit filled 2px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
   <!-- Border all the way around the window (Fred 2026-12-28). -->
   <draw_ops name="frame_focused">
-    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
-    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
+    <!-- Outer border wraps the chrome too (Fred 2026-12-28):
+         explicit filled 2px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="frame_unfocused">
-    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
-    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
+    <!-- Outer border wraps the chrome too (Fred 2026-12-28):
+         explicit filled 2px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="title_focused">
     <rectangle color="#ffffff" x="(width-title_width)/2-10" y="4"
@@ -227,6 +243,21 @@
     <include name="button_hover"/><include name="glyph_stick_white"/>
   </draw_ops>
 
+
+  <!-- Outer border overlay: drawn on top of chrome + body, full
+       perimeter incl. titlebar (Fred 2026-12-28). Muffin only
+       renders the frame border from the overlay piece. -->
+  <draw_ops name="border_overlay">
+    <line color="#000000" x1="0" y1="0" x2="width-1" y2="0" width="2"/>
+    <line color="#000000" x1="0" y1="1" x2="width-1" y2="1" width="2"/>
+    <line color="#000000" x1="0" y1="height-1" x2="width-1" y2="height-1" width="2"/>
+    <line color="#000000" x1="0" y1="height-2" x2="width-1" y2="height-2" width="2"/>
+    <line color="#000000" x1="0" y1="0" x2="0" y2="height-1" width="2"/>
+    <line color="#000000" x1="1" y1="0" x2="1" y2="height-1" width="2"/>
+    <line color="#000000" x1="width-1" y1="0" x2="width-1" y2="height-1" width="2"/>
+    <line color="#000000" x1="width-2" y1="0" x2="width-2" y2="height-1" width="2"/>
+  </draw_ops>
+
   <frame_style name="normal_focused" geometry="normal">
     <piece position="entire_background" draw_ops="frame_focused"/>
     <piece position="titlebar" draw_ops="titlebar_focused"/>
@@ -234,6 +265,7 @@
     <piece position="right_edge" draw_ops="frame_focused"/>
     <piece position="bottom_edge" draw_ops="frame_focused"/>
     <piece position="title" draw_ops="title_focused"/>
+    <piece position="overlay" draw_ops="border_overlay"/>
     <button function="close" state="normal" draw_ops="button_close_normal"/>
     <button function="close" state="prelight" draw_ops="button_close_hover"/>
     <button function="close" state="pressed" draw_ops="button_close_hover"/>
@@ -269,6 +301,7 @@
     <piece position="right_edge" draw_ops="frame_unfocused"/>
     <piece position="bottom_edge" draw_ops="frame_unfocused"/>
     <piece position="title" draw_ops="title_unfocused"/>
+    <piece position="overlay" draw_ops="border_overlay"/>
     <button function="close" state="normal" draw_ops="button_close_normal"/>
     <button function="close" state="prelight" draw_ops="button_close_hover"/>
     <button function="close" state="pressed" draw_ops="button_close_hover"/>

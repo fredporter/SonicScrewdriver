@@ -370,3 +370,53 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 .appmenu-applications-box StLabel { color: #000000; }
 .appmenu-category-button-selected StLabel,
 .appmenu-application-button-selected StLabel { color: #ffffff; }
+
+/* ===== Nested borders collapse (Fred 2026-12-28) =====
+   Same principle as GTK: SPACING where crammed, FLUSH where an
+   element belongs in its bounding box; no doubled/heavy lines,
+   no weight change with slider position or state. */
+
+/* SPACING: shell slider active fill is pattern grey, inner from
+   the trough border lines so position never thickens them. */
+.slider {
+  -slider-background-color: #ffffff;
+  -slider-border-color: #000000; -slider-border-width: 2px;
+  -slider-active-background-color: #c8c8c8;
+  -slider-active-border-color: #000000;
+  -slider-handle-radius: 11px;
+}
+/* FLUSH: scrollbar handle is the only bordered element; trough
+   borderless so handle sides never stack on a trough frame. */
+StScrollBar StBin#trough { background-color: #ffffff; border: none; }
+StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
+  background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
+}
+/* State reserves its border: calendar days carry a transparent
+   2px border always, hover/today only change its colour. */
+.calendar-day-base { border: 2px solid transparent; }
+.calendar-day-base:hover { border: 2px solid #000000; background-color: #ffffff; }
+.calendar-today { border: 2px solid #000000; }
+/* Checkbox focus: grey wash behind the glyph, not a second frame
+   around the already-outlined box. */
+.check-box:focus StBin, .radiobutton:focus StBin {
+  border: none; background-color: #c8c8c8;
+}
+/* SPACING: menu search entry and favourites sit inside the menu
+   frame with breathing room, never touching its border. */
+.appmenu-search-box, .menu-search-box { padding: 8px; }
+#menu-search-entry, #appmenu-search-entry { margin: 2px; }
+.menu-favorites-box, .appmenu-favs-box { padding: 6px; spacing: 6px; }
+/* FLUSH: highlighted menu item at the menu edge -- item rows keep
+   a 6px inner from the menu border so black fill never merges
+   with the frame line. */
+.popup-menu-content { padding: 6px; }
+.appmenu-categories-box, .appmenu-applications-box { padding: 6px; }
+/* Dialog buttons: spacing between neighbours, single borders. */
+.modal-dialog-button-box { spacing: 12px; }
+.appmenu-sidebar { padding: 6px; }
+/* Finder/window outer border incl. chrome (Fred 2026-12-28):
+   Muffin draws the SSD frame from shell CSS, not Metacity pieces. */
+.window-frame, .window-frame:focus, .window-frame:backdrop {
+  border: 2px solid #000000;
+  box-shadow: 6px 6px 0 #000000;
+}

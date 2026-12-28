@@ -371,3 +371,341 @@ decoration:backdrop, window.csd decoration:backdrop {
 .nemo-window statusbar separator, .nemo-window .statusbar separator {
   background-color: transparent; min-height: 0; margin: 0;
 }
+
+/* ===== Nested borders collapse (Fred 2026-12-28) =====
+   "when control elements are nested inside each other, prevent the
+   borders touching that make the lines double width... without extra
+   heavy lines depending on the position of the slider or whatever"
+   + "some elements just need extra outside spacing, others need to
+   fit in cleanly to their bounding boxes".
+   Two treatments, chosen per element:
+   SPACING  -- crammed controls (sliders, switches, progress, spin
+               steppers' outer frame, framed groups) get outside
+               margin / inner fills so borders never touch.
+   FLUSH    -- elements that belong in their bounding box (linked
+               groups, tabs, list header/rows, scrollbar, statusbar)
+               collapse shared edges to ONE clean line. */
+
+/* --- SPACING: scale/slider. Trough keeps its 2px line; the black
+   highlight is inner so it never merges with the trough border, and
+   the thumb is inner by scale margin so at 0/100 its border does not
+   stack on the trough end or the surrounding frame. --- */
+scale.horizontal { margin: 6px 18px; }
+scale.vertical { margin: 18px 6px; }
+scale trough { min-height: 12px; min-width: 12px; }
+scale highlight { margin: 3px; }
+scale slider {
+  min-width: 26px; min-height: 26px;
+  border: 2px solid #000000; background-color: #ffffff;
+}
+scale slider:hover { background-color: #000000; }
+scale marks mark { color: #000000; }
+
+/* --- SPACING: progress fill inner from trough border. --- */
+progressbar trough { min-height: 20px; }
+progressbar progress { margin: 3px; min-height: 10px; }
+progressbar.vertical progress { margin: 3px; min-width: 10px; }
+
+/* --- SPACING: switch. Trough owns the border; thumb is a solid
+   inner block with no border of its own, so on/off position can
+   never stack lines or merge black-on-black. --- */
+switch { border: 2px solid #000000; background-color: #ffffff; }
+switch:checked { background-color: #ffffff; }
+switch slider {
+  min-width: 26px; min-height: 26px; margin: 3px;
+  border: none; background-color: #000000;
+}
+switch:disabled slider { background-color: #c8c8c8; }
+
+/* --- FLUSH: spinbutton is one bounding box -- outer border only,
+   steppers share single divider lines, entry borderless inside. --- */
+spinbutton { border: 2px solid #000000; background-color: #ffffff; padding: 0; }
+spinbutton entry, spinbutton text {
+  border: none; box-shadow: none; background-color: transparent;
+}
+spinbutton button {
+  border: none; border-left: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; box-shadow: none; outline: none;
+}
+spinbutton button:hover { background-color: #000000; color: #ffffff; outline: none; }
+spinbutton.vertical button { border-left: none; border-top: 2px solid #000000; }
+spinbutton.vertical button:first-child { border-top: none; }
+
+/* --- FLUSH: linked groups (incl. combobox entry+button, headerbar
+   button groups) share ONE line at each seam via negative margin
+   equal to the border width. --- */
+.linked > *:not(:first-child) { margin-left: -2px; }
+.linked.vertical > *:not(:first-child) { margin-left: 0; margin-top: -2px; }
+
+/* --- FLUSH: notebook tabs share seams; the checked tab covers the
+   header rule beneath it so tab and page read as one box. --- */
+notebook > header tab { margin-right: -2px; }
+notebook > header tab:last-child { margin-right: 0; }
+notebook > header.top tab:checked, notebook > header tab:checked {
+  margin-bottom: -2px; border-bottom: 2px solid #ffffff;
+}
+notebook > header.bottom tab { border-bottom: 2px solid #000000; border-top: none; }
+notebook > header.bottom tab:checked {
+  margin-top: -2px; margin-bottom: 0; border-top: 2px solid #ffffff;
+}
+
+/* --- FLUSH: list/tree header is the top edge of the list box:
+   single bottom rule + single column dividers, no outer frame of
+   its own stacking on the scrolled-window/frame border. --- */
+treeview.view header button {
+  border: none; border-bottom: 2px solid #000000;
+  border-right: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; box-shadow: none; outline: none;
+}
+treeview.view header button:last-child { border-right: none; }
+treeview.view header button:hover { background-color: #000000; color: #ffffff; outline: none; }
+
+/* --- FLUSH: scrollbar sits in the scrolled window's edge: one
+   divider line against the content, handle inner inside the trough
+   so its border never touches the trough edge at any position;
+   stepper buttons borderless (they are part of the trough). --- */
+scrollbar { border: none; }
+scrollbar.vertical { border-left: 2px solid #000000; }
+scrollbar.horizontal { border-top: 2px solid #000000; }
+scrollbar slider {
+  border: 2px solid #000000; background-color: #ffffff; margin: 3px;
+}
+scrollbar.vertical slider { min-width: 12px; }
+scrollbar.horizontal slider { min-height: 12px; }
+scrollbar button {
+  border: none; background-color: #ffffff; box-shadow: none;
+  min-width: 20px; min-height: 20px; padding: 0;
+}
+scrollbar button:hover { background-color: #000000; color: #ffffff; outline: none; }
+
+/* --- SPACING: framed groups breathe -- content inner from the
+   frame line instead of touching it. --- */
+frame > box, frame > grid, frame > scrolledwindow { margin: 6px; }
+frame > border { border: 2px solid #000000; }
+
+/* --- State must not change line weight: focus/hover use an inner
+   outline inside the existing border, never an extra outer ring
+   (the deliberate default-button double ring keeps its gap). --- */
+entry:focus, spinbutton:focus, combobox button:focus {
+  box-shadow: none; outline: 1px solid #000000; outline-offset: -5px;
+}
+button:focus { outline: 1px solid #000000; outline-offset: -5px; }
+
+/* --- Nemo 1px variants of the flush rules (Finder chrome). --- */
+.nemo-window scrollbar { border: none; }
+.nemo-window scrollbar.vertical { border-left: 1px solid #000000; }
+.nemo-window scrollbar.horizontal { border-top: 1px solid #000000; }
+.nemo-window scrollbar slider { border: 1px solid #000000; margin: 2px; }
+.nemo-window scrollbar button { border: none; min-width: 16px; min-height: 16px; }
+.nemo-window .linked > *:not(:first-child) { margin-left: -1px; }
+.nemo-window treeview.view header button {
+  border: none; border-bottom: 1px solid #000000; border-right: 1px solid #000000;
+}
+.nemo-window treeview.view header button:last-child { border-right: none; }
+/* Slider thumb travel ends inside the trough ends (no crossing
+   borders at 0/100); first tab collapses onto the notebook frame. */
+scale.horizontal trough { border-left: none; border-right: none; }
+scale.vertical trough { border-top: none; border-bottom: none; }
+notebook > header tab:first-child { margin-left: -2px; }
+/* Nemo spacing touches: sidebar selection clears scrollbar divider;
+   statusbar zoom scale compact; breadcrumb clears toolbar rule. */
+.nemo-window .sidebar treeview.view { margin-right: 3px; }
+.nemo-window placessidebar row { margin: 0 3px; }
+.nemo-window statusbar scale, .nemo-window .statusbar scale { margin: 0 6px; }
+.nemo-window statusbar scale slider, .nemo-window .statusbar scale slider {
+  min-width: 18px; min-height: 18px;
+}
+.nemo-window toolbar button { margin-top: 2px; margin-bottom: 2px; }
+/* Slider sits centred on a thin track (Fred 2026-12-28:
+   sliders still arent sitting right -- trough was 34px tall, its lines
+   stacked on the 30px thumb borders). Track 8px + borders, thumb
+   24px outer, highlight inner 2px: all centres coincide, lines
+   clear the thumb at min/mid/max. */
+scale trough { min-height: 8px; min-width: 8px; }
+scale highlight { margin: 2px; }
+scale slider { min-width: 20px; min-height: 20px; }
+/* Bottom-row Finder icons match toolbar (Fred 2026-12-28): glyph
+   size, not just image box -- min-width only padded the 16px
+   symbolic glyph. -gtk-icon-size sets the rendered glyph. */
+/* glyph size via gtk-icon-sizes setting (GTK3 has no CSS icon size) */
+.nemo-window statusbar button, .nemo-window .statusbar button {
+  min-width: 36px; min-height: 36px; padding: 4px 8px;
+}
+/* Track inner within the slider row: padding, not margin, so the
+   trough does not stretch to the full row height. */
+scale.horizontal { margin: 2px 18px; padding: 9px 0; }
+scale.vertical { margin: 18px 2px; padding: 0 9px; }
+scale.horizontal trough { margin-top: 9px; margin-bottom: 9px; }
+scale.vertical trough { margin-left: 9px; margin-right: 9px; }
+/* Track as a centred gradient band; highlight inner.
+   Thumb/track/fill centres coincide at any row height. */
+scale.horizontal trough {
+  border: none; margin: 0;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom,
+    transparent 0, transparent 32%, #000000 32%, #000000 39%,
+    #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+    transparent 68%, transparent 100%);
+}
+scale.vertical trough {
+  border: none; margin: 0;
+  background-color: transparent;
+  background-image: linear-gradient(to right,
+    transparent 0, transparent 32%, #000000 32%, #000000 39%,
+    #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+    transparent 68%, transparent 100%);
+}
+scale.horizontal highlight { margin: 9px 2px; }
+scale.vertical highlight { margin: 2px 9px; }
+/* Slider flush spec (Fred 2026-12-28): selector height = track
+   height, track has ends, selector stays within bounds, no
+   doubled border edges. */
+scale.horizontal trough, scale.vertical trough {
+  border: 2px solid #000000; background-color: #ffffff;
+  background-image: none; margin: 0;
+}
+scale.horizontal trough { min-height: 24px; }
+scale.vertical trough { min-width: 24px; }
+scale.horizontal highlight, scale.vertical highlight { margin: 0; }
+scale slider {
+  min-width: 24px; min-height: 24px;
+  border: 2px solid #000000; background-color: #ffffff;
+}
+/* Slider ends reverted (Fred 2026-12-28: closed-off ends were
+   worse, "it was better before") -- back to the approved centred
+   band track, selector flush with the band, in-bounds. */
+scale.horizontal trough {
+  border: none; margin: 0; min-height: 8px;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom,
+    transparent 0, transparent 32%, #000000 32%, #000000 39%,
+    #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+    transparent 68%, transparent 100%);
+}
+scale.vertical trough {
+  border: none; margin: 0; min-width: 8px;
+  background-color: transparent;
+  background-image: linear-gradient(to right,
+    transparent 0, transparent 32%, #000000 32%, #000000 39%,
+    #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+    transparent 68%, transparent 100%);
+}
+scale.horizontal highlight { margin: 9px 2px; }
+scale.vertical highlight { margin: 2px 9px; }
+scale slider { min-width: 20px; min-height: 20px; }
+/* One outer border only (Fred 2026-12-28): no inner rectangle
+   around the active/content area inside windows; the border
+   weight runs all the way around the OUTSIDE of the window. */
+scrolledwindow.frame, scrolledwindow > frame > border,
+.nemo-window scrolledwindow, .nemo-window scrolledwindow.frame,
+.nemo-window frame > border, .nemo-window .view frame > border {
+  border: none; box-shadow: none;
+}
+decoration, .window-frame, window.csd decoration {
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000;
+}
+/* Slider ends closed out (Fred 2026-12-28: "thats it. now close
+   out the ends") -- end caps flush with the band height, single
+   2px lines, selector stays in-bounds over the cap at min/max. */
+scale.horizontal trough {
+  background-image:
+    linear-gradient(to right,
+      #000000 0, #000000 2px, transparent 2px,
+      transparent calc(100% - 2px), #000000 calc(100% - 2px), #000000 100%),
+    linear-gradient(to bottom,
+      transparent 0, transparent 32%, #000000 32%, #000000 39%,
+      #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+      transparent 68%, transparent 100%);
+  background-size: 100% 36%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+scale.vertical trough {
+  background-image:
+    linear-gradient(to bottom,
+      #000000 0, #000000 2px, transparent 2px,
+      transparent calc(100% - 2px), #000000 calc(100% - 2px), #000000 100%),
+    linear-gradient(to right,
+      transparent 0, transparent 32%, #000000 32%, #000000 39%,
+      #ffffff 39%, #ffffff 61%, #000000 61%, #000000 68%,
+      transparent 68%, transparent 100%);
+  background-size: 36% 100%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+/* Bottom-row Finder glyphs at toolbar size: GTK3 ignores
+   gtk-icon-sizes and has no CSS icon-size; scale the rendered
+   symbolic glyph 16px -> 24px instead. */
+.nemo-window statusbar image, .nemo-window .statusbar image {
+  -gtk-icon-transform: scale(1.5);
+}
+/* Notebook tabs (Fred 2026-12-28): no double line at the top --
+   tabs collapse flush onto the notebook frame; active tab
+   inverts black with white text, classic Mac style. */
+notebook > header.top tab, notebook > header tab { margin-top: -2px; }
+notebook > header tab:checked {
+  background-color: #000000; color: #ffffff;
+  border-color: #000000; border-bottom: 2px solid #000000;
+}
+notebook > header tab:checked label { color: #ffffff; }
+notebook > header.bottom tab { margin-top: 0; margin-bottom: -2px; }
+/* Bottom-row glyph scale, button-image selector variant. */
+.nemo-window statusbar button image, .nemo-window .statusbar button image {
+  -gtk-icon-transform: scale(1.6);
+}
+.nemo-window statusbar button image, .nemo-window .statusbar button image {
+}
+/* Slider line weight = standard element border (Fred 2026-12-28):
+   track lines, end caps and selector border all exactly 2px,
+   same as buttons/entries/frames. Geometry/ends unchanged. */
+scale.horizontal trough {
+  background-image:
+    linear-gradient(to right,
+      #000000 0, #000000 2px, transparent 2px,
+      transparent calc(100% - 2px), #000000 calc(100% - 2px), #000000 100%),
+    linear-gradient(to bottom,
+      transparent 0, transparent calc(50% - 6px),
+      #000000 calc(50% - 6px), #000000 calc(50% - 4px),
+      #ffffff calc(50% - 4px), #ffffff calc(50% + 4px),
+      #000000 calc(50% + 4px), #000000 calc(50% + 6px),
+      transparent calc(50% + 6px), transparent 100%);
+  background-size: 100% 12px, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+scale.vertical trough {
+  background-image:
+    linear-gradient(to bottom,
+      #000000 0, #000000 2px, transparent 2px,
+      transparent calc(100% - 2px), #000000 calc(100% - 2px), #000000 100%),
+    linear-gradient(to right,
+      transparent 0, transparent calc(50% - 6px),
+      #000000 calc(50% - 6px), #000000 calc(50% - 4px),
+      #ffffff calc(50% - 4px), #ffffff calc(50% + 4px),
+      #000000 calc(50% + 4px), #000000 calc(50% + 6px),
+      transparent calc(50% + 6px), transparent 100%);
+  background-size: 12px 100%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+scale.horizontal highlight { margin: 10px 2px; }
+scale.vertical highlight { margin: 2px 10px; }
+scale slider { border: 2px solid #000000; }
+/* Nemo bottom-row icons carry .statusbar-icon (found in binary);
+   scale glyph to toolbar size. */
+.nemo-window .statusbar-icon {
+  -gtk-icon-transform: scale(1.5);
+  min-width: 24px; min-height: 24px;
+}
+.nemo-window image.statusbar-icon, .nemo-window button.statusbar-icon image,
+.nemo-window .statusbar-icon image, .nemo-window statusbar image,
+.nemo-window .statusbar image {
+  -gtk-icon-transform: scale(1.5);
+}
+/* Vertical sliders not cut off at bottom (Fred 2026-12-28):
+   full allocation incl. selector at max, highlight width matches
+   horizontal band inner width. */
+scale.vertical { margin: 16px 6px; padding: 0; min-height: 120px; }
+scale.vertical highlight { margin: 2px 8px; }
+scale.horizontal highlight { margin: 8px 2px; }

@@ -202,7 +202,7 @@ button.diamond-tile {{ background: {t['paper']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {t['tile_radius']}px; padding: 22px 12px; }}
 button.diamond-tile:hover, button.diamond-tile:focus {{
-  border: 4px solid {'#000000' if style == 'wireframe' else '#0d6efd'};
+  border: 2px solid; outline: 2px solid #000000; outline-offset: -7px; /* hover ring inside tile border: no weight jump (Fred 2026-12-28) */ border-color: {'#000000' if style == 'wireframe' else '#0d6efd'};
   background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
 button.diamond-tile:disabled {{ opacity: 0.45; }}
 .diamond-glyph {{ font-size: 64px; font-weight: 400;

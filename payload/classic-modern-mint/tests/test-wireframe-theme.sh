@@ -151,4 +151,32 @@ assert "font-size: 12pt" in applet_css and "font-weight: normal" in applet_css
 print("ok: desktop/file/finder/window-control Material coverage, Chicago 12pt standard")
 PY4
 
+echo "== nested borders collapse: spacing vs flush (Fred 2026-12-28) =="
+python3 - "$HERE" <<'PY5'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("Nested borders collapse",
+                   "scale highlight { margin: 3px; }",          # spacing: inset fill
+                   "switch slider", "border: none; background-color: #000000;",
+                   ".linked > *:not(:first-child) { margin-left: -2px; }",  # flush seam
+                   "spinbutton button", "border-left: 2px solid #000000;",
+                   "notebook > header tab { margin-right: -2px; }",
+                   "scrollbar.vertical { border-left: 2px solid #000000; }",
+                   "treeview.view header button",
+                   "frame > box, frame > grid, frame > scrolledwindow { margin: 6px; }"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+for needle in ("Nested borders collapse", "-slider-active-background-color: #c8c8c8;",
+               "StScrollBar StBin#trough { background-color: #ffffff; border: none; }",
+               ".calendar-day-base { border: 2px solid transparent; }"):
+    assert needle in cin, f"cinnamon.css: missing {needle!r}"
+diamond = (root / "src/diamond/diamond.py").read_text()
+assert "border: 4px solid" not in diamond, "diamond tile hover still jumps border weight"
+assert "outline-offset: -7px" in diamond, "diamond tile hover inset ring missing"
+print("ok: nested-border spacing/flush rules present gtk3+gtk4+cinnamon+diamond")
+PY5
+
 echo "ALL PASS"

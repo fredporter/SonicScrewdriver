@@ -603,7 +603,7 @@ INDEX_THEME = """[Icon Theme]
 Name=CmMint System 1 wireframe
 Comment=Material Symbols wght200 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
 Inherits=Papirus,hicolor
-Directories=scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
+Directories=24x24/actions,scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 
 [scalable/apps]
 Size=64
@@ -653,6 +653,11 @@ Context=Emblems
 Type=Scalable
 MinSize=16
 MaxSize=512
+
+[24x24/actions]
+Size=24
+Context=Actions
+Type=Fixed
 """
 
 
