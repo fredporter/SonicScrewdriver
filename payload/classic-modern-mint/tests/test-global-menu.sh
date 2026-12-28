@@ -72,6 +72,9 @@ run_cfg > "$TMP/dry.log"
   || fail "dry-run installed applet"
 grep -q "dry-run" "$TMP/dry.log" || fail "dry-run log"
 
+# Pre-existing .xprofile content must survive apply and undo.
+printf '#!/bin/bash\nxset s off\n' > "$FAKE/.xprofile"
+
 # Apply installs applet + env + autostart, panel order correct.
 run_cfg --apply > "$TMP/apply.log"
 for f in applet.js metadata.json settings-schema.json stylesheet.css; do
@@ -86,6 +89,12 @@ grep -q "UBUNTU_MENUPROXY=1" \
   || fail "environment.d UBUNTU_MENUPROXY"
 [ -f "$FAKE/.config/autostart/cmmint-global-menu-env.desktop" ] \
   || fail "autostart entry missing"
+grep -q 'export GTK_MODULES="gail:atk-bridge:appmenu-gtk-module"' \
+  "$FAKE/.xprofile" || fail ".xprofile GTK_MODULES block"
+grep -q "export UBUNTU_MENUPROXY=1" "$FAKE/.xprofile" \
+  || fail ".xprofile UBUNTU_MENUPROXY block"
+grep -q "xset s off" "$FAKE/.xprofile" \
+  || fail ".xprofile original content lost"
 grep -q "panel1:left:0:diamond@cmmint:15" "$GM_TEST_GSET_LOG" \
   || fail "panel diamond first"
 grep -q "panel1:left:1:menu@cinnamon.org:16" "$GM_TEST_GSET_LOG" \
@@ -105,6 +114,16 @@ run_cfg --undo > "$TMP/undo.log"
   || fail "undo left environment.d conf"
 [ ! -e "$FAKE/.config/autostart/cmmint-global-menu-env.desktop" ] \
   || fail "undo left autostart entry"
+grep -q "xset s off" "$FAKE/.xprofile" \
+  || fail "undo lost .xprofile original"
+grep -q "cmmint global menu" "$FAKE/.xprofile" \
+  && fail "undo left .xprofile global-menu block"
+
+# Re-apply is idempotent: exactly one managed block.
+run_cfg --apply > "$TMP/apply2.log"
+run_cfg --apply > "$TMP/apply3.log"
+[ "$(grep -c '>>> cmmint global menu' "$FAKE/.xprofile")" = 1 ] \
+  || fail ".xprofile block not idempotent"
 grep -q "panels-autohide" "$GM_TEST_GSET_LOG" \
   || fail "panels-autohide strut not set"
 grep -q "1:false" "$GM_TEST_GSET_LOG" \

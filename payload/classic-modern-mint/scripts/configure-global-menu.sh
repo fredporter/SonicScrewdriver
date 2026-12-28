@@ -20,10 +20,19 @@
 # globalmenu@cmmint applet owns that name and renders the focused
 # app's menus beside ◆. --apply installs the applet, puts it in
 # the panel left zone after ◆ + the hidden stock menu, and writes
-# the session environment (environment.d + autostart env push)
-# so GTK3 apps load the module. The applet also exports the env
-# into Cinnamon itself, so panel-launched apps work immediately,
-# no relogin. Package install is the one system step and is NOT
+# the session environment (environment.d + autostart env push +
+# a managed ~/.xprofile block) so GTK3 apps load the module.
+# ~/.xprofile is the load-bearing one: LightDM sources it before
+# cinnamon-session, so Cinnamon, nemo-desktop and every app they
+# spawn inherit the env from session start. environment.d and
+# the autostart push only reach systemd/dbus-activated apps, and
+# neither reaches a session that was already running when they
+# were written (Fred 2026-12-28: Finder menus stayed in-window
+# because that Nemo had no appmenu env at all). The applet also
+# exports the env into Cinnamon itself, so panel-launched apps
+# work immediately, no relogin; apps already running still need
+# a restart to pick the module up. Package install is the one
+# system step and is NOT
 # done here (no sudo): if missing, --apply prints the apt line.
 set -euo pipefail
 MODE="dry-run"
@@ -87,7 +96,8 @@ TARGETS=".local/share/cinnamon/applets/globalmenu@cmmint/applet.js
 .local/share/cinnamon/applets/globalmenu@cmmint/settings-schema.json
 .local/share/cinnamon/applets/globalmenu@cmmint/stylesheet.css
 .config/environment.d/cmmint-global-menu.conf
-.config/autostart/cmmint-global-menu-env.desktop"
+.config/autostart/cmmint-global-menu-env.desktop
+.xprofile"
 
 if [ "$MODE" = undo ]; then
   BK="$(ls -dt "$CMMINT_DIR"/global-menu-backup-* 2>/dev/null | head -1 || true)"
@@ -189,6 +199,35 @@ X-GNOME-Autostart-enabled=true
 OnlyShowIn=X-Cinnamon;
 EOF
   echo "+ write ~/.config/autostart/cmmint-global-menu-env.desktop"
+  # ~/.xprofile: sourced by LightDM before cinnamon-session, so
+  # the whole session (Cinnamon, nemo-desktop, panel launches)
+  # inherits the env. Managed block, replaced in place on
+  # re-apply; everything else in the file is kept. --undo
+  # restores the backed-up .xprofile whole.
+  python3 - "$HOME/.xprofile" "$GTK_MODULES_VALUE" <<'PYEOF'
+import sys
+from pathlib import Path
+path, modules = Path(sys.argv[1]), sys.argv[2]
+block = ("# >>> cmmint global menu >>>\n"
+         "# Classic Mac global menu: load the GTK3 menubar exporter\n"
+         "# in every GTK3 app (configure-global-menu.sh; --undo\n"
+         "# restores the previous .xprofile).\n"
+         f'export GTK_MODULES="{modules}"\n'
+         "export UBUNTU_MENUPROXY=1\n"
+         "# <<< cmmint global menu <<<\n")
+text = path.read_text() if path.is_file() else ""
+start = text.find("# >>> cmmint global menu >>>")
+end = text.find("# <<< cmmint global menu <<<")
+if start >= 0 and end > start:
+    text = text[:start] + block + text[end:].split("\n", 1)[1] \
+        if "\n" in text[end:] else text[:start] + block
+else:
+    if text and not text.endswith("\n"):
+        text += "\n"
+    text += block
+path.write_text(text)
+PYEOF
+  echo "+ write ~/.xprofile managed global-menu block (session env)"
   # Live session too, so dbus-activated apps export right away.
   if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
@@ -198,6 +237,7 @@ EOF
 else
   say "write ~/.config/environment.d/cmmint-global-menu.conf (GTK_MODULES=$GTK_MODULES_VALUE UBUNTU_MENUPROXY=1)"
   say "write ~/.config/autostart/cmmint-global-menu-env.desktop (dbus-update-activation-environment)"
+  say "write ~/.xprofile managed global-menu block (GTK_MODULES/UBUNTU_MENUPROXY for the whole session)"
   say "live dbus-update-activation-environment --systemd GTK_MODULES=... UBUNTU_MENUPROXY=1"
 fi
 
