@@ -49,9 +49,9 @@ installs the pods for that role; nothing else installs pods.
 
 | Artifact | Size |
 |---|---|
-| `sonic_0.1.0_amd64.deb` (Linux bootstrap) | 76 KB |
-| `Sonic-0.1.0.command` (Mac launcher) | 2.3 KB |
-| `SonicScrewdriver-0.1.0-source.tar.gz` | 250 KB |
+| `sonic_0.1.0_amd64.deb` (Linux bootstrap) | Depot PIN |
+| `Sonic-0.1.0.command` (Mac launcher) | Depot PIN |
+| `SonicScrewdriver-0.1.0-source.tar.gz` | Depot PIN |
 | CmMint capsule `classic-modern-mint-20261224.tar.gz` | 4.4 KB |
 | Ventoy 1.1.19 linux tarball | 20 MB |
 | Mint 22.3 Cinnamon ISO (unmodified, sha256-verified) | 3.09 GB |
@@ -60,9 +60,9 @@ installs the pods for that role; nothing else installs pods.
 The install download is tiny by design: the .deb/.command bootstrap
 clones the family and `uv sync`s the one canonical venv
 (`MarkSmith/backend/.venv` — one venv per device). The ISO only
-travels on the CmMint USB (gate 1 pending a blank 128GB stick).
+travels on the CmMint USB (gate 1 passed 2026-12-25/28).
 
-## Status 2026-12-24 evening
+## Status 2026-12-28
 
 - feeds: FeedMachine live on Dell (RSS/newsreader, NNTP parser,
   Flicket/Meta contracts, tailnet feed relay); Dell-canonical.
@@ -74,9 +74,9 @@ travels on the CmMint USB (gate 1 pending a blank 128GB stick).
   offline-device Beacon remains roadmap.
 - tomb/crypt: capsule contract defined; CmMint capsule is the first
   packed example (manifest + digests, Depot). Reference-USB boot
-  test pending (gate 1).
+  test passed (gate 1, 2026-12-25/28).
 - pods: bridge, feed relay, Cronova, Beacon, Popcorn — see table.
 - nugget: entry contract live in the wiki/tag standard.
-- Sonic 0.1.0: gate 2 VM fresh-host passed, gates 3+4 prepped, no
-  tag/GitHub Release yet (after gate 1). One platform-detected
+- Sonic 0.1.0: gates 1+2 passed, gates 3+4 refreshed 2026-12-28, no
+  tag/GitHub Release yet (Fred's tap). One platform-detected
   GitHub Releases link; see QUICKSTART.md.

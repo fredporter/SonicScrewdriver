@@ -25,7 +25,7 @@ def test_packaged_profiles_and_ventoy_skin_present():
     assert skin.joinpath("ventoy.json").is_file()
     assert skin.joinpath("theme", "theme.txt").is_file()
     cfg = json.loads(skin.joinpath("ventoy.json").read_text(encoding="utf-8"))
-    assert cfg["theme"]["file"] == "/ventoy/theme/theme.txt"
+    assert cfg["theme"]["file"] == "/ventoy/theme/gridcore/theme.txt"
 
 
 def test_mint_profiles_load_from_package():

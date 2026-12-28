@@ -167,7 +167,9 @@ def test_sonic_terminal_desktop_assets():
         subprocess.run(["bash", "-n", str(script)], check=True)
     text = shell.read_text()
     assert "SONIC TERMINAL" in text and "sonic-menu" in text and "scheck" in text
-    assert "#0d6efd" in configure.read_text() or "13 110 253" in text
+    # v1.1 wireframe: 1-bit white/black profile, no colour accent.
+    cfg = configure.read_text()
+    assert "#ffffff" in cfg and "#000000" in cfg and "#0d6efd" not in cfg
     out = subprocess.run(["bash", str(configure)], capture_output=True,
                          text=True, check=True).stdout
     assert "dry-run" in out and "Sonic Terminal" in out

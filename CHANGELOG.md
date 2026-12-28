@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+- Nothing yet. 0.1.0 below is tag-ready; the tag itself is Fred's tap.
+
+## 0.1.0 — tag-ready 2026-12-28, awaiting Fred's tag tap
+
+First stable release: the host-installer + CmMint release. Sonic is
+the family distribution mechanism — install, update, rollback,
+registry, Depot, capsules. Prepared 2026-12-24; gates 1 (CmMint USB)
+and 2 (fresh-host VM proof) have both passed (below) and gates 3+4
+were refreshed 2026-12-28. No tag and no GitHub Release yet — that
+publish step is Fred's tap, deliberately not automated.
+
+Landed since the 2026-12-24 prep, included in 0.1.0:
+
+- CmMint Classic Modern v1.1 (2026-12-28): System 1 wireframe base,
+  grey pinstripe chrome, Material 3 mono icons, Chicago 12, global
+  Mac menu bar, Sonic Terminal + local IRC agent chat. Gate 1
+  bare-metal PASS 2026-12-28 evening via the UEFI entry (styled Mint
+  loaded from the reference stick); known follow-ups: Chicago font
+  missing on the live session, two auto-advancing selection screens,
+  Ventoy loader polish. Legacy entry has no curtain and copies
+  styling too slowly — UEFI is the supported door.
+- `sonic schedule` (2026-12-28): Cronova retires to the OS — native
+  systemd user timers on Linux / LaunchAgents on Mac generated from
+  the schedule; everland cutover recorded (a4f1c0a), report-only
+  shadow first, real jobs per-job approved.
+- Static frontend units (2026-12-28): no Vite in production on Linux
+  or Mac; LaunchAgents mirror the systemd units.
+- Canonical module/snack manifest + `sonic module arrange`
+  (2026-12-28); FeedMachine capital-M rename swept through Sonic.
+- Grid-down LAN gateway, mirrors and offline bootstrap, agent
+  guardrails, and the Ollama host-installer lane — see the dated
+  entries above, folded into this release.
+
+Dated entries folded into 0.1.0:
+
 - Grid-down LAN + offline bootstrap (2026-12-28): `sonic lan` —
   authenticated stdlib reverse proxy bound only to the private LAN IP
   (never 0.0.0.0/public), token file 0600 fail-closed, routes
@@ -36,23 +71,11 @@
   explicitly no local Ollama/model). Role-aware plan dry-runs from
   any host.
 
-- Cline joins Depot for Developer Mode only (2026-12-24): cline
-  3.0.77 pinned in `Depot/cline` (tarball + offline npm cache,
-  sha256 in PIN.md), surfaced only in Developer Mode, host check
-  reports pin/presence. Key lives in the Snackbar Secret Store only
-  (`snackbar/cline/pass/api-key`) via Setup Story; Cline Pass renews
-  after Christmas 2026, then the key is stored/refreshed.
+- Cline was evaluated in Depot on 2026-12-24 and removed completely
+  the same day (Fred); it is not part of 0.1.0.
 - Docs audit 2026-12-24 evening: README/QUICKSTART one-link install,
   distribution/host/core-distros docs brought to gate-2-passed
-  reality; honest pending labels kept (gate 1 USB, no tag/release).
-
-## 0.1.0 — prepared 2026-12-24, tag pending gate 1
-
-First stable release: the host-installer + CmMint release. Sonic is
-the family distribution mechanism — install, update, rollback,
-registry, Depot, capsules. Tag and GitHub Release publish only after
-gate 1 (CmMint reference USB boot test on a Fred-confirmed blank
-128GB stick) passes alongside gate 2.
+  reality; honest pending labels kept (no tag/release yet).
 
 - Host installer: `sonic host plan|apply|check|story` for linux-host,
   apple-host and workstation. Apply clones the family (never
@@ -82,24 +105,30 @@ gate 1 (CmMint reference USB boot test on a Fred-confirmed blank
 - Muse Code pinned build (1.5.5-R11585.1) with Depot PIN record,
   installer-rerun upgrade path, honest skills/MCP apply results (no
   silent MCP skip), check proof for version/skills/MCP.
+- Gate 1 CmMint USB: first boot PASS 2026-12-25 (Fred: "starts up
+  great"); bare-metal PASS again 2026-12-28 evening via UEFI after
+  the pre-seeded overlay fix (a202e69, b264f28). Caveats above.
 - Gate 2 fresh-host proof passed for the Linux clean-host path
   (2026-12-24): fresh Ubuntu VM, install only via the rebuilt .deb,
   units active as generated, backend health 200, frontend 200,
   linger yes, exactly one venv, reboot survival, clean `--json`.
-  Full CLI suite 202 passed. See docs/FRESH-HOST-PROOF.md.
+  Full CLI suite 202 passed at that head. See
+  docs/developer-notes/FRESH-HOST-PROOF.md.
 - Release decisions locked (Fred, 2026-12-24): GitHub Releases with
   one platform-detected install link; interim
   `Sonic-0.1.0.command` launcher + sha256 for macOS (signed/notarised
   .dmg when the Apple dev account lands; signing does not block
   0.1.0); VM proof first, reference-USB boot test when a blank stick
   is attached; tag after both gates.
-- Licence: MIT. README install section current. Prep artifacts were
-  built from the gate-2 proof head (4d69691); rebuild from the tag
-  commit and refresh sha256s before publishing the GitHub Release.
+- Licence: MIT. README install section current. Tag-prep artifacts
+  were rebuilt 2026-12-28 from the tag-ready head into Depot/sonic
+  with sha256sums.txt + PIN.md; if HEAD moves before Fred tags,
+  rebuild from the tag commit and refresh sha256s before publishing.
 
-Honest unproven list at 0.1.0 prep: gate 1 CmMint reference USB
-write/boot/first-run (awaiting blank 128GB stick); GitHub
-private-repo credential clone flow (VM proof used local mirrors);
-Muse sign-in (manual by design); MCP gateway build/registration;
-Tailscale Serve; browsers on a fresh host; full Mint GUI install;
-frontend build memory floor (OOM at 3GiB without swap/heap flag).
+Honest unproven list at tag-ready (2026-12-28): GitHub private-repo
+credential clone flow (VM proof used local mirrors); Muse sign-in
+(manual by design); MCP gateway build/registration; Tailscale Serve
+on a fresh host; browsers on a fresh host; full Mint GUI install
+end-to-end; frontend build memory floor (OOM at 3GiB without
+swap/heap flag); CmMint live-session Chicago font + auto-advancing
+selection screens (gate 1 caveats, not blockers).

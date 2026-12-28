@@ -118,7 +118,7 @@ sonic host story --role <role> [--out path]
     fail-closed. No Ollama on Dell (client role, item 15); Apple
     Intelligence via the Snackbar bridge (tailnet 8490). CmMint/USB
     readiness via `sonic cmmint plan` and the pinned Depot ISO;
-    reference-USB boot test pending a blank 128GB stick (gate 1).
+    reference-USB boot test passed (gate 1, 2026-12-25/28).
 13. Optional, after install — Developer Mode tools (never required,
     never in user mode; "Developer Mode" is the name, not Advanced or
     Engineering): Muse Code (item 4–7), keys in the Snackbar
@@ -202,8 +202,8 @@ Secret Store token entry are story steps, not folklore.
 
 ## First five minutes (new user)
 
-One platform-detected link (GitHub Releases; 0.1.0 publish pending
-gate 1 — see QUICKSTART.md): download → install (Linux one command
+One platform-detected link (GitHub Releases; 0.1.0 tag-ready,
+publish is Fred's tap — see QUICKSTART.md): download → install (Linux one command
 `sudo apt install ./sonic_0.1.0_amd64.deb`; Mac double-click the
 sha256-verified `.command`) → Setup Story → `sonic host check`
 health proof. Developer Mode tools are optional afterwards.

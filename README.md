@@ -3,8 +3,9 @@
 Hardware revival, device knowledge and the standalone entry point into
 the MarkSmith family (MarkSmith, Snackbar, FeedMachine, uCode).
 
-**Current status: 0.1.0 prepared, tag pending the CmMint reference-USB
-boot test (gate 1).** The host-installer + CmMint release: `sonic host
+**Current status: 0.1.0 tag-ready (2026-12-28), awaiting Fred's tag
+tap.** Gates 1 (CmMint USB bare-metal, 2026-12-25/28) and 2
+(fresh-host VM proof, 2026-12-24) both passed. The host-installer + CmMint release: `sonic host
 plan|apply|check|story`, `sonic cmmint plan|pack|layout`, Depot pins,
 one venv per device. The CLI also exposes diagnostics, explicit state
 intake and offline library lookup.
@@ -22,9 +23,9 @@ capabilities as needed; it does not duplicate their platform services.
 **One platform-detected install link:**
 <https://github.com/fredporter/SonicScrewdriver/releases> — GitHub
 Releases is the locked hosting (Fred, 2026-12-24). **Honest status:
-0.1.0 is prepared but not yet published** — no tag and no Release until
-gate 1 (CmMint reference-USB boot test) passes alongside the already
-passed gate 2 fresh-host proof. Until then the artifacts below live in
+0.1.0 is tag-ready but not yet published** — both proof gates pass;
+no tag and no Release until Fred taps publish. Until then the
+artifacts below live in
 Depot (`~/Code/Depot/sonic/`) with sha256s in `sha256sums.txt` —
 verify before running anything. Full walkthrough:
 [docs/QUICKSTART.md](docs/QUICKSTART.md).
@@ -44,7 +45,7 @@ verify before running anything. Full walkthrough:
 Roles: `linux-host` (Dell-Mint), `apple-host` (iMac), `workstation`
 (MacBook / new user).
 
-- **Linux (amd64):** `sonic_0.1.0_amd64.deb` (76 KB). One command:
+- **Linux (amd64):** `sonic_0.1.0_amd64.deb`. One command:
   `sudo apt install ./sonic_0.1.0_amd64.deb`. Depends is
   git/curl/ca-certificates only. First `sonic` run bootstraps uv
   user-local, clones MarkSmith + SonicScrewdriver into `~/Code`,
@@ -55,13 +56,13 @@ Roles: `linux-host` (Dell-Mint), `apple-host` (iMac), `workstation`
   user-local by apply, systemd units correct, `--json` clean). Then:
   `sonic host apply --role linux-host`.
 - **macOS:** interim `Sonic-0.1.0.command` Setup Story launcher
-  (2.3 KB) + sha256 — verify the hash, double-click in Finder, or
+   + sha256 — verify the hash, double-click in Finder, or
   `bash Sonic-0.1.0.command --dry-run` first. Signed/notarised .dmg
   when the Apple dev account lands; signing does not block 0.1.0.
 - **Offline / CmMint:** Classic Modern Mint Ventoy USB (official Mint
-  22.3 ISO unmodified, Sonic skin, reversible capsule). **Pending:**
-  reference-USB write/boot test (gate 1) awaits a Fred-confirmed
-  blank 128GB stick; the attached KODAK HDD is not the target.
+  22.3 ISO unmodified, Sonic skin, reversible capsule). Gate 1
+  bare-metal PASS 2026-12-28 via the UEFI entry; live-session
+  Chicago font + auto-advancing selection screens are follow-ups.
 - **Source:** GitHub release tarball + checksums. MIT licence.
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md),

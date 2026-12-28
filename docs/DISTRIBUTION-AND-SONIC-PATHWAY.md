@@ -3,7 +3,7 @@
 > **Currency banner (2026-12-24):** MarkSmith was formerly uCore; uCore
 > names below are historical. Current easy install: Sonic 0.1.0, one
 > platform-detected GitHub Releases link (Linux `.deb` bootstrap, Mac
-> `.command` launcher + sha256; no tag yet, CmMint USB gate-1 pending) —
+> `.command` launcher + sha256; no tag yet, CmMint USB gate 1 passed 2026-12-28) —
 > see [guides/QUICKSTART.md](../../MarkSmith/docs/guides/QUICKSTART.md) and
 > [DISTRIBUTION-FAMILY.md](../../MarkSmith/docs/DISTRIBUTION-FAMILY.md).
 

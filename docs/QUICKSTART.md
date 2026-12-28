@@ -3,12 +3,12 @@
 **One platform-detected install link:**
 <https://github.com/fredporter/SonicScrewdriver/releases>
 
-> **Honest status (2026-12-24 evening):** Sonic 0.1.0 is prepared, not
-> yet published. Gate 2 (fresh-host VM proof) passed; gates 3+4
-> (changelog/version/artifacts) are prepped; gate 1 (CmMint
-> reference-USB boot test) is pending a Fred-confirmed blank 128GB
-> stick — the attached KODAK HDD is not the target. No tag and no
-> GitHub Release until gate 1 passes. Until then, artifacts live in
+> **Honest status (2026-12-28):** Sonic 0.1.0 is tag-ready, not yet
+> published. Gate 1 (CmMint USB bare-metal) passed 2026-12-25/28,
+> gate 2 (fresh-host VM proof) passed 2026-12-24, gates 3+4
+> (changelog/version/artifacts) refreshed 2026-12-28. No tag and no
+> GitHub Release until Fred taps publish. Until then, artifacts
+> live in
 > Depot (`~/Code/Depot/sonic/`) with sha256s in `sha256sums.txt`.
 > Verify the hash before running anything, always.
 
@@ -18,12 +18,12 @@ user, no host duties).
 
 ## 1. Download (one artifact)
 
-- **Linux (amd64):** `sonic_0.1.0_amd64.deb` (76 KB) + `sha256sums.txt`
-- **macOS:** `Sonic-0.1.0.command` (2.3 KB) + `sha256sums.txt`
+- **Linux (amd64):** `sonic_0.1.0_amd64.deb` + `sha256sums.txt`
+- **macOS:** `Sonic-0.1.0.command` + `sha256sums.txt`
   (interim launcher; signed/notarised .dmg when the Apple dev account
   lands — signing does not block 0.1.0)
-- **Offline:** CmMint Ventoy USB — **pending gate 1**, not yet
-  available. When it lands it is the same installer with no network.
+- **Offline:** CmMint Ventoy USB — gate 1 passed 2026-12-28
+  (bare-metal, UEFI entry); same installer with no network.
 
 ## 2. Install (one command / one double-click)
 
@@ -47,9 +47,8 @@ gh 2.83.2 user-local and the systemd user units with linger
 macOS: verify the sha256, then double-click `Sonic-0.1.0.command` in
 Finder (or preview safely: `bash Sonic-0.1.0.command --dry-run`). It
 clones the family into `~/Code` if absent and opens the apple-host
-Setup Story. On a workstation Mac, let it clone, then run
-`sonic host story --role workstation` instead (the launcher does not
-take a role flag yet — honest gap).
+Setup Story. On a workstation Mac pass `--role workstation`:
+`bash Sonic-0.1.0.command --role workstation`.
 
 Private family repos clone with **your own** GitHub credentials —
 nothing is bundled. If a clone is blocked, that is an honest

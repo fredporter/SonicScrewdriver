@@ -1,9 +1,9 @@
 # SonicScrewdriver release plan
 
-Current: `0.1.0` prepared 2026-12-24 (gates 3+4 prepped; gate 2
-passed; gate 1 PASSED 2026-12-25). First stable
+Current: `0.1.0` tag-ready 2026-12-28. Gates 1+2 passed, gates 3+4
+refreshed and artifacts rebuilt 2026-12-28 (below). First stable
 target: **0.1.0** — the host-installer + CmMint release. No tag and
-no GitHub Release publish until both proof gates pass. Sonic is the family
+no GitHub Release yet: publishing is Fred's tap, not automated. Sonic is the family
 distribution mechanism: install, update, rollback, registry, Depot,
 capsules. Lean documented runtime over overdeveloped product.
 
@@ -15,39 +15,49 @@ capsules. Lean documented runtime over overdeveloped product.
 - `sonic cmmint plan|pack|layout` — ISO checksum verified, Ventoy
   pinned in Depot, capsule packed, USB layout + Sonic skin dry-run.
 - Distribution/deployment + core distros docs; registry.toml family.
-- Full CLI suite green (202 tests at gate-2 proof commit 4d69691).
+- Full CLI suite green (202 tests at gate-2 proof commit 4d69691;
+  re-run at tag-ready head, count in the tag-prep report).
 
 ## 0.1.0 gates (must pass before tag)
 
-1. Reference USB written to a Fred-confirmed blank 128GB stick and
-   boot-tested: Try / Inspect / Install, first-run story proof.
-   **Pending** — no blank stick attached yet (2026-12-24 evening;
-   the attached KODAK HDD is not the target).
+1. Reference USB boot-tested on bare metal. **Passed** — first boot
+   2026-12-25 (Fred: "starts up great", stick 92072331FD905612879);
+   bare-metal PASS again 2026-12-28 evening via the UEFI entry after
+   the pre-seeded overlay fix (a202e69/b264f28): styled Mint loaded.
+   Caveats, not blockers: Chicago font missing on the live session,
+   two auto-advancing selection screens, legacy entry has no curtain
+   (UEFI is the supported door), Ventoy loader polish queued.
 2. Fresh-host proof: one clean Linux or Mac install from the story
    alone, receipts recorded, health checks green. **Passed**
    2026-12-24 for the Linux clean-host path (VM, .deb-only install;
-   docs/FRESH-HOST-PROOF.md), modulo the honest unproven list there.
+   docs/developer-notes/FRESH-HOST-PROOF.md), modulo the honest unproven list there.
 3. CHANGELOG Unreleased -> 0.1.0 with date; version file bumped;
-   licence + README install section current. **Prepped** 2026-12-24:
-   version 0.1.0 in `version` + `cli/sonic/__init__.py`, MIT licence,
-   README install section per locked decisions. Changelog entry
-   dated at prep; finalise date at tag.
-4. Release artifacts built and sha256-published (below). **Prepped**
-   2026-12-24 in Depot with sha256sums + draft release notes
-   (docs/RELEASE-NOTES-0.1.0.md); publish at tag, after gate 1.
+   licence + README install section current. **Done** — prepped
+   2026-12-24, refreshed 2026-12-28: Unreleased folded into the
+   0.1.0 entry headed tag-ready 2026-12-28, version 0.1.0 in
+   `version` + `cli/sonic/__init__.py`, MIT licence, README/
+   QUICKSTART gate status current.
+4. Release artifacts built and sha256-published (below). **Done
+   for tag-prep** — prepped 2026-12-24, rebuilt 2026-12-28 from
+   the tag-ready head into Depot/sonic with sha256sums.txt + PIN.md
+   and verified (.deb contents/launcher, .command dry-run, tarball
+   listing). Draft release notes: docs/RELEASE-NOTES-0.1.0.md.
+   Publish at Fred's tag tap; rebuild first if HEAD has moved.
 
 ## Artifacts per platform
 
-| Platform | Artifact | Size (Depot, 2026-12-24) | Notes |
-|---|---|---|---|
-| Linux | `sonic_0.1.0_amd64.deb` | 76 KB | one command; bootstrap clones family, uv-syncs the one canonical venv; systemd user units, linger |
-| macOS | `Sonic-0.1.0.command` + sha256 | 2.3 KB | Setup Story launcher; signed/notarised .dmg when Apple dev account lands |
-| Offline | CmMint Ventoy USB (ISO 3.09 GB + capsule 4.4 KB + skin) | 128GB stick | same installer, no network; **pending gate 1** |
-| Source | GitHub release tarball + checksums | 250 KB | MIT |
+| Platform | Artifact | Notes |
+|---|---|---|
+| Linux | `sonic_0.1.0_amd64.deb` | one command; bootstrap clones family, uv-syncs the one canonical venv; systemd user units, linger |
+| macOS | `Sonic-0.1.0.command` + sha256 | Setup Story launcher; signed/notarised .dmg when Apple dev account lands |
+| Offline | CmMint Ventoy USB (ISO + capsule + skin) | same installer, no network; gate 1 passed 2026-12-25/28 |
+| Source | `SonicScrewdriver-0.1.0-source.tar.gz` + checksums | MIT |
 
-Prep artifacts in `Depot/sonic` were built from the gate-2 proof head
-(4d69691) and sha256-verified 2026-12-24 evening; rebuild from the
-tag commit and refresh `sha256sums.txt` before publishing. Developer
+Tag-prep artifacts in `Depot/sonic` were rebuilt 2026-12-28 from
+the tag-ready head and sha256-verified; exact hashes live in
+`Depot/sonic/sha256sums.txt` + `PIN.md` (not duplicated here, so
+they cannot drift). If HEAD moves before Fred tags, rebuild from
+the tag commit and refresh both files before publishing. Developer
 Mode tools (Muse Code) are Depot-pinned and optional
 after install — not part of the 0.1.0 artifact set.
 
@@ -67,7 +77,9 @@ browsers) with version/source/sha256/licence/receipt.
 1. Qualified removable-media writes (usb_write gate) + multiboot toolkit.
 2. Beacon read-only local portal; offline knowledge capsules.
 3. Crypt/tomb profiles with qualified encryption adapter.
-4. Cronova-on-Linux cutover, job by job, Fred-approved.
+4. Cronova-on-Linux cutover — done 2026-12-28 (`sonic schedule`
+   native timers, everland cutover a4f1c0a); remaining jobs land
+   per-job approved.
 5. Signed distributions; additional hardware per-device qualification.
 
 ## Decisions locked (Fred, 2026-12-24)
@@ -77,11 +89,25 @@ browsers) with version/source/sha256/licence/receipt.
 - Mac signing: **interim Sonic-0.1.0.command launcher + sha256** for 0.1.0;
   signed/notarised .dmg when the Apple dev account lands. Signing
   does not block 0.1.0.
-- Proof order: **VM fresh-host proof first** (gate 2), reference-USB
-  boot test (gate 1) when a Fred-confirmed blank 128GB stick is
-  attached to dell-mint. 0.1.0 tags after both gates pass.
+- Proof order: **VM fresh-host proof first** (gate 2, passed
+  2026-12-24), reference-USB boot test (gate 1, passed 2026-12-25
+  and bare-metal again 2026-12-28). Both gates pass; 0.1.0 now
+  awaits only Fred's tag tap (and his `gh auth` for branch
+  protection / Release publish).
 
 
 ## Gate 1 PASS — 2026-12-25
 
 Fred booted the CmMint USB (8GB stick serial 92072331FD905612879, ISO hash verified on-stick): "starts up great". GridCore Ventoy menu + Mint live session confirmed. Follow-ups: PressStart2P 10-foot sizing all pre-Mint surfaces, System 7 mono-pattern + Bootstrap theme in live session, Popcorn/panel/start-menu MarkSmith customisation.
+
+## Tag-ready checklist — 2026-12-28
+
+- [x] Gate 1 CmMint USB bare-metal PASS (2026-12-25, 2026-12-28 UEFI)
+- [x] Gate 2 fresh-host VM proof PASS (2026-12-24)
+- [x] Gate 3 changelog/version/licence/README refreshed (2026-12-28)
+- [x] Gate 4 artifacts rebuilt + sha256/PIN verified in Depot/sonic
+- [x] Full CLI test suite green at tag-ready head
+- [ ] Fred: `gh auth login` (everland token invalid 2026-12-28),
+      then branch protection on main
+- [ ] Fred: tag tap — `v0.1.0` + GitHub Release with the Depot
+      artifacts + sha256sums.txt (rebuild first if HEAD moved)

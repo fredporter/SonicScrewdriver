@@ -32,16 +32,15 @@ jobs and installers route by capability, never by hardcoded hostname.
 One link, platform-detected:
 <https://github.com/fredporter/SonicScrewdriver/releases> — GitHub
 Releases, locked by Fred 2026-12-24. **Pending publish:** 0.1.0 is
-prepared (gates 3+4) and gate 2 fresh-host proof passed 2026-12-24,
-but there is no tag and no Release until gate 1 (CmMint reference-USB
-boot test, awaiting a Fred-confirmed blank 128GB stick) passes. Until
+tag-ready (gates 1+2 passed, gates 3+4 refreshed 2026-12-28),
+but there is no tag and no Release until Fred taps publish. Until
 then artifacts live in Depot with sha256s. First five minutes:
 download → install → Setup Story → `sonic host check` health proof;
 no manual venv steps. See QUICKSTART.md.
 
 ### macOS
 1. Download the interim `Sonic-0.1.0.command` Setup Story launcher
-   (2.3 KB) + sha256; verify the hash (`bash Sonic-0.1.0.command
+   launcher + sha256; verify the hash (`bash Sonic-0.1.0.command
    --dry-run` is safe anywhere). Signed/notarised .dmg when the Apple
    developer account lands; signing does not block 0.1.0. Never a
    bare `curl | sh`.
@@ -60,8 +59,8 @@ no manual venv steps. See QUICKSTART.md.
 4. Proof: MarkSmith UI opens, `/api/health` ok, Popcorn menu present.
 
 ### Linux (Mint/Ubuntu first)
-1. Download `sonic_0.1.0_amd64.deb` (76 KB) + sha256 — or, once gate 1
-   lands, the CmMint USB, which is the same installer offline. No
+1. Download `sonic_0.1.0_amd64.deb` + sha256 — or use the
+   gate-1-passed CmMint USB, which is the same installer offline. No
    AppImage is currently offered; non-Debian distros are unproven.
 2. One command: `sudo apt install ./sonic_0.1.0_amd64.deb` (Depends:
    git/curl/ca-certificates only). First `sonic` run bootstraps uv
@@ -156,8 +155,8 @@ bootstrap built and gate-2 VM-proven; Mac interim `.command` launcher
 + sha256; Depot manifest + pins; capability register (`sonic host capabilities`); Apple
 Intelligence bridge live fail-closed.
 
-Remaining, honestly pending: gate 1 CmMint reference USB (blank
-128GB stick); 0.1.0 tag + GitHub Release publish after gate 1
+Remaining, honestly pending: 0.1.0 tag + GitHub Release publish (Fred's tap;
+gate 1 passed 2026-12-25/28)
 (rebuild artifacts from the tag commit, refresh sha256s); signed/
 notarised Mac .dmg (Apple dev account); GitHub private-repo
 credential clone on a truly fresh host (VM proof used local mirrors;
