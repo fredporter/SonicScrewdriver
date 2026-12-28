@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the Ventoy injection archive for CmMint: preseed.cfg only.
+# Build the Ventoy injection archive for CmMint: preseed hook +
+# gridcore loader curtain.
 #
 # Ventoy's injection plugin extracts this archive at / in the
 # initramfs; stock casper-bottom/24preseed then loads /preseed.cfg
@@ -9,18 +10,29 @@
 # The payload itself rides in the persistence overlay (/opt/cmmint)
 # and in the capsule tarball on the stick (post-install fallback).
 #
+# The curtain half (docs/GRIDCORE-CURTAIN.md): the Mint initramfs
+# ships Plymouth but not its script plugin, so the archive also
+# carries etc/plymouth/plymouthd.conf (Theme=gridcore), the gridcore
+# theme, and script.so copied from the build host's plymouth
+# package. Extraction happens before plymouthd starts
+# (init-premount), so the curtain replaces the messy console from
+# kernel start; Esc reveals verbose (Plymouth default).
+#
 #   build-injection.sh --out cmmint-injection.tar.gz [--iso mint.iso]
+#                      [--no-curtain]
 # With --iso, verifies the boot menus' pinned uuid and that the ISO
 # really carries /boot/grub/grub.cfg + /isolinux/live.cfg (the
 # conf_replace targets) and casper preseed support.
+# CMMINT_PLYMOUTH_SCRIPT_SO overrides the plugin source path.
 set -euo pipefail
 
-OUT=""; ISO=""
+OUT=""; ISO=""; CURTAIN=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:?--out needs a path}"; shift 2 ;;
     --iso) ISO="${2:?--iso needs a path}"; shift 2 ;;
-    -h|--help) echo "usage: $0 --out FILE [--iso ISO]"; exit 0 ;;
+    --no-curtain) CURTAIN=0; shift ;;
+    -h|--help) echo "usage: $0 --out FILE [--iso ISO] [--no-curtain]"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -54,9 +66,41 @@ if [ -n "$ISO" ]; then
   echo "ISO verified: conf_replace targets present, uuid $uuid matches boot menus"
 fi
 
+STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE" "${TMP:-}"' EXIT
+cp "$HERE/boot/preseed.cfg" "$STAGE/preseed.cfg"
+
+if [ "$CURTAIN" = 1 ]; then
+  THEME="$HERE/src/plymouth/gridcore"
+  for f in gridcore.plymouth gridcore.script background.png block-on.png block-off.png; do
+    [ -f "$THEME/$f" ] || {
+      echo "curtain asset missing: $THEME/$f (run scripts/generate-gridcore-curtain.py)" >&2
+      exit 1; }
+  done
+  PLUGIN="${CMMINT_PLYMOUTH_SCRIPT_SO:-/usr/lib/x86_64-linux-gnu/plymouth/script.so}"
+  [ -f "$PLUGIN" ] || {
+    echo "Plymouth script plugin not found at $PLUGIN — install the plymouth" >&2
+    echo "package on the build host, set CMMINT_PLYMOUTH_SCRIPT_SO, or build" >&2
+    echo "with --no-curtain (preseed-only archive, stock Mint splash)." >&2
+    exit 1; }
+  mkdir -p "$STAGE/etc/plymouth" \
+           "$STAGE/usr/share/plymouth/themes/gridcore" \
+           "$STAGE/usr/lib/x86_64-linux-gnu/plymouth"
+  printf '[Daemon]\nTheme=gridcore\nShowDelay=0\n' \
+    > "$STAGE/etc/plymouth/plymouthd.conf"
+  cp "$THEME/gridcore.plymouth" "$THEME/gridcore.script" \
+     "$THEME/background.png" "$THEME/block-on.png" "$THEME/block-off.png" \
+     "$STAGE/usr/share/plymouth/themes/gridcore/"
+  cp "$PLUGIN" "$STAGE/usr/lib/x86_64-linux-gnu/plymouth/script.so"
+  echo "curtain: gridcore theme + script plugin from $PLUGIN"
+fi
+
 mkdir -p "$(dirname "$OUT")"
-tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' \
-  -czf "$OUT" -C "$HERE/boot" preseed.cfg
+case "$OUT" in /*) ;; *) OUT="$(pwd)/$OUT" ;; esac
+# Explicit file list so entries land as preseed.cfg, etc/..., usr/...
+# (no ./ prefix) exactly where the initramfs expects them.
+(cd "$STAGE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort \
+  | tar --owner=0 --group=0 --numeric-owner --mtime='@0' \
+        -czf "$OUT" -T -)
 echo "injection archive: $OUT"
 tar -tzf "$OUT"
 sha256sum "$OUT"

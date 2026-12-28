@@ -26,9 +26,21 @@ for f in "$HERE/boot/cmmint-grub.cfg" "$HERE/boot/cmmint-live.cfg"; do
 done
 grep -q 'set default=0' "$HERE/boot/cmmint-grub.cfg" || fail "grub default is not Try"
 
-echo "== injection archive contains preseed.cfg only =="
+echo "== injection archive: preseed hook + gridcore curtain, nothing else =="
 bash "$HERE/scripts/build-injection.sh" --out "$TMP/inj.tar.gz" > "$TMP/inj.log"
-[ "$(tar -tzf "$TMP/inj.tar.gz")" = "preseed.cfg" ] || fail "injection archive contents wrong"
+EXPECTED="etc/plymouth/plymouthd.conf
+preseed.cfg
+usr/lib/x86_64-linux-gnu/plymouth/script.so
+usr/share/plymouth/themes/gridcore/background.png
+usr/share/plymouth/themes/gridcore/block-off.png
+usr/share/plymouth/themes/gridcore/block-on.png
+usr/share/plymouth/themes/gridcore/gridcore.plymouth
+usr/share/plymouth/themes/gridcore/gridcore.script"
+[ "$(tar -tzf "$TMP/inj.tar.gz" | LC_ALL=C sort)" = "$EXPECTED" ] \
+  || fail "injection archive contents wrong"
+bash "$HERE/scripts/build-injection.sh" --no-curtain --out "$TMP/inj-plain.tar.gz" > /dev/null
+[ "$(tar -tzf "$TMP/inj-plain.tar.gz")" = "preseed.cfg" ] \
+  || fail "--no-curtain archive is not preseed-only"
 
 echo "== persistence dry-run + create (no seed) + label =="
 bash "$HERE/scripts/create-persistence.sh" --out "$TMP/cmmint.dat" > "$TMP/p-dry.log"
@@ -67,7 +79,7 @@ sh "$HERE/scripts/post-install.sh" --target "$TMP/target" --source "$TMP/nope" \
 echo "== live-apply dry-run changes nothing =="
 export HOME="$TMP/home"; mkdir -p "$HOME"
 bash "$HERE/scripts/live-apply.sh" > "$TMP/live-dry.log"
-grep -q 'pack=classic' "$TMP/live-dry.log" || fail "live-apply default pack is not classic"
+grep -q 'pack=wireframe' "$TMP/live-dry.log" || fail "live-apply default pack is not wireframe"
 grep -qi 'diamond' "$TMP/live-dry.log" || fail "live-apply plan has no Diamond step"
 [ ! -e "$HOME/.local/share/cmmint/live-applied" ] || fail "dry-run wrote applied marker"
 

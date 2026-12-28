@@ -14,14 +14,16 @@ image; everything below is Ventoy plugins + payload scripts.
 |---|---|---|
 | Try/live auto-present | Ventoy **persistence** plugin, `autosel: 1`, no `timeout` → no prompt, boots straight into the casper overlay. Backend `persistence/cmmint.dat` (ext4, label `casper-rw`) seeded by `scripts/create-persistence.sh` with the payload at `upper/opt/cmmint/` and a Cinnamon autostart entry for the live `mint` user running `scripts/live-apply.sh --apply`. | Upstream-supported for Mint (casper-rw), zero manual steps, applied settings persist between boots, plain-Mint escape hatch stays in the boot menu (`nopersistent`). |
 | Boot menu | Ventoy **conf_replace**: `boot/cmmint-grub.cfg` replaces `/boot/grub/grub.cfg`, `boot/cmmint-live.cfg` replaces `/isolinux/live.cfg`, at boot time only. Entries: Try CmMint (default, 5s), Install CmMint (`only-ubiquity`), compatibility, plain Mint, OEM, firmware/memtest. | Try vs Install is explicit; stock kernel lines/uuid pinned and verified against the Depot ISO by `scripts/build-injection.sh --iso`. |
-| Install hook | Ventoy **injection**: archive containing only `preseed.cfg`, extracted at `/` in the initramfs; stock casper preseed loading puts `ubiquity/success_command` into debconf. It fires for the Install entry **and** the desktop Install icon. | No ISO remaster, no custom initramfs code, installer questions untouched. |
+| Install hook + curtain | Ventoy **injection**: archive containing `preseed.cfg` plus the gridcore Plymouth curtain (`etc/plymouth/plymouthd.conf`, theme, script plugin — docs/GRIDCORE-CURTAIN.md), extracted at `/` in the initramfs before plymouthd starts; stock casper preseed loading puts `ubiquity/success_command` into debconf. It fires for the Install entry **and** the desktop Install icon. | No ISO remaster, no custom initramfs code, installer questions untouched. |
 | Post-install | `scripts/post-install.sh` (root, in live env, always exits 0): copies payload from the persistence overlay `/opt/cmmint` to `/target/opt/cmmint`, plants first-login autostart for created users + `/etc/skel`, writes `/etc/cmmint/installed-by-usb`. Log: `/target/var/log/cmmint-post-install.log`. | Staging only — no network/apt/clone inside the installer, so it cannot hang or fail the install. |
 | First login | `scripts/first-login.sh`: `live-apply.sh` (Classic Modern theme, Diamond applet, Popcorn panel + tray autostart, Sonic Terminal), then detached `sonic host apply` (clones MarkSmith + family, user-local uv/node/pnpm/gh, no sudo). Markers in `~/.local/share/cmmint/`; unfinished halves retry next login. Private family repos wait for `gh auth login` and say so in the log/notification. | Settings/extensions land immediately in the user's session; MarkSmith load is honest about network/credentials. |
 
 `live-apply.sh` order is terminal → panel → Diamond → theme pack,
 local only (no apt/flatpak/network/sudo), each step the existing
-backup-first idempotent script. Classic is the default pack;
-`--pack flat` selects Flat Modern. First Try boot shows stock Mint
+backup-first idempotent script. Wireframe v1.1 (Material mono +
+Diamond) is the default pack; `--pack flat` selects Flat Modern.
+Boot presents the gridcore curtain (quiet splash, loglevel=3;
+Esc = verbose) and menu waits are short (Ventoy 5s, GRUB 3s). First Try boot shows stock Mint
 for a few seconds until the autostart applies, then the panel/theme
 swap in place; later boots start from the persisted applied desktop.
 
@@ -31,7 +33,7 @@ swap in place; later boots start from the persisted applied desktop.
 /linuxmint-22.3-cinnamon-64bit.iso      official ISO, unmodified
 /sonic-terminal.iso                     existing Sonic Terminal image
 /persistence/cmmint.dat                 2GB casper-rw backend, seeded
-/cmmint/cmmint-injection.tar.gz         preseed.cfg only
+/cmmint/cmmint-injection.tar.gz         preseed hook + gridcore curtain
 /cmmint/cmmint-grub.cfg                 conf_replace (UEFI)
 /cmmint/cmmint-live.cfg                 conf_replace (legacy)
 /cmmint/preseed.cfg                     inspection copy of the hook
@@ -75,7 +77,11 @@ bash payload/classic-modern-mint/scripts/create-persistence.sh \
   Ubiquity; offline first login still gets the full desktop and
   retries the family load next login.
 - Ventoy normal boot mode is required for conf_replace/injection;
-  if a mode menu ever appears, choose Normal.
+  if a mode menu ever appears, choose Normal. Plugin key trap
+  (found 2026-12-28 by QEMU proof): conf_replace entries key the
+  ISO as `iso`, while persistence/injection use `image` — using
+  `image` in conf_replace silently boots the stock Mint menu,
+  which waits forever. The cli layout test asserts the keys.
 
 ## Proof
 

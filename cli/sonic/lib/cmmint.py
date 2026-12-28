@@ -186,7 +186,7 @@ def assemble_usb_layout(depot_dir: Path,
     Layout mirrors the stick: ISO at root (referenced, not copied),
     capsule under classic-modern-mint/, GridCore skin at
     ventoy/ventoy.json + theme/gridcore, live/install boot files under
-    cmmint/ (injection archive with the preseed hook, conf_replace
+    cmmint/ (injection archive with the preseed hook + gridcore curtain, conf_replace
     menus), persistence backend under persistence/ (created/reseeded
     explicitly via payload scripts/create-persistence.sh, never here:
     it is 2GB and seeding loop-mounts it). No disk writes.
@@ -219,7 +219,7 @@ def assemble_usb_layout(depot_dir: Path,
             copied.append(src.name)
     iso = depot / "iso" / "linuxmint-22.3-cinnamon-64bit.iso"
     # Live/install boot files from the payload (docs/LIVE-AND-INSTALL.md):
-    # injection archive (preseed success_command hook), conf_replace
+    # injection archive (preseed hook + gridcore curtain), conf_replace
     # menus, inspection copy of the preseed.
     payload = Path(payload_dir).expanduser() if payload_dir else default_payload_dir()
     boot_files = []
@@ -244,10 +244,10 @@ def assemble_usb_layout(depot_dir: Path,
         f"(referenced from Depot, exists={iso.exists()})\n"
         "- `/classic-modern-mint/` — CmMint capsule + manifest (recovery/manual)\n"
         "- `/persistence/cmmint.dat` — casper-rw backend, seeded with payload + "
-        "live autostart; Try presents Classic Modern + Diamond + Popcorn, no prompt "
+        "live autostart; Try presents Wireframe v1.1 + Diamond + Popcorn, no prompt "
         f"(exists={persistence.exists()}; create/reseed via payload "
         "scripts/create-persistence.sh)\n"
-        "- `/cmmint/cmmint-injection.tar.gz` — preseed success_command hook "
+        "- `/cmmint/cmmint-injection.tar.gz` — preseed success_command hook + gridcore curtain "
         "(Install stages CmMint, first login loads MarkSmith)\n"
         "- `/cmmint/cmmint-grub.cfg` + `/cmmint/cmmint-live.cfg` — Try/Install/"
         "plain boot menus via conf_replace\n"

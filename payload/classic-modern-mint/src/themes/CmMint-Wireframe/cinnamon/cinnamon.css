@@ -420,3 +420,19 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   border: 2px solid #000000;
   box-shadow: 6px 6px 0 #000000;
 }
+
+/* Outer border (Fred 2026-12-28): shell frame actor does not
+   paint the .window-frame border (white extents only, proven
+   post-restart pixel scan); outline ring via box-shadow spread,
+   flush with chrome, offset shadow behind. */
+.window-frame, .window-frame:focus, .window-frame:backdrop {
+  border: none;
+  box-shadow: 0 0 0 2px #000000, 6px 6px 0 #000000;
+}
+
+/* Correction: GTK decoration outline already paints the ring;
+   shell .window-frame ring stacked on it made 4px. Shell frame
+   paints nothing; decoration owns border + shadow. */
+.window-frame, .window-frame:focus, .window-frame:backdrop {
+  border: none; box-shadow: none;
+}

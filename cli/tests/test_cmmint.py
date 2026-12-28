@@ -182,10 +182,21 @@ def test_assemble_layout_live_install_boot_files(tmp_path):
         assert (layout / "cmmint" / name).exists(), name
         assert name in result["boot_files"]
     with tarfile.open(layout / "cmmint" / "cmmint-injection.tar.gz") as tar:
-        assert tar.getnames() == ["preseed.cfg"]
+        names = tar.getnames()
+    # preseed hook + gridcore curtain (docs/GRIDCORE-CURTAIN.md)
+    assert "preseed.cfg" in names
+    assert "etc/plymouth/plymouthd.conf" in names
+    assert "usr/share/plymouth/themes/gridcore/gridcore.script" in names
+    assert "usr/lib/x86_64-linux-gnu/plymouth/script.so" in names
     preseed = (layout / "cmmint" / "preseed.cfg").read_text()
     assert "ubiquity/success_command" in preseed
     assert "partman" not in preseed and "passwd/" not in preseed
+    import json as _json
+    vjson = _json.loads((layout / "ventoy" / "ventoy.json").read_text())
+    # conf_replace key is "iso" (persistence/injection use "image");
+    # "image" here silently disables the boot-menu replacement.
+    assert all("iso" in e and "image" not in e for e in vjson["conf_replace"])
+    assert all("image" in e for e in vjson["persistence"] + vjson["injection"])
     grub = (layout / "cmmint" / "cmmint-grub.cfg").read_text()
     assert "Try Classic Modern Mint" in grub and "only-ubiquity" in grub
     assert result["persistence_exists"] is False  # explicit create step

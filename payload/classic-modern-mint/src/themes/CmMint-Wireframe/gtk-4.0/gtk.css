@@ -686,3 +686,55 @@ scale slider { border: 2px solid #000000; }
 scale.vertical { margin: 16px 6px; padding: 0; min-height: 120px; }
 scale.vertical highlight { margin: 2px 8px; }
 scale.horizontal highlight { margin: 8px 2px; }
+
+/* Outer window border + slider clipping (Fred 2026-12-28:
+   "no outside border on windows either, and slider elements are
+   cut off at edges"). Root cause, proven nested Xephyr/muffin +
+   strace: Muffin SSD draws the frame from GTK CSS decoration,
+   never opens metacity XML, and does not paint the CSS
+   border -- border-width only added white frame extents. Stock
+   Mint themes draw the outline as a box-shadow spread inside a
+   10px decoration margin. Same here: no border, 2px outline ring
+   flush with chrome/client, solid offset shadow behind it. */
+decoration, .window-frame, window.csd decoration {
+  border: none; border-radius: 0;
+  box-shadow: 0 0 0 2px #000000, 6px 6px 0 #000000;
+  margin: 10px;
+}
+decoration:backdrop, window.csd decoration:backdrop {
+  box-shadow: 0 0 0 2px #000000, 4px 4px 0 #000000;
+}
+.maximized decoration, .fullscreen decoration, .tiled decoration {
+  box-shadow: none; margin: 0;
+}
+/* Scrollbar steppers: theme never set icon sources, so GTK
+   default left/right chevrons showed on the vertical bar, and
+   the 24px Finder image min-size clipped inside a 16-20px
+   button. Correct direction per class, button sized to the
+   trough, glyph smaller than its button. */
+scrollbar.vertical button.up { -gtk-icon-source: -gtk-icontheme("go-up-symbolic"); }
+scrollbar.vertical button.down { -gtk-icon-source: -gtk-icontheme("go-down-symbolic"); }
+scrollbar.horizontal button.left { -gtk-icon-source: -gtk-icontheme("go-previous-symbolic"); }
+scrollbar.horizontal button.right { -gtk-icon-source: -gtk-icontheme("go-next-symbolic"); }
+scrollbar button { min-width: 24px; min-height: 24px; padding: 2px; }
+.nemo-window scrollbar button { min-width: 24px; min-height: 24px; padding: 2px; }
+.nemo-window scrollbar button image { min-width: 16px; min-height: 16px; }
+/* Scales: never let a tight row squeeze the selector out of its
+   allocation (horizontal twin of the vertical min-height), and
+   give the Finder statusbar zoom thumb its full overhang room. */
+scale.horizontal { min-width: 120px; }
+.nemo-window statusbar scale, .nemo-window .statusbar scale { margin: 0 12px; }
+
+/* Breadcrumb/path row regular font (Fred 2026-12-28: file
+   location/folder row in regular font, not Chicago; window
+   title stays Chicago). */
+.nemo-window .path-bar button, .nemo-window .path-bar-button,
+.nemo-window toolbar .path-bar button {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+}
+.nemo-window .path-bar button label, .nemo-window .path-bar-button label {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+}
+.nemo-window .path-bar button, .nemo-window .path-bar button label {
+  font-weight: normal;
+}

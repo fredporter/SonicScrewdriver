@@ -1,0 +1,132 @@
+# CmMint gridcore loader curtain — Plymouth script theme.
+#
+# The curtain that hides the messy console: black 40x25 teletext
+# frame, Classic Modern gem, Chicago-style title (baked into
+# background.png by scripts/generate-gridcore-curtain.py), and a
+# 24-block progress bar (filled white blocks over grey outlines)
+# driven by real boot progress. Esc reveals the verbose console
+# (Plymouth default); Esc again returns to the curtain.
+#
+# Live USB route: scripts/build-injection.sh puts this theme +
+# etc/plymouth/plymouthd.conf (Theme=gridcore) + the script plugin
+# into the Ventoy injection archive, extracted at / in the initramfs
+# before plymouthd starts — the official Mint ISO stays unmodified.
+# Installed route: copy to /usr/share/plymouth/themes/gridcore and
+# plymouth-set-default-theme -R gridcore (docs/GRIDCORE-CURTAIN.md).
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+bg_image = Image("background.png").Scale(screen_w, screen_h);
+bg_sprite = Sprite(bg_image);
+bg_sprite.SetPosition(0, 0, 0);
+
+# --- block progress bar: 24 blocks centred at 70% height ---
+total_blocks = 24;
+block_w = Math.Int(screen_w * 0.023);
+block_h = Math.Int(screen_h * 0.048);
+block_gap = Math.Int(screen_w * 0.005);
+bar_w = total_blocks * block_w + (total_blocks - 1) * block_gap;
+bar_x = (screen_w - bar_w) / 2;
+bar_y = screen_h * 0.70 - block_h / 2;
+
+block_on = Image("block-on.png").Scale(block_w, block_h);
+block_off = Image("block-off.png").Scale(block_w, block_h);
+
+blocks = [];
+for (i = 0; i < total_blocks; i++) {
+  blocks[i] = Sprite(block_off);
+  blocks[i].SetPosition(bar_x + i * (block_w + block_gap), bar_y, 1);
+}
+
+filled = 0;
+progress_known = 0;
+tick = 0;
+
+fun draw_blocks(count) {
+  for (i = 0; i < total_blocks; i++) {
+    if (i < count)
+      blocks[i].SetImage(block_on);
+    else
+      blocks[i].SetImage(block_off);
+  }
+}
+
+percent_sprite = Sprite();
+fun draw_percent(pct) {
+  img = Image.Text(pct + "%", 0.63, 0.63, 0.63, 1, "Ubuntu Mono 16");
+  percent_sprite.SetImage(img);
+  percent_sprite.SetPosition(screen_w / 2 - img.GetWidth() / 2,
+                             screen_h * 0.745, 2);
+}
+
+fun boot_progress(duration, progress) {
+  progress_known = 1;
+  filled = Math.Int(progress * total_blocks);
+  if (filled > total_blocks)
+    filled = total_blocks;
+  draw_blocks(filled);
+  draw_percent(Math.Int(progress * 100));
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+# Before plymouth reports progress (early initramfs), run a single
+# scanning block so the curtain reads as alive, not hung.
+fun refresh() {
+  tick++;
+  if (!progress_known) {
+    scan = Math.Int(tick / 6) % total_blocks;
+    for (i = 0; i < total_blocks; i++) {
+      if (i == scan)
+        blocks[i].SetImage(block_on);
+      else
+        blocks[i].SetImage(block_off);
+    }
+  }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# --- status messages (fsck, casper, systemd) under the bar ---
+message_sprite = Sprite();
+fun message(text) {
+  img = Image.Text(text, 0.63, 0.63, 0.63, 1, "Ubuntu Mono 14");
+  message_sprite.SetImage(img);
+  message_sprite.SetPosition(screen_w / 2 - img.GetWidth() / 2,
+                             screen_h * 0.86, 2);
+  message_sprite.SetOpacity(1);
+}
+Plymouth.SetMessageFunction(message);
+
+fun hide_message() {
+  message_sprite.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message);
+
+# --- password prompt (installed LUKS boots; live session has none) ---
+prompt_sprite = Sprite();
+fun display_password(prompt, bullets) {
+  stars = "";
+  for (i = 0; i < bullets; i++)
+    stars += "*";
+  img = Image.Text(prompt + " " + stars, 1, 1, 1, 1, "Ubuntu Mono 18");
+  prompt_sprite.SetImage(img);
+  prompt_sprite.SetPosition(screen_w / 2 - img.GetWidth() / 2,
+                            screen_h * 0.80, 3);
+  prompt_sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+
+fun display_normal() {
+  prompt_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+# Curtain lifts on a full bar.
+fun quit() {
+  draw_blocks(total_blocks);
+  draw_percent(100);
+}
+Plymouth.SetQuitFunction(quit);

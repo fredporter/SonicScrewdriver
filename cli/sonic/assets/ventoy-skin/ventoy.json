@@ -4,7 +4,7 @@
       "VTOY_DEFAULT_MENU_MODE": "0"
     },
     {
-      "VTOY_MENU_TIMEOUT": "30"
+      "VTOY_MENU_TIMEOUT": "5"
     },
     {
       "VTOY_FILT_DOT_UNDERSCORE_FILE": "1"
@@ -36,7 +36,7 @@
     "top": "88%",
     "tips": [
       "★ SONIC TERMINAL entry below — F6 SONIC TERMINAL anywhere",
-      "◆ CmMint capsule: /classic-modern-mint (Classic default, Flat selectable)"
+      "◆ CmMint capsule: /classic-modern-mint (Wireframe v1.1 default, Flat selectable)"
     ]
   },
   "persistence": [
@@ -54,14 +54,14 @@
   ],
   "conf_replace": [
     {
-      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
       "org": "/boot/grub/grub.cfg",
-      "new": "/cmmint/cmmint-grub.cfg"
+      "new": "/cmmint/cmmint-grub.cfg",
+      "iso": "/linuxmint-22.3-cinnamon-64bit.iso"
     },
     {
-      "image": "/linuxmint-22.3-cinnamon-64bit.iso",
       "org": "/isolinux/live.cfg",
-      "new": "/cmmint/cmmint-live.cfg"
+      "new": "/cmmint/cmmint-live.cfg",
+      "iso": "/linuxmint-22.3-cinnamon-64bit.iso"
     }
   ]
 }

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CmMint Gridcore
+Description=Classic Modern Mint gridcore loader curtain: 40x25 teletext grid, block progress, 1-bit wireframe
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/gridcore
+ScriptFile=/usr/share/plymouth/themes/gridcore/gridcore.script
