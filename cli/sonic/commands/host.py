@@ -54,6 +54,20 @@ FRONTEND_BUILD_TOTAL_FLOOR_MB = 5120
 RETIRED_SYSTEM_UNITS = ("sonic-screwdriver.service", "sync-server.service",
                         "oauth-server.service", "uServer-ui.service")
 
+# Miniflux pilot (Fred approved 2026-12-28): native PostgreSQL 16 +
+# Depot-pinned Miniflux on the Linux host only; Macs consume the
+# tailnet API. Loopback bind + Tailscale Serve tailnet-only, never
+# Funnel. Secrets live in the Snackbar Secret Store under
+# snackbar/feedmachine/miniflux/{db-password,admin-password,api-key}
+# (references only; values never in units, files or check output).
+# FeedMachine direct poll stays canonical during the parallel run.
+MINIFLUX_VERSION = "2.3.7"
+MINIFLUX_BIND = "127.0.0.1:8502"
+MINIFLUX_SERVE_URL = "https://everland.tailc7bdeb.ts.net:8502"
+MINIFLUX_UNIT = "miniflux.service"            # systemd user unit
+MINIFLUX_BACKUP_TIMER = "miniflux-backup.timer"  # systemd user timer
+POSTGRES_UNITS = ("postgresql@16-main.service", "postgresql.service")
+
 
 def memory_info() -> dict:
     """Total RAM/swap MiB + frontend-build floor verdict (best effort)."""
@@ -254,6 +268,11 @@ def plan(role: str, plat: str) -> list[dict]:
              "kind": "auto", "detail": "systemd user units popcorn-tray.service + snackbar-rest-api.service (Sonic linux_units, WantedBy=default.target + linger: Cinnamon never activates graphical-session.target) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running + snackbar_rest_api_running/enabled. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
             {"id": "feed-relay", "title": "FeedMachine incoming + Snackbar feed relay",
              "kind": "manual", "detail": "FeedMachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
+            {"id": "miniflux", "title": "Miniflux + PostgreSQL 16 pilot (FeedMachine upstream)",
+             "kind": "manual", "detail": "Linux host only (Macs are tailnet API clients). Native apt PostgreSQL 16, loopback-only, dedicated miniflux role/db; Depot-pinned Miniflux "
+             + MINIFLUX_VERSION + " binary (~/Code/Depot/miniflux/PIN.md, sha256 verified, run unmodified, never auto-update) as systemd user unit miniflux.service bound "
+             + MINIFLUX_BIND + " only, exposed tailnet-only via Tailscale Serve " + MINIFLUX_SERVE_URL
+             + " (tailscale serve --bg --https=8502 http://127.0.0.1:8502; never Funnel). Secrets generated into the Snackbar Secret Store only: snackbar/feedmachine/miniflux/db-password, snackbar/feedmachine/miniflux/admin-password, snackbar/feedmachine/miniflux/api-key — units/config carry references or runtime injection, never values. POLLING_FREQUENCY=30 to match FeedMachine cadence, entry retention capped, sharing/integrations off, OPML import from feeds.txt (research category). Backup: miniflux-backup.timer (systemd user) running pg_dump on a schedule with one restore proof into a scratch db before cutover; bump = pg_dump first, verify upstream sha256, adapter tests, Approved-by: Fred. Parallel run: FeedMachine direct poll stays canonical, Miniflux pull is comparison-only and does not mark entries read; seed dedupe state (seed_from_miniflux) before any cutover. Rollback: stop miniflux + backup timer, direct poll untouched. Proof: sonic host check miniflux fields (pin present, units active/enabled, loopback bind, healthcheck OK, backup timer active/enabled)."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb). Flashing a stick offers TWO boot instructions (payload docs/BOOT.md): UEFI entry (Dell F12: UEFI: VendorCoProductCode) = direct CmMint load with gridcore curtain, menus auto-advance 5s/3s, Normal mode if asked; legacy entry (USB Storage Device) = menu options path (Sonic Terminal F6, Install, tools; no curtain, no dedicated drive-tools image yet). Seed persistence via create-persistence.sh on a host with ChicagoFLF installed so live titles render Chicago (font copied from host, never bundled). Proof: QEMU both modes + bare-metal F12."},
             {"id": "retired-units", "title": "Mask retired uServer units",
@@ -690,6 +709,110 @@ def secret_audit_check(home: Path) -> dict:
             "secret_audit_clean": not loose and not embedded}
 
 
+def miniflux_status(home: Path, plat: str, runner=None,
+                    opener=None) -> dict:
+    """Miniflux/PostgreSQL pilot proof for `sonic host check`.
+
+    Reports pin present, unit active/enabled, loopback bind, health
+    and backup timer. Live probes (systemctl/ss/healthcheck) run
+    only on the real home; a sandbox home reports file facts and
+    None for live fields rather than counting the host. runner(cmd)
+    -> stdout str|None and opener(url) -> bytes are injectable for
+    tests. Never reads or returns any secret value.
+    """
+    real_home = home.resolve() == Path.home().resolve()
+    depot = home / "Code" / "Depot" / "miniflux"
+    pin_file = depot / "PIN.md"
+    pin_version = None
+    if pin_file.exists():
+        m = re.search(r"Miniflux\s+(\d+\.\d+\.\d+)",
+                      pin_file.read_text(errors="replace"))
+        pin_version = m.group(1) if m else None
+    binary = depot / "miniflux-linux-amd64"
+    unit_dir = home / ".config" / "systemd" / "user"
+
+    def run(cmd):
+        if runner is not None:
+            return runner(cmd)
+        if not real_home or not shutil.which(cmd[0]):
+            return None
+        try:
+            env = {**os.environ}
+            env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=15, env=env)
+            return r.stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+
+    def unit_state(scope, unit):
+        active = run(["systemctl", *scope, "is-active", unit])
+        enabled = run(["systemctl", *scope, "is-enabled", unit])
+        return (None if active is None else active == "active",
+                None if enabled is None else enabled == "enabled")
+
+    mf_active, mf_enabled = unit_state(["--user"], MINIFLUX_UNIT)
+    bk_active, bk_enabled = unit_state(["--user"], MINIFLUX_BACKUP_TIMER)
+    pg_active = pg_enabled = None
+    for unit in POSTGRES_UNITS:
+        a, e = unit_state([], unit)
+        if a or e:
+            pg_active, pg_enabled = a, e
+            break
+        pg_active = a if pg_active is None else pg_active
+        pg_enabled = e if pg_enabled is None else pg_enabled
+    ss_out = run(["ss", "-ltn"])
+    if ss_out is None:
+        loopback = None
+    else:
+        listeners = [ln for ln in ss_out.splitlines() if ":8502" in ln]
+        loopback = any("127.0.0.1:8502" in ln for ln in listeners) and \
+            not any(x in ln for ln in listeners
+                    for x in ("0.0.0.0:8502", "[::]:8502", "*:8502"))
+    if opener is not None:
+        try:
+            health = opener(
+                f"http://{MINIFLUX_BIND}/healthcheck").strip() == b"OK"
+        except Exception:
+            health = False
+    elif real_home and plat == "linux":
+        try:
+            with urllib.request.urlopen(
+                    f"http://{MINIFLUX_BIND}/healthcheck",
+                    timeout=5) as resp:
+                health = resp.read().strip() == b"OK"
+        except Exception:
+            health = False
+    else:
+        health = None
+    out = {
+        "applicable": plat == "linux",
+        "pin_present": pin_file.exists(),
+        "pin_version": pin_version,
+        "pin_version_expected": MINIFLUX_VERSION,
+        "pin_version_ok": pin_version == MINIFLUX_VERSION,
+        "binary_present": binary.exists(),
+        "unit_file_present": (unit_dir / MINIFLUX_UNIT).exists(),
+        "unit_active": mf_active, "unit_enabled": mf_enabled,
+        "postgres_active": pg_active, "postgres_enabled": pg_enabled,
+        "bind": MINIFLUX_BIND, "serve_url": MINIFLUX_SERVE_URL,
+        "loopback_bind": loopback,
+        "health_ok": health,
+        "backup_timer_file_present":
+            (unit_dir / MINIFLUX_BACKUP_TIMER).exists(),
+        "backup_timer_active": bk_active,
+        "backup_timer_enabled": bk_enabled,
+    }
+    out["healthy"] = bool(
+        out["applicable"] and out["pin_present"]
+        and out["pin_version_ok"] and out["binary_present"]
+        and out["unit_active"] and out["unit_enabled"]
+        and out["postgres_active"] and out["loopback_bind"]
+        and out["health_ok"] and out["backup_timer_active"]
+        and out["backup_timer_enabled"])
+    return out
+
+
 def check(home: Path, plat: str, role: str = "workstation") -> dict:
     code = home / "Code"
     out: dict = {"platform": plat, "home": str(home)}
@@ -837,6 +960,8 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
     from sonic.lib.guardrails import guardrail_status
     out.update(guardrail_status(home))
     out["role"] = role
+    out["miniflux"] = miniflux_status(home, plat)
+    out["miniflux_healthy"] = out["miniflux"]["healthy"]
     out["ollama"] = ollama_status(home, plat, role)
     out["ollama_healthy"] = out["ollama"]["healthy"]
     return out
