@@ -16,6 +16,7 @@ from sonic.commands.host import host_cmd
 from sonic.commands.beacon import beacon_cmd
 from sonic.commands.lan import lan_cmd
 from sonic.commands.mirror import mirror_cmd
+from sonic.commands.module import module_cmd
 
 @click.group(invoke_without_command=True)
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
@@ -49,6 +50,7 @@ cli.add_command(host_cmd, "host")
 cli.add_command(beacon_cmd, "beacon")
 cli.add_command(lan_cmd, "lan")
 cli.add_command(mirror_cmd, "mirror")
+cli.add_command(module_cmd, "module")
 
 if __name__ == "__main__":
     cli()

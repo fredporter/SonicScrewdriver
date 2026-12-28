@@ -1,4 +1,6 @@
 # Sonic product registry: install/update/receipts. Channels stable|dev.
+# View only: canonical module/snack definition is manifest/modules.toml
+# (docs/MODULE-MANIFEST.md); arrange with `sonic module arrange`.
 [[product]]
 name = "MarkSmith"
 repo = "fredporter/MarkSmith"
