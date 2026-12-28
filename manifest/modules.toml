@@ -276,7 +276,7 @@ exit_path = "Routes are plain HTTP+markdown; drop ovr and MarkSmith surfaces rem
 
 [[module]]
 id = "feedmachine"
-name = "Feedmachine"
+name = "FeedMachine"
 kind = "module"
 tier = 1
 deps = ["snackbar", "markdown-vault"]
@@ -310,7 +310,7 @@ description = "Space social publishing, drafts_only, one Cloudflare/config per S
 data = ["~/Code/Feedmachine/workspaces.toml"]
 secrets = ["snackbar://feedmachine/<space>/cloudflare-api-token"]
 health = "grep -q drafts_only ~/Code/Feedmachine/workspaces.toml"
-exit_path = "Feedmachine recipe; posts stay drafts in binder markdown, workers are disposable."
+exit_path = "FeedMachine recipe; posts stay drafts in binder markdown, workers are disposable."
 
 [[module]]
 id = "groovebox"

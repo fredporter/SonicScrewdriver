@@ -8,12 +8,12 @@ on every platform; MarkSmith is installed/updated through Sonic.
 
 | Host | Role | Always on |
 |---|---|---|
-| dell-mint (Linux Mint) | `linux-host`: MarkSmith backend/frontend, Cronova scheduler, Feedmachine canonical host, CmMint/USB build host, Depot mirror, canonical vault `~/Vaults/User/{binders,shared,published}` (UnionFS retired) | yes |
+| dell-mint (Linux Mint) | `linux-host`: MarkSmith backend/frontend, Cronova scheduler, FeedMachine canonical host, CmMint/USB build host, Depot mirror, canonical vault `~/Vaults/User/{binders,shared,published}` (UnionFS retired) | yes |
 | iMac (macOS, Apple silicon) | `apple-host`: Apple Intelligence bridge, Apple Mail/Contacts/Reminders/Shortcuts, Snackbar Popcorn, Secret Store | yes |
 | MacBook | `workstation`: same install, no host duties | no |
 | New user Mac/Linux | Sonic standalone first, then family install | n/a |
 
-Feedmachine is Dell-canonical (polling/parsing runs on dell-mint;
+FeedMachine is Dell-canonical (polling/parsing runs on dell-mint;
 Google integration is Dell-only). Secrets live in the Snackbar Secret
 Store only — no auth files, no `.env` secret lines, on any host.
 Developer Mode (never "Advanced"/"Engineering" mode) tools — Muse

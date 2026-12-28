@@ -89,7 +89,7 @@ keys in the Snackbar Secret Store only via Setup Story.
 
 ## Good to know
 
-- Feedmachine is Dell-canonical (Google integration Dell-only); a
+- FeedMachine is Dell-canonical (Google integration Dell-only); a
   workstation install does not start a second poller.
 - No Ollama on the Linux host: Apple Intelligence comes from the
   apple-host via the Snackbar bridge (tailnet-only, port 8490,

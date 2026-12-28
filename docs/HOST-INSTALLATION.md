@@ -124,9 +124,9 @@ sonic host story --role <role> [--out path]
     Engineering): Muse Code (item 4–7), keys in the Snackbar
     Secret Store only via Setup Story.
 14. Theme: USX is the only theme; Terminally is a verbiage variant.
-    Feedmachine is Dell-canonical and Google integration is Dell-only,
+    FeedMachine is Dell-canonical and Google integration is Dell-only,
     so a workstation/apple-host install does not start a second
-    Feedmachine poller.
+    FeedMachine poller.
 15. Ollama, Apple-host only (Fred 2026-12-24/25): pinned 0.40.25 in
     Depot (`~/Code/Depot/ollama/Ollama-darwin.zip` + `SHA256SUMS`,
     sha256 `f5aef5fd…765c2d`; `sonic depot manifest` lists it and
@@ -216,7 +216,7 @@ artifacts (~/Code/Depot/browsers/PIN.md), with the Muse Chrome
 extension sign-in as a manual step inside the Setup Story. The
 Linux host runs its own Mint Snackbar (bridge client + feed relay,
 systemd user units) and MCP gateway to local MarkSmith; secrets
-remain in the Apple-host Snackbar Secret Store. Feedmachine polls
+remain in the Apple-host Snackbar Secret Store. FeedMachine polls
 RSS/Atom and newsgroup (NNTP) sources on Linux, normalises to
 markdown records, and relays feeds with Snackbar tailnet-only in
 both directions, deduped by guid hash.

@@ -34,7 +34,7 @@ that is true for all its consumers.
 |---|---|---|
 | system | this standard + renderer built-ins | `$HOME`, `$USER`, `$HOSTNAME` |
 | host | host config sheet (HomeNook `config/`) | `$TAILNET_DOMAIN`, `$LAN_CIDR`, `$VAULT_ROOT`, `$HEART_PORT` |
-| binder | binder config / workspace settings | `$BINDER_SLUG`, `$WORKSPACE` (Feedmachine social workspaces) |
+| binder | binder config / workspace settings | `$BINDER_SLUG`, `$WORKSPACE` (FeedMachine social workspaces) |
 | snack | snack `config-sheet.toml` `[variables]` | `$SNACK_NAME`, `$SNACK_PORT`, `$WP_URL` |
 
 Resolution order: snack > binder > host > system. Environment variables of
@@ -55,7 +55,7 @@ env override is drift.
 - Ports are strings in sheets (`SNACK_PORT = "8080"`) so substitution works;
   bind addresses are always explicit (`127.0.0.1:8497`, never bare ports
   implying public).
-- Feedmachine social-feed variables (`id`, `show`, `copy`, `carousel[]`…)
+- FeedMachine social-feed variables (`id`, `show`, `copy`, `carousel[]`…)
   are payload fields, not system $Variables. They stay lowercase in JSON
   payloads and are never written with a `$` prefix.
 
@@ -149,7 +149,7 @@ Drift to fix (checker reports these as failures/warnings):
 5. CogSocial exists only on dell-mint (local repo, no remote); iMac and
    MacBook do not have it. Sheets cannot be checked on those hosts until
    the repo is pushed and cloned.
-6. MacBook Snackbar/Feedmachine are behind/diverged, so their sheets are
+6. MacBook Snackbar/FeedMachine are behind/diverged, so their sheets are
    stale copies; dell-mint is the sheet source of truth until sync.
 
 ## 4. Changing this standard

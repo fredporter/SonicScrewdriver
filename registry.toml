@@ -18,7 +18,7 @@ seed = "seeds/popcorn-variables.md"
 seed_target = "~/Documents/Vault/Snackbar/VARIABLES.md"
 install_command = "python3 -m snackbar.install"
 [[product]]
-name = "Feedmachine"
+name = "FeedMachine"
 repo = "fredporter/Feedmachine"
 visibility = "private"
 role = "standalone feeds, newsreader, social incl cogsocial"

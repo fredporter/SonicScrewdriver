@@ -90,7 +90,7 @@ def preview(path: pathlib.Path) -> None:
         d.rounded_rectangle([wx + 64, y + 14, wx + 96, y + 46], 8, fill=((255, 255, 255) if sel else BLOCKS[i % 5]) + (255,))
         d.text((wx + 116, y + 30), label, font=font(28, sel), fill=(255, 255, 255) if sel else ink, anchor="lm")
     # file grid: squircle tiles
-    labels = ["MarkSmith", "Feedmachine", "Snackbar", "Sonic", "Vault", "Photos", "Music", "Terminal"]
+    labels = ["MarkSmith", "FeedMachine", "Snackbar", "Sonic", "Vault", "Photos", "Music", "Terminal"]
     for i, label in enumerate(labels):
         gx, gy = wx + 400 + (i % 4) * 172, wy + 140 + (i // 4) * 230
         d.rounded_rectangle([gx, gy, gx + 116, gy + 116], 28, fill=(255, 255, 255, 255), outline=line, width=2)
