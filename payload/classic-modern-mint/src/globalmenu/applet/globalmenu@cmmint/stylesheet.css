@@ -1,0 +1,31 @@
+/* Global Menu bar: File/Edit/View beside ◆, Chicago 12pt standard
+   weight on the white wireframe bar, black text, inverted hover
+   (black bar, white text -- readable, Fred 2026-12-28). Popup
+   submenus inherit the CmMint-Wireframe popup-menu styling. */
+.globalmenu-applet {
+    padding: 0px 2px;
+}
+/* Only the hovered menu title inverts (Classic Mac), not the
+   whole applet box -- the wireframe theme inverts .applet-box
+   on hover, which would black out the other titles. */
+.panel-top .applet-box.globalmenu-applet:hover,
+.panel-top .applet-box.globalmenu-applet:active,
+.panel-top .applet-box.globalmenu-applet:checked {
+    background-color: transparent;
+    color: #000000;
+}
+.globalmenu-button {
+    font-family: ChicagoFLF;
+    font-size: 12pt;
+    font-weight: normal;
+    color: #000000;
+    padding: 2px 8px;
+}
+.globalmenu-button:hover, .globalmenu-button:active,
+.globalmenu-button:checked {
+    background-color: #000000;
+    color: #ffffff;
+}
+.globalmenu-accel {
+    padding-left: 24px;
+}

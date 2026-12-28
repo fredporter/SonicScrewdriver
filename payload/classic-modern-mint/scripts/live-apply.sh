@@ -52,6 +52,7 @@ step() { # name, command...
 step terminal bash "$HERE/scripts/configure-terminal.sh" $APPLY_ARG
 step panel    bash "$HERE/scripts/configure-panel.sh" $APPLY_ARG
 step diamond  bash "$HERE/scripts/configure-diamond.sh" $APPLY_ARG --style "$PACK"
+step globalmenu bash "$HERE/scripts/configure-global-menu.sh" $APPLY_ARG
 step theme    bash "$HERE/scripts/apply-theme-pack.sh" --pack "$PACK" $APPLY_ARG
 
 if [ "$APPLY" = 1 ] && [ "$FAIL" = 0 ]; then

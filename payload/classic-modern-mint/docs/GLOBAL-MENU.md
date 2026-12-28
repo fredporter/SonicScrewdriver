@@ -1,0 +1,129 @@
+# CmMint Global Menu — Classic Mac menu bar
+
+Fred, 2026-12-28: *"menu line within active window > file, edit,
+view, etc.... can we move this to the toolbar (eg classic mac
+behaviour?)"* — and the title rule: *"'Classic Modern' appears
+next to diamond icon, unless the File, View, Edit menu options
+are present"*.
+
+So the top bar reads:
+
+```
+[◆ Classic Modern]  ...tray...  [clock]        no menu export
+[◆ File Edit View Go Bookmarks Help]           app exports menus:
+                                                title yields,
+                                                in-window line hidden
+[◆ Classic Modern]                              Chrome/Electron/…:
+                                                fallback, own UI kept
+```
+
+Applied by `scripts/configure-global-menu.sh` — **dry-run by
+default**, `--apply` backs up first, `--undo` restores,
+`--check` validates the payload, `--preview` prints the sketch.
+Applet source: `src/globalmenu/applet/globalmenu@cmmint/`.
+
+## Mechanism (maintained pieces only, no PPA, no app patches)
+
+There is no maintained Cinnamon global-menu applet to install:
+`globalAppMenu@lestcape` was abandoned in 2015 ("no support for
+Cinnamon anymore"), and vala-panel-appmenu ships panel plugins
+for Vala/XFCE/MATE/Budgie only — no Cinnamon target, and no
+`appmenu@cinnamon.org` / `vala-panel-appmenu-cinnamon` package
+exists in the Mint/Ubuntu noble repos. So CmMint carries its
+own small applet on top of the maintained exporter:
+
+1. **`appmenu-gtk3-module`** (Ubuntu noble universe `0.7.6-2.1ubuntu2`,
+   the renamed unity-gtk-module; `appmenu-registrar` alongside)
+   loads into GTK3 apps via `GTK_MODULES=…:appmenu-gtk-module`
+   with `UBUNTU_MENUPROXY=1`. It exports each window's
+   `GtkMenuBar` as an `org.gtk.Menus` / `org.gtk.Actions` D-Bus
+   model and stamps the X window with `_GTK_UNIQUE_BUS_NAME` +
+   `_GTK_MENUBAR_OBJECT_PATH`. While a
+   `com.canonical.AppMenu.Registrar` name exists on the session
+   bus it sets `gtk-shell-shows-menubar`, collapsing the
+   in-window menu line to zero height. When the name vanishes,
+   the in-window line comes back — that is the safety net.
+2. **`globalmenu@cmmint`** (this capsule) owns the Registrar
+   name itself — the vala-panel registrar daemon idle-exits, so
+   relying on it would make inner menubars flicker back — reads
+   the focused window's X properties with `xprop`, fetches the
+   menu model, and renders File/Edit/View/… beside ◆ in Chicago
+   12pt standard weight, white bar, black text, inverted
+   (black/white) hover. Clicking opens the real submenu
+   (sections, check/dot ornaments, enabled state, accelerators);
+   activating an item calls `org.gtk.Actions.Activate` in the
+   app. With a menu open, sliding across the bar switches menus,
+   Classic Mac style. Submenu actions are activated on open so
+   dynamic menus (Recents, Bookmarks) populate.
+3. **Title yield:** while menus are present the applet calls
+   `diamond.setGlobalMenuPresent(true)` and the Diamond hides
+   its "Classic Modern" title; otherwise the title shows beside
+   the gem. (Fred's rule above, implemented in both applets.)
+4. **Environment:** the applet exports `GTK_MODULES` /
+   `UBUNTU_MENUPROXY` into the Cinnamon process, so
+   panel/Diamond-launched apps inherit the exporter immediately,
+   no relogin. `--apply` also writes
+   `~/.config/environment.d/cmmint-global-menu.conf` and an
+   autostart entry that pushes the same variables to
+   dbus/systemd activation, covering autostart and
+   dbus-activated apps. Note `environment.d` cannot append, so
+   `GTK_MODULES` is written whole as
+   `gail:atk-bridge:appmenu-gtk-module` (Mint's default pair
+   kept). `~/.config/gtk-3.0/settings.ini` `gtk-modules=` does
+   **not** work here — Cinnamon's XSettings daemon overrides it
+   (verified live 2026-12-28).
+
+The one system step is the package install, deliberately not
+done by the configure script (user-local, no sudo):
+
+```
+sudo apt-get install appmenu-gtk3-module appmenu-registrar
+```
+
+`--apply` warns if it is missing. Already-running apps keep
+their in-window menus until restarted; newly launched GTK3 apps
+export straight away.
+
+## Toolbar strut — windows never tuck under the bar
+
+Fred, 2026-12-28: *"prevent windows from tucking under the top
+toolbar"*. `--apply` sets `org.cinnamon panels-autohide` panel 1
+to `false` (autohide and intellihide both off), so the top panel
+always reserves its height in the workarea
+(`_NET_WORKAREA = 0, 48, 1920, 1032` on everland's 1920x1080)
+and Muffin maximises, tiles and places windows below the
+toolbar. Verified live 2026-12-28: maximised Nemo's titlebar
+sits directly below the toolbar, and dragging/moving a window
+to y=0 is clamped below the panel. `--undo` restores the prior
+dconf state.
+
+## App coverage (verified live on everland, 2026-12-28)
+
+| App | Exports? | Notes |
+|---|---|---|
+| Nemo (Files) | ✅ | File/Edit/View/Go/Bookmarks/Help in toolbar, in-window line hidden |
+| Xed (Text Editor) | ✅ | File/Edit/View/Search/Tools/Documents/Help |
+| Cinnamon Settings | ✅ | exports its menubar model |
+| LibreOffice Writer | ✅ | native GtkShell export (`/org/libreoffice/…/menus/menubar`); duplicate app-menu/menubar sections deduped by label |
+| GNOME Terminal | ❌ by default | menubar off (`default-show-menubar false`), so nothing to export; enabling its menubar makes it export |
+| Chrome / Electron (VS Code etc.) | ❌ | no GtkMenuBar, no export; title shows, app keeps its own UI |
+| GTK4/libadwaita apps | ❌ | no GTK3 module path; fallback as above |
+
+Qt apps that register dbusmenu menus with the Registrar are
+recorded (`GetMenuForWindow`/`GetMenus` answer correctly) but
+not yet rendered — a possible later addition, not needed for
+the current app set.
+
+## Revert
+
+```
+bash scripts/configure-global-menu.sh --undo
+```
+
+restores the applet files, environment.d conf, autostart entry
+and panel `enabled-applets` from the newest
+`~/.local/share/cmmint/global-menu-backup-<stamp>/`. Removing
+the applet also drops the Registrar name, so running GTK3 apps
+show their in-window menu line again. Full removal of the
+exporter itself: `sudo apt-get remove appmenu-gtk3-module
+appmenu-registrar` (plus a relogin to clear session env).

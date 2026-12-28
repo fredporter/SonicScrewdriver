@@ -81,10 +81,14 @@ class DiamondApplet extends Applet.Applet {
         this._applet_context_menu.addMenuItem(traditional);
         // The stock menu applet lives hidden beside ◆ (configure-diamond
         // keeps it on the panel); hide its button once it has loaded.
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
-            this._syncTraditionalMenu();
-            return GLib.SOURCE_REMOVE;
-        });
+        // Retry: on a Cinnamon restart the stock menu applet may
+        // load after us, leaving its LM button visible between
+        // ◆ and the global File/Edit/View menus.
+        for (const delay of [500, 1500, 3000, 6000])
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+                this._syncTraditionalMenu();
+                return GLib.SOURCE_REMOVE;
+            });
     }
 
     _traditionalMenu() {
@@ -131,9 +135,18 @@ class DiamondApplet extends Applet.Applet {
             this._title.remove_style_class_name("diamond-title-hover");
     }
 
+    // Title yield (Fred 2026-12-28): "Classic Modern" beside the
+    // Diamond unless the focused app's File/Edit/View menus are
+    // present in the toolbar (globalmenu@cmmint drives this).
+    setGlobalMenuPresent(present) {
+        this._globalMenuPresent = !!present;
+        this._updateTitle();
+    }
+
     _updateTitle() {
         if (this._title)
-            this._title.visible = this.showAppName;
+            this._title.visible = this.showAppName &&
+                !this._globalMenuPresent;
     }
 
     on_applet_clicked(event) {
