@@ -129,7 +129,8 @@ def test_linux_units_match_proven_shape(tmp_path):
     frontend = units["marksmith-frontend.service"]
     assert f"WorkingDirectory={tmp_path}/Code/MarkSmith\n" in frontend
     assert "MarkSmith/frontend" not in frontend
-    assert f"ExecStart={tmp_path}/.local/bin/pnpm dev" in frontend
+    assert "scripts/serve_frontend.py" in frontend and "pnpm dev" not in frontend
+    assert "FRONTEND_PORT=5175" in frontend
     assert f"Environment=PATH={tmp_path}/.local/bin:" in frontend
 
 

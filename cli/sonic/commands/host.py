@@ -855,7 +855,9 @@ def linux_units(home: Path) -> dict:
     """systemd user units mirroring the proven dell-mint shape (Gap B).
 
     Backend entry is `python -m app` from the canonical venv (no uvicorn,
-    no app.main); frontend is repo-root `pnpm dev` with user-local PATH.
+    no app.main); frontend is the static dist server (scripts/serve_frontend.py
+    in the canonical venv) - Vite/Node are build-time only (Fred, 2026-12-28);
+    pnpm dev stays the developer loop, never the production service.
     """
     venv_py = home / "Code/MarkSmith/backend/.venv/bin/python"
     path_env = f"{home}/.local/bin:/usr/local/bin:/usr/bin:/bin"
@@ -881,9 +883,9 @@ def linux_units(home: Path) -> dict:
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/MarkSmith\n"
             f"Environment=PATH={path_env}\n"
-            "Environment=VITE_PORT=5175\n"
-            "Environment=VITE_API_ORIGIN=http://localhost:8484\n"
-            f"ExecStart={home}/.local/bin/pnpm dev\n"
+            "Environment=FRONTEND_PORT=5175\n"
+            "Environment=MARKSMITH_API_ORIGIN=http://127.0.0.1:8484\n"
+            f"ExecStart={venv_py} {home}/Code/MarkSmith/scripts/serve_frontend.py\n"
             "Restart=on-failure\nRestartSec=5\n\n"
             "[Install]\nWantedBy=default.target\n",
         # Popcorn Linux tray: repo-owned module, system Python for
