@@ -317,5 +317,5 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
    same pinstripe as Diamond dashboard header + window titlebars. */
 .panel-top, .panel-bottom {
   background-image: repeating-linear-gradient(180deg,
-    #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);
+    #ffffff 0, #ffffff 3px, #c8c8c8 3px, #c8c8c8 4px);
 }

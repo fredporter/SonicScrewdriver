@@ -260,14 +260,14 @@ headerbar, .titlebar {
   /* Diamond chrome pattern (Fred 2026-12-28): same pinstripe as the
      Diamond dashboard header on every window chrome bar. */
   background-image: repeating-linear-gradient(180deg,
-    #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);
+    #ffffff 0, #ffffff 3px, #c8c8c8 3px, #c8c8c8 4px);
   border-bottom: 2px solid #000000; box-shadow: none;
 }
 headerbar:backdrop, .titlebar:backdrop {
   background-image: none; background-color: #ffffff; color: #000000;
 }
 headerbar button.titlebutton, .titlebar button.titlebutton {
-  min-width: 16px; min-height: 16px; padding: 0;
+  min-width: 24px; min-height: 24px; padding: 2px;
   border: 2px solid #000000; border-radius: 0;
   background-color: #ffffff; color: #000000; box-shadow: none;
 }
@@ -330,4 +330,13 @@ tooltip { background-color: #ffffff; border: 2px solid #000000; border-radius: 0
 .nemo-desktop.nemo-canvas-item:selected {
   color: #ffffff; background-color: #000000;
   text-shadow: 2px 0 #000000, -2px 0 #000000, 0 2px #000000, 0 -2px #000000;
+}
+
+/* Nemo status bar: single clean separation, no extra HR above the
+   items box (Fred 2026-12-28). */
+.nemo-window statusbar, .nemo-window .statusbar {
+  border-top: 1px solid #000000; box-shadow: none; margin-top: 0;
+}
+.nemo-window statusbar separator, .nemo-window .statusbar separator {
+  background-color: transparent; min-height: 0; margin: 0;
 }

@@ -14,13 +14,13 @@
   <frame_geometry name="normal" title_scale="large"
       rounded_top_left="false" rounded_top_right="false"
       rounded_bottom_left="false" rounded_bottom_right="false">
-    <distance name="left_width" value="1"/>
-    <distance name="right_width" value="1"/>
-    <distance name="bottom_height" value="1"/>
+    <distance name="left_width" value="2"/>
+    <distance name="right_width" value="2"/>
+    <distance name="bottom_height" value="2"/>
     <distance name="left_titlebar_edge" value="10"/>
     <distance name="right_titlebar_edge" value="10"/>
-    <distance name="button_width" value="22"/>
-    <distance name="button_height" value="22"/>
+    <distance name="button_width" value="26"/>
+    <distance name="button_height" value="26"/>
     <distance name="title_vertical_pad" value="6"/>
     <border name="title_border" left="8" right="8" top="4" bottom="4"/>
     <border name="button_border" left="4" right="4" top="4" bottom="4"/>
@@ -36,39 +36,42 @@
     <distance name="title_vertical_pad" value="7"/>
   </frame_geometry>
   <frame_geometry name="borderless" parent="normal">
-    <distance name="left_width" value="1"/>
-    <distance name="right_width" value="1"/>
-    <distance name="bottom_height" value="1"/>
+    <distance name="left_width" value="2"/>
+    <distance name="right_width" value="2"/>
+    <distance name="bottom_height" value="2"/>
     <distance name="title_vertical_pad" value="4"/>
   </frame_geometry>
 
   <!-- pinstripes: alternating white / platinum-dark 2px bands -->
   <draw_ops name="titlebar_focused">
     <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
-    <line color="#bbbbbb" x1="0" y1="3" x2="width" y2="3" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="7" x2="width" y2="7" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="11" x2="width" y2="11" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="15" x2="width" y2="15" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="19" x2="width" y2="19" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="23" x2="width" y2="23" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="27" x2="width" y2="27" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="31" x2="width" y2="31" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="35" x2="width" y2="35" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="39" x2="width" y2="39" width="1"/>
-    <line color="#bbbbbb" x1="0" y1="43" x2="width" y2="43" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="3" x2="width" y2="3" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="7" x2="width" y2="7" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="11" x2="width" y2="11" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="15" x2="width" y2="15" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="19" x2="width" y2="19" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="23" x2="width" y2="23" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="27" x2="width" y2="27" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="31" x2="width" y2="31" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="35" x2="width" y2="35" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="39" x2="width" y2="39" width="1"/>
+    <line color="#c8c8c8" x1="0" y1="43" x2="width" y2="43" width="1"/>
     <line color="#000000" x1="0" y1="height-1" x2="width" y2="height-1" width="2"/>
   </draw_ops>
   <draw_ops name="titlebar_unfocused">
     <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
     <line color="#000000" x1="0" y1="height-1" x2="width" y2="height-1" width="2"/>
   </draw_ops>
+  <!-- Border all the way around the window (Fred 2026-12-28). -->
   <draw_ops name="frame_focused">
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="#ffffff" x="3" y="3" width="width-6" height="height-6" filled="true"/>
+    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
+    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
   </draw_ops>
   <draw_ops name="frame_unfocused">
-    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
-    <rectangle color="#ffffff" x="3" y="3" width="width-6" height="height-6" filled="true"/>
+    <rectangle color="#ffffff" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="false"/>
+    <rectangle color="#000000" x="1" y="1" width="width-2" height="height-2" filled="false"/>
   </draw_ops>
   <draw_ops name="title_focused">
     <rectangle color="#ffffff" x="(width-title_width)/2-10" y="4"
@@ -99,12 +102,12 @@
        maximize/restore/menu), mono. Glyph included in every button
        state; white on black hover/pressed. -->
   <draw_ops name="glyph_close">
-    <line color="#000000" x1="7" y1="7" x2="width-8" y2="height-8" width="3"/>
-    <line color="#000000" x1="width-8" y1="7" x2="7" y2="height-8" width="3"/>
+    <line color="#000000" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
+    <line color="#000000" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
   </draw_ops>
   <draw_ops name="glyph_close_white">
-    <line color="#ffffff" x1="7" y1="7" x2="width-8" y2="height-8" width="3"/>
-    <line color="#ffffff" x1="width-8" y1="7" x2="7" y2="height-8" width="3"/>
+    <line color="#ffffff" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
+    <line color="#ffffff" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
   </draw_ops>
   <draw_ops name="button_close_normal">
     <include name="button_normal"/><include name="glyph_close"/>
@@ -113,10 +116,10 @@
     <include name="button_hover"/><include name="glyph_close_white"/>
   </draw_ops>
   <draw_ops name="glyph_minimize">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="glyph_minimize_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="button_minimize_normal">
     <include name="button_normal"/><include name="glyph_minimize"/>
@@ -151,14 +154,14 @@
     <include name="button_hover"/><include name="glyph_restore_white"/>
   </draw_ops>
   <draw_ops name="glyph_menu">
-    <line color="#000000" x1="7" y1="8" x2="width-8" y2="8" width="3"/>
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
-    <line color="#000000" x1="7" y1="height-9" x2="width-8" y2="height-9" width="3"/>
+    <line color="#000000" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
+    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <line color="#000000" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
   </draw_ops>
   <draw_ops name="glyph_menu_white">
-    <line color="#ffffff" x1="7" y1="8" x2="width-8" y2="8" width="3"/>
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
-    <line color="#ffffff" x1="7" y1="height-9" x2="width-8" y2="height-9" width="3"/>
+    <line color="#ffffff" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
+    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <line color="#ffffff" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
   </draw_ops>
   <draw_ops name="button_menu_normal">
     <include name="button_normal"/><include name="glyph_menu"/>
@@ -167,10 +170,10 @@
     <include name="button_hover"/><include name="glyph_menu_white"/>
   </draw_ops>
   <draw_ops name="glyph_shade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="glyph_shade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="button_shade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>
@@ -191,10 +194,10 @@
     <include name="button_hover"/><include name="glyph_stick_white"/>
   </draw_ops>
   <draw_ops name="glyph_unshade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="glyph_unshade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="3"/>
+    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
   </draw_ops>
   <draw_ops name="button_unshade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>

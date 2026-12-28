@@ -41,7 +41,7 @@ TOKENS = {
                       ink="#000000", muted="#000000", frame="#000000",
                       radius=0, tile_radius=0, shadow="3px 3px 0 #000000",
                       header="#ffffff", search_bg="#ffffff"),
-    "classic": dict(paper="#ffffff", surface="#dddddd", surface2="#bbbbbb",
+    "classic": dict(paper="#ffffff", surface="#dddddd", surface2="#c8c8c8",
                     ink="#000000", muted="#444444", frame="#000000",
                     radius=0, tile_radius=0, shadow="6px 6px 0 #777777",
                     header="#ffffff", search_bg="#ffffff"),
@@ -182,7 +182,7 @@ def css_for(style):
             f"{'#212529' if k in ('warning', 'info') else '#ffffff'}; }}"
             for k, v in ACCENTS.items())
     pinstripe = ("background-image: repeating-linear-gradient("
-                 "180deg, #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);"
+                 "180deg, #ffffff 0, #ffffff 3px, #c8c8c8 3px, #c8c8c8 4px);"
                  if style in ("classic", "wireframe") else "")
     return f"""
 window.diamond {{ background: {t['surface']}; color: {t['ink']};
