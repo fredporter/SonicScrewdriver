@@ -34,7 +34,7 @@ DEFAULT_CHANNELS = {
     "#agents": "Agent chat — humans and agents, local-first",
     "#sonic": "Sonic CLI talk — try !status",
 }
-VERSION = "cmmint-agent-irc 1.1"
+VERSION = "cmmint-agent-irc 1.2"
 
 
 def bind_allowed(addr: str) -> bool:
@@ -98,9 +98,22 @@ class Server:
         for addr in self.binds:
             if not bind_allowed(addr):
                 raise SystemExit(f"refusing non-local bind address: {addr}")
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            sock.bind((addr, self.port))
+            # At boot the tailnet address may not be assigned yet (Tailscale
+            # still coming up): wait for it, bounded, instead of crashing
+            # and relying on systemd restart timing.
+            deadline = time.monotonic() + 120
+            while True:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                try:
+                    sock.bind((addr, self.port))
+                    break
+                except OSError as exc:
+                    sock.close()
+                    if exc.errno != 99 or time.monotonic() >= deadline:
+                        raise
+                    print(f"waiting for {addr} to be assigned...", flush=True)
+                    time.sleep(2)
             sock.listen(32)
             listeners.append(sock)
             print(f"listening on {addr}:{self.port}", flush=True)
@@ -303,6 +316,11 @@ def run_bot(host: str, port: int, nick: str) -> None:
             print(f"bot: connect failed ({exc}), retrying in 5s", flush=True)
             time.sleep(5)
             continue
+        # create_connection leaves its timeout on the socket; clear it or an
+        # idle readline() raises socket.timeout after 15s (the server sends
+        # no periodic PING) and the bot loops disconnect/reconnect every 20s.
+        sock.settimeout(None)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
         f = sock.makefile("rwb", buffering=0)
 
         def send(line: str) -> None:
@@ -334,8 +352,14 @@ def run_bot(host: str, port: int, nick: str) -> None:
                         send(f"PRIVMSG {reply_to} :{bot_status()}")
                     elif cmd == "!help":
                         send(f"PRIVMSG {reply_to} :!ping · !status · !help — local agent chat, loopback+tailnet only")
-        except OSError:
-            pass
+        except OSError as exc:
+            print(f"bot: connection error ({exc})", flush=True)
+        finally:
+            try:
+                f.close()
+            except OSError:
+                pass
+            sock.close()
         print("bot: disconnected, reconnecting in 5s", flush=True)
         time.sleep(5)
 

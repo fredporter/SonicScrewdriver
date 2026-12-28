@@ -11,6 +11,8 @@ check "channels are #agents/#sonic" \
   "grep -q '\"#agents\"' '$HERE/src/agent-irc/agent_irc.py' && grep -q '\"#sonic\"' '$HERE/src/agent-irc/agent_irc.py'"
 check "bot answers !status/!ping, runs no shell from chat" \
   "grep -q '!status' '$HERE/src/agent-irc/agent_irc.py' && ! grep -q 'shell=True' '$HERE/src/agent-irc/agent_irc.py'"
+check "bot clears connect timeout (no 15s idle disconnect loop)" \
+  "grep -q 'sock.settimeout(None)' '$HERE/src/agent-irc/agent_irc.py'"
 check "units are user units, default.target" \
   "grep -q 'WantedBy=default.target' '$HERE/src/agent-irc/systemd/cmmint-agent-irc.service'"
 check "configure scripts dry-run by default" \
@@ -36,17 +38,21 @@ f = s.makefile("rwb", buffering=0)
 def send(x): f.write((x + "\r\n").encode())
 send("NICK testprobe"); send("USER testprobe 0 * :probe")
 time.sleep(0.5); send("JOIN #agents"); time.sleep(0.5)
+time.sleep(16)  # regression: idle past the bot old 15s socket timeout
+send("PRIVMSG #agents :!ping")
+time.sleep(0.5)
 send("PRIVMSG #agents :!status")
 buf = b""; deadline = time.time() + 8
 s.settimeout(2)
-while time.time() < deadline and b"PRIVMSG #agents" not in buf:
+while time.time() < deadline and not (b":pong" in buf and b"up " in buf):
     try: buf += s.recv(4096)
     except socket.timeout: pass
 text = buf.decode("utf-8", "replace")
 assert "001" in text, text
 assert "JOIN #agents" in text, text
 assert "sonicbot" in text and "up " in text, text
+assert ":pong" in text, text
 send("QUIT :done")
-print("ok: live probe join + sonicbot !status reply")
+print("ok: live probe join + idle>15s + sonicbot !ping/!status replies")
 PYEOF
 [ "$fail" = 0 ] && echo "ALL PASS" || { echo "FAILURES"; exit 1; }
