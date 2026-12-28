@@ -3,6 +3,16 @@
    (black bar, white text -- readable, Fred 2026-12-28). Popup
    submenus inherit the CmMint-Wireframe popup-menu styling. */
 .globalmenu-applet {
+    /* File starts where "Classic Modern" starts (Fred
+       2026-12-28 14:01: "File menu is indented. Make file menu
+       appear in the same place as classic modern when it
+       does"). Pixel-measured: Classic Modern text x=50, File
+       text x=71 -- the Diamond applet keeps its right padding
+       when its title yields, plus applet-box/button padding.
+       Reclaim it in three places: Diamond right padding
+       drops when its title yields (-12, diamond applet),
+       this applet-box left padding (-5), first button left
+       padding 8->4 (-4); measured File x=50 = Classic Modern x=50. File lands on x=50, same origin. */
     padding: 0px 2px;
 }
 /* Only the hovered menu title inverts (Classic Mac), not the
@@ -28,4 +38,11 @@
 }
 .globalmenu-accel {
     padding-left: 24px;
+}
+
+.panel-top .applet-box.globalmenu-applet {
+    padding: 0px;
+}
+.globalmenu-button.globalmenu-first {
+    padding-left: 4px;
 }

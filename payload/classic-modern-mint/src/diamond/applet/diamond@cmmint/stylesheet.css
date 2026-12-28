@@ -29,3 +29,9 @@
     background-color: #000000; color: #ffffff;
 }
 .diamond-title-hover { color: #ffffff; }
+
+/* Title yielded to File/Edit/View: no right padding, so the
+   File title starts where "Classic Modern" started. */
+.panel-top .applet-box.diamond-applet.diamond-no-title {
+    padding-right: 0px;
+}

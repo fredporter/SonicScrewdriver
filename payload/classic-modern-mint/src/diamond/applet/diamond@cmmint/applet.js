@@ -147,6 +147,12 @@ class DiamondApplet extends Applet.Applet {
         if (this._title)
             this._title.visible = this.showAppName &&
                 !this._globalMenuPresent;
+        // Title yielded: drop right padding so File starts at
+        // the exact x "Classic Modern" occupied (Fred 14:01).
+        if (this._globalMenuPresent)
+            this.actor.add_style_class_name("diamond-no-title");
+        else
+            this.actor.remove_style_class_name("diamond-no-title");
     }
 
     on_applet_clicked(event) {

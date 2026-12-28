@@ -91,8 +91,8 @@ org.nemo.desktop|font|$(desktop_font)
 org.nemo.icon-view|default-zoom-level|largest
 org.nemo.icon-view|thumbnail-size|64
 org.nemo.list-view|default-zoom-level|large
-org.cinnamon|panel-zone-icon-sizes|[{"panelId": 1, "left": 28, "center": 28, "right": 28}]
-org.cinnamon|panel-zone-symbolic-icon-sizes|[{"panelId": 1, "left": 28, "center": 28, "right": 28}]
+org.cinnamon|panel-zone-icon-sizes|[{"panelId": 1, "left": 28, "center": 28, "right": 24}]
+org.cinnamon|panel-zone-symbolic-icon-sizes|[{"panelId": 1, "left": 28, "center": 28, "right": 24}]
 org.cinnamon.desktop.interface|icon-theme|CmMint-Wireframe
 org.gnome.desktop.background|picture-uri|file://$WALL_DST
 org.gnome.desktop.background|picture-uri-dark|file://$WALL_DST
@@ -184,9 +184,10 @@ p = pathlib.Path(sys.argv[1]); t = p.read_text()
 t = re.sub(r"/\* cmmint-wireframe-v1.1 plaque \*/.*?/\* /cmmint-wireframe-v1.1 plaque \*/\n?",
            "", t, flags=re.S)
 t += """/* cmmint-wireframe-v1.1 plaque */
-.nemo-desktop.nemo-canvas-item { color: #000000; background-color: #ffffff;
-  text-shadow: 2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff,
-    2px 2px #ffffff, -2px -2px #ffffff, 2px -2px #ffffff, -2px 2px #ffffff; }
+.nemo-desktop.nemo-canvas-item { color: #000000; background-color: transparent;
+  text-shadow: 1px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff, 0 -1px #ffffff,
+    1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff,
+    2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff; }
 .nemo-desktop.nemo-canvas-item:selected { color: #ffffff; background-color: #000000;
   text-shadow: 2px 0 #000000, -2px 0 #000000, 0 2px #000000, 0 -2px #000000,
     2px 2px #000000, -2px -2px #000000, 2px -2px #000000, -2px 2px #000000; }

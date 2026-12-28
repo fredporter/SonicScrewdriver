@@ -393,6 +393,7 @@ class GlobalMenuApplet extends Applet.Applet {
         this._closeOpenMenu();
         for (const child of this._box.get_children())
             child.destroy();
+        let firstButton = true;
         for (const item of top) {
             const button = new St.Button({
                 label: cleanLabel(this._str(item, "label")),
@@ -412,6 +413,11 @@ class GlobalMenuApplet extends Applet.Applet {
                     this._openTopMenu(item, button);
                 return Clutter.EVENT_PROPAGATE;
             });
+            if (firstButton) {
+                // File aligns with "Classic Modern" x origin.
+                button.add_style_class_name("globalmenu-first");
+                firstButton = false;
+            }
             this._box.add_actor(button);
         }
         this._setPresent(top.length > 0);

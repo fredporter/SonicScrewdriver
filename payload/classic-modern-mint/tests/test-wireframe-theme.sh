@@ -248,7 +248,9 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    "-gtk-icon-transform: scale(1.65);"):
         assert needle in css, f"{rel}: missing {needle!r}"
 cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
-assert "icon-size: 28px" in cin and "icon-size: 24px" not in cin and "icon-size: 32px" not in cin
+assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
+# right system toolbar one step smaller (Fred 14:12): 24 scoped to .panelRight only
+assert ".panelRight StIcon" in cin and cin.count("icon-size: 24px") == 1
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"left"+chr(34)+": 28" in apply
 print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font up")
@@ -270,5 +272,34 @@ cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "One spacing scale" in cin and "min-width: 40px" in cin
 print("ok: 4/8/12/16 spacing, 54px toolbar pitch, 40px panel pitch")
 PY9
+
+echo "== filepicker separated, junction flush, File x, right icons (Fred 14:00-14:12) =="
+python3 - "" <<PY10
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("Filepicker icons separated, scroller junction flush",
+                   "-GtkTreeView-horizontal-separator: 24;",
+                   "-GtkTreeView-vertical-separator: 10;",
+                   "-GtkTreeView-expander-size: 14;",
+                   "-GtkTreeView-horizontal-separator: 36;",
+                   "scrolledwindow > junction",
+                   "-GtkScrolledWindow-scrollbar-spacing: 0;",
+                   "-GtkPaned-handle-size: 0;"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+gm = (root / "src/globalmenu/applet/globalmenu@cmmint/stylesheet.css").read_text()
+assert "globalmenu-first" in gm and "padding-left: 4px" in gm
+gmjs = (root / "src/globalmenu/applet/globalmenu@cmmint/applet.js").read_text()
+assert "globalmenu-first" in gmjs
+dia = (root / "src/diamond/applet/diamond@cmmint/stylesheet.css").read_text()
+assert "diamond-no-title" in dia
+diajs = (root / "src/diamond/applet/diamond@cmmint/applet.js").read_text()
+assert "diamond-no-title" in diajs
+apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
+assert chr(34)+"right"+chr(34)+": 24" in apply and chr(34)+"left"+chr(34)+": 28" in apply
+print("ok: cell separators allocate glyph space, junction flush, File x=50, right zone 24")
+PY10
 
 echo "ALL PASS"

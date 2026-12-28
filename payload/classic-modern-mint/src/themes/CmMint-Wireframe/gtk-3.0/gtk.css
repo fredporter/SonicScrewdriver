@@ -980,3 +980,108 @@ placessidebar { -GtkPlacesSidebar-icon-size: 28; }
 }
 menuitem, modelbutton { min-height: 36px; padding: 6px 12px; }
 toolbar button, .toolbar button { margin: 0 4px; }
+
+/* Filepicker icons separated, scroller junction flush (Fred
+   2026-12-28 14:00-14:03: "filepicker icons are touching, they
+   are not the same size, they dont follow the same rules";
+   "icons are touching still in window"; "fix where all 3
+   content scrollers join! messy!").
+   Root cause, pixel-measured live Finder + GtkFileChooser:
+   sidebar/chooser cell icons are 16px pixbufs scaled to the
+   28px canvas by -gtk-icon-transform, which paints 6px past
+   the cell on every side -- expander, icon and label touched
+   (0-2px gaps, clipped at the window edge) because the cell
+   allocation never grew. Chooser/places icons had no scale
+   at all (~10-16px glyphs against the 28px rule).
+   Fix: cell separators allocate the space the glyph paints
+   in (horizontal 24 = 6px overflow each side + 12px gap;
+   vertical 10), expander allocated 14px, sidebar offset 8px
+   from the window edge, chooser list + places sidebar scaled
+   to the same 28px canvas with the same separators. List /
+   icon / compact content views already allocate their zoom
+   size, so they keep it -- no double scale.
+   Junction: the corner square was 32x32 offset -3/-3 from the
+   trough intersection (scrollbar padding), its bottom 4px
+   short of the trough line, and frame>scrolledwindow margin
+   6px left a white strip between the sidebar border and the
+   content trough. Junction now paints as trough (dither,
+   top+left 2px lines continuing both troughs, no offset box)
+   and the content scrolledwindow sits flush on the sidebar
+   border: sidebar-v, sidebar-h and content-h troughs meet
+   with continuous lines, no gap, no double line. */
+.nemo-window .sidebar treeview.view,
+.nemo-window .places-treeview,
+filechooser treeview.view,
+filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 24;
+  -GtkTreeView-vertical-separator: 10;
+  -GtkTreeView-expander-size: 14;
+  -gtk-icon-transform: scale(1.75);
+}
+.nemo-window .sidebar treeview.view,
+.nemo-window .places-treeview {
+  margin-left: 8px; padding-left: 12px; padding-right: 8px;
+}
+filechooser treeview.view,
+filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  font-size: 13pt;
+  -GtkTreeView-horizontal-separator: 36;
+  -GtkTreeView-vertical-separator: 12;
+}
+placessidebar row image,
+.nemo-window placessidebar row image {
+  -gtk-icon-transform: scale(1.75);
+  min-width: 28px; min-height: 28px;
+  margin-right: 8px;
+}
+placessidebar row {
+  min-height: 40px; padding: 6px 12px;
+}
+scrolledwindow > junction,
+.nemo-window scrolledwindow > junction {
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(45deg, #ffffff 0, #ffffff 2px, #000000 2px, #000000 3px);
+  background-size: 2px 2px;
+  border: none;
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  margin: 0; padding: 0;
+  min-width: 32px; min-height: 32px;
+}
+.nemo-window frame > scrolledwindow,
+.nemo-window frame > box, .nemo-window frame > grid {
+  margin: 0;
+}
+
+/* Compact/icon canvas labels clear the next column icon:
+   item padding allocates the 8px rule gap around the label
+   instead of the long label running into the next icon. */
+.nemo-window .nemo-canvas-item { padding: 4px 8px; }
+
+/* Junction shift was GtkScrolledWindow scrollbar-spacing
+   (3px between scrollbars, junction and content): zero it so
+   all three troughs share edges. */
+scrolledwindow, .nemo-window scrolledwindow {
+  -GtkScrolledWindow-scrollbar-spacing: 0;
+}
+
+/* Content pane flush on the sidebar border: no pane-child
+   margin/padding strip between sidebar and content trough. */
+
+/* The 5px strip was the paned handle allocation between the
+   sidebar border and the content pane. */
+.nemo-window paned { -GtkPaned-handle-size: 0; }
+
+/* Desktop labels black with white outline (Fred 2026-12-28
+   14:14: "black font, white outline/shadow on Desktop icon
+   text lables please"). No plaque fill: black Chicago glyphs
+   with a white halo (1px eight-way + 2px cardinal) so labels
+   read on the checkerboard. Selected stays inverse. */
+.nemo-desktop.nemo-canvas-item {
+  color: #000000; background-color: transparent;
+  text-shadow: 1px 0 #ffffff, -1px 0 #ffffff, 0 1px #ffffff, 0 -1px #ffffff,
+    1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff,
+    2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff;
+}
