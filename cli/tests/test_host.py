@@ -410,3 +410,16 @@ def test_secret_audit_check_metadata_only(tmp_path):
     sp.run(["git", "-C", str(repo), "remote", "set-url", "origin",
             "git@github.com:fredporter/MarkSmith.git"], check=True)
     assert secret_audit_check(tmp_path)["secret_audit_clean"] is True
+
+
+def test_retired_sonic_screwdriver_unit_masked_plan_and_check(tmp_path):
+    # Archived uServer server: disabled is not retired, port-manager
+    # restarts disabled units into a CHDIR loop (everland 2026-12-28).
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert steps["retired-units"]["kind"] == "manual"
+    assert "systemctl mask sonic-screwdriver.service" in steps["retired-units"]["detail"]
+    assert "port-manager" in steps["retired-units"]["detail"]
+    assert "retired-units" not in {s["id"] for s in plan("apple-host", "macos")}
+    c = check(tmp_path, "linux")  # sandbox home: host state not counted
+    assert c["retired_system_units"] == {"sonic-screwdriver.service": None}
+    assert c["retired_system_units_ok"] is False

@@ -40,6 +40,15 @@ MUSE_PINNED_VERSION = "1.5.5-R11585.1"
 # RAM+swap, clamped 1024..4096 MiB.
 FRONTEND_BUILD_RAM_FLOOR_MB = 4096
 FRONTEND_BUILD_TOTAL_FLOOR_MB = 5120
+# Retired system units (Linux): the old uServer sonic-screwdriver HTTP
+# server was archived 2026-12-24 (Fred approved) and current Sonic is the
+# sonic CLI, not that server. Disabling was not enough: the legacy
+# port-manager fix timer explicitly restarts disabled units whose port is
+# free, resurrecting it into a 200/CHDIR auto-restart loop (775 restarts
+# on everland, 2026-12-28). Masked (or absent) is the only retired state
+# port-manager cannot restart. Unit file preserved in the archive backup
+# (ARCHIVED-2026-12-24/units-backup/system/) before masking.
+RETIRED_SYSTEM_UNITS = ("sonic-screwdriver.service",)
 
 
 def memory_info() -> dict:
@@ -243,6 +252,8 @@ def plan(role: str, plat: str) -> list[dict]:
              "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
+            {"id": "retired-units", "title": "Mask retired uServer units",
+             "kind": "manual", "detail": "The old uServer sonic-screwdriver HTTP server (port 30005) is retired: archived 2026-12-24, current Sonic is the sonic CLI. A disabled unit is not retired enough -- the legacy port-manager fix timer restarts disabled units whose port is free, which put sonic-screwdriver.service into a 200/CHDIR auto-restart loop on everland (WorkingDirectory ~/Code/uServer/sonic-screwdriver no longer exists). Preserve the unit file in the archive backup, then mask it so nothing can start it: sudo systemctl stop sonic-screwdriver.service; sudo rm /etc/systemd/system/sonic-screwdriver.service; sudo systemctl mask sonic-screwdriver.service; sudo systemctl daemon-reload. Proof: systemctl is-enabled sonic-screwdriver.service prints masked, a restart attempt fails with Unit is masked, NRestarts stays 0, and sonic host check reports retired_system_units_ok true (masked or absent)."},
             {"id": "agent-chat", "title": "Agent chat (IRC) + Sonic Terminal",
              "kind": "manual", "detail": "Local-first IRC for humans and agents (Fred 2026-12-28): payload/classic-modern-mint/scripts/configure-agent-irc.sh --apply installs the stdlib IRC server as systemd user units (loopback + Tailscale IP :6667 only, never public; channels #agents/#sonic, sonicbot !ping/!status, no password/secrets) and preconfigures HexChat (Everland Agents network, auto-join both); configure-terminal.sh --apply puts the Sonic banner/menu in Terminal (SONIC_TERMINAL=0 opts out, agent-chat alias connects). Proof: agent-chat or HexChat joins #agents and !status answers. Docs: payload/classic-modern-mint/docs/AGENT-CHAT.md; revert via configure-agent-irc.sh --revert --apply."},
         ]
@@ -764,6 +775,24 @@ def check(home: Path, plat: str, role: str = "workstation") -> dict:
                 except (OSError, subprocess.TimeoutExpired):
                     pass
             out["popcorn_running"] = out.get("popcorn_tray_running", False)
+        # Retired units must be masked or absent, never merely disabled
+        # (port-manager restarts disabled units; see RETIRED_SYSTEM_UNITS).
+        out["retired_system_units"] = {}
+        for unit in RETIRED_SYSTEM_UNITS:
+            if home.resolve() != Path.home().resolve():
+                out["retired_system_units"][unit] = None  # sandbox: host not counted
+                continue
+            etc_unit = Path("/etc/systemd/system") / unit
+            if etc_unit.is_symlink() and os.readlink(etc_unit) == "/dev/null":
+                state = "masked"
+            elif etc_unit.exists() or (Path("/lib/systemd/system") / unit).exists():
+                state = "present-unmasked"
+            else:
+                state = "absent"
+            out["retired_system_units"][unit] = state
+        out["retired_system_units_ok"] = all(
+            state in ("masked", "absent")
+            for state in out["retired_system_units"].values())
     out["tools"] = {t: (home / ".local" / "bin" / t).exists() or
                     (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
                     for t in TOOLS}
