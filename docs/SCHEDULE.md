@@ -69,3 +69,18 @@ macOS: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/au.agentdigital.
 per job; `launchctl bootout` reverses it. Apple Intelligence
 bridge jobs still dispatch from whichever host runs the timer —
 the bridge, token and fail-closed queue are unchanged.
+
+## Executed cutover record — everland, 2026-12-28
+
+Fred approved cutover 2026-12-28 (Brisbane). Executed on everland:
+all four `sonic-sched-*.timer` units enabled and active
+(`linux-health-echo`, `apple-summarise-proof`, `gk-health-daily`,
+`wizard-roster-weekly`), `cronova-shadow.timer` disabled and
+inactive, no duplicate scheduling, crontab clean. Receipts verified:
+`linux-health-echo` ok; bridge jobs queued fail-closed while the
+iMac bridge hostname was unresolvable (pre-existing);
+`gk-health-daily` failed identically under Cronova before cutover
+(pre-existing downstream check, not a cutover regression).
+Rollback remains: disable the four sonic timers, then
+`systemctl --user enable --now cronova-shadow.timer`.
+Cronova, jobs.toml and the spool are untouched.
