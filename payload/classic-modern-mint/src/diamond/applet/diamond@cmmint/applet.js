@@ -10,6 +10,8 @@
 // Fred renamed the toolbar title to Classic Modern, standard weight.)
 // Setting "show-app-name" (default on) hides the title text.
 const Applet = imports.ui.applet;
+const AppletManager = imports.ui.appletManager;
+const Cinnamon = imports.gi.Cinnamon;
 const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
@@ -28,9 +30,12 @@ class DiamondApplet extends Applet.Applet {
         this.settings.bind("show-search", "showSearch", () => {});
         this.settings.bind("show-app-name", "showAppName",
                            () => this._updateTitle());
+        this.settings.bind("hide-traditional-menu", "hideTraditionalMenu",
+                           () => this._syncTraditionalMenu());
         this.style = this.style || "wireframe";
         this.showSearch = this.showSearch !== false;
         this.showAppName = this.showAppName !== false;
+        this.hideTraditionalMenu = this.hideTraditionalMenu !== false;
 
         // Gemstone diamond outline (Material "diamond", wght 200,
         // white fill) -- not a ◆ text glyph (Fred 2026-12-28).
@@ -68,6 +73,51 @@ class DiamondApplet extends Applet.Applet {
         const flat = new PopupMenu.PopupMenuItem("◆ Flat Modern");
         flat.connect("activate", () => { this.style = "flat"; });
         this._applet_context_menu.addMenuItem(flat);
+        this._applet_context_menu.addMenuItem(
+            new PopupMenu.PopupSeparatorMenuItem());
+        const traditional = new PopupMenu.PopupMenuItem(
+            "Traditional Mint menu (Ctrl+click)");
+        traditional.connect("activate", () => this._openTraditionalMenu());
+        this._applet_context_menu.addMenuItem(traditional);
+        // The stock menu applet lives hidden beside ◆ (configure-diamond
+        // keeps it on the panel); hide its button once it has loaded.
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+            this._syncTraditionalMenu();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _traditionalMenu() {
+        const instances =
+            AppletManager.getRunningInstancesForUuid("menu@cinnamon.org");
+        return instances.length ? instances[0] : null;
+    }
+
+    _syncTraditionalMenu() {
+        const menu = this._traditionalMenu();
+        if (!menu)
+            return;
+        if (this.hideTraditionalMenu)
+            menu.actor.hide();
+        else
+            menu.actor.show();
+    }
+
+    _openTraditionalMenu() {
+        const menu = this._traditionalMenu();
+        if (menu) {
+            // Real Mint/Cinnamon menu, themed by CmMint-Wireframe.
+            // Its actor stays hidden; the popup anchors top-left
+            // under the menu bar.
+            this._syncTraditionalMenu();
+            // Delay past button-release: the popup source is the
+            // hidden menu actor, so opening on press would be
+            // closed by the release landing outside it.
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+                menu.on_applet_clicked(null);
+                return GLib.SOURCE_REMOVE;
+            });
+        }
     }
 
     _setHover(on) {
@@ -86,7 +136,17 @@ class DiamondApplet extends Applet.Applet {
             this._title.visible = this.showAppName;
     }
 
-    on_applet_clicked() {
+    on_applet_clicked(event) {
+        // Ctrl+click: traditional Mint system menu (Fred 2026-12-28).
+        let state = 0;
+        try { state = event.get_state(); } catch (e) {}
+        if (!state) {
+            try { state = Cinnamon.get_event_state(event); } catch (e) {}
+        }
+        if (event && (state & Clutter.ModifierType.CONTROL_MASK)) {
+            this._openTraditionalMenu();
+            return;
+        }
         const home = GLib.get_home_dir();
         const launcher = home + "/.local/share/cmmint/diamond/diamond.py";
         let cmd = "python3 " + GLib.shell_quote(launcher) +

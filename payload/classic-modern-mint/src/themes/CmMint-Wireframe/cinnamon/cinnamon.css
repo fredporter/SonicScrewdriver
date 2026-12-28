@@ -313,9 +313,60 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   padding: 2px 8px; box-shadow: 3px 3px 0 #000000;
 }
 
-/* Diamond chrome pattern on panel/menu chrome (Fred 2026-12-28):
-   same pinstripe as Diamond dashboard header + window titlebars. */
+/* Panel chrome: St has no repeating-linear-gradient; plain white
+   menu bar (pinstripes live on GTK/metacity window chrome). */
 .panel-top, .panel-bottom {
-  background-image: repeating-linear-gradient(180deg,
-    #ffffff 0, #ffffff 3px, #c8c8c8 3px, #c8c8c8 4px);
+  background-color: #ffffff; background-image: none;
 }
+
+/* Mac solid offset drop shadow, no glow (Fred 2026-12-28):
+   hard-edged shadow down-right on windows/menus/dialogs. */
+.window-frame, .window-frame:focus, .window-frame:backdrop {
+  box-shadow: 6px 6px 0 #000000;
+}
+.popup-menu, .menu, .modal-dialog, .notification {
+  box-shadow: 6px 6px 0 #000000;
+}
+
+/* Traditional Mint menu (Ctrl+click Diamond, Fred 2026-12-28):
+   no dark backgrounds, readable highlight, ONE border + solid
+   drop shadow (no nested double frame). */
+.menu {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000; padding: 0;
+}
+.popup-menu-content, .appmenu-sidebar, .appmenu-categories-box,
+.appmenu-applications-box, .appmenu-categories-applications-box,
+.appmenu-favs-box, .appmenu-places-box, .appmenu-search-box {
+  background-color: #ffffff; color: #000000;
+  border: none; box-shadow: none;
+}
+.appmenu-sidebar { border-right: 2px solid #000000; }
+.appmenu-category-button, .appmenu-application-button,
+.menu-category-button, .menu-application-button {
+  background-color: #ffffff; color: #000000;
+}
+.appmenu-category-button-selected, .appmenu-application-button-selected,
+.appmenu-category-button:hover, .appmenu-application-button:hover,
+.menu-category-button-selected, .menu-application-button-selected,
+.menu-category-button:hover, .menu-application-button:hover,
+.popup-menu-item:active, .popup-menu-item:hover,
+.popup-menu-item:focus, .popup-menu-item:selected {
+  background-color: #000000; color: #ffffff;
+}
+.appmenu-category-button-selected StLabel,
+.appmenu-application-button-selected StLabel,
+.appmenu-category-button:hover StLabel,
+.appmenu-application-button:hover StLabel,
+.menu-category-button-selected StLabel,
+.menu-application-button-selected StLabel,
+.popup-menu-item:active StLabel, .popup-menu-item:hover StLabel,
+.popup-menu-item:focus StLabel, .popup-menu-item:selected StLabel {
+  color: #ffffff;
+}
+
+.appmenu-sidebar StLabel, .appmenu-categories-box StLabel,
+.appmenu-applications-box StLabel { color: #000000; }
+.appmenu-category-button-selected StLabel,
+.appmenu-application-button-selected StLabel { color: #ffffff; }

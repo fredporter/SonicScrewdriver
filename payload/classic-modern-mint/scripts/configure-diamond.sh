@@ -12,9 +12,10 @@
 #
 # --apply installs the Gtk launcher + config, the tiny ◆ Cinnamon
 # applet, a Diamond .desktop entry/icon, and puts ◆ first in the
-# panel left zone. The stock Cinnamon menu applet is removed from
-# the panel (Diamond replaces it: grid, no sidebar) unless
-# --keep-menu; either way --undo restores the exact prior panel
+# panel left zone. The stock Cinnamon menu applet stays on the
+# panel hidden beside Diamond: Ctrl+click Diamond opens the
+# traditional Mint menu (Fred 2026-12-28); --keep-menu leaves its
+# button visible instead. Either way --undo restores the prior panel
 # from the dconf backup. Panel height/zones stay configure-panel.sh's.
 set -euo pipefail
 MODE="dry-run"; STYLE="wireframe"; KEEP_MENU=0
@@ -260,13 +261,21 @@ if diamond is None:
                "id": next_id}
     next_id += 1
     parsed.append(diamond)
-if not KEEP:
-    parsed = [p for p in parsed if p["uuid"] not in ("menu@cinnamon.org", "grouped-window-list@cinnamon.org", "separator@cinnamon.org")]
-    print(f"{'+' if APPLY else 'dry-run:'} remove menu@cinnamon.org from panel "
-          "(Diamond replaces it, apps section hidden; --keep-menu keeps both, --undo restores)")
+parsed = [p for p in parsed if p["uuid"] not in ("grouped-window-list@cinnamon.org", "separator@cinnamon.org")]
+menu = next((p for p in parsed if p["uuid"] == "menu@cinnamon.org"), None)
+if menu is None:
+    menu = {"zone": "left", "pos": 1, "uuid": "menu@cinnamon.org",
+            "id": next_id}
+    next_id += 1
+    parsed.append(menu)
+menu["zone"] = "left"
+print(f"{'+' if APPLY else 'dry-run:'} stock menu@cinnamon.org "
+      + ("visible beside Diamond (--keep-menu)" if KEEP else
+         "hidden beside Diamond; Ctrl+click Diamond opens it"))
 # ◆ first in left zone, everything else keeps relative order.
-left = [diamond] + sorted(
-    (p for p in parsed if p["zone"] == "left" and p is not diamond),
+left = [diamond, menu] + sorted(
+    (p for p in parsed if p["zone"] == "left"
+     and p is not diamond and p is not menu),
     key=lambda p: p["pos"])
 ordered = []
 for zone in ("left", "center", "right"):
@@ -295,6 +304,8 @@ if APPLY:
                 fh.write(f"absent\t{rel}\n")
     data = json.loads(spice.read_text()) if spice.exists() else {}
     data["style"] = {"type": "combobox", "value": STYLE}
+    data["hide-traditional-menu"] = {"type": "checkbox",
+                                     "value": not KEEP}
     data.setdefault("show-search", {"type": "checkbox", "value": True})
     spice.parent.mkdir(parents=True, exist_ok=True)
     spice.write_text(json.dumps(data, indent=4) + "\n")

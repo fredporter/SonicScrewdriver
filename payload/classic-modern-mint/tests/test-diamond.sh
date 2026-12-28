@@ -93,10 +93,10 @@ OUT="$(run_cfg)"
 echo "$OUT" | grep -q "Diamond ◆ (wireframe" || fail "default style not wireframe"
 OUT="$(run_cfg --style flat)"
 echo "$OUT" | grep -q "dry-run:.*diamond@cmmint" || fail "dry-run panel plan"
-echo "$OUT" | grep -q "remove menu@cinnamon.org" || fail "dry-run menu plan"
+echo "$OUT" | grep -q "hidden beside Diamond; Ctrl+click" || fail "dry-run menu plan"
 [ "$(find "$TMP/home" -type f | wc -l)" = 1 ] || fail "dry-run wrote files"
 
-# Apply (Flat): installs, ◆ first, stock menu out, style seeded.
+# Apply (Flat): installs, ◆ first, stock menu hidden beside it, style seeded.
 run_cfg --apply --style flat >/dev/null
 H="$TMP/home"
 [ -x "$H/.local/share/cmmint/diamond/diamond.py" ] || fail "launcher install"
@@ -107,7 +107,13 @@ grep -q '"value": "flat"' "$H/.config/cinnamon/spices/diamond@cmmint/4.json" || 
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
   grep -q "panel1:left:0:diamond@cmmint:4" || fail "◆ not first in panel"
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
-  grep -q "menu@cinnamon.org" && fail "stock menu should be replaced"
+  grep -q "panel1:left:1:menu@cinnamon.org" || fail "stock menu not hidden beside ◆"
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['hide-traditional-menu']['value'] is True" \
+  "$H/.config/cinnamon/spices/diamond@cmmint/4.json" || fail "hide-traditional-menu not seeded"
+grep -q "CONTROL_MASK" "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" \
+  || fail "Ctrl+click handler missing"
+grep -q "getRunningInstancesForUuid" "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" \
+  || fail "traditional menu invocation missing"
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
   grep -q "grouped-window-list" && fail "apps section should be hidden"
 
@@ -119,7 +125,7 @@ grep -q SENTINEL-OLD-ENTRY "$H/.local/share/applications/cmmint-diamond.desktop"
 [ ! -e "$H/.config/cinnamon/spices/diamond@cmmint/4.json" ] || fail "undo spice"
 grep -q "dconf load" "$STUB_LOG" || fail "undo dconf"
 
-# --keep-menu keeps the stock menu alongside ◆.
+# --keep-menu keeps the stock menu visible alongside ◆.
 : > "$STUB_LOG"
 run_cfg --apply --keep-menu >/dev/null
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \

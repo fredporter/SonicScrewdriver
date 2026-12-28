@@ -14,7 +14,7 @@ monochrome. Flat/Classic are chosen, never silent.
 
 | Piece | File | Job |
 |---|---|---|
-| ◆ panel button | `src/diamond/applet/diamond@cmmint/` (Cinnamon applet, ~50 lines JS) | Label ◆, click toggles the dashboard, right-click switches Classic/Flat, settings for style + search on/off |
+| ◆ panel button | `src/diamond/applet/diamond@cmmint/` (Cinnamon applet, ~50 lines JS) | Label ◆, click toggles the dashboard, Ctrl+click opens the traditional Mint menu, right-click switches style, settings for style + search on/off |
 | Dashboard | `src/diamond/diamond.py` (one file, Python Gtk 3, system PyGObject, no venv/deps) | 1280×860 grid, search, keyboard, both styles, app launching |
 | Config | `config/diamond.toml` | Style, columns, search, app list + candidate commands |
 | Configure | `scripts/configure-diamond.sh` | Dry-run default, backup-first `--apply`, `--undo`, `--check`, `--preview` |
@@ -99,3 +99,26 @@ never touched. Preview PNGs are size-checked (1920×1080).
 
 Proven live on everland 2026-12-28: `--apply` (wireframe)
 put ◆ top-left replacing the stock menu; screenshot verified.
+
+## Traditional Mint menu (Ctrl+click, 2026-12-28)
+
+Fred asked for a way back to the traditional menu: **Ctrl+click
+the ◆ opener** and the real stock Mint/Cinnamon menu
+(`menu@cinnamon.org`) opens, themed by CmMint-Wireframe grey
+chrome. Normal click is still Diamond; right-click still switches
+style, and its context menu also carries "Traditional Mint menu
+(Ctrl+click)" for discoverability.
+
+Mechanism: configure-diamond keeps the stock menu applet on the
+panel immediately after Diamond and the Diamond applet hides its
+button (`hide-traditional-menu` setting, default on;
+`--keep-menu` leaves it visible). Ctrl+click is detected via
+`Cinnamon.get_event_state(event) & Clutter.ModifierType.CONTROL_MASK`
+in `on_applet_clicked(event)`; the menu instance is found with
+`AppletManager.getRunningInstancesForUuid("menu@cinnamon.org")`
+and toggled through its own `on_applet_clicked`, so search,
+categories, places, favourites and session actions are the genuine
+Mint menu, not a reimplementation. Its popup anchors top-left
+under the menu bar. The stock applet's overlay key (Super) also
+works again while it is on the panel. --undo restores the exact
+prior panel.

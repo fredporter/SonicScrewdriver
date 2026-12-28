@@ -118,8 +118,8 @@ toolbar button, .toolbar button, menubar > menuitem {
 }
 toolbar button image, .toolbar button image { min-width: 20px; min-height: 20px; }
 menuitem image, .menu image { min-width: 20px; min-height: 20px; }
-headerbar button image, .titlebar button image { min-width: 20px; min-height: 20px; }
-.sidebar row image, placessidebar row image { min-width: 22px; min-height: 22px; }
+headerbar button image, .titlebar button image { min-width: 24px; min-height: 24px; }
+.sidebar row image, placessidebar row image { min-width: 24px; min-height: 24px; }
 separator { background-color: @s7_ink; min-height: 2px; min-width: 2px; margin: 6px 8px; }
 
 notebook > header { background-color: @s7_platinum_dark; border-bottom: 2px solid @s7_ink; }
@@ -206,7 +206,7 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-window .view, .nemo-window iconview.view, .nemo-window treeview.view { background-color:#fff; color:#000; }
 .nemo-window treeview.view:selected, .nemo-window iconview.view:selected { background-color:#000; color:#fff; }
 .nemo-window statusbar, .nemo-window .statusbar {
-  background-color:#ffffff; border-top:1px solid #000; font-family:"ChicagoFLF","Inter",sans-serif; font-size:12pt; padding:2px 8px; }
+  background-color:#ffffff; border-top:none; font-family:"ChicagoFLF","Inter",sans-serif; font-size:12pt; padding:2px 8px; }
 .nemo-window scrollbar { background-color:#ffffff; border:1px solid #000;
   background-image: repeating-linear-gradient(45deg,#fff 0,#fff 2px,#ffffff 2px,#ffffff 4px); }
 .nemo-window scrollbar slider { background-color:#ffffff; border:1px solid #000; border-radius:0; }
@@ -259,12 +259,15 @@ headerbar, .titlebar { background-color: #ffffff; }
 headerbar, .titlebar {
   /* Diamond chrome pattern (Fred 2026-12-28): same pinstripe as the
      Diamond dashboard header on every window chrome bar. */
-  background-image: repeating-linear-gradient(180deg,
-    #ffffff 0, #ffffff 3px, #c8c8c8 3px, #c8c8c8 4px);
+  background-image: url("pinstripe.png");
+  background-repeat: repeat;
   border-bottom: 2px solid #000000; box-shadow: none;
 }
 headerbar:backdrop, .titlebar:backdrop {
-  background-image: none; background-color: #ffffff; color: #000000;
+  /* Grey stripes stay grey unfocused too (Fred 2026-12-28). */
+  background-image: url("pinstripe-unfocused.png");
+  background-repeat: repeat;
+  background-color: #ffffff; color: #000000;
 }
 headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 24px; min-height: 24px; padding: 2px;
@@ -332,10 +335,34 @@ tooltip { background-color: #ffffff; border: 2px solid #000000; border-radius: 0
   text-shadow: 2px 0 #000000, -2px 0 #000000, 0 2px #000000, 0 -2px #000000;
 }
 
-/* Nemo status bar: single clean separation, no extra HR above the
-   items box (Fred 2026-12-28). */
+/* Nemo status bar: NO HR line above the items/free-space row
+   (Fred 2026-12-28, live view: line persisted). */
 .nemo-window statusbar, .nemo-window .statusbar {
-  border-top: 1px solid #000000; box-shadow: none; margin-top: 0;
+  border: none; border-top: none; box-shadow: none; margin-top: 0;
+}
+.nemo-window statusbar frame, .nemo-window statusbar frame > border,
+.nemo-window .statusbar frame, .nemo-window .statusbar frame > border {
+  border: none; box-shadow: none;
+}
+/* All Finder window icons one size (Fred 2026-12-28): toolbar,
+   sidebar, statusbar/bottom row, menubar images = 20px. */
+.nemo-window image, .nemo-window button image,
+.nemo-window toolbar image, .nemo-window .sidebar image,
+.nemo-window placessidebar image, .nemo-window statusbar image,
+.nemo-window .statusbar image, .nemo-window menubar image {
+  min-width: 24px; min-height: 24px;
+}
+.nemo-window statusbar button, .nemo-window .statusbar button {
+  min-width: 28px; min-height: 28px; padding: 3px 7px;
+}
+/* Solid border around the ENTIRE window incl. CSD decoration. */
+decoration, .window-frame, window.csd decoration {
+  /* Mac solid offset drop shadow, no glow/blur (Fred 2026-12-28). */
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000;
+}
+decoration:backdrop, window.csd decoration:backdrop {
+  box-shadow: 4px 4px 0 #000000;
 }
 .nemo-window statusbar separator, .nemo-window .statusbar separator {
   background-color: transparent; min-height: 0; margin: 0;

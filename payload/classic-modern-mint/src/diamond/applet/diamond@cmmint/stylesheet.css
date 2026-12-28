@@ -22,3 +22,10 @@
     color: #000000;
     padding-left: 8px;
 }
+
+/* Active/hover: black bar, WHITE title + inverted gem -- readable,
+   never black-on-black (Fred 2026-12-28). */
+.diamond-applet:hover, .diamond-applet:active, .diamond-applet:checked {
+    background-color: #000000; color: #ffffff;
+}
+.diamond-title-hover { color: #ffffff; }
