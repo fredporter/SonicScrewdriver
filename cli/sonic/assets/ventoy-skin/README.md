@@ -2,7 +2,7 @@
 
 Our menu, theme and wording for the uDOS boot medium. **Nothing here patches or
 rebuilds Ventoy.** The boot provider is the unmodified upstream release pinned in
-the Depot (`ventoy-1.1.18-linux`, GPLv3+ with its own bundled notices); this
+the Depot (`ventoy-1.1.19`, GPLv3+ with its own bundled notices); this
 directory is the only part Sonic owns, and it is MIT like the rest of this
 repository.
 
@@ -10,9 +10,14 @@ repository.
 
 1. Write the medium with the pinned upstream tool (`Ventoy2Disk.sh` on Linux).
 2. Copy `ventoy.json` to `/ventoy/ventoy.json` on the medium's data partition.
-3. Copy `theme/` to `/ventoy/theme/`.
-4. Copy bootable images into `/ISO/`. Menu entries are added with `menu_alias`
-   in `ventoy.json` once the image files are named.
+3. Copy `theme/` to `/ventoy/theme/gridcore/` (theme.txt + pf2 fonts).
+4. Copy bootable images to the stick root. Menu entries are added with
+   `menu_alias` in `ventoy.json` once the image files are named.
+5. Keep the `theme.fonts` pf2 preload list in `ventoy.json`: without it
+   GRUB silently renders menu entries in its tiny built-in font
+   (QEMU-proven 2026-12-28). Aliases must fit 28pt PressStart2P
+   (~42 chars); the two-path detail is a static theme label
+   (Ventoy menu_tip rendered dark/tiny in QEMU proof).
 
 Nothing here executes a bundled component, and no upstream binary is replaced.
 
@@ -30,7 +35,8 @@ Bootstrap 5 palette (primary #0d6efd, dark #212529, info #0dcaf0, warning #ffc10
 theme/, TTF pinned in Depot fonts/press-start-2p) converted to GRUB .pf2
 (16/20/28). In-font glyphs: ▶ ▲ ▼ ◀ ★ ◊ ♪. Regenerate assets with
 generate_theme.py <PressStart2P-Regular.ttf> theme/ then grub-mkfont.
-Menu alias: TRY / INSTALL / INSPECT. preview.png shows the menu.
+Menu aliases: CmMint (UEFI direct / legacy menu) + Sonic Terminal.
+preview.png shows the intended menu.
 
 ## Sonic Terminal at startup (F6, 2026-12-25)
 
@@ -45,7 +51,8 @@ menu. Entries (GridCore theme + PressStart2P apply automatically):
   read-only; `c` drops to the GRUB console.
 - Return entry uses Ventoy's `vtoyret` built-in.
 
-Text-console boot is pending gate-1 boot-test on a reliable stick.
+Text-console boot QEMU-proven (menu + shell, 2026-12-28); the F6
+menu renders in PressStart2P once fonts are preloaded.
 Desktop side: CmMint capsule `scripts/configure-terminal.sh` installs the
 Sonic Terminal GNOME Terminal profile, shell banner/menu/aliases and a
 launcher (Bootstrap palette, JetBrains Mono).

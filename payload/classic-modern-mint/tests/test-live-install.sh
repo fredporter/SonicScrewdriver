@@ -6,6 +6,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 fail(){ echo "FAIL: $*" >&2; exit 1; }
+# blkid lives in /sbin on Mint, off the SSH/non-login PATH.
+case ":$PATH:" in *":/sbin:"*) ;; *) PATH="$PATH:/sbin:/usr/sbin" ;; esac
+export PATH
 
 echo "== preseed is hook-only =="
 grep -q 'ubiquity ubiquity/success_command string' "$HERE/boot/preseed.cfg" \

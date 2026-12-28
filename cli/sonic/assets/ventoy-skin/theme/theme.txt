@@ -15,8 +15,9 @@ title-color: "#f8f9fa"
   left = 14%
   top = 24%
   width = 72%
-  height = 52%
+  height = 48%  # 4 F6 entries fit; label below box (inside renders dark)
   item_font = "Press Start 2P Regular 28"
+  selected_item_font = "Press Start 2P Regular 28"
   item_color = "#f8f9fa"
   selected_item_color = "#f8f9fa"
   item_height = 88
@@ -28,6 +29,16 @@ title-color: "#f8f9fa"
   scrollbar = true
   scrollbar_width = 12
   scrollbar_thumb = "#0d6efd"
+}
+
++ label {
+  top = 74%
+  left = 16%
+  width = 72%
+  align = "left"
+  text = "UEFI DIRECT · LEGACY MENU / INSTALL / F6 SONIC"
+  color = "#ffc107"
+  font = "Press Start 2P Regular 20"
 }
 
 + label {

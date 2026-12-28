@@ -83,7 +83,14 @@ def test_assemble_usb_layout(tmp_path):
     assert (theme / "press-start-2p-20.pf2").exists()
     assert "Press Start 2P" in (theme / "theme.txt").read_text()
     alias = json.loads((layout / "ventoy" / "ventoy.json").read_text())["menu_alias"][0]["alias"]
-    assert "UEFI" in alias and "LEGACY" in alias and "INSTALL" in alias
+    assert "UEFI" in alias and "LEGACY" in alias
+    assert len(alias) <= 42  # fits 28pt PressStart2P menu width
+    vcfg = json.loads((layout / "ventoy" / "ventoy.json").read_text())
+    assert vcfg["theme"]["fonts"] == [
+        "/ventoy/theme/gridcore/press-start-2p-16.pf2",
+        "/ventoy/theme/gridcore/press-start-2p-20.pf2",
+        "/ventoy/theme/gridcore/press-start-2p-28.pf2"]
+    assert "selected_item_font" in (theme / "theme.txt").read_text()
     layout_md = (layout / "LAYOUT.md").read_text()
     assert "UEFI: VendorCoProductCode" in layout_md
     assert "USB Storage Device" in layout_md
@@ -150,8 +157,10 @@ def test_sonic_terminal_ventoy_menu(tmp_path):
     assert "SONIC TERMINAL" in cfg and "multi-user.target" in cfg
     assert "nomodeset" in cfg and "VTOY_RET" in cfg
     assert "/casper/vmlinuz" in cfg and "/casper/initrd.lz" in cfg
-    tips = json.loads((layout / "ventoy" / "ventoy.json").read_text())["menu_tip"]["tips"]
-    assert any("F6 SONIC TERMINAL" in t for t in tips)
+    vcfg2 = json.loads((layout / "ventoy" / "ventoy.json").read_text())
+    assert "menu_tip" not in vcfg2  # rendered dark/tiny in QEMU; label instead
+    theme_txt = (layout / "ventoy" / "theme" / "gridcore" / "theme.txt").read_text()
+    assert "UEFI DIRECT" in theme_txt and "F6 SONIC" in theme_txt
     assert "F6 SONIC TERMINAL" in (layout / "ventoy" / "theme" / "gridcore" / "theme.txt").read_text()
     assert result["sonic_terminal_menu"] is True
     assert result["write_allowed"] is False
