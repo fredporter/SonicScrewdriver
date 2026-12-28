@@ -280,3 +280,14 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 .tooltip { background-color: #ffffff; border: 2px solid #000000; border-radius: 0; }
 .calendar-today { background-color: #000000; color: #ffffff; }
 .calendar-day-base:hover { background-color: #ffffff; border: 2px solid #000000; }
+
+/* Tight menu-bar spacing (Fred 2026-12-28): right-side applet icons
+   had an extra space between them -- .applet-box min-width 44px +
+   10px side padding made every right applet >=64px around a 22px
+   icon, vs the tight left window list. Icon applets now hug their
+   glyph (5px sides, matching left); Diamond keeps its menu padding. */
+.panel-top .applet-box, .panel-bottom .applet-box {
+  min-width: 0; padding: 2px 5px;
+}
+.panel-top .applet-box.diamond-applet { padding: 2px 12px; }
+.grouped-window-list-item-box, .window-list-item-box { padding: 4px 7px; }

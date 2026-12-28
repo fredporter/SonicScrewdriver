@@ -139,4 +139,10 @@ for style in ("classic", "flat"):
         assert im.size == (1920, 1080), (style, im.size)
 print("previews OK")
 PYEOF
+
+# Bold focused-app name beside ◆ (Apple-menu style) + setting.
+grep -q "notify::focus-window" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "app-name focus tracking"
+grep -q "show-app-name" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "app-name setting bind"
+grep -q show-app-name "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "show-app-name schema"
+
 echo "diamond tests OK"

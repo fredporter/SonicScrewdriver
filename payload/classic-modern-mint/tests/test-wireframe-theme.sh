@@ -119,4 +119,8 @@ assert "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7" in gen  # pinned upstream
 print(f"ok: {len(icons)} Material mono icons, 1-bit, Apache-2.0 licence+notice")
 PY3
 
+echo "== tight menu-bar spacing (right side, Fred 2026-12-28) =="
+grep -q "Tight menu-bar spacing" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "spacing block missing"
+grep -A2 "panel-top .applet-box, .panel-bottom .applet-box" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" | grep -q "min-width: 0; padding: 2px 5px" || fail "applet-box not tightened"
+
 echo "ALL PASS"

@@ -1,3 +1,6 @@
+/* ◆ Diamond panel button + bold focused-app name (Apple-menu style,
+   Fred 2026-12-28). ChicagoFLF is single-weight; font-weight 800
+   asks Pango for the bold face/synthesis. */
 /* ◆ Diamond panel button — Apple-menu role in the top menu bar.
    Wireframe base: black glyph on white, Chicago, square hover
    handled by the Cinnamon theme (.applet-box). */
