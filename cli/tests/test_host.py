@@ -453,3 +453,62 @@ def test_retired_sonic_screwdriver_unit_masked_plan_and_check(tmp_path):
         "sonic-screwdriver.service": None, "sync-server.service": None,
         "oauth-server.service": None, "uServer-ui.service": None}
     assert c["retired_system_units_ok"] is False
+
+
+def test_miniflux_linux_plan_step_only():
+    steps = {s["id"]: s for s in plan("linux-host", "linux")}
+    assert "miniflux" in steps
+    detail = steps["miniflux"]["detail"]
+    for needle in ("PostgreSQL 16", "2.3.7", "127.0.0.1:8502",
+                   "everland.tailc7bdeb.ts.net:8502", "never Funnel",
+                   "snackbar/feedmachine/miniflux/api-key",
+                   "miniflux-backup.timer", "pg_dump",
+                   "direct poll stays canonical"):
+        assert needle in detail, needle
+    assert "miniflux" not in {s["id"] for s in plan("apple-host", "macos")}
+
+
+def test_miniflux_status_sandbox_honest(tmp_path):
+    from sonic.commands.host import miniflux_status
+    st = miniflux_status(tmp_path, "linux")
+    assert st["applicable"] is True
+    assert st["pin_present"] is False and st["healthy"] is False
+    # Sandbox home must not count the real host's live services.
+    assert st["unit_active"] is None and st["health_ok"] is None
+    assert st["loopback_bind"] is None
+    assert miniflux_status(tmp_path, "macos")["applicable"] is False
+    c = check(tmp_path, "linux")
+    assert c["miniflux"]["bind"] == "127.0.0.1:8502"
+    assert c["miniflux_healthy"] is False
+
+
+def test_miniflux_status_healthy_with_fake_probes(tmp_path):
+    from sonic.commands.host import miniflux_status
+    depot = tmp_path / "Code/Depot/miniflux"
+    depot.mkdir(parents=True)
+    (depot / "PIN.md").write_text("# Depot pin: Miniflux 2.3.7\n")
+    (depot / "miniflux-linux-amd64").write_bytes(b"x")
+    units = tmp_path / ".config/systemd/user"
+    units.mkdir(parents=True)
+    (units / "miniflux.service").write_text("[Unit]\n")
+    (units / "miniflux-backup.timer").write_text("[Timer]\n")
+
+    def runner(cmd):
+        if cmd[0] == "ss":
+            return "LISTEN 0 4096 127.0.0.1:8502 0.0.0.0:*"
+        return "active" if "is-active" in cmd else "enabled"
+
+    st = miniflux_status(tmp_path, "linux", runner=runner,
+                         opener=lambda url: b"OK")
+    assert st["pin_version_ok"] and st["loopback_bind"]
+    assert st["unit_active"] and st["unit_enabled"]
+    assert st["postgres_active"] and st["health_ok"]
+    assert st["backup_timer_active"] and st["backup_timer_enabled"]
+    assert st["healthy"] is True
+    # A wildcard bind is a failure, never healthy.
+    st2 = miniflux_status(
+        tmp_path, "linux",
+        runner=lambda cmd: ("LISTEN 0 4096 0.0.0.0:8502 0.0.0.0:*"
+                            if cmd[0] == "ss" else runner(cmd)),
+        opener=lambda url: b"OK")
+    assert st2["loopback_bind"] is False and st2["healthy"] is False
