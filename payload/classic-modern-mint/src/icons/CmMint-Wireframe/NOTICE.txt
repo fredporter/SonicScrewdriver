@@ -2,9 +2,9 @@ CmMint-Wireframe icons — Material Symbols (mono)
 
 Material Symbols icons by Google, Apache License 2.0 (see
 LICENSE-Material-Symbols.txt in this folder).
-Source: google/material-design-icons @ 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7
-  symbols/web/<name>/materialsymbolsoutlined/<name>_24px.svg
-Rendered monochrome black on transparent; folder variants add
+Source: @material-symbols/svg-300 @ 0.51.0 (outlined, wght 300)
+  package/outlined/<name>.svg; upstream google/material-design-icons
+Rendered light black outline, white-filled silhouette; folder
 a small plaque glyph. Brand glyphs Material does not carry
 (chrome, firefox, steam, vlc, obsidian, popcorn, muse,
 star-filled) are original CmMint artwork in Material style,
@@ -13,14 +13,25 @@ drawn by scripts/generate-material-icons.py.
 Themed name -> source:
   accessories-calculator -> calculate
   accessories-text-editor -> edit_document
+  application-gzip -> archive
+  application-javascript -> javascript
+  application-json -> data_object
+  application-msword -> description
   application-pdf -> picture_as_pdf
+  application-toml -> data_object
+  application-vnd.ms-excel -> table_chart
+  application-vnd.ms-powerpoint -> slideshow
   application-x-archive -> archive
   application-x-desktop -> web_asset
   application-x-executable -> deployed_code
+  application-x-font-ttf -> font_download
+  application-x-iso9660-image -> album
   application-x-shellscript -> code
+  application-x-tar -> archive
   application-zip -> archive
   applications-internet -> language
   audio-headphones -> headphones
+  audio-mpeg -> audio_file
   audio-player -> music_note
   audio-speakers -> speaker
   audio-volume-high -> volume_up
@@ -33,17 +44,23 @@ Themed name -> source:
   audio-volume-muted-symbolic -> volume_mute
   audio-x-generic -> audio_file
   battery-caution -> battery_alert
+  battery-caution-symbolic -> battery_alert
   battery-empty -> battery_0_bar
+  battery-empty-symbolic -> battery_0_bar
   battery-full -> battery_full
   battery-full-charging -> battery_charging_full
+  battery-full-charging-symbolic -> battery_charging_full
   battery-full-symbolic -> battery_full
   battery-good -> battery_5_bar
   battery-good-charging -> battery_charging_80
+  battery-good-charging-symbolic -> battery_charging_80
   battery-good-symbolic -> battery_5_bar
   battery-low -> battery_1_bar
   battery-low-charging -> battery_charging_20
+  battery-low-charging-symbolic -> battery_charging_20
   battery-low-symbolic -> battery_1_bar
   bluetooth-active -> bluetooth_connected
+  bluetooth-active-symbolic -> bluetooth_connected
   bluetooth-disabled -> bluetooth_disabled
   bluetooth-symbolic -> bluetooth
   calendar -> calendar_month
@@ -55,21 +72,28 @@ Themed name -> source:
   clock -> schedule
   computer -> computer
   diamond -> diamond
+  display-symbolic -> monitor
   distributor-logo-linuxmint -> eco
   document-new -> note_add
   document-new-symbolic -> note_add
   document-open -> file_open
+  document-open-recent -> history
   document-save -> save
   download -> download
   drive-harddisk -> hard_drive
   drive-harddisk-symbolic -> hard_drive
+  drive-optical -> album
   drive-removable-media -> usb
+  drive-removable-media-symbolic -> usb
   edit-copy -> content_copy
   edit-cut -> content_cut
   edit-delete -> delete
   edit-delete-symbolic -> delete
   edit-find-symbolic -> search
   edit-paste -> content_paste
+  edit-redo -> redo
+  edit-select-all -> select_all
+  edit-undo -> undo
   emblem-default -> check_circle
   emblem-favorite -> favorite
   emblem-important -> error
@@ -87,6 +111,7 @@ Themed name -> source:
   folder-pictures -> folder+image
   folder-recent -> folder+schedule
   folder-remote -> folder+cloud
+  folder-saved-search -> saved_search
   folder-symbolic -> folder
   folder-videos -> folder+movie
   go-down -> arrow_downward
@@ -97,14 +122,17 @@ Themed name -> source:
   go-next-symbolic -> keyboard_arrow_right
   go-previous -> arrow_back
   go-previous-symbolic -> keyboard_arrow_left
+  go-up -> arrow_upward
   go-up-symbolic -> keyboard_arrow_up
   google-chrome -> @chrome
   help-about -> info
   help-browser -> help
+  image-svg+xml -> image
   image-viewer -> image
   image-x-generic -> image
   inode-directory -> folder
   input-keyboard -> keyboard
+  input-keyboard-symbolic -> keyboard
   input-mouse -> mouse
   internet-mail -> mail
   linuxmint-logo -> eco
@@ -114,6 +142,8 @@ Themed name -> source:
   list-remove -> remove
   list-remove-symbolic -> remove
   md.obsidian.Obsidian -> @obsidian
+  media-flash -> sd_card
+  media-removable -> usb
   mintinstall -> storefront
   mintupdate -> update
   mintupdate-checking -> sync
@@ -130,7 +160,9 @@ Themed name -> source:
   network-idle -> swap_horiz
   network-offline -> wifi_off
   network-server -> dns
+  network-server-symbolic -> dns
   network-wired -> lan
+  network-wired-symbolic -> lan
   network-wireless -> wifi
   network-wireless-signal-excellent -> wifi
   network-wireless-signal-excellent-symbolic -> wifi
@@ -143,6 +175,7 @@ Themed name -> source:
   non-starred -> star
   notification -> notifications
   notifications -> notifications
+  notifications-disabled-symbolic -> notifications_off
   notifications-symbolic -> notifications
   obsidian -> @obsidian
   office-calendar -> calendar_month
@@ -161,8 +194,10 @@ Themed name -> source:
   org.nemo.Nemo -> folder_managed
   org.videolan.VLC -> @vlc
   popcorn-time -> @popcorn
+  power-symbolic -> power_settings_new
   preferences-system -> settings
   printer -> print
+  printer-symbolic -> print
   rhythmbox -> library_music
   security-high -> shield
   sidebar-show-symbolic -> view_sidebar
@@ -183,16 +218,22 @@ Themed name -> source:
   system-software-install -> storefront
   tab-new-symbolic -> add
   terminal -> terminal
+  text-css -> css
   text-editor -> edit_document
   text-html -> html
+  text-markdown -> markdown
   text-plain -> description
   text-x-generic -> article
+  text-x-python -> code
+  text-x-script -> code
+  text-x-yaml -> data_object
   thunderbird -> mail
   user-available -> account_circle
   user-away -> schedule
   user-bookmarks -> bookmark
   user-busy -> do_not_disturb_on
   user-desktop -> desktop_windows
+  user-desktop-symbolic -> desktop_windows
   user-home -> home
   user-home-symbolic -> home
   user-info -> person
@@ -200,12 +241,15 @@ Themed name -> source:
   user-trash-full -> delete_forever
   user-trash-symbolic -> delete
   utilities-terminal -> terminal
+  video-display-symbolic -> monitor
+  video-mp4 -> video_file
   video-player -> smart_display
   video-x-generic -> video_file
   view-compact-symbolic -> view_compact
   view-grid-symbolic -> grid_view
   view-list-symbolic -> view_list
   view-refresh -> refresh
+  view-sort-ascending -> sort
   vlc -> @vlc
   window-close -> close
   window-close-symbolic -> close
@@ -213,5 +257,9 @@ Themed name -> source:
   window-maximize-symbolic -> crop_square
   window-minimize -> minimize
   window-minimize-symbolic -> minimize
+  window-restore -> filter_none
+  window-restore-symbolic -> filter_none
   xed -> edit_document
   xterm -> terminal
+  zoom-in -> zoom_in
+  zoom-out -> zoom_out

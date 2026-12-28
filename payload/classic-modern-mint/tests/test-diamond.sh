@@ -140,8 +140,8 @@ for style in ("classic", "flat"):
 print("previews OK")
 PYEOF
 
-# Bold focused-app name beside ◆ (Apple-menu style) + setting.
-grep -q "notify::focus-window" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "app-name focus tracking"
+# Classic Modern title beside ◆, Chicago 12pt standard weight.
+grep -q "Classic Modern" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "Classic Modern title"
 grep -q "show-app-name" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "app-name setting bind"
 grep -q show-app-name "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "show-app-name schema"
 

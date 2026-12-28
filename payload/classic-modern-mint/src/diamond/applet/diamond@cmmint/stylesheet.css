@@ -1,18 +1,24 @@
-/* ◆ Diamond panel button + bold focused-app name (Apple-menu style,
-   Fred 2026-12-28). ChicagoFLF is single-weight; font-weight 800
-   asks Pango for the bold face/synthesis. */
-/* ◆ Diamond panel button — Apple-menu role in the top menu bar.
-   Wireframe base: black glyph on white, Chicago, square hover
-   handled by the Cinnamon theme (.applet-box). */
+/* Diamond panel button: ◆ glyph (icon) + "Classic Modern" title.
+   Chicago title text is 12pt standard weight everywhere -- menu bar,
+   window titles, desktop labels (Fred 2026-12-28: no bold Chicago,
+   same size; "eight" read as standard weight, not size 8). */
 .diamond-applet {
     font-family: ChicagoFLF;
-    font-size: 22px;
-    font-weight: 800;
+    font-size: 12pt;
+    font-weight: normal;
     color: #000000;
-    padding: 2px 14px;
+    padding: 2px 12px;
 }
-.applet-label.diamond-applet {
+.diamond-glyph {
     font-family: ChicagoFLF;
-    font-size: 22px;
+    font-size: 20px;
+    font-weight: normal;
     color: #000000;
+}
+.diamond-title {
+    font-family: ChicagoFLF;
+    font-size: 12pt;
+    font-weight: normal;
+    color: #000000;
+    padding-left: 8px;
 }

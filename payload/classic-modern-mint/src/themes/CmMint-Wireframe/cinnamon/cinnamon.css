@@ -3,9 +3,12 @@
    corners, Chicago menus/panel, compact rows/toolbars, hard shadows.
    Panel *layout/height* is owned by the panel lane — this file only
    paints surfaces. */
+/* Chicago title text: ONE size, 12pt, standard weight -- menu bar,
+   window titles, desktop labels (Fred 2026-12-28: no bold Chicago,
+   same size everywhere). Diamond dashboard keeps 10-foot labels. */
 stage {
   font-family: ChicagoFLF; /* single family: St parser; fontconfig falls back */
-  font-size: 13pt;
+  font-size: 12pt;
   color: #000000;
 }
 .label-shadow { color: rgba(0,0,0,0); }
@@ -19,7 +22,7 @@ stage {
   color: #000000;
   background-color: #ffffff;
   border: 2px solid #000000;
-  font-weight: bold;
+  font-weight: normal;
 }
 .sound-button:hover, .notification-button:hover, .modal-dialog-button:hover {
   background-color: #ffffff;
@@ -53,7 +56,7 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
   border: none; box-shadow: none;
   color: #000000;
   font-size: 12pt;
-  font-weight: bold;
+  font-weight: normal;
 }
 .panel-bottom { border-top: 1px solid #000000; }
 .panel-top { border-bottom: 1px solid #000000; }
@@ -88,7 +91,7 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
 .grouped-window-list-badge {
   background-color: #000000; color: #ffffff;
   border: none; border-radius: 0; box-shadow: none;
-  font-size: 10pt; font-weight: bold; padding: 1px 6px;
+  font-size: 10pt; font-weight: normal; padding: 1px 6px;
 }
 
 /* ---------- menus / popups: white, ink frame, hard shadow ---------- */
@@ -135,7 +138,7 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
 
 /* ---------- calendar ---------- */
 .calendar { padding: 14px; spacing: 6px; }
-.calendar-month-label { font-size: 15pt; font-weight: bold; color: #000000; padding: 8px; }
+.calendar-month-label { font-size: 15pt; font-weight: normal; color: #000000; padding: 8px; }
 .calendar-day-base {
   min-width: 44px; min-height: 44px; padding: 8px;
   border-radius: 0; color: #000000; font-size: 12pt;
@@ -143,17 +146,17 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
 .calendar-day-base:hover { background-color: #ffffff; }
 .calendar-today {
   background-color: #000000; color: #ffffff;
-  border: 2px solid #000000; font-weight: bold;
+  border: 2px solid #000000; font-weight: normal;
 }
 .calendar-other-month-day { color: #000000; }
-.calendar-day-heading { color: #000000; font-weight: bold; padding: 6px; }
+.calendar-day-heading { color: #000000; font-weight: normal; padding: 6px; }
 
 /* ---------- notifications / dialogs / switcher ---------- */
 #notification, .notification {
   background-color: #ffffff; color: #000000;
   border: 2px solid #000000; border-radius: 0;
   box-shadow: 6px 6px 0 #000000;
-  padding: 16px; spacing: 12px; font-size: 13pt;
+  padding: 16px; spacing: 12px; font-size: 12pt;
 }
 .modal-dialog, .run-dialog, .prompt-dialog {
   background-color: #ffffff; color: #000000;
@@ -239,7 +242,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
    White menu bar, black ink, Chicago, hard shadows, no colour. */
 .panel-top, .panel-bottom, .panel-left, .panel-right {
   background-color: #ffffff; color: #000000;
-  border: none; box-shadow: none; font-weight: bold;
+  border: none; box-shadow: none; font-weight: normal;
 }
 .panel-top { border-bottom: 2px solid #000000; }
 .panel-bottom { border-top: 2px solid #000000; }
@@ -291,3 +294,11 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 }
 .panel-top .applet-box.diamond-applet { padding: 2px 12px; }
 .grouped-window-list-item-box, .window-list-item-box { padding: 4px 7px; }
+
+/* Clock/date + every applet label: Chicago 12pt STANDARD weight
+   (Fred 2026-12-28: date/time still bold -- explicit, beats any
+   base-theme .applet-label bold). */
+.applet-label, .panel-top .applet-label, .panel-bottom .applet-label {
+  font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
+  color: #000000;
+}

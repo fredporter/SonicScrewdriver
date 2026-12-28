@@ -5,26 +5,30 @@ Fred, 2026-12-28: keep the System 1 wireframe grammar (1-bit, top menu
 bar, checkerboard, Chicago, Diamond) but use Material 3 / Material
 Symbols icons instead of retro-Mac outline icons, in monochrome.
 
-Source: official google/material-design-icons, pinned commit below,
-symbols/web/<name>/materialsymbolsoutlined/<name>_24px.svg, Apache-2.0.
+Source: Material Symbols outlined weight 300 (Fred 2026-12-28: light
+stroke, solid white fill, thin white keyline -- 400 too heavy,
+200 a touch thin, settled 300),
+pinned @material-symbols/svg-300 package below (Apache-2.0; upstream
+google/material-design-icons ships only the default weight).
 Fetched at build time only; the generated SVGs are vendored in the
 capsule (no runtime hotlink). Licence text lands beside the icons as
 LICENSE-Material-Symbols.txt with a NOTICE mapping every themed name
 to its Material Symbols source (or "custom" for brand glyphs Material
 does not carry: Chrome, Firefox, Steam, VLC, Obsidian, Popcorn, Muse).
 
-Every icon: black (#000000) on transparent, white (#ffffff) cutouts
-only -- strictly 1-bit. Consistent optical size/weight: all Material
-glyphs are the outlined 24px optical size, rendered at 64px.
+Every icon: light black outline, white-filled silhouette (thin white keyline
+backing so the checkerboard desktop does not show through), strictly
+1-bit black/white. Consistent weight 300, rendered at 64px.
 """
+import math
 import pathlib
 import re
+from collections import deque
 import sys
 import urllib.request
 
-PIN = "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
-BASE = ("https://raw.githubusercontent.com/google/material-design-icons/"
-        f"{PIN}")
+PIN = "0.51.0"  # @material-symbols/svg-300, Apache-2.0
+BASE = f"https://registry.npmjs.org/@material-symbols/svg-300/-/svg-300-{PIN}.tgz"
 HERE = pathlib.Path(__file__).resolve().parent.parent
 ICONS = HERE / "src/icons/CmMint-Wireframe"
 
@@ -233,27 +237,116 @@ MAP = {
     "window-minimize-symbolic": "minimize",
     "xed": "edit_document",
     "xterm": "terminal",
+
+    # All-surfaces coverage (Fred 2026-12-28: desktop/file/Finder/
+    # window-control icons too -- no Papirus colour fallback on the
+    # surfaces Fred sees):
+    "window-restore": "filter_none",
+    "window-restore-symbolic": "filter_none",
+    "go-up": "arrow_upward",
+    "document-open-recent": "history",
+    "edit-undo": "undo",
+    "edit-redo": "redo",
+    "edit-select-all": "select_all",
+    "view-sort-ascending": "sort",
+    "zoom-in": "zoom_in",
+    "zoom-out": "zoom_out",
+    "folder-saved-search": "saved_search",
+    "drive-optical": "album",
+    "media-flash": "sd_card",
+    "media-removable": "usb",
+    "network-server-symbolic": "dns",
+    "user-desktop-symbolic": "desktop_windows",
+    "application-json": "data_object",
+    "text-x-python": "code",
+    "text-x-script": "code",
+    "text-markdown": "markdown",
+    "text-css": "css",
+    "application-javascript": "javascript",
+    "image-svg+xml": "image",
+    "application-x-tar": "archive",
+    "application-gzip": "archive",
+    "audio-mpeg": "audio_file",
+    "video-mp4": "video_file",
+    "application-msword": "description",
+    "application-vnd.ms-excel": "table_chart",
+    "application-vnd.ms-powerpoint": "slideshow",
+    "application-x-font-ttf": "font_download",
+    "application-x-iso9660-image": "album",
+    "text-x-yaml": "data_object",
+    "application-toml": "data_object",
+    # Toolbar redo (Fred 2026-12-28): every right-side applet/tray
+    # symbolic name in the settled Material language, no fallback.
+    "bluetooth-active-symbolic": "bluetooth_connected",
+    "printer-symbolic": "print",
+    "drive-removable-media-symbolic": "usb",
+    "input-keyboard-symbolic": "keyboard",
+    "power-symbolic": "power_settings_new",
+    "display-symbolic": "monitor",
+    "video-display-symbolic": "monitor",
+    "network-wired-symbolic": "lan",
+    "notifications-disabled-symbolic": "notifications_off",
+    "battery-full-charging-symbolic": "battery_charging_full",
+    "battery-good-charging-symbolic": "battery_charging_80",
+    "battery-low-charging-symbolic": "battery_charging_20",
+    "battery-empty-symbolic": "battery_0_bar",
+    "battery-caution-symbolic": "battery_alert",
     # Added with the Material pivot (themed names the desktop needs):
     "muse": "@muse",
     "diamond": "diamond",
 }
-EXTRA = {"apps/muse.svg": "muse", "apps/diamond.svg": "diamond"}
+EXTRA = {"apps/muse.svg": "muse", "apps/diamond.svg": "diamond",
+         "actions/window-restore.svg": "window-restore",
+         "actions/window-restore-symbolic.svg": "window-restore-symbolic",
+         "actions/go-up.svg": "go-up",
+         "actions/document-open-recent.svg": "document-open-recent",
+         "actions/edit-undo.svg": "edit-undo",
+         "actions/edit-redo.svg": "edit-redo",
+         "actions/edit-select-all.svg": "edit-select-all",
+         "actions/view-sort-ascending.svg": "view-sort-ascending",
+         "actions/zoom-in.svg": "zoom-in",
+         "actions/zoom-out.svg": "zoom-out",
+         "places/folder-saved-search.svg": "folder-saved-search",
+         "devices/drive-optical.svg": "drive-optical",
+         "devices/media-flash.svg": "media-flash",
+         "devices/media-removable.svg": "media-removable",
+         "places/network-server-symbolic.svg": "network-server-symbolic",
+         "places/user-desktop-symbolic.svg": "user-desktop-symbolic"}
+EXTRA.update({f"actions/{n}.svg": n for n in (
+    "bluetooth-active-symbolic", "printer-symbolic",
+    "drive-removable-media-symbolic", "input-keyboard-symbolic",
+    "power-symbolic", "display-symbolic", "video-display-symbolic",
+    "network-wired-symbolic", "notifications-disabled-symbolic",
+    "battery-full-charging-symbolic", "battery-good-charging-symbolic",
+    "battery-low-charging-symbolic", "battery-empty-symbolic",
+    "battery-caution-symbolic")})
+EXTRA.update({f"mimetypes/{n}.svg": n for n in (
+    "application-json", "text-x-python", "text-x-script",
+    "text-markdown", "text-css", "application-javascript",
+    "image-svg+xml", "application-x-tar", "application-gzip",
+    "audio-mpeg", "video-mp4", "application-msword",
+    "application-vnd.ms-excel", "application-vnd.ms-powerpoint",
+    "application-x-font-ttf", "application-x-iso9660-image",
+    "text-x-yaml", "application-toml")})
 
 # Custom Material-style brand glyphs (24x24 grid, black fill, white
 # cutouts, rounded geometry to sit beside Material Symbols).
 CUSTOM = {
-    "chrome": ('<circle cx="12" cy="12" r="8.8" fill="none" '
+    "chrome": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
+               '<circle cx="12" cy="12" r="8.8" fill="none" '
                'stroke="#000000" stroke-width="2.6"/>'
                '<circle cx="12" cy="12" r="3.4"/>'
                '<path d="M12 8.6V3.4M14.9 13.7l4.5 2.6M9.1 13.7l-4.5 2.6" '
                'stroke="#000000" stroke-width="2"/>'),
-    "firefox": ('<circle cx="12" cy="12" r="8.8" fill="none" '
+    "firefox": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
+               '<circle cx="12" cy="12" r="8.8" fill="none" '
                 'stroke="#000000" stroke-width="2.6"/>'
                 '<path d="M15.8 5.6c1.9 1.6 2.8 3.9 2.3 6.3-.5 2.9-3 5-6 5.1'
                 '-2.6.1-4.9-1.5-5.8-3.9 1.2 1.1 2.9 1.4 4.4.8-1-1-1.2-2.6-.5-3.9'
                 '.7 1 2 1.5 3.2 1.3-.9-1.9-.6-4.2.8-5.7Z"/>'
                 '<circle cx="10.4" cy="14.8" r="1.7"/>'),
-    "steam": ('<circle cx="12" cy="12" r="8.8" fill="none" '
+    "steam": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
+               '<circle cx="12" cy="12" r="8.8" fill="none" '
               'stroke="#000000" stroke-width="2.6"/>'
               '<path d="M6.4 16.4 13.6 11.6" stroke="#000000" '
               'stroke-width="2.6"/>'
@@ -284,25 +377,193 @@ CUSTOM = {
                     'l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9Z"/>'),
 }
 
+
+def flatten(d):
+    """Flatten SVG path (M/L/H/V/C/Q/Z, abs+rel, arcs->lines approx) to polygons in 960 space (y down: -y)."""
+    toks = re.findall(r'[MLHVCQZASTmlhvcqzast]|-?\d*\.?\d+(?:e-?\d+)?', d)
+    polys=[]; cur=[]; x=y=0; cmd=None; i=0; start=None
+    def pt(nx,ny):
+        nonlocal x,y; x,y=nx,ny; cur.append((x,-y))
+    while i < len(toks):
+        t=toks[i]
+        if re.match(r'[A-Za-z]',t): cmd=t; i+=1
+            # fallthrough to consume args
+        if cmd in 'Zz':
+            if cur: polys.append(cur); cur=[]
+            if start: x,y=start
+            cmd=None; continue
+        if i < len(toks) and re.match(r'[A-Za-z]', toks[i]):
+            continue
+        rel = cmd.islower(); c=cmd.upper()
+        def num():
+            nonlocal i; v=float(toks[i]); i+=1; return v
+        if c=='M':
+            nx,ny=num(),num()
+            if rel: nx+=x; ny+=y
+            if cur: polys.append(cur); cur=[]
+            pt(nx,ny); start=(x,y); cmd='l' if rel else 'L'
+        elif c=='L':
+            nx,ny=num(),num()
+            if rel: nx+=x; ny+=y
+            pt(nx,ny)
+        elif c=='H':
+            nx=num();  pt(x+nx if rel else nx, y)
+        elif c=='V':
+            ny=num();  pt(x, y+ny if rel else ny)
+        elif c=='C':
+            pts=[(num(),num()) for _ in range(3)]
+            if rel: pts=[(px+x,py+y) for px,py in pts]
+            (x1,y1),(x2,y2),(x3,y3)=pts; x0,y0=x,y
+            for k in range(1,17):
+                t=k/16; mt=1-t
+                pt(mt**3*x0+3*mt*mt*t*x1+3*mt*t*t*x2+t**3*x3,
+                   mt**3*y0+3*mt*mt*t*y1+3*mt*t*t*y2+t**3*y3)
+        elif c=='Q':
+            (x1,y1),(x2,y2)=[(num(),num()) for _ in range(2)]
+            if rel: x1+=x; y1+=y; x2+=x; y2+=y
+            x0,y0=x,y
+            for k in range(1,13):
+                t=k/12; mt=1-t
+                pt(mt*mt*x0+2*mt*t*x1+t*t*x2, mt*mt*y0+2*mt*t*y1+t*t*y2)
+        elif c=='S':
+            pts=[(num(),num()) for _ in range(2)]
+            if rel: pts=[(px+x,py+y) for px,py in pts]
+            (x2,y2),(x3,y3)=pts; x0,y0=x,y; x1,y1=x0,y0
+            for k in range(1,17):
+                t=k/16; mt=1-t
+                pt(mt**3*x0+3*mt*mt*t*x1+3*mt*t*t*x2+t**3*x3,
+                   mt**3*y0+3*mt*mt*t*y1+3*mt*t*t*y2+t**3*y3)
+        elif c=='T':
+            nx,ny=num(),num()
+            if rel: nx+=x; ny+=y
+            pt(nx,ny)
+        elif c=='A':
+            num(); num(); num(); num(); num()
+            nx,ny=num(),num()
+            if rel: nx+=x; ny+=y
+            pt(nx,ny)
+        else:
+            i+=1
+    if cur: polys.append(cur)
+    return polys
+
+def silhouette_path(d, N=192):
+    polys=flatten(d)
+    # rasterize even-odd scanline
+    grid=[[0]*N for _ in range(N)]
+    scale=N/960.0
+    edges=[]
+    for poly in polys:
+        for (x1,y1),(x2,y2) in zip(poly, poly[1:]+poly[:1]):
+            if y1!=y2: edges.append((x1*scale,y1*scale,x2*scale,y2*scale))
+    for row in range(N):
+        yc=row+0.5; xs=[]
+        for x1,y1,x2,y2 in edges:
+            if (y1<=yc<y2) or (y2<=yc<y1):
+                xs.append(x1+(yc-y1)*(x2-x1)/(y2-y1))
+        xs.sort()
+        for a,b in zip(xs[::2],xs[1::2]):
+            for col in range(max(0,int(math.ceil(a-0.5))), min(N,int(math.floor(b-0.5))+1)):
+                grid[row][col]=1
+    # flood fill exterior; silhouette = not exterior
+    ext=[[0]*N for _ in range(N)]; dq=deque()
+    for k in range(N):
+        for r,c in [(0,k),(N-1,k),(k,0),(k,N-1)]:
+            if not grid[r][c] and not ext[r][c]: ext[r][c]=1; dq.append((r,c))
+    while dq:
+        r,c=dq.popleft()
+        for dr,dc in ((1,0),(-1,0),(0,1),(0,-1)):
+            nr,nc=r+dr,c+dc
+            if 0<=nr<N and 0<=nc<N and not grid[nr][nc] and not ext[nr][nc]:
+                ext[nr][nc]=1; dq.append((nr,nc))
+    sil=[[0 if ext[r][c] else 1 for c in range(N)] for r in range(N)]
+    # marching squares contour segments
+    segs={}
+    def add(p,q): segs.setdefault(p,[]).append(q)
+    for r in range(N-1):
+        for c in range(N-1):
+            idx=(sil[r][c]<<3)|(sil[r][c+1]<<2)|(sil[r+1][c+1]<<1)|sil[r+1][c]
+            if idx in (0,15): continue
+            T=(c+0.5,r); R=(c+1,r+0.5); B=(c+0.5,r+1); L=(c,r+0.5)
+            table={1:[(L,B)],2:[(B,R)],3:[(L,R)],4:[(T,R)],5:[(T,L),(B,R)],
+                   6:[(T,B)],7:[(T,L)],8:[(T,L)],9:[(T,B)],10:[(T,R),(L,B)],
+                   11:[(T,R)],12:[(L,R)],13:[(B,R)],14:[(L,B)]}
+            for p,q in table[idx]: add(p,q); add(q,p)
+    # chain segments into loops
+    loops=[]; used=set()
+    for p in list(segs):
+        for q in segs[p]:
+            if (p,q) in used: continue
+            loop=[p,q]; used.add((p,q)); used.add((q,p)); prev,cur=p,q
+            while cur!=loop[0]:
+                nxt=[n for n in segs.get(cur,[]) if n!=prev and (cur,n) not in used]
+                if not nxt: break
+                n=nxt[0]; used.add((cur,n)); used.add((n,cur))
+                prev,cur=cur,n
+                if cur!=loop[0]: loop.append(cur)
+            if len(loop)>8: loops.append(loop)
+    # simplify + emit (960 coords, y up negative)
+    def simplify(pts,eps=1.2):
+        if len(pts)<=2: return pts
+        def dist(p,a,b):
+            if a==b: return math.hypot(p[0]-a[0],p[1]-a[1])
+            t=max(0,min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)))
+            return math.hypot(p[0]-(a[0]+t*(b[0]-a[0])),p[1]-(a[1]+t*(b[1]-a[1])))
+        dmax,idx=0,0
+        for k in range(1,len(pts)-1):
+            dd=dist(pts[k],pts[0],pts[-1])
+            if dd>dmax: dmax,idx=dd,k
+        if dmax>eps: return simplify(pts[:idx+1],eps)[:-1]+simplify(pts[idx:],eps)
+        return [pts[0],pts[-1]]
+    out=[]
+    for loop in loops:
+        # closed simplify: split at farthest point
+        pts=simplify(loop+[loop[0]],1.1)
+        coords="L".join(f"{x/scale:.0f} {-y/scale:.0f}" for x,y in pts)
+        out.append("M"+coords+"Z")
+    return "".join(out)
+
 _cache = {}
+_tar = None
+
+
+def _open_tar():
+    global _tar
+    if _tar is None:
+        import io
+        import tarfile
+        with urllib.request.urlopen(BASE, timeout=60) as r:
+            _tar = tarfile.open(fileobj=io.BytesIO(r.read()), mode="r:gz")
+    return _tar
 
 
 def fetch(name):
     if name not in _cache:
-        url = (f"{BASE}/symbols/web/{name}/materialsymbolsoutlined/"
-               f"{name}_24px.svg")
-        with urllib.request.urlopen(url, timeout=30) as r:
-            svg = r.read().decode()
+        member = _open_tar().extractfile(f"package/outlined/{name}.svg")
+        assert member is not None, f"missing glyph {name} in {BASE}"
+        svg = member.read().decode()
         paths = re.findall(r'<path d="([^"]+)"/>', svg)
-        assert paths, f"no path in {url}: {svg[:200]}"
+        assert paths, f"no path for {name}: {svg[:200]}"
         _cache[name] = paths
     return _cache[name]
 
 
+def halo(paths):
+    """Solid white interior + thin white keyline: contour-traced
+    silhouette of the glyph (flood-filled exterior), white-filled
+    with a 70-unit white stroke, light glyph on top."""
+    body = "".join(f'<path d="{d}"/>' for d in paths)
+    sil = "".join(silhouette_path(d) for d in paths)
+    return (f'<g transform="translate(480 -480) scale(0.94) '
+            f'translate(-480 480)">'
+            f'<path d="{sil}" fill="#ffffff" stroke="#ffffff" '
+            f'stroke-width="70" stroke-linejoin="round"/>'
+            f'<g fill="#000000">{body}</g></g>')
+
+
 def material_svg(name):
-    body = "".join(f'<path d="{d}"/>' for d in fetch(name))
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '
-            f'viewBox="0 -960 960 960" fill="#000000">{body}</svg>\n')
+            f'viewBox="0 -960 960 960">{halo(fetch(name))}</svg>\n')
 
 
 def folder_svg(glyph):
@@ -314,12 +575,17 @@ def folder_svg(glyph):
             '<circle cx="700" cy="-260" r="205" fill="#ffffff" '
             'stroke="#000000" stroke-width="42"/>'
             f'<g transform="translate(700 -260) scale(0.34) '
-            f'translate(-480 480)">{mini}</g></svg>\n')
+            f'translate(-480 480)" fill="#000000">{mini}</g></svg>\n')
 
 
 def custom_svg(key):
+    # Same white-filled silhouette backing, 24-grid equivalent.
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '
-            f'viewBox="0 0 24 24" fill="#000000">{CUSTOM[key]}</svg>\n')
+            'viewBox="0 0 24 24">'
+            '<g transform="translate(12 12) scale(0.93) translate(-12 -12)">'
+            f'<g fill="#ffffff" stroke="#ffffff" stroke-width="2.8" '
+            f'stroke-linejoin="round">{CUSTOM[key]}</g>'
+            f'<g fill="#000000">{CUSTOM[key]}</g></g></svg>\n')
 
 
 def render(spec):
@@ -332,7 +598,7 @@ def render(spec):
 
 INDEX_THEME = """[Icon Theme]
 Name=CmMint System 1 wireframe
-Comment=Material Symbols (mono) on the System 1 wireframe grammar: black on transparent, 1-bit
+Comment=Material Symbols wght200 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
 Inherits=Papirus,hicolor
 Directories=scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 
@@ -403,17 +669,16 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render(MAP[stem]))
     (ICONS / "index.theme").write_text(INDEX_THEME)
-    with urllib.request.urlopen(f"{BASE}/LICENSE", timeout=30) as r:
-        licence = r.read().decode()
+    licence = _open_tar().extractfile("package/LICENSE").read().decode()
     (ICONS / "LICENSE-Material-Symbols.txt").write_text(licence)
     lines = [
         "CmMint-Wireframe icons — Material Symbols (mono)",
         "",
         "Material Symbols icons by Google, Apache License 2.0 (see",
         "LICENSE-Material-Symbols.txt in this folder).",
-        f"Source: google/material-design-icons @ {PIN}",
-        "  symbols/web/<name>/materialsymbolsoutlined/<name>_24px.svg",
-        "Rendered monochrome black on transparent; folder variants add",
+        f"Source: @material-symbols/svg-300 @ {PIN} (outlined, wght 300)",
+        "  package/outlined/<name>.svg; upstream google/material-design-icons",
+        "Rendered light black outline, white-filled silhouette; folder",
         "a small plaque glyph. Brand glyphs Material does not carry",
         "(chrome, firefox, steam, vlc, obsidian, popcorn, muse,",
         "star-filled) are original CmMint artwork in Material style,",
@@ -425,7 +690,7 @@ def main():
         lines.append(f"  {stem} -> {MAP[stem]}")
     (ICONS / "NOTICE.txt").write_text("\n".join(lines) + "\n")
     print(f"ok: {len(targets)} icons, {len(_cache)} Material glyphs, "
-          f"pin {PIN[:12]}")
+          f"wght300 pin {PIN}")
 
 
 if __name__ == "__main__":

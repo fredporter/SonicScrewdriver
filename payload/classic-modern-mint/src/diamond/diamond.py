@@ -192,7 +192,7 @@ window.diamond {{ background: {t['surface']}; color: {t['ink']};
 .diamond-header {{ background: {t['header']}; {pinstripe}
   border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   padding: 18px 28px; }}
-.diamond-title {{ font-size: 40px; font-weight: 800; }}
+.diamond-title {{ font-size: 40px; font-weight: 400; }}
 .diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
 entry.diamond-search {{ font-size: 26px; padding: 14px 20px;
   background: {t['search_bg']}; color: {t['ink']};
@@ -205,12 +205,12 @@ button.diamond-tile:hover, button.diamond-tile:focus {{
   border: 4px solid {'#000000' if style == 'wireframe' else '#0d6efd'};
   background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
 button.diamond-tile:disabled {{ opacity: 0.45; }}
-.diamond-glyph {{ font-size: 64px; font-weight: 800;
+.diamond-glyph {{ font-size: 64px; font-weight: 400;
   border-radius: {0 if style in ('classic', 'wireframe') else 28}px; padding: 10px 26px; }}
-.diamond-name {{ font-size: 27px; font-weight: 700; }}
+.diamond-name {{ font-size: 27px; font-weight: 400; }}
 .diamond-sub {{ font-size: 16px; color: {t['muted']}; }}
 .diamond-status {{ font-size: 19px; color: {t['muted']}; padding: 8px 28px 18px; }}
-button.diamond-close {{ font-size: 26px; font-weight: 800; padding: 6px 18px;
+button.diamond-close {{ font-size: 26px; font-weight: 400; padding: 6px 18px;
   background: {'#ffffff' if style in ('classic', 'wireframe') else '#ff5f57'};
   color: {'#000000' if style == 'wireframe' else '#dc3545' if style == 'classic' else '#ffffff'};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else 'none'};

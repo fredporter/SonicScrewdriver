@@ -40,7 +40,7 @@ headerbar, .titlebar {
     #ffffff 0, #ffffff 2px, #ffffff 2px, #ffffff 4px);
   border-bottom: 2px solid @s7_ink;
   font-family: "ChicagoFLF", "Inter", sans-serif;
-  font-weight: bold;
+  font-weight: normal;
 }
 headerbar:backdrop, .titlebar:backdrop {
   background-image: none; background-color: @s7_platinum; color: @bs_secondary;
@@ -57,7 +57,7 @@ button {
   min-height: 40px; min-width: 40px;
   padding: 8px 16px;
   border: 2px solid @s7_ink; border-radius: 0;
-  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: normal;
 }
 button:hover { background-color: #ffffff; }
 button:active, button:checked {
@@ -127,7 +127,7 @@ notebook > header tab {
   min-height: 38px; padding: 7px 16px;
   font-family: "ChicagoFLF", "Inter", sans-serif;
   border: 2px solid @s7_ink; border-bottom: none; border-radius: 0;
-  background-color: @s7_platinum; color: @s7_ink; font-weight: bold;
+  background-color: @s7_platinum; color: @s7_ink; font-weight: normal;
 }
 notebook > header tab:checked { background-color: @s7_paper; }
 /* no stack background: Nemo desktop is a stack, must stay transparent */
@@ -206,13 +206,13 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-window .view, .nemo-window iconview.view, .nemo-window treeview.view { background-color:#fff; color:#000; }
 .nemo-window treeview.view:selected, .nemo-window iconview.view:selected { background-color:#000; color:#fff; }
 .nemo-window statusbar, .nemo-window .statusbar {
-  background-color:#ffffff; border-top:1px solid #000; font-family:"ChicagoFLF","Inter",sans-serif; font-size:10pt; padding:2px 8px; }
+  background-color:#ffffff; border-top:1px solid #000; font-family:"ChicagoFLF","Inter",sans-serif; font-size:12pt; padding:2px 8px; }
 .nemo-window scrollbar { background-color:#ffffff; border:1px solid #000;
   background-image: repeating-linear-gradient(45deg,#fff 0,#fff 2px,#ffffff 2px,#ffffff 4px); }
 .nemo-window scrollbar slider { background-color:#ffffff; border:1px solid #000; border-radius:0; }
 .nemo-window scrollbar slider:hover { background-color:#fff; }
 .nemo-window headerbar .title, .nemo-window .titlebar .title {
-  font-family:"ChicagoFLF","Inter",sans-serif; font-size:13pt; }
+  font-family:"ChicagoFLF","Inter",sans-serif; font-size:12pt; }
 
 /* Desktop labels LAST for cascade: Chicago (gsettings font) black on
    white plaque. Nemo canvas draw honours color/text-shadow; plaque

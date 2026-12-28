@@ -112,15 +112,43 @@ for i in icons:
 lic = (root / "LICENSE-Material-Symbols.txt").read_text()
 assert "Apache License" in lic and "Version 2.0" in lic
 notice = (root / "NOTICE.txt").read_text()
-assert "google/material-design-icons" in notice and "folder -> folder" in notice
+assert "svg-300" in notice and "folder -> folder" in notice
 assert "Material Symbols" in (root / "index.theme").read_text()
 gen = (root.parent.parent.parent / "scripts/generate-material-icons.py").read_text()
-assert "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7" in gen  # pinned upstream
+assert chr(34)+"0.51.0"+chr(34) in gen  # pinned svg-300 wght300
 print(f"ok: {len(icons)} Material mono icons, 1-bit, Apache-2.0 licence+notice")
 PY3
 
 echo "== tight menu-bar spacing (right side, Fred 2026-12-28) =="
 grep -q "Tight menu-bar spacing" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "spacing block missing"
 grep -A2 "panel-top .applet-box, .panel-bottom .applet-box" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" | grep -q "min-width: 0; padding: 2px 5px" || fail "applet-box not tightened"
+
+echo "== all surfaces Material + Chicago 12pt standard weight =="
+python3 - "$HERE" <<'PY4'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+icons = root / "src/icons/CmMint-Wireframe/scalable"
+surfaces = {
+  "desktop": ["places/user-home", "places/user-trash", "places/network-workgroup", "places/computer"],
+  "file/mimetype": ["mimetypes/text-plain", "mimetypes/application-pdf", "mimetypes/application-json", "mimetypes/text-x-python", "mimetypes/image-x-generic"],
+  "finder/nemo": ["places/folder", "places/folder-documents", "places/folder-download", "actions/go-previous", "actions/go-up", "actions/view-grid-symbolic", "apps/nemo"],
+  "window controls": ["actions/window-close-symbolic", "actions/window-minimize-symbolic", "actions/window-maximize-symbolic", "actions/window-restore-symbolic"],
+}
+for surface, names in surfaces.items():
+    for n in names:
+        assert (icons / (n + ".svg")).is_file(), f"{surface}: missing {n}"
+meta = (root / "src/themes/CmMint-Wireframe/metacity-1/metacity-theme-3.xml").read_text()
+for fn in ("close", "minimize", "maximize", "restore"):
+    assert f'button_{fn}_normal' in meta and f'glyph_{fn}_white' in meta, fn
+for rel in ("src/themes/CmMint-Wireframe/cinnamon/cinnamon.css",
+            "src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css",
+            "src/diamond/applet/diamond@cmmint/stylesheet.css"):
+    css = (root / rel).read_text()
+    assert "font-weight: bold" not in css and "font-weight:bold" not in css, rel
+applet_css = (root / "src/diamond/applet/diamond@cmmint/stylesheet.css").read_text()
+assert "font-size: 12pt" in applet_css and "font-weight: normal" in applet_css
+print("ok: desktop/file/finder/window-control Material coverage, Chicago 12pt standard")
+PY4
 
 echo "ALL PASS"

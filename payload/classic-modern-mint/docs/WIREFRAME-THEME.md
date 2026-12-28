@@ -7,15 +7,17 @@ replacements. Mac OS 8 Platinum is out (no-bevel direction).
 
 ## Base rules
 1-bit black/white with pattern greys only; no colour, bevel or blur;
-hard offset window shadow. Menu bar on top (Diamond left, bold app
-name, clock right), no bottom panel. Pinstripe active title bar,
+hard offset window shadow. Menu bar on top (Diamond left, Classic Modern title in
+Chicago 12pt standard weight -- same Chicago title size/weight on
+desktop labels and window titles, clock right), no bottom panel. Pinstripe active title bar,
 centred Chicago title, square close/zoom boxes, flat inactive
 windows. Desktop is a checkerboard pattern; Material Symbols icons in monochrome
-(Fred 2026-12-28: Material 3 geometry, black on transparent, 1-bit;
+(Fred 2026-12-28: Material 3 geometry, wght 300 light stroke,
+white-filled silhouette, 1-bit;
 retro-Mac outline set retired to a Depot backup tarball) on white
 label plaques. Icon source/licence: src/icons/CmMint-Wireframe/
 NOTICE.txt + LICENSE-Material-Symbols.txt (Apache-2.0, pinned
- google/material-design-icons); regenerate with
+ @material-symbols/svg-300); regenerate with
 scripts/generate-material-icons.py. Chicago menus/titles,
 Geneva-style small labels. Square buttons, default-button extra ring,
 dithered scrollbar trough.
