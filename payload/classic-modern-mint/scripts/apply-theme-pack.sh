@@ -44,6 +44,7 @@ if [ -z "$PACK" ]; then
 fi
 
 case "$PACK" in
+  classic) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
   flat)    SCRIPT="$HERE/scripts/apply-flatmodern-theme.sh" ;;
   wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
   wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;

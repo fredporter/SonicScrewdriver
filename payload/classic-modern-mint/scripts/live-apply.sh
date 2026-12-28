@@ -15,17 +15,17 @@
 #   live-apply.sh --apply --pack flat
 set -uo pipefail
 
-APPLY=0; PACK=classic
+APPLY=0; PACK=wireframe
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) APPLY=1; shift ;;
-    --pack) PACK="${2:?--pack needs classic|flat}"; shift 2 ;;
+    --pack) PACK="${2:?--pack needs wireframe|flat}"; shift 2 ;;
     --pack=*) PACK="${1#--pack=}"; shift ;;
     -h|--help) echo "usage: $0 [--apply] [--pack classic|flat]"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-case "$PACK" in classic|flat) ;; *) echo "pack must be classic|flat" >&2; exit 2 ;; esac
+case "$PACK" in classic) PACK=wireframe ;; wireframe|flat) ;; *) echo "pack must be wireframe|flat" >&2; exit 2 ;; esac
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 STATE="$HOME/.local/share/cmmint"

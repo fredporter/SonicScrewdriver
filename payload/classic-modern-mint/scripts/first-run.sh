@@ -3,11 +3,11 @@
 # Default is dry-run; pass --apply to change anything. No silent
 # crontab/autostart, no hardcoded home paths, backup before change.
 set -euo pipefail
-APPLY=0; PACK=classic
+APPLY=0; PACK=wireframe
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) APPLY=1; shift ;;
-    --theme-pack) PACK="${2:?--theme-pack needs classic|flat}"; shift 2 ;;
+    --theme-pack) PACK="${2:?--theme-pack needs wireframe|flat}"; shift 2 ;;
     --theme-pack=*) PACK="${1#--theme-pack=}"; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac

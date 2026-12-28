@@ -108,6 +108,8 @@ grep "enabled-applets" "$STUB_LOG" | tail -1 | \
   grep -q "panel1:left:0:diamond@cmmint:4" || fail "◆ not first in panel"
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
   grep -q "menu@cinnamon.org" && fail "stock menu should be replaced"
+grep "enabled-applets" "$STUB_LOG" | tail -1 | \
+  grep -q "grouped-window-list" && fail "apps section should be hidden"
 
 # Undo: sentinel restored, installed files + spice removed, dconf loaded.
 run_cfg --undo >/dev/null

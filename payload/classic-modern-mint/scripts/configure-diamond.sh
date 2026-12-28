@@ -261,9 +261,9 @@ if diamond is None:
     next_id += 1
     parsed.append(diamond)
 if not KEEP:
-    parsed = [p for p in parsed if p["uuid"] != "menu@cinnamon.org"]
+    parsed = [p for p in parsed if p["uuid"] not in ("menu@cinnamon.org", "grouped-window-list@cinnamon.org", "separator@cinnamon.org")]
     print(f"{'+' if APPLY else 'dry-run:'} remove menu@cinnamon.org from panel "
-          "(Diamond replaces it; --keep-menu keeps both, --undo restores)")
+          "(Diamond replaces it, apps section hidden; --keep-menu keeps both, --undo restores)")
 # ◆ first in left zone, everything else keeps relative order.
 left = [diamond] + sorted(
     (p for p in parsed if p["zone"] == "left" and p is not diamond),

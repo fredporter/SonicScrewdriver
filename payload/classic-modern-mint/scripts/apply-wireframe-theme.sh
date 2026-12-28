@@ -91,13 +91,15 @@ org.nemo.desktop|font|$(desktop_font)
 org.nemo.icon-view|default-zoom-level|largest
 org.nemo.icon-view|thumbnail-size|64
 org.nemo.list-view|default-zoom-level|large
-org.cinnamon|panel-zone-icon-sizes|[{"panelId": 1, "left": 24, "center": 24, "right": 22}]
-org.cinnamon|panel-zone-symbolic-icon-sizes|[{"panelId": 1, "left": 22, "center": 22, "right": 22}]
+org.cinnamon|panel-zone-icon-sizes|[{"panelId": 1, "left": 24, "center": 24, "right": 24}]
+org.cinnamon|panel-zone-symbolic-icon-sizes|[{"panelId": 1, "left": 24, "center": 24, "right": 24}]
 org.cinnamon.desktop.interface|icon-theme|CmMint-Wireframe
 org.gnome.desktop.background|picture-uri|file://$WALL_DST
 org.gnome.desktop.background|picture-uri-dark|file://$WALL_DST
 org.cinnamon.desktop.background|picture-uri|file://$WALL_DST
 org.cinnamon.desktop.background|picture-options|zoom
+org.cinnamon|panel-zone-text-sizes|[{"panelId": 1, "left": 0.0, "center": 0, "right": 0}]
+org.cinnamon|panels-height|['1:48']
 org.cinnamon|panels-enabled|['1:0:top']
 EOF
 }
