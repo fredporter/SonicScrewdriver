@@ -8,6 +8,10 @@ CmMint, and nothing hooked the installer. This page is the fix.
 The ISO stays the unmodified, checksum-verified official Mint 22.3
 image; everything below is Ventoy plugins + payload scripts.
 
+Boot instructions offered with every flashed stick: two paths —
+UEFI for direct CmMint load with curtain, legacy for the menu/
+Sonic/Install/tools path. Full text: docs/BOOT.md.
+
 ## Mechanism (chosen route)
 
 | Lane | Mechanism | Why |

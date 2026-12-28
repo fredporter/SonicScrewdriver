@@ -83,7 +83,10 @@ def test_assemble_usb_layout(tmp_path):
     assert (theme / "press-start-2p-20.pf2").exists()
     assert "Press Start 2P" in (theme / "theme.txt").read_text()
     alias = json.loads((layout / "ventoy" / "ventoy.json").read_text())["menu_alias"][0]["alias"]
-    assert "TRY" in alias and "INSTALL" in alias and "INSPECT" in alias
+    assert "UEFI" in alias and "LEGACY" in alias and "INSTALL" in alias
+    layout_md = (layout / "LAYOUT.md").read_text()
+    assert "UEFI: VendorCoProductCode" in layout_md
+    assert "USB Storage Device" in layout_md
     assert result["capsule_files"] == ["classic-modern-mint-20261224.tar.gz"]
     assert result["write_allowed"] is False
 

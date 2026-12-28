@@ -60,7 +60,12 @@ if bash "$HERE/scripts/create-persistence.sh" --apply --out /dev/null 2>/dev/nul
 fi
 
 echo "== pre-seeded desktop staging (no sudo/mount) =="
-bash "$HERE/scripts/create-persistence.sh" --stage-seed "$TMP/seed-home" > "$TMP/seed.log"
+printf 'fake-chicago' > "$TMP/ChicagoFLF.ttf"
+CMMINT_CHICAGO_FONT="$TMP/ChicagoFLF.ttf" \
+  bash "$HERE/scripts/create-persistence.sh" --stage-seed "$TMP/seed-home" > "$TMP/seed.log"
+grep -q "ChicagoFLF seeded" "$TMP/seed.log" || fail "seed did not report ChicagoFLF"
+[ -f "$TMP/seed-home/.local/share/fonts/ChicagoFLF.ttf" ] \
+  || fail "seed missing ChicagoFLF font file"
 SEED="$TMP/seed-home"
 for f in .themes/CmMint-Wireframe/cinnamon/cinnamon.css \
          .themes/CmMint-Wireframe/.cmmint-stamp \
@@ -94,6 +99,8 @@ grep -q 'panel1:right:11:cornerbar@cinnamon.org:14' "$KEY" || fail "seed cornerb
 grep -q "picture-uri='file:///home/mint/" "$KEY" || fail "seed wallpaper uri not live home"
 grep -q "name='CmMint-Wireframe'" "$KEY" || fail "seed cinnamon theme"
 grep -q 'text-scaling-factor=1.2' "$KEY" || fail "seed text scaling"
+grep -q "titlebar-font='ChicagoFLF 12'" "$KEY" || fail "seed titlebar font not Chicago"
+grep -q "font='ChicagoFLF 12'" "$KEY" || fail "seed desktop font not Chicago"
 if grep -q "$TMP" "$KEY"; then fail "staging path leaked into seed keyfile"; fi
 if command -v dbus-run-session >/dev/null 2>&1 && command -v gsettings >/dev/null 2>&1; then
   GOT="$(HOME="$SEED" XDG_CONFIG_HOME="$SEED/.config" dbus-run-session -- \

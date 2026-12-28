@@ -16,7 +16,9 @@ Terminal: `scripts/configure-terminal.sh` (wired into first-run) installs
 the Sonic Terminal GNOME Terminal profile (Bootstrap palette, JetBrains
 Mono 11, 110x32), shell banner/menu/aliases from
 `src/terminal/sonic-terminal.sh`, and a Sonic Terminal launcher.
-Boot side: F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
+Boot side: two boot paths offered when flashing — UEFI direct
+CmMint load (curtain) or legacy menu path (Sonic/Install/tools);
+docs/BOOT.md. F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
 - Webapp window: scripts/configure-webapps.sh (MarkSmith + UIHub in one window, separate from daily Chrome)
 - Panel/menu/Popcorn: scripts/configure-panel.sh (64px 10-foot panel, CmMint start menu, Popcorn autostart; docs/PANEL.md, preview src/panel/panel-preview.html)
 - Global Menu: scripts/configure-global-menu.sh (Classic Mac File/Edit/View in the top toolbar beside ◆, Classic Modern title yields; docs/GLOBAL-MENU.md)

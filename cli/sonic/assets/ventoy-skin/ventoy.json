@@ -24,7 +24,7 @@
   "menu_alias": [
     {
       "image": "/linuxmint-22.3-cinnamon-64bit.iso",
-      "alias": "▶ TRY / ★ INSTALL / ◊ INSPECT — CLASSIC MODERN MINT"
+      "alias": "▶ UEFI: DIRECT CmMINT LOAD · LEGACY: MENU — INSTALL / SONIC F6 / TOOLS — CLASSIC MODERN MINT"
     },
     {
       "image": "/sonic-terminal.iso",
@@ -35,6 +35,7 @@
     "left": "5%",
     "top": "88%",
     "tips": [
+      "UEFI entry = direct CmMint load (curtain) · Legacy entry = menu options",
       "★ SONIC TERMINAL entry below — F6 SONIC TERMINAL anywhere",
       "◆ CmMint capsule: /classic-modern-mint (Wireframe v1.1 default, Flat selectable)"
     ]

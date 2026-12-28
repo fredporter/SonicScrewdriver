@@ -255,7 +255,15 @@ def assemble_usb_layout(depot_dir: Path,
         "persistence/injection/conf_replace plugin config, upstream Ventoy unmodified\n"
         "- `/ventoy/ventoy_grub.cfg` — F6 Sonic Terminal menu\n\n"
         "Write step (explicit device + confirmation only): Ventoy2Disk.sh from "
-        "Depot ventoy pin, then copy this layout + ISO to the stick and sync.\n")
+        "Depot ventoy pin, then copy this layout + ISO to the stick and sync.\n\n"
+        "Boot instructions (offer both when flashing; payload docs/BOOT.md):\n"
+        "- UEFI entry (Dell F12: UEFI: VendorCoProductCode) = direct CmMint "
+        "load: Ventoy menu auto-advances 5s, Mint menu 3s, gridcore curtain, "
+        "styled desktop; Normal mode if Ventoy asks.\n"
+        "- Legacy entry (Dell F12: USB Storage Device) = menu options path: "
+        "Sonic Terminal (F6), Install, compatibility/plain/OEM, hardware "
+        "detection, memtest; no curtain (no early framebuffer); no dedicated "
+        "drive/partition tools image on the stick yet.\n")
     return {"layout": str(layout), "capsule_files": copied, "theme_files": theme_files,
             "boot_files": boot_files,
             "persistence_backend": str(persistence),

@@ -11,7 +11,9 @@
 # not just the payload at /opt/cmmint and the live-apply autostart,
 # but the APPLIED desktop in upper/home/mint — Wireframe theme +
 # icons (with .cmmint-stamp, see cmmint-stamp-lib.sh), wallpaper,
-# fontconfig, gtk.css label plaque, Diamond + globalmenu applets,
+# fontconfig, ChicagoFLF copied from the flashing host when present
+# (never bundled in git; licence unverified), gtk.css label plaque,
+# Diamond + globalmenu applets,
 # and a compiled dconf user db carrying the final live-apply
 # settings (top panel 48px, final enabled-applets, theme/fonts/
 # wallpaper). Fred's first Dell F12 boot proved why: live-apply was
@@ -105,11 +107,22 @@ p.write_text(t + plaque)
 PYEOF
 }
 
+# ChicagoFLF source on the flashing host (Fred's bare-metal pass,
+# 2026-12-28: live desktop had no Chicago because the seed forced
+# Inter). The font is never bundled in git (licence unverified);
+# the seed copies the host's own installed file into the live
+# home. CMMINT_CHICAGO_FONT overrides the path (tests).
+chicago_font_src() {
+  local cand="${CMMINT_CHICAGO_FONT:-$HOME/.local/share/fonts/ChicagoFLF.ttf}"
+  [ -f "$cand" ] && printf '%s' "$cand"
+}
+
 # Stage the applied live desktop into a home-shaped tree at $1.
 # Theme/icons/wallpaper/fontconfig/plaque come from the real
-# apply-wireframe-theme.sh (stubbed gsettings, Inter fallback
-# forced: ChicagoFLF is not bundled) so seed and live-apply can
-# never drift; its backup.env (stub originals) is not seeded.
+# apply-wireframe-theme.sh (stubbed gsettings) so seed and
+# live-apply can never drift; its backup.env (stub originals)
+# is not seeded. Titlebar/desktop fonts are ChicagoFLF 12 when
+# the host font was seeded, Inter fallback otherwise.
 seed_home() {
   local home="$1" stub keydir f
   mkdir -p "$home"
@@ -210,6 +223,19 @@ OnlyShowIn=X-Cinnamon;
 EOF
   merge_xprofile "$home/.xprofile"
 
+  # ChicagoFLF from the flashing host (see chicago_font_src).
+  local chicago_src titlebar_font desktop_font
+  chicago_src="$(chicago_font_src || true)"
+  if [ -n "$chicago_src" ]; then
+    mkdir -p "$home/.local/share/fonts"
+    cp "$chicago_src" "$home/.local/share/fonts/ChicagoFLF.ttf"
+    titlebar_font="ChicagoFLF 12"; desktop_font="ChicagoFLF 12"
+    echo "seed: ChicagoFLF seeded from $chicago_src"
+  else
+    titlebar_font="Inter SemiBold 12"; desktop_font="Inter SemiBold 12"
+    echo "seed: no ChicagoFLF on flashing host; Inter fallback fonts"
+  fi
+
   # Final live-apply settings as a compiled dconf user db. The
   # keyfile is kept beside it for inspection; dconf compile takes
   # a keyfile.d directory. enabled-applets is the exact final list
@@ -220,8 +246,8 @@ EOF
   cat > "$home/.config/dconf/cmmint-seed.keyfile" <<EOF
 # CmMint pre-seeded live desktop settings (create-persistence.sh).
 # Compiled to ~/.config/dconf/user; live-apply re-asserts the same
-# final state on login. Fonts: Inter fallback (ChicagoFLF not
-# bundled); live-apply upgrades them if ChicagoFLF is present.
+# final state on login. Fonts: ChicagoFLF 12 titlebar/desktop
+# when seeded from the flashing host, Inter fallback otherwise.
 [org/cinnamon]
 enabled-applets=['panel1:left:0:diamond@cmmint:15', 'panel1:left:1:menu@cinnamon.org:0', 'panel1:left:2:globalmenu@cmmint:16', 'panel1:right:0:systray@cinnamon.org:3', 'panel1:right:1:xapp-status@cinnamon.org:4', 'panel1:right:2:notifications@cinnamon.org:5', 'panel1:right:3:printers@cinnamon.org:6', 'panel1:right:4:removable-drives@cinnamon.org:7', 'panel1:right:5:keyboard@cinnamon.org:8', 'panel1:right:6:favorites@cinnamon.org:9', 'panel1:right:7:network@cinnamon.org:10', 'panel1:right:8:sound@cinnamon.org:11', 'panel1:right:9:power@cinnamon.org:12', 'panel1:right:10:calendar@cinnamon.org:13', 'panel1:right:11:cornerbar@cinnamon.org:14']
 next-applet-id=17
@@ -247,7 +273,7 @@ clock-show-date=true
 [org/cinnamon/desktop/wm/preferences]
 theme='CmMint-Wireframe'
 button-layout='close:minimize,maximize'
-titlebar-font='Inter SemiBold 12'
+titlebar-font='$titlebar_font'
 
 [org/cinnamon/desktop/background]
 picture-uri='file://$LIVE_HOME/.local/share/backgrounds/cmmint-wireframe-checker.png'
@@ -258,7 +284,7 @@ picture-uri='file://$LIVE_HOME/.local/share/backgrounds/cmmint-wireframe-checker
 picture-uri-dark='file://$LIVE_HOME/.local/share/backgrounds/cmmint-wireframe-checker.png'
 
 [org/nemo/desktop]
-font='Inter SemiBold 12'
+font='$desktop_font'
 
 [org/nemo/icon-view]
 default-zoom-level='largest'
@@ -303,7 +329,7 @@ case "$OUT" in /dev/*) echo "refusing device path: $OUT" >&2; exit 2 ;; esac
 if [ "$APPLY" != 1 ]; then
   echo "dry-run: $([ "$RESEED" = 1 ] && echo reseed || echo "create ${SIZE_MB}MB ext4 label=casper-rw") $OUT"
   echo "dry-run: seed upper/opt/cmmint/classic-modern-mint from $PAYLOAD"
-  echo "dry-run: pre-seed applied desktop in upper/home/mint (Wireframe theme+icons with stamps, wallpaper, fontconfig, gtk plaque, Diamond+globalmenu applets, compiled dconf user db: top panel 48px, final enabled-applets)"
+  echo "dry-run: pre-seed applied desktop in upper/home/mint (Wireframe theme+icons with stamps, wallpaper, fontconfig, ChicagoFLF from host if present, gtk plaque, Diamond+globalmenu applets, compiled dconf user db: top panel 48px, final enabled-applets)"
   echo "dry-run: seed upper/home/mint/.config/autostart/cmmint-live-apply.desktop (uid 1000)"
   [ "$RESEED" = 1 ] && echo "dry-run: reseed refreshes payload + seeded desktop files (dconf reset to shipped final state); other live user state kept"
   echo "dry-run: ventoy.json persistence autosel=1 (no prompt) -> $OUT"
