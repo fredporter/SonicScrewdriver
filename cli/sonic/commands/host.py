@@ -223,7 +223,7 @@ def plan(role: str, plat: str) -> list[dict]:
         {"id": "mcp", "title": "Register MarkSmith MCP gateway in Muse Code",
          "kind": "auto", "detail": "Build backend/app/mcp/udos_mcp (npm ci + npm test; a missing build/index.js is a failure to surface, never a silent skip), register read-only stdio server `marksmith` -> http://127.0.0.1:8484. The registered command is bare `node`, so node must resolve on the PATH Muse inherits: system node on Linux, ~/.local/bin/node symlink on macOS (nvm-only node is not enough)."},
         {"id": "marksmith", "title": "Bring MarkSmith up + health proof",
-         "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents. Proof: /api/health ok, frontend 200, tailnet Serve only. Frontend build floor: 4GiB RAM or RAM+swap >= 5GiB (pnpm build OOM-killed at 3GiB in VM proof; 3GiB + 2G swap + heap 2560 passed). Apply scales NODE_OPTIONS heap to RAM and check warns below floor with the swap remedy."},
+         "kind": "auto", "detail": "Linux: systemd user units + linger. macOS: LaunchAgents com.udos.marksmith-backend + com.udos.marksmith-frontend (macos_launchagents). Frontend is the static dist server (scripts/serve_frontend.py in the canonical venv, 5175 + /api proxy) on every platform - Vite/Node build-time only, pnpm dev is the developer loop, never the production service (Fred, 2026-12-28). Proof: /api/health ok, frontend 200, tailnet Serve only. Frontend build floor: 4GiB RAM or RAM+swap >= 5GiB (pnpm build OOM-killed at 3GiB in VM proof; 3GiB + 2G swap + heap 2560 passed). Apply scales NODE_OPTIONS heap to RAM and check warns below floor with the swap remedy."},
     ]
     if plat == "macos":
         steps += [
@@ -919,6 +919,58 @@ def linux_units(home: Path) -> dict:
     }
 
 
+def macos_launchagents(home: Path) -> dict:
+    """LaunchAgents mirroring linux_units() for macOS hosts.
+
+    Backend entry is `python -m app` from the canonical venv; frontend is
+    the static dist server (scripts/serve_frontend.py in the canonical
+    venv) on the 5175 contract - Vite/Node are build-time only (Fred,
+    2026-12-28); pnpm dev stays the developer loop, never the production
+    service. Labels match the proven agentdigital shape; legacy
+    com.udos.ucore-server / com.udos.ucore-frontend agents are retired by
+    apply (bootout + plist archived), never left running beside these.
+    """
+    venv_py = str(home / "Code/MarkSmith/backend/.venv/bin/python")
+    logs = home / "Code/.udos/logs"
+    path_env = f"{home}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    return {
+        "com.udos.marksmith-backend": {
+            "Label": "com.udos.marksmith-backend",
+            "ProgramArguments": [venv_py, "-m", "app", "--host", "127.0.0.1",
+                                 "--port", "8484"],
+            "WorkingDirectory": str(home / "Code/MarkSmith/backend"),
+            "RunAtLoad": True, "KeepAlive": True,
+            "StandardOutPath": str(logs / "marksmith-backend.log"),
+            "StandardErrorPath": str(logs / "marksmith-backend.err.log"),
+            "EnvironmentVariables": {
+                "PATH": path_env,
+                "PYTHONNOUSERSITE": "1",
+                "PYTHONPATH": f"{home}/Code/MarkSmith/backend:{home}/Code/Snackbar",
+                "UCORE_FEDERATION_TRANSPORT": "tailnet",
+                "UCORE_HOST": "127.0.0.1",
+                "UCORE_PORT": "8484",
+                "UDOS_HOME": str(home / "Code/.udos"),
+                "UDOS_ROOT": str(home / "Code"),
+            },
+        },
+        "com.udos.marksmith-frontend": {
+            "Label": "com.udos.marksmith-frontend",
+            "ProgramArguments": [venv_py,
+                                 str(home / "Code/MarkSmith/scripts/serve_frontend.py")],
+            "WorkingDirectory": str(home / "Code/MarkSmith"),
+            "RunAtLoad": True, "KeepAlive": True,
+            "StandardOutPath": str(logs / "marksmith-frontend.log"),
+            "StandardErrorPath": str(logs / "marksmith-frontend.err.log"),
+            "EnvironmentVariables": {
+                "PATH": path_env,
+                "FRONTEND_HOST": "127.0.0.1",
+                "FRONTEND_PORT": "5175",
+                "MARKSMITH_API_ORIGIN": "http://127.0.0.1:8484",
+            },
+        },
+    }
+
+
 def _run_quiet(cmd, timeout=600, env=None, cwd=None):
     """Run capturing all output so --json stdout stays clean (Gap D)."""
     return subprocess.run(cmd, capture_output=True, text=True,
@@ -1223,6 +1275,36 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                     break
                 time.sleep(1)
             done.append("popcorn")
+            # MarkSmith backend + static frontend LaunchAgents: the macOS
+            # mirror of linux_units(). Legacy ucore labels retire here so
+            # a Vite dev frontend can never run beside the static server.
+            agents = macos_launchagents(home)
+            uid = os.getuid()
+            real_home = home.resolve() == Path.home().resolve()
+            for legacy in ("com.udos.ucore-server", "com.udos.ucore-frontend"):
+                legacy_plist = home / f"Library/LaunchAgents/{legacy}.plist"
+                if real_home:
+                    subprocess.run(["launchctl", "bootout", f"gui/{uid}/{legacy}"],
+                                   capture_output=True, timeout=15)
+                if legacy_plist.exists():
+                    legacy_plist.rename(
+                        legacy_plist.with_suffix(".plist.bak-static-frontend"))
+            for label, data in agents.items():
+                plist = home / f"Library/LaunchAgents/{label}.plist"
+                plist.parent.mkdir(parents=True, exist_ok=True)
+                plist.write_bytes(plistlib.dumps(data))
+                if real_home:
+                    subprocess.run(["launchctl", "bootout", f"gui/{uid}/{label}"],
+                                   capture_output=True, timeout=15)
+                    for _ in range(5):  # bootout/bootstrap race: retry
+                        r = subprocess.run(
+                            ["launchctl", "bootstrap", f"gui/{uid}", str(plist)],
+                            capture_output=True, timeout=15)
+                        if r.returncode == 0:
+                            break
+                        time.sleep(1)
+            notes["marksmith_agents_written"] = sorted(agents)
+            done.append("marksmith-agents")
     if plat == "linux":
         # Canonical venv + frontend deps: the marksmith step is auto, so
         # apply syncs the one venv and installs frontend packages itself

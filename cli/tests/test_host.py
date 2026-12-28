@@ -134,6 +134,28 @@ def test_linux_units_match_proven_shape(tmp_path):
     assert f"Environment=PATH={tmp_path}/.local/bin:" in frontend
 
 
+
+def test_macos_launchagents_match_proven_shape(tmp_path):
+    from sonic.commands.host import macos_launchagents
+    agents = macos_launchagents(tmp_path)
+    backend = agents["com.udos.marksmith-backend"]
+    assert backend["ProgramArguments"][1:] == ["-m", "app", "--host",
+                                               "127.0.0.1", "--port", "8484"]
+    assert backend["ProgramArguments"][0].endswith(
+        "Code/MarkSmith/backend/.venv/bin/python")
+    assert backend["WorkingDirectory"] == str(tmp_path / "Code/MarkSmith/backend")
+    assert backend["EnvironmentVariables"]["UCORE_PORT"] == "8484"
+    frontend = agents["com.udos.marksmith-frontend"]
+    joined = " ".join(frontend["ProgramArguments"])
+    assert "scripts/serve_frontend.py" in joined
+    assert "pnpm" not in joined and "vite" not in joined.lower()
+    assert frontend["WorkingDirectory"] == str(tmp_path / "Code/MarkSmith")
+    assert frontend["EnvironmentVariables"]["FRONTEND_PORT"] == "5175"
+    assert frontend["EnvironmentVariables"]["MARKSMITH_API_ORIGIN"] == \
+        "http://127.0.0.1:8484"
+    for agent in agents.values():
+        assert agent["RunAtLoad"] is True and agent["KeepAlive"] is True
+
 def test_apply_json_stdout_is_clean_json(tmp_path):
     import json
     result = CliRunner().invoke(
