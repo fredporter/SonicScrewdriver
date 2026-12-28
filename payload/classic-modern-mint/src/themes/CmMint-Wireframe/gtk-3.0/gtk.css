@@ -887,3 +887,96 @@ treeview.view expander {
   -gtk-icon-transform: scale(1.5);
 }
 placessidebar { -GtkPlacesSidebar-icon-size: 24; }
+
+/* Bigger icons, sidebar follows the zoomed pane (Fred 2026-12-28
+   13:53: "LHS filepicker icons and font size should change when
+   zoom size on RHS. Overall toolbar icons and filepicker icons
+   are just too small"). New standard supersedes 24px: 28px
+   canvas, one clear step up, same size everywhere.
+   Zoom coupling investigated: the RHS statusbar zoom slider
+   sets the current view zoom only (per-folder state);
+   org.nemo.icon-view/list-view default-zoom-level and the
+   sidebar panels schemas carry no sidebar icon/font size, and
+   GTK CSS cannot read the zoom level -- Nemo hardcodes the
+   sidebar cell icon size. Closest achievable: sidebar font,
+   row height and expander sized to match the RHS pane at
+   Fred's largest zoom, and every scalable chrome icon moved
+   to the 28px canvas so LHS and RHS read as one scale. */
+.nemo-window toolbar button image,
+.nemo-window .path-bar button image,
+menuitem image, .menu image,
+headerbar button.titlebutton image, .titlebar button.titlebutton image,
+.titlebutton image, headerbar image, .titlebar image,
+.nemo-window .sidebar image, .nemo-window placessidebar image {
+  -gtk-icon-transform: scale(1.75);
+}
+.nemo-window statusbar image, .nemo-window .statusbar image,
+.nemo-window .statusbar-icon, .nemo-window image.statusbar-icon,
+.nemo-window button.statusbar-icon image, .nemo-window .statusbar-icon image,
+.nemo-window statusbar button image, .nemo-window .statusbar button image {
+  -gtk-icon-transform: scale(1.75);
+}
+/* Sidebar cell icons are pixbufs, not image widgets: the
+   treeview node transform is what scales them (measured live:
+   star/drive/expander doubled, text untouched). */
+.nemo-window .sidebar treeview.view,
+.nemo-window placessidebar treeview.view {
+  -gtk-icon-transform: scale(1.75);
+}
+scrollbar.horizontal button,
+.nemo-window scrollbar.horizontal button {
+  -gtk-icon-transform: scale(0.875);
+}
+scrollbar.vertical button,
+.nemo-window scrollbar.vertical button {
+  -gtk-icon-transform: scale(1.65);
+}
+treeview.view expander {
+  min-width: 28px; min-height: 28px;
+  -gtk-icon-transform: scale(1.75);
+}
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+.nemo-window .sidebar, .nemo-window placessidebar,
+.nemo-window .sidebar treeview.view, .nemo-window placessidebar row {
+  font-size: 15pt;
+}
+.nemo-window .sidebar row, .nemo-window placessidebar row {
+  min-height: 40px; padding: 6px 10px;
+}
+
+/* Correction (Fred 2026-12-28 13:56: window toolbar icons, not
+   system toolbar; system icons too large; simple outlined
+   Material 3, one size/style system-wide). Standard is 28px
+   canvas for window, filepicker and panel alike; toolbar set
+   redrawn as single-path outlined Material (grid/list/compact/
+   search/menu/go-jump), white halo removed from the symbolic
+   toolbar/menu set so symbolic recolouring on black buttons
+   shows outline/bars instead of a white blob. */
+.nemo-window .statusbar-icon { min-width: 28px; min-height: 28px; }
+
+/* One spacing scale (Fred 2026-12-28 13:58: "inconcsisent
+   spacing between icons and elements both system and
+   windows"). Scale: 4px micro, 8px icon-to-element, 12px
+   element padding, 16px group gap; 54px toolbar button pitch
+   (36px button + 4px margin each side), 36px sidebar row
+   pitch, 40px panel button pitch. Measured before: nav pitch
+   44/44/48, toolbar-right pitch 44, statusbar pitch 46/38/38,
+   panel glyph pitch 30-42, sidebar expander-to-icon 2px and
+   icon-to-text 4px. */
+.nemo-window toolbar button {
+  min-width: 36px; min-height: 36px; padding: 4px; margin: 0 4px;
+}
+.nemo-window .path-bar button, .nemo-window .path-bar-button {
+  min-height: 36px; padding: 4px 12px; margin: 0 4px;
+}
+.nemo-window statusbar button, .nemo-window .statusbar button {
+  min-width: 36px; min-height: 36px; padding: 4px; margin: 0 4px;
+}
+.nemo-window statusbar separator, .nemo-window .statusbar separator {
+  margin: 0 8px;
+}
+.nemo-window .sidebar row, .nemo-window placessidebar row {
+  padding: 6px 8px;
+}
+menuitem, modelbutton { min-height: 36px; padding: 6px 12px; }
+toolbar button, .toolbar button { margin: 0 4px; }

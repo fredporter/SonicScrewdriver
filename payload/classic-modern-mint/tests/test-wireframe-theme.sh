@@ -227,9 +227,48 @@ for name in ("actions/xsi-go-previous-symbolic.svg", "actions/xsi-pan-end-symbol
              "places/xsi-computer-symbolic.svg"):
     assert (icons / name).exists(), f"missing icon {name}"
 cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
-assert "icon-size: 28px" not in cin and "icon-size: 32px" not in cin
 assert "border-bottom: 3px" not in cin
-print("ok: bottom gap closed, center divider out, 2px lines, 24px Material icons")
+print("ok: bottom gap closed, center divider out, 2px lines, Material icons")
 PY7
+
+
+echo "== bigger icons 28px, sidebar follows zoomed pane (Fred 2026-12-28) =="
+python3 - "$HERE" <<PY8
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("Bigger icons, sidebar follows the zoomed pane",
+                   "28px",
+                   ".nemo-window .sidebar treeview.view,",
+                   "font-size: 15pt;",
+                   "min-height: 40px; padding: 6px 10px;",
+                   "-gtk-icon-transform: scale(1.75);",
+                   "-gtk-icon-transform: scale(1.65);"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert "icon-size: 28px" in cin and "icon-size: 24px" not in cin and "icon-size: 32px" not in cin
+apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
+assert chr(34)+"left"+chr(34)+": 28" in apply
+print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font up")
+PY8
+
+
+echo "== one spacing scale (Fred 2026-12-28) =="
+python3 - "$HERE" <<PY9
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("One spacing scale", "54px toolbar button pitch",
+                   ".nemo-window toolbar button {",
+                   "min-width: 36px; min-height: 36px; padding: 4px; margin: 0 4px;"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert "One spacing scale" in cin and "min-width: 40px" in cin
+print("ok: 4/8/12/16 spacing, 54px toolbar pitch, 40px panel pitch")
+PY9
 
 echo "ALL PASS"

@@ -232,11 +232,11 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 }
 
 /* v1.0 enlarged icons (panel/menu), compact heights kept */
-.popup-menu-icon { icon-size: 24px; }
-.menu-application-button StIcon, .menu-category-button StIcon { icon-size: 24px; }
-.menu-favorites-button StIcon, .menu-places-button StIcon { icon-size: 24px; }
-.panel-button StIcon, .panel-status-button StIcon { icon-size: 24px; }
-.window-list-item-box StIcon, .grouped-window-list-item-box StIcon { icon-size: 24px; }
+.popup-menu-icon { icon-size: 28px; }
+.menu-application-button StIcon, .menu-category-button StIcon { icon-size: 28px; }
+.menu-favorites-button StIcon, .menu-places-button StIcon { icon-size: 28px; }
+.panel-button StIcon, .panel-status-button StIcon { icon-size: 28px; }
+.window-list-item-box StIcon, .grouped-window-list-item-box StIcon { icon-size: 28px; }
 
 /* ===== CmMint Wireframe v1.1 menu bar (System 1 base) =====
    White menu bar, black ink, Chicago, hard shadows, no colour. */
@@ -441,3 +441,11 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
    already 2px in the v1.1 block above; scrollbar trough and
    window-list indicators normalised to 2px, panel/menu icons
    to the 24px canvas standard. */
+
+/* One spacing scale (Fred 2026-12-28): panel buttons 40px
+   pitch, 8px horizontal padding, matching the window
+   toolbar 4/8/12/16 scale. */
+.panel-button, .panel-status-button, .applet-box {
+  min-width: 40px; min-height: 40px; padding: 4px 8px; margin: 0;
+}
+.popup-menu-item { padding: 6px 12px; spacing: 8px; }
