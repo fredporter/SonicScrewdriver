@@ -413,13 +413,20 @@ def test_secret_audit_check_metadata_only(tmp_path):
 
 
 def test_retired_sonic_screwdriver_unit_masked_plan_and_check(tmp_path):
-    # Archived uServer server: disabled is not retired, port-manager
-    # restarts disabled units into a CHDIR loop (everland 2026-12-28).
+    # Archived uServer servers: disabled is not retired, port-manager
+    # restarts disabled units into a CHDIR loop (everland 2026-12-28:
+    # sonic-screwdriver 775 restarts, sync/oauth/uServer-ui ~1080 each).
     steps = {s["id"]: s for s in plan("linux-host", "linux")}
     assert steps["retired-units"]["kind"] == "manual"
-    assert "systemctl mask sonic-screwdriver.service" in steps["retired-units"]["detail"]
+    for unit in ("sonic-screwdriver.service", "sync-server.service",
+                 "oauth-server.service", "uServer-ui.service"):
+        assert unit in steps["retired-units"]["detail"]
+    assert "systemctl mask sonic-screwdriver.service sync-server.service" \
+        in steps["retired-units"]["detail"]
     assert "port-manager" in steps["retired-units"]["detail"]
     assert "retired-units" not in {s["id"] for s in plan("apple-host", "macos")}
     c = check(tmp_path, "linux")  # sandbox home: host state not counted
-    assert c["retired_system_units"] == {"sonic-screwdriver.service": None}
+    assert c["retired_system_units"] == {
+        "sonic-screwdriver.service": None, "sync-server.service": None,
+        "oauth-server.service": None, "uServer-ui.service": None}
     assert c["retired_system_units_ok"] is False
