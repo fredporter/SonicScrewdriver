@@ -23,10 +23,6 @@ while [ $# -gt 0 ]; do
     --list)
       echo "flat     Flat Modern — opt-in (docs/FLATMODERN-THEME.md)"
       echo "wireframe Classic Wireframe (System 1) — v1.1 base (docs/WIREFRAME-THEME.md)"
-      echo "wireframe Classic Wireframe (System 1) — v1.1 base (docs/WIREFRAME-THEME.md)"
-      echo "wireframe Classic Wireframe (System 1) — v1.1 base (docs/WIREFRAME-THEME.md)"
-      echo "wireframe Classic Wireframe (System 1) — v1.1 base (docs/WIREFRAME-THEME.md)"
-      echo "wireframe Classic Wireframe (System 1) — v1.1 base (docs/WIREFRAME-THEME.md)"
       exit 0 ;;
     --apply|--revert|--check|--install-autostart|--quiet)
       PASS+=("$1"); shift ;;
@@ -46,10 +42,6 @@ fi
 case "$PACK" in
   classic) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
   flat)    SCRIPT="$HERE/scripts/apply-flatmodern-theme.sh" ;;
-  wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
-  wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
-  wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
-  wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
   wireframe) SCRIPT="$HERE/scripts/apply-wireframe-theme.sh" ;;
   *) echo "unknown theme pack: $PACK (want wireframe|flat)" >&2; exit 2 ;;
 esac

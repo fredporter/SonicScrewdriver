@@ -46,6 +46,7 @@ echo "== persistence dry-run + create (no seed) + label =="
 bash "$HERE/scripts/create-persistence.sh" --out "$TMP/cmmint.dat" > "$TMP/p-dry.log"
 [ ! -e "$TMP/cmmint.dat" ] || fail "dry-run created the backend"
 grep -q 'casper-rw' "$TMP/p-dry.log" || fail "dry-run does not name casper-rw"
+grep -q 'pre-seed applied desktop' "$TMP/p-dry.log" || fail "dry-run does not name pre-seeded desktop"
 bash "$HERE/scripts/create-persistence.sh" --apply --no-seed \
   --size-mb 64 --out "$TMP/cmmint.dat" > "$TMP/p.log"
 [ "$(blkid -o value -s LABEL "$TMP/cmmint.dat")" = "casper-rw" ] \
@@ -56,6 +57,88 @@ if bash "$HERE/scripts/create-persistence.sh" --apply --no-seed \
 fi
 if bash "$HERE/scripts/create-persistence.sh" --apply --out /dev/null 2>/dev/null; then
   fail "device path was allowed"
+fi
+
+echo "== pre-seeded desktop staging (no sudo/mount) =="
+bash "$HERE/scripts/create-persistence.sh" --stage-seed "$TMP/seed-home" > "$TMP/seed.log"
+SEED="$TMP/seed-home"
+for f in .themes/CmMint-Wireframe/cinnamon/cinnamon.css \
+         .themes/CmMint-Wireframe/.cmmint-stamp \
+         .themes/CmMint-Wireframe/.cmmint-wireframe-installed \
+         .local/share/icons/CmMint-Wireframe/index.theme \
+         .local/share/icons/CmMint-Wireframe/.cmmint-stamp \
+         .local/share/backgrounds/cmmint-wireframe-checker.png \
+         .config/fontconfig/conf.d/60-cmmint-wireframe.conf \
+         .local/share/cinnamon/applets/diamond@cmmint/applet.js \
+         .local/share/cinnamon/applets/globalmenu@cmmint/applet.js \
+         .local/share/cmmint/diamond/diamond.py \
+         .config/cinnamon/spices/diamond@cmmint/15.json \
+         .config/environment.d/cmmint-global-menu.conf \
+         .config/dconf/user .config/dconf/cmmint-seed.keyfile \
+         .config/autostart/cmmint-live-apply.desktop .xprofile; do
+  [ -f "$SEED/$f" ] || fail "seed missing $f"
+done
+grep -q 'cmmint-wireframe-v1.1 plaque' "$SEED/.config/gtk-3.0/gtk.css" \
+  || fail "seed gtk plaque missing"
+grep -q 'cmmint global menu' "$SEED/.xprofile" || fail "seed .xprofile block missing"
+[ ! -e "$SEED/.local/share/cmmint/wireframe/backup.env" ] \
+  || fail "stub gsettings backup was seeded"
+KEY="$SEED/.config/dconf/cmmint-seed.keyfile"
+grep -q "panels-enabled=\['1:0:top'\]" "$KEY" || fail "seed panel not top"
+grep -q "panels-height=\['1:48'\]" "$KEY" || fail "seed panel height not 48"
+grep -q 'panel1:left:0:diamond@cmmint:15' "$KEY" || fail "seed diamond applet id"
+grep -q 'panel1:left:1:menu@cinnamon.org:0' "$KEY" || fail "seed hidden menu id"
+grep -q 'panel1:left:2:globalmenu@cmmint:16' "$KEY" || fail "seed globalmenu id"
+grep -q 'panel1:right:0:systray@cinnamon.org:3' "$KEY" || fail "seed systray id"
+grep -q 'panel1:right:11:cornerbar@cinnamon.org:14' "$KEY" || fail "seed cornerbar id"
+grep -q "picture-uri='file:///home/mint/" "$KEY" || fail "seed wallpaper uri not live home"
+grep -q "name='CmMint-Wireframe'" "$KEY" || fail "seed cinnamon theme"
+grep -q 'text-scaling-factor=1.2' "$KEY" || fail "seed text scaling"
+if grep -q "$TMP" "$KEY"; then fail "staging path leaked into seed keyfile"; fi
+if command -v dbus-run-session >/dev/null 2>&1 && command -v gsettings >/dev/null 2>&1; then
+  GOT="$(HOME="$SEED" XDG_CONFIG_HOME="$SEED/.config" dbus-run-session -- \
+    gsettings get org.cinnamon panels-enabled)"
+  [ "$GOT" = "['1:0:top']" ] || fail "compiled dconf panels-enabled readback: $GOT"
+  GOT="$(HOME="$SEED" XDG_CONFIG_HOME="$SEED/.config" dbus-run-session -- \
+    gsettings get org.cinnamon enabled-applets)"
+  case "$GOT" in
+    *diamond@cmmint:15*globalmenu@cmmint:16*cornerbar@cinnamon.org:14*) ;;
+    *) fail "compiled dconf enabled-applets readback: $GOT" ;;
+  esac
+fi
+
+echo "== repeat apply stamp-skips seeded trees (slow USB overlay) =="
+cat > "$TMP/gsettings-stub" <<'EOS'
+#!/usr/bin/env bash
+if [ "$1" = get ]; then echo "''"; fi
+exit 0
+EOS
+chmod +x "$TMP/gsettings-stub"
+CMMINT_HOME="$SEED" CMMINT_GSETTINGS="$TMP/gsettings-stub" CMMINT_FC_LIST=/bin/false \
+  bash "$HERE/scripts/apply-wireframe-theme.sh" --apply > "$TMP/seed-apply.log"
+grep -q 'skip: theme unchanged (stamp match)' "$TMP/seed-apply.log" \
+  || fail "seeded theme not stamp-skipped"
+grep -q 'skip: icons unchanged (stamp match)' "$TMP/seed-apply.log" \
+  || fail "seeded icons not stamp-skipped"
+grep -q 'skip: gtk-update-icon-cache' "$TMP/seed-apply.log" \
+  || fail "icon cache not skipped on unchanged icons"
+echo stale > "$SEED/.local/share/icons/CmMint-Wireframe/.cmmint-stamp"
+CMMINT_HOME="$SEED" CMMINT_GSETTINGS="$TMP/gsettings-stub" CMMINT_FC_LIST=/bin/false \
+  bash "$HERE/scripts/apply-wireframe-theme.sh" --apply > "$TMP/seed-apply2.log"
+grep -q '+ installed icons' "$TMP/seed-apply2.log" \
+  || fail "stale stamp did not trigger icon recopy"
+[ "$(cat "$SEED/.local/share/icons/CmMint-Wireframe/.cmmint-stamp")" != stale ] \
+  || fail "icon stamp not rewritten after recopy"
+
+echo "== curtain: UEFI entry documented, no legacy vga gamble =="
+grep -q 'UEFI: VendorCoProductCode' "$HERE/docs/GRIDCORE-CURTAIN.md" \
+  || fail "curtain doc missing Dell UEFI entry name"
+grep -q 'USB Storage Device' "$HERE/docs/GRIDCORE-CURTAIN.md" \
+  || fail "curtain doc missing legacy entry name"
+if grep -hE '^[[:space:]]*(append|linux)[[:space:]]' \
+     "$HERE/boot/cmmint-live.cfg" "$HERE/boot/cmmint-grub.cfg" \
+     | grep -Eq 'vesafb|vga='; then
+  fail "risky vesafb/vga= kernel param added to boot entries"
 fi
 
 echo "== post-install staging into a fake target =="

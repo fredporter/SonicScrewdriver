@@ -49,6 +49,10 @@ WALL_DST="$UHOME/.local/share/backgrounds/cmmint-wireframe-checker.png"
 FONTCONF_DST="$UHOME/.config/fontconfig/conf.d/60-cmmint-wireframe.conf"
 AUTOSTART_DST="$UHOME/.config/autostart/cmmint-wireframe-theme.desktop"
 MARKER=".cmmint-wireframe-installed"
+# Content stamps: skip theme/icon copies when unchanged (slow USB
+# overlay; see scripts/cmmint-stamp-lib.sh).
+# shellcheck source=scripts/cmmint-stamp-lib.sh
+. "$HERE/scripts/cmmint-stamp-lib.sh"
 
 log(){ [ "$QUIET" = 1 ] || echo "$@"; }
 run(){ if [ "$APPLY" = 1 ]; then log "+ $*"; "$@"; else log "dry-run: $*"; fi; }
@@ -139,15 +143,51 @@ EOF
 }
 
 install_files(){
-  run mkdir -p "$UHOME/.themes" "$(dirname "$WALL_DST")" "$(dirname "$FONTCONF_DST")"
-  if [ "$APPLY" = 1 ]; then
+  run mkdir -p "$UHOME/.themes" "$(dirname "$WALL_DST")" "$(dirname "$FONTCONF_DST")" "$(dirname "$ICON_DST")"
+  if [ "$APPLY" != 1 ]; then
+    log "dry-run: cp -a $THEME_SRC -> $THEME_DST (+marker+stamp; skipped when stamp matches)"
+    log "dry-run: cp -a $ICON_SRC -> $ICON_DST (+marker+stamp, icon cache; skipped when stamp matches)"
+    log "dry-run: cp $WALL_SRC -> $WALL_DST (skipped when identical)"
+    log "dry-run: write $FONTCONF_DST (Sanfrisco/SF Pro/ChicagoFLF -> Inter fallback)"
+    log "dry-run: write desktop label plaque -> ~/.config/gtk-3.0/gtk.css (+gtk-4.0)"
+    return
+  fi
+  # Theme/icons: hundreds of small files. On the USB persistence
+  # overlay that copy took minutes bare-metal (2026-12-28) and the
+  # session ended mid-copy, so apply_settings never ran. The seed
+  # pre-installs both trees with stamps; unchanged = skip the copy.
+  if [ -f "$THEME_DST/$MARKER" ] && cmmint_stamp_matches "$THEME_SRC" "$THEME_DST"; then
+    log "skip: theme unchanged (stamp match) -> $THEME_DST"
+  else
     rm -rf "$THEME_DST.tmp"
     cp -a "$THEME_SRC" "$THEME_DST.tmp"
     touch "$THEME_DST.tmp/$MARKER"
+    cmmint_write_stamp "$THEME_SRC" "$THEME_DST.tmp"
     rm -rf "$THEME_DST"
     mv "$THEME_DST.tmp" "$THEME_DST"
+    log "+ installed theme -> $THEME_DST"
+  fi
+  if [ -f "$ICON_DST/$MARKER" ] && cmmint_stamp_matches "$ICON_SRC" "$ICON_DST"; then
+    log "skip: icons unchanged (stamp match) -> $ICON_DST"
+    log "skip: gtk-update-icon-cache (icons unchanged)"
+  else
+    rm -rf "$ICON_DST.tmp"
+    cp -a "$ICON_SRC" "$ICON_DST.tmp"
+    touch "$ICON_DST.tmp/$MARKER"
+    cmmint_write_stamp "$ICON_SRC" "$ICON_DST.tmp"
+    rm -rf "$ICON_DST"
+    mv "$ICON_DST.tmp" "$ICON_DST"
+    command -v gtk-update-icon-cache >/dev/null 2>&1 && \
+      gtk-update-icon-cache -q -t "$ICON_DST" 2>/dev/null || true
+    log "+ installed icons -> $ICON_DST"
+  fi
+  if cmp -s "$WALL_SRC" "$WALL_DST" 2>/dev/null; then
+    log "skip: wallpaper unchanged -> $WALL_DST"
+  else
     cp -f "$WALL_SRC" "$WALL_DST"
-    cat > "$FONTCONF_DST" <<'XML'
+    log "+ installed wallpaper -> $WALL_DST"
+  fi
+  cat > "$FONTCONF_DST" <<'XML'
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
 <fontconfig>
@@ -164,21 +204,13 @@ install_files(){
     <prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias>
 </fontconfig>
 XML
-    rm -rf "$ICON_DST.tmp"; mkdir -p "$(dirname "$ICON_DST")"
-    cp -a "$ICON_SRC" "$ICON_DST.tmp"; touch "$ICON_DST.tmp/$MARKER"
-    rm -rf "$ICON_DST"; mv "$ICON_DST.tmp" "$ICON_DST"
-    command -v gtk-update-icon-cache >/dev/null 2>&1 && \
-      gtk-update-icon-cache -q -t "$ICON_DST" 2>/dev/null || true
-    log "+ installed icons -> $ICON_DST"
-    log "+ installed theme -> $THEME_DST"
-    log "+ installed wallpaper -> $WALL_DST"
-    log "+ installed fontconfig -> $FONTCONF_DST"
-    # Desktop label plaque: Nemo canvas overrides theme-priority CSS
-    # (white text), so the plaque rule must live in user gtk.css.
-    # Marker block, idempotent, removed on revert; existing user CSS kept.
-    for gtkdir in "$UHOME/.config/gtk-3.0" "$UHOME/.config/gtk-4.0"; do
-      mkdir -p "$gtkdir"; touch "$gtkdir/gtk.css"
-      python3 - "$gtkdir/gtk.css" <<'PYEOF'
+  log "+ installed fontconfig -> $FONTCONF_DST"
+  # Desktop label plaque: Nemo canvas overrides theme-priority CSS
+  # (white text), so the plaque rule must live in user gtk.css.
+  # Marker block, idempotent, removed on revert; existing user CSS kept.
+  for gtkdir in "$UHOME/.config/gtk-3.0" "$UHOME/.config/gtk-4.0"; do
+    mkdir -p "$gtkdir"; touch "$gtkdir/gtk.css"
+    python3 - "$gtkdir/gtk.css" <<'PYEOF'
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1]); t = p.read_text()
 t = re.sub(r"/\* cmmint-wireframe-v1.1 plaque \*/.*?/\* /cmmint-wireframe-v1.1 plaque \*/\n?",
@@ -195,23 +227,17 @@ t += """/* cmmint-wireframe-v1.1 plaque */
 """
 p.write_text(t)
 PYEOF
+  done
+  log "+ installed desktop label plaque -> ~/.config/gtk-3.0/gtk.css (+gtk-4.0)"
+  # Unified icon grid: desktop largest zoom, Finder folders zoom 3.
+  if command -v gio >/dev/null 2>&1; then
+    for d in "$UHOME/Desktop"; do
+      [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 5 2>/dev/null || true
     done
-    log "+ installed desktop label plaque -> ~/.config/gtk-3.0/gtk.css (+gtk-4.0)"
-    # Unified icon grid: desktop largest zoom, Finder folders zoom 3.
-    if command -v gio >/dev/null 2>&1; then
-      for d in "$UHOME/Desktop"; do
-        [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 5 2>/dev/null || true
-      done
-      for d in "$UHOME" "$UHOME/Documents" "$UHOME/Downloads" "$UHOME/Pictures"; do
-        [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 3 2>/dev/null || true
-      done
-      log "+ icon grid metadata: desktop zoom 5, Finder folders zoom 3"
-    fi
-  else
-    log "dry-run: cp -a $THEME_SRC -> $THEME_DST (+marker)"
-    log "dry-run: cp -a $ICON_SRC -> $ICON_DST (+marker, icon cache)"
-    log "dry-run: cp $WALL_SRC -> $WALL_DST"
-    log "dry-run: write $FONTCONF_DST (Sanfrisco/SF Pro/ChicagoFLF -> Inter fallback)"
+    for d in "$UHOME" "$UHOME/Documents" "$UHOME/Downloads" "$UHOME/Pictures"; do
+      [ -d "$d" ] && gio set -t string "$d" metadata::nemo-icon-view-zoom-level 3 2>/dev/null || true
+    done
+    log "+ icon grid metadata: desktop zoom 5, Finder folders zoom 3"
   fi
 }
 

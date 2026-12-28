@@ -41,6 +41,11 @@ cp "$CMMINT_HOME/.local/share/cmmint/wireframe/backup.env" "$TMP/backup.first"
 bash "$HERE/scripts/apply-wireframe-theme.sh" --apply > "$TMP/a2.log"
 cmp "$TMP/backup.first" "$CMMINT_HOME/.local/share/cmmint/wireframe/backup.env" \
   || fail "second apply overwrote original backup"
+[ -f "$CMMINT_HOME/.themes/CmMint-Wireframe/.cmmint-stamp" ] || fail "theme stamp missing"
+[ -f "$CMMINT_HOME/.local/share/icons/CmMint-Wireframe/.cmmint-stamp" ] || fail "icon stamp missing"
+grep -q 'skip: theme unchanged (stamp match)' "$TMP/a2.log" || fail "second apply recopied theme"
+grep -q 'skip: icons unchanged (stamp match)' "$TMP/a2.log" || fail "second apply recopied icons"
+grep -q 'skip: gtk-update-icon-cache' "$TMP/a2.log" || fail "second apply rebuilt icon cache"
 
 echo "== revert restores + removes only ours =="
 bash "$HERE/scripts/apply-wireframe-theme.sh" --revert --apply > "$TMP/r.log"

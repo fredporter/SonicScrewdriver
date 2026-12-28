@@ -37,8 +37,9 @@ usr/lib/x86_64-linux-gnu/plymouth/script.so       plugin, copied
 ```
 
 Ventoy extracts the archive at `/` in the initramfs before
-`plymouthd` starts (init-premount), so the curtain is the first
-thing after GRUB. All of `script.so`'s libraries already exist in
+`plymouthd` starts (init-premount), so on the UEFI path the curtain
+is the first thing after GRUB. Legacy BIOS is different — see
+"Bare-metal proof" below. All of `script.so`'s libraries already exist in
 the Mint initramfs. Build host needs the `plymouth` package;
 `build-injection.sh --no-curtain` builds the old preseed-only
 archive, and a missing plugin fails the build loudly rather than
@@ -70,6 +71,41 @@ back to the quiet console: `loglevel=3` keeps it to errors only,
 and the compatibility menu entry is the full verbose path. There
 is no separate text theme to maintain — `mint-text` remains in
 the image untouched.
+
+## Bare-metal proof: UEFI entry required (2026-12-28)
+
+Fred's Dell F12 boot that afternoon booted the **legacy** entry.
+The persistence overlay logs proved the plugins all applied
+(kernel cmdline carried the conf_replace live.cfg line —
+`initrd=/casper/initrd.lz ... quiet splash loglevel=3` —
+persistence mounted, live-apply autostart ran as `mint`), and
+`plymouthd` ran too. But legacy BIOS gives Plymouth no early
+framebuffer: i915 KMS only arrived ~34s in, so the gridcore
+curtain was effectively invisible — quiet console, then desktop.
+
+**The curtain requires the UEFI entry**, which hands Plymouth an
+EFI framebuffer from the start. On the Dell F12 boot menu pick
+**`UEFI: VendorCoProductCode`**, not the legacy
+**`USB Storage Device`** entry. Tell the two apart afterwards by
+kernel cmdline: the legacy line has `initrd=/casper/initrd.lz` as
+a parameter, the UEFI GRUB line has `iso-scan/filename=...`.
+
+No `video=vesafb:...` / `vga=` mode was added to the legacy
+entries: on the Dell's HD530 that is an unproven gamble (vesafb
+binding vs i915 takeover, wrong-mode black screen) for a path
+that is only the fallback. Legacy stays honest: quiet console,
+then the (now pre-seeded, see LIVE-AND-INSTALL.md) styled
+desktop. Compatibility entry remains the verbose diagnostic.
+
+The same boot exposed the styling half of the failure: the
+desktop looked stock because live-apply was still copying ~484
+small theme/icon files into the persistence overlay on the USB
+stick when the session ended ~2 minutes in — `apply_settings`
+never ran. QEMU's virtual disk was fast enough to hide it. Fix:
+the persistence seed pre-installs the applied desktop (theme,
+icons, applets, compiled dconf) and repeat applies stamp-skip
+unchanged trees (`scripts/cmmint-stamp-lib.sh`), so first boot is
+styled before autostart and convergence takes seconds.
 
 ## Slow-load notes (2026-12-28)
 
