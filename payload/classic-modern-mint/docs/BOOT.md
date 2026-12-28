@@ -9,8 +9,12 @@ at the Dell logo):
 Choose the **UEFI** entry for the stick (Dell F12 shows it as
 `UEFI: VendorCoProductCode`). This is the direct load:
 
-- Ventoy menu (GridCore skin) auto-advances after **5s** — no input
+- Ventoy menu (GridCore skin, PressStart2P preloaded via
+  `theme.fonts` in ventoy.json — without it GRUB falls back to a
+  tiny built-in font) auto-advances after **5s** — no input
   needed; arrow keys interrupt the timer if you want the menu.
+  Menu aliases stay short enough for 28pt PressStart2P; a
+  static theme label carries the two-path detail.
 - Mint boot menu auto-advances after **3s** into Try CmMint.
 - GridCore Plymouth curtain with block progress bar (Esc = verbose).
 - First desktop arrives already styled: Wireframe theme, Material

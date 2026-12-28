@@ -279,7 +279,7 @@ print("ok: 4/8/12/16 spacing, 54px toolbar pitch, 40px panel pitch")
 PY9
 
 echo "== filepicker separated, junction flush, File x, right icons (Fred 14:00-14:12) =="
-python3 - "" <<PY10
+python3 - "$HERE" <<PY10
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
 for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",

@@ -336,12 +336,18 @@ if [ "$APPLY" != 1 ]; then
   exit 0
 fi
 
+# blkid/mkfs.ext4 live in /sbin on Mint, off the SSH/non-login PATH.
+case ":$PATH:" in *":/sbin:"*) ;; *) PATH="$PATH:/sbin:/usr/sbin" ;; esac
+export PATH
+
 if [ "$RESEED" != 1 ]; then
   [ ! -e "$OUT" ] || { echo "$OUT exists; use --reseed to update it in place" >&2; exit 1; }
   mkdir -p "$(dirname "$OUT")"
   echo "+ create ${SIZE_MB}MB $OUT (ext4, label casper-rw)"
   truncate -s "${SIZE_MB}M" "$OUT"
-  mkfs.ext4 -q -F -L casper-rw "$OUT"
+  MKFS_EXT4="$(command -v mkfs.ext4 || echo /sbin/mkfs.ext4)"
+  [ -x "$MKFS_EXT4" ] || { echo "mkfs.ext4 not found (PATH or /sbin)" >&2; exit 1; }
+  "$MKFS_EXT4" -q -F -L casper-rw "$OUT"
 else
   [ -f "$OUT" ] || { echo "reseed target missing: $OUT" >&2; exit 1; }
   label="$(blkid -o value -s LABEL "$OUT" 2>/dev/null || true)"

@@ -19,27 +19,23 @@
     "display_mode": "GUI",
     "ventoy_left": "5%",
     "ventoy_top": "92%",
-    "ventoy_color": "#0dcaf0"
+    "ventoy_color": "#0dcaf0",
+    "fonts": [
+      "/ventoy/theme/gridcore/press-start-2p-16.pf2",
+      "/ventoy/theme/gridcore/press-start-2p-20.pf2",
+      "/ventoy/theme/gridcore/press-start-2p-28.pf2"
+    ]
   },
   "menu_alias": [
     {
       "image": "/linuxmint-22.3-cinnamon-64bit.iso",
-      "alias": "▶ UEFI: DIRECT CmMINT LOAD · LEGACY: MENU — INSTALL / SONIC F6 / TOOLS — CLASSIC MODERN MINT"
+      "alias": "▶ CmMINT · UEFI DIRECT / LEGACY MENU"
     },
     {
       "image": "/sonic-terminal.iso",
-      "alias": "★ SONIC TERMINAL — SonicScrewdriver text console / inspect"
+      "alias": "★ SONIC TERMINAL · TEXT CONSOLE"
     }
   ],
-  "menu_tip": {
-    "left": "5%",
-    "top": "88%",
-    "tips": [
-      "UEFI entry = direct CmMint load (curtain) · Legacy entry = menu options",
-      "★ SONIC TERMINAL entry below — F6 SONIC TERMINAL anywhere",
-      "◆ CmMint capsule: /classic-modern-mint (Wireframe v1.1 default, Flat selectable)"
-    ]
-  },
   "persistence": [
     {
       "image": "/linuxmint-22.3-cinnamon-64bit.iso",
