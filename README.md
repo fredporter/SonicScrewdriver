@@ -65,9 +65,9 @@ Roles: `linux-host` (Dell-Mint), `apple-host` (iMac), `workstation`
 - **Source:** GitHub release tarball + checksums. MIT licence.
 
 See [docs/QUICKSTART.md](docs/QUICKSTART.md),
-[docs/RELEASE-PLAN.md](docs/RELEASE-PLAN.md),
+[docs/RELEASE-PLAN.md](docs/developer-notes/RELEASE-PLAN.md),
 [docs/HOST-INSTALLATION.md](docs/HOST-INSTALLATION.md) and
-[docs/FRESH-HOST-PROOF.md](docs/FRESH-HOST-PROOF.md).
+[docs/FRESH-HOST-PROOF.md](docs/developer-notes/FRESH-HOST-PROOF.md).
 
 ## Start here
 
@@ -75,18 +75,18 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md),
 - [Host installation](docs/HOST-INSTALLATION.md)
 - [Distribution & deployment](docs/DISTRIBUTION-DEPLOYMENT.md)
 - [Core distros](docs/CORE-DISTROS.md)
-- [Release plan](docs/RELEASE-PLAN.md)
+- [Release plan](docs/developer-notes/RELEASE-PLAN.md)
 
 Historical (September 2026 revival era, kept for provenance — not
 current install guidance):
 
-- [Gemini implementation handover](docs/GEMINI-HANDOVER.md)
+- [Gemini implementation handover](docs/developer-notes/GEMINI-HANDOVER.md)
 - [Scaffold and implementation contracts](docs/IMPLEMENTATION-CONTRACTS.md)
 
-- [Revival plan](docs/REVIVAL-PLAN-2026-09.md)
-- [Sprint 1: reproducible standalone foundation](docs/SPRINT-01-2026-09.md)
-- [Existing-code and upstream reuse decisions](docs/REUSE-AND-UPSTREAM-2026-09.md)
-- [Historical reconciliation](docs/HISTORICAL-RECONCILIATION-2026-09.md)
+- [Revival plan](docs/developer-notes/REVIVAL-PLAN-2026-09.md)
+- [Sprint 1: reproducible standalone foundation](docs/developer-notes/SPRINT-01-2026-09.md)
+- [Existing-code and upstream reuse decisions](docs/developer-notes/REUSE-AND-UPSTREAM-2026-09.md)
+- [Historical reconciliation](docs/developer-notes/HISTORICAL-RECONCILIATION-2026-09.md)
 - [Cleanup record](docs/CLEANUP-2026-09.json)
 
 ## Development
@@ -133,3 +133,18 @@ Use trusted local directories that are not changing during import.
 `sonic library search archer --json` searches the offline model catalog.
 `sonic library show tp-link-archer-c7` shows provenance and quarantined legacy
 claims. These records do not establish physical-device or firmware compatibility.
+
+## Vision (2026-12-28)
+
+Sonic Screwdriver is Terminal operations for the whole family: install, update, host plan/apply/check/story, Depot pins and CmMint media.
+
+Part of the Swiss-army library: Skills, Snacks and markdown (memory) that
+users arrange their way; break-off modules that just work standalone,
+including cut-down installs on older machines; offline-first with the
+user and home network at the centre; Sonic Screwdriver for Terminal
+ops, CmMint for Desktop, Macs first-class; Depot-pinned third-party
+software so outsourced pieces are no maintenance; rid proprietary where
+a lean open replacement does the job. Canonical statement:
+`~/Code/MarkSmith/docs/VISION.md` (github.com/fredporter/MarkSmith,
+`docs/VISION.md`). Developer notes live in `docs/developer-notes/`,
+separated from general docs and specs — see the docs index.

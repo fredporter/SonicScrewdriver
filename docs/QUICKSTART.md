@@ -100,5 +100,5 @@ keys in the Snackbar Secret Store only via Setup Story.
 - Deeper docs: [HOST-INSTALLATION.md](HOST-INSTALLATION.md),
   [DISTRIBUTION-DEPLOYMENT.md](DISTRIBUTION-DEPLOYMENT.md),
   [CORE-DISTROS.md](CORE-DISTROS.md),
-  [RELEASE-PLAN.md](RELEASE-PLAN.md),
-  [FRESH-HOST-PROOF.md](FRESH-HOST-PROOF.md).
+  [RELEASE-PLAN.md](developer-notes/RELEASE-PLAN.md),
+  [FRESH-HOST-PROOF.md](developer-notes/FRESH-HOST-PROOF.md).
