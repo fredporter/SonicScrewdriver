@@ -1,0 +1,820 @@
+# Canonical module + snack manifest (Fred, 2026-12-28, Batch B).
+# ONE definition for every arrangeable piece of the Swiss army:
+# Skills + Snacks + Markdown, arranged by Sonic (terminal), CmMint
+# (desktop) and Popcorn (menu). Other homes (card.json, SnackMachine
+# recipes, Popcorn snack classes, MarkSmith modules catalogue, Sonic
+# registry.toml) are views of this file, not rival definitions.
+# Schema: docs/MODULE-MANIFEST.md. Validate: `sonic module validate`.
+schema = "udos.module-manifest/1"
+version = "2026-12-28"
+
+# Tier 0 Pocketknife: stdlib/static, <512MB, grid-down.
+# Tier 1 LAN: static/local server on the home network.
+# Tier 2 Host: full always-on host services.
+# Tier 3 Cloud-optional: labelled, exit_path mandatory, never load-bearing.
+[[tier]]
+id = 0
+name = "pocketknife"
+[[tier]]
+id = 1
+name = "lan"
+[[tier]]
+id = 2
+name = "host"
+[[tier]]
+id = 3
+name = "cloud-optional"
+
+# --- Modules -------------------------------------------------------------
+[[module]]
+id = "sonic"
+name = "SonicScrewdriver"
+kind = "module"
+tier = 0
+deps = []
+offline = "full"
+min_ram_mb = 64
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "cmmint", "popcorn"]
+repo = "fredporter/SonicScrewdriver"
+route = "/sonic"
+icon = "build"
+order = 10
+description = "Install, update, arrange modules; CmMint + Depot distribution"
+data = ["~/Code/Depot"]
+secrets = []
+health = "sonic module validate"
+exit_path = "Plain git checkouts + Depot pins; remove Sonic and every module still runs from its repo."
+
+[[module]]
+id = "cmmint"
+name = "CmMint"
+kind = "module"
+tier = 0
+deps = ["sonic"]
+offline = "full"
+min_ram_mb = 512
+platforms = ["linux"]
+surfaces = ["cmmint", "sonic"]
+repo = "fredporter/SonicScrewdriver"
+order = 20
+description = "Classic Modern Mint desktop; arranges modules as desktop surfaces"
+data = ["payload/classic-modern-mint"]
+secrets = []
+health = "sonic cmmint --help"
+exit_path = "Stock Linux Mint desktop; module data is markdown/files, untouched."
+
+[[module]]
+id = "popcorn"
+name = "Popcorn"
+kind = "module"
+tier = 0
+deps = ["snackbar"]
+offline = "full"
+min_ram_mb = 64
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "cmmint"]
+repo = "fredporter/Snackbar"
+order = 30
+description = "Menu/tray surface; arranges snacks from this manifest"
+data = []
+secrets = []
+health = "snackbar popcorn status"
+exit_path = "Snacks remain CLI/API actions; menu is only a surface."
+
+[[module]]
+id = "snackbar"
+name = "Snackbar"
+kind = "module"
+tier = 0
+deps = []
+offline = "full"
+min_ram_mb = 128
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "sonic", "cmmint"]
+repo = "fredporter/Snackbar"
+route = "/snackbar"
+icon = "storefront"
+order = 40
+description = "Apple sync, clipboard, secret-store broker, bridge"
+data = ["~/.udos/snackbar"]
+secrets = ["snackbar://snackbar/bridge/token"]
+ports = []
+health = "python3 -m snackbar.install --check"
+exit_path = "age-encrypted secret files + plain sync folders; export secrets via broker, then remove."
+
+[[module]]
+id = "markdown-vault"
+name = "Markdown vault + binders"
+kind = "markdown"
+tier = 0
+deps = []
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "cmmint", "popcorn"]
+order = 50
+description = "The markdown handle of the Swiss army: vault, binders, memory"
+data = ["~/Documents/Vault", "~/Vaults/User"]
+secrets = []
+health = "test -d ~/Documents/Vault -o -d ~/Vaults/User"
+exit_path = "It is plain markdown in git/folders; any editor reads it. No exit needed."
+
+[[module]]
+id = "skills"
+name = "Skills library"
+kind = "skill"
+tier = 0
+deps = ["markdown-vault"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "popcorn"]
+order = 60
+description = "Assistive skill playbooks (SKILL.md), arranged per user workflow"
+data = ["~/workspace/custom-skills"]
+secrets = []
+health = "ls ~/workspace/custom-skills"
+exit_path = "SKILL.md files are portable markdown; copy the folder anywhere."
+
+[[module]]
+id = "global-knowledge"
+name = "Global Knowledge"
+kind = "markdown"
+tier = 0
+deps = ["markdown-vault"]
+offline = "full"
+min_ram_mb = 64
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "cmmint"]
+repo = "fredporter/global-knowledge"
+order = 70
+description = "Canonical Wizard-owned wiki, read-only with uCode, Submission updates"
+data = ["~/Code/global-knowledge"]
+secrets = []
+health = "test -f ~/Code/global-knowledge/README.md"
+exit_path = "Markdown git repo; publish via any static generator (Quartz/MkDocs/Hugo)."
+
+[[module]]
+id = "ucode"
+name = "uCode"
+kind = "module"
+tier = 0
+deps = ["global-knowledge"]
+offline = "full"
+min_ram_mb = 128
+platforms = ["linux", "macos"]
+surfaces = ["cmmint", "sonic", "popcorn"]
+repo = "fredporter/uCode"
+route = "/ucode"
+icon = "grid_view"
+order = 80
+description = "Modes 1, 7 and 9 grid algebra + teletext library"
+data = ["~/Code/uCode"]
+secrets = []
+health = "test -d ~/Code/uCode/docs"
+exit_path = "Grid/teletext content is markdown+data; emulators are Depot-pinned upstream."
+
+[[module]]
+id = "publishsmith"
+name = "PublishSmith"
+kind = "module"
+tier = 0
+deps = ["markdown-vault"]
+offline = "full"
+min_ram_mb = 128
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "popcorn"]
+repo = "fredporter/PublishSmith"
+route = "/publish"
+icon = "publish"
+order = 90
+description = "Clean-edition publishing; Recipe 1/4 landing + article faces"
+data = ["~/Code/PublishSmith/pages"]
+secrets = ["snackbar://publishsmith/wordpress/travel/app-password"]
+health = "python3 -m pytest PublishSmith/tests -q"
+exit_path = "Static HTML output; Hugo/Eleventy + drab/uico recipe can take over the compiler."
+
+[[module]]
+id = "snackmachine"
+name = "SnackMachine"
+kind = "module"
+tier = 0
+deps = ["sonic"]
+offline = "full"
+min_ram_mb = 64
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "popcorn"]
+repo = "fredporter/SnackMachine"
+route = "/snacks"
+icon = "inventory_2"
+order = 100
+description = "Snack catalogue/install views over this manifest (runtime: Snackbar)"
+data = ["src/snackmachine_ext/recipes"]
+secrets = []
+health = "python3 -m pytest SnackMachine/tests -q"
+exit_path = "Catalogue is this manifest in Sonic/Depot; delete the repo, snacks keep running in Snackbar."
+
+[[module]]
+id = "marksmith"
+name = "MarkSmith"
+kind = "module"
+tier = 1
+deps = ["markdown-vault", "snackbar", "skills"]
+offline = "degraded"
+min_ram_mb = 512
+platforms = ["linux", "macos"]
+surfaces = ["cmmint", "popcorn", "sonic"]
+repo = "fredporter/MarkSmith"
+route = "/"
+icon = "hub"
+ports = [8484, 5175]
+order = 110
+description = "Vault/binder companion, Documentation registry, Reader, MCP"
+data = ["~/Documents/Vault", "~/Code/MarkSmith/backend"]
+secrets = []
+health = "curl -fsS http://127.0.0.1:8484/api/health"
+exit_path = "Binders stay markdown; static dist/ovr reader + drab/uico replaces the dev frontend."
+
+[[module]]
+id = "beacon"
+name = "Beacon"
+kind = "module"
+tier = 1
+deps = ["global-knowledge"]
+offline = "full"
+min_ram_mb = 64
+platforms = ["linux"]
+surfaces = ["sonic", "cmmint"]
+repo = "fredporter/SonicScrewdriver"
+ports = [8495]
+order = 120
+description = "Global-knowledge served tailnet-only on everland:8495"
+data = ["~/Code/global-knowledge"]
+secrets = []
+health = "curl -fsS http://127.0.0.1:8495/"
+exit_path = "Any static file server (Caddy/miniserve) over the same markdown tree."
+
+[[module]]
+id = "ovr"
+name = "ovr companion"
+kind = "module"
+tier = 1
+deps = ["marksmith"]
+offline = "full"
+min_ram_mb = 128
+platforms = ["linux", "macos"]
+surfaces = ["cmmint", "sonic"]
+repo = "fredporter/MarkSmith"
+ports = [8501]
+order = 130
+description = "Route-as-MCP companion: same route serves HTML / Markdown / tool; Editions face"
+data = []
+secrets = []
+health = "curl -fsS http://127.0.0.1:8501/"
+exit_path = "Routes are plain HTTP+markdown; drop ovr and MarkSmith surfaces remain."
+
+[[module]]
+id = "feedmachine"
+name = "Feedmachine"
+kind = "module"
+tier = 1
+deps = ["snackbar", "markdown-vault"]
+offline = "degraded"
+min_ram_mb = 256
+platforms = ["linux"]
+surfaces = ["popcorn", "sonic"]
+repo = "fredporter/Feedmachine"
+route = "/feeds"
+icon = "campaign"
+order = 140
+description = "Feeds, newsreader, CogSend social drafts, Space feeds"
+data = ["~/Code/Feedmachine/workspaces.toml", "~/Code/Feedmachine/feeds.txt"]
+secrets = ["snackbar://feedmachine/<space>/api-token"]
+health = "test -f ~/Code/Feedmachine/workspaces.toml"
+exit_path = "Miniflux+feedparser for RSS; drafts are markdown/JSON, CogSend connectors are replaceable."
+
+[[module]]
+id = "cogsocial"
+name = "CogSocial"
+kind = "module"
+tier = 2
+deps = ["feedmachine"]
+offline = "degraded"
+min_ram_mb = 256
+platforms = ["linux"]
+surfaces = ["popcorn", "sonic"]
+repo = "fredporter/CogSocial"
+order = 150
+description = "Space social publishing, drafts_only, one Cloudflare/config per Space"
+data = ["~/Code/Feedmachine/workspaces.toml"]
+secrets = ["snackbar://feedmachine/<space>/cloudflare-api-token"]
+health = "grep -q drafts_only ~/Code/Feedmachine/workspaces.toml"
+exit_path = "Feedmachine recipe; posts stay drafts in binder markdown, workers are disposable."
+
+[[module]]
+id = "groovebox"
+name = "Groovebox"
+kind = "module"
+tier = 1
+deps = []
+offline = "full"
+min_ram_mb = 512
+platforms = ["linux", "macos"]
+surfaces = ["cmmint", "popcorn"]
+repo = "fredporter/Groovebox"
+route = "/groovebox"
+icon = "album"
+order = 160
+description = "Standalone/companion music groovebox"
+data = ["~/Code/Groovebox"]
+secrets = []
+health = "test -d ~/Code/Groovebox/docs"
+exit_path = "Strudel/Hydrogen/LMMS/Sonic Pi (Depot-pinned) if it stops earning its keep."
+
+[[module]]
+id = "homenook"
+name = "HomeNook"
+kind = "module"
+tier = 2
+deps = ["sonic"]
+offline = "degraded"
+min_ram_mb = 1024
+platforms = ["linux"]
+surfaces = ["cmmint"]
+repo = "fredporter/HomeNook"
+route = "/homenook"
+icon = "tv"
+order = 170
+description = "Living-room media/gaming heart; decentralised media server"
+data = ["~/Code/HomeNook"]
+secrets = []
+health = "test -d ~/Code/HomeNook/docs"
+exit_path = "Jellyfin+Home Assistant+Cockpit/CasaOS pinned in Depot; keep the heart only."
+
+[[module]]
+id = "wp-operations"
+name = "WordPress Operations"
+kind = "module"
+tier = 2
+deps = ["snackbar"]
+offline = "degraded"
+min_ram_mb = 256
+platforms = ["linux"]
+surfaces = ["sonic", "popcorn"]
+repo = "fredporter/wp-operations"
+route = "/wordpress"
+icon = "language"
+ports = [8487]
+order = 180
+description = "Manual-only WordPress dev engine/dashboard, backup-gated writes"
+data = ["~/Code/wp-operations"]
+secrets = ["snackbar://wp-operations/<site>/app-password"]
+health = "test -d ~/Code/wp-operations/docs"
+exit_path = "WP-CLI/MainWP-class tooling; register + skill stay as markdown."
+
+[[module]]
+id = "apple-snacks"
+name = "Apple snacks"
+kind = "snack"
+tier = 1
+deps = ["snackbar", "popcorn"]
+offline = "degraded"
+min_ram_mb = 64
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 190
+description = "Shortcuts, Apple Intelligence, PIM sync snacks (Macs first-class)"
+data = []
+secrets = []
+health = "test -d ~/Code/Snackbar/snackbar/popcorn"
+exit_path = "macOS Shortcuts/Apple Intelligence remain; snacks are thin triggers."
+
+[[module]]
+id = "ollama-addon"
+name = "Ollama addon"
+kind = "module"
+tier = 2
+deps = ["snackbar"]
+offline = "full"
+min_ram_mb = 4096
+platforms = ["macos"]
+surfaces = ["popcorn", "sonic"]
+repo = "fredporter/OllamaAddon"
+order = 200
+description = "One production local model on iMac M4, via Snackbar bridge, loopback-only"
+data = ["~/.ollama"]
+secrets = ["snackbar://snackbar/bridge/token"]
+health = "curl -fsS http://127.0.0.1:11434/api/tags"
+exit_path = "Apple Intelligence first; delete the model, bridge fails closed to cloud-optional tier."
+
+[[module]]
+id = "google-plugin"
+name = "Google lane"
+kind = "module"
+tier = 3
+deps = ["marksmith", "snackbar"]
+offline = "cloud-required"
+min_ram_mb = 128
+platforms = ["linux"]
+surfaces = ["sonic"]
+order = 210
+description = "Drive/Docs/Gmail lane for Linux; cloud-optional, never load-bearing"
+data = []
+secrets = ["snackbar://marksmith/google/oauth"]
+health = "true"
+exit_path = "Local markdown vault is canonical; disconnect Google and binders/mail labels degrade, nothing is lost."
+
+# --- Snacks (unified definition; five legacy homes map here) -------------
+# Legacy homes: (1) MarkSmith models/snack.py spool Snack,
+# (2) MarkSmith snackmachine/registry.py SnackSpec, (3) Snackbar
+# popcorn/snacks/*.py + snack_shack, (4) Snackbar popcorn/system_snacks.py,
+# (5) SnackMachine recipes/*.json packs. Each carries manifest_id/id below.
+[[module]]
+id = "spool-snack"
+name = "Spool snack"
+kind = "snack"
+tier = 0
+deps = ["markdown-vault"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux", "macos"]
+surfaces = ["sonic", "popcorn"]
+repo = "fredporter/MarkSmith"
+order = 300
+description = "Deterministic message/task in the feed-spool (models/snack.py)"
+legacy_homes = ["MarkSmith/backend/app/models/snack.py"]
+data = ["~/.udos/snacks"]
+secrets = []
+health = "true"
+exit_path = "JSONL spool files; any reader can replay them."
+
+[[module]]
+id = "clipboard-buffer"
+name = "Clipboard Buffer"
+kind = "snack"
+tier = 0
+deps = ["snackbar", "popcorn"]
+offline = "full"
+min_ram_mb = 32
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "cmmint"]
+repo = "fredporter/Snackbar"
+order = 310
+description = "Clipboard history and saved items"
+legacy_homes = ["Snackbar/snackbar/popcorn/snacks/clipboard_snack.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "CopyQ/Maccy (Depot) can own clipboard; history exports as text."
+
+[[module]]
+id = "surface-manager"
+name = "Surfaces"
+kind = "snack"
+tier = 1
+deps = ["marksmith", "popcorn"]
+offline = "degraded"
+min_ram_mb = 32
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "cmmint"]
+repo = "fredporter/Snackbar"
+order = 320
+description = "Open and manage UI surfaces"
+legacy_homes = ["Snackbar/snackbar/popcorn/snacks/surface_snack.py"]
+data = []
+secrets = []
+health = "curl -fsS http://127.0.0.1:8484/api/health"
+exit_path = "Bookmarks to the same routes; surfaces are plain URLs."
+
+[[module]]
+id = "system-services"
+name = "Services"
+kind = "snack"
+tier = 1
+deps = ["marksmith", "popcorn"]
+offline = "degraded"
+min_ram_mb = 32
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "cmmint"]
+repo = "fredporter/Snackbar"
+order = 330
+description = "System services and health management"
+legacy_homes = ["Snackbar/snackbar/popcorn/snacks/system_snack.py"]
+data = []
+secrets = []
+health = "curl -fsS http://127.0.0.1:8484/api/health"
+exit_path = "systemd/launchd units generated by Sonic; snack is a view."
+
+[[module]]
+id = "snack-shack"
+name = "Snack Shack"
+kind = "snack"
+tier = 0
+deps = ["snackmachine", "popcorn"]
+offline = "full"
+min_ram_mb = 32
+platforms = ["linux", "macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 340
+description = "Browse/install user snacks from the catalogue"
+legacy_homes = ["Snackbar/snackbar/popcorn/snack_shack.py"]
+data = ["~/.udos/snacks"]
+secrets = []
+health = "true"
+exit_path = "Catalogue is this manifest; user snacks are plain .py files."
+
+[[module]]
+id = "reminders"
+name = "Reminders"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks"]
+offline = "degraded"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 350
+description = "Apple Reminders badge"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Apple Reminders app itself; badge is read-only."
+
+[[module]]
+id = "mail-vip"
+name = "Mail VIP"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks"]
+offline = "degraded"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 360
+description = "Apple Mail VIP badge"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Apple Mail itself; badge is read-only."
+
+[[module]]
+id = "contacts-vip"
+name = "Contacts VIP"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks"]
+offline = "degraded"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo =  "fredporter/Snackbar"
+order = 370
+description = "Contacts badge"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Apple Contacts itself; badge is read-only."
+
+[[module]]
+id = "notes"
+name = "Notes"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks"]
+offline = "degraded"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 380
+description = "Apple Notes action"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Apple Notes itself; action is a trigger."
+
+[[module]]
+id = "calendar"
+name = "Calendar"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks"]
+offline = "degraded"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 390
+description = "Apple Calendar action"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Apple Calendar itself; action is a trigger."
+
+[[module]]
+id = "permissions-helper"
+name = "Permissions Helper"
+kind = "snack"
+tier = 0
+deps = ["apple-snacks"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 400
+description = "macOS permissions helper"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = []
+health = "true"
+exit_path = "System Settings; helper only deep-links."
+
+[[module]]
+id = "apple-intelligence"
+name = "AI Tools"
+kind = "snack"
+tier = 1
+deps = ["apple-snacks", "snackbar"]
+offline = "degraded"
+min_ram_mb = 64
+platforms = ["macos"]
+surfaces = ["popcorn"]
+repo = "fredporter/Snackbar"
+order = 410
+description = "Apple Intelligence summarise/rewrite/compose"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py"]
+data = []
+secrets = ["snackbar://snackbar/bridge/token"]
+health = "true"
+exit_path = "On-device Apple Intelligence stays; bridge fails closed."
+
+[[module]]
+id = "markdown-tools"
+name = "Markdown Tools"
+kind = "snack"
+tier = 0
+deps = ["markdown-vault", "popcorn"]
+offline = "full"
+min_ram_mb = 32
+platforms = ["linux", "macos"]
+surfaces = ["popcorn", "cmmint"]
+repo = "fredporter/Snackbar"
+order = 420
+description = "Markdown format/to-html/validate"
+legacy_homes = ["Snackbar/snackbar/popcorn/system_snacks.py", "MarkSmith/backend/tools/markdown_snack"]
+data = []
+secrets = []
+health = "true"
+exit_path = "Any markdown tool; content is plain markdown."
+
+# --- Packs (SnackMachine recipes, legacy home 5) --------------------------
+[[module]]
+id = "pack-cogsocial"
+name = "CogSocial drafts pack"
+kind = "pack"
+tier = 2
+deps = ["cogsocial"]
+offline = "degraded"
+min_ram_mb = 128
+platforms = ["linux"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 500
+legacy_id = "cogsocial"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/cogsocial.json"]
+description = "CogSocial snackbox recipe"
+data = []
+secrets = ["snackbar://feedmachine/fredporter/api-token"]
+health = "true"
+exit_path = "Recipe JSON is a view; module entry above is canonical."
+
+[[module]]
+id = "pack-marksmith-mac"
+name = "MarkSmith Mac skills pack"
+kind = "pack"
+tier = 0
+deps = ["marksmith", "skills"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["macos"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 510
+legacy_id = "marksmith-mac"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/marksmith-mac.json"]
+description = "Mac skillpack"
+data = []
+secrets = []
+health = "true"
+exit_path = "Skills are SKILL.md markdown; pack is only a list."
+
+[[module]]
+id = "pack-marksmith-linux-server"
+name = "MarkSmith Linux Server skills pack"
+kind = "pack"
+tier = 0
+deps = ["marksmith", "skills"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 520
+legacy_id = "marksmith-linux-server"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/marksmith-linux-server.json"]
+description = "Linux-server skillpack"
+data = []
+secrets = []
+health = "true"
+exit_path = "Skills are SKILL.md markdown; pack is only a list."
+
+[[module]]
+id = "pack-marksmith-shared"
+name = "MarkSmith shared skills pack"
+kind = "pack"
+tier = 0
+deps = ["marksmith", "skills"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux", "macos"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 530
+legacy_id = "marksmith-shared"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/marksmith-shared.json"]
+description = "Shared skillpack"
+data = []
+secrets = []
+health = "true"
+exit_path = "Skills are SKILL.md markdown; pack is only a list."
+
+[[module]]
+id = "pack-ollama-addon"
+name = "Ollama (iMac) pack"
+kind = "pack"
+tier = 2
+deps = ["ollama-addon"]
+offline = "full"
+min_ram_mb = 4096
+platforms = ["macos"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 540
+legacy_id = "ollama-addon"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/ollama-addon.json"]
+description = "Ollama snackbox recipe"
+data = []
+secrets = ["snackbar://snackbar/bridge/token"]
+health = "true"
+exit_path = "Recipe JSON is a view; module entry above is canonical."
+
+[[module]]
+id = "pack-ucode"
+name = "uCode page skills pack"
+kind = "pack"
+tier = 0
+deps = ["ucode", "skills"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux", "macos"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 550
+legacy_id = "ucode"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/ucode.json"]
+description = "uCode skillpack"
+data = []
+secrets = []
+health = "true"
+exit_path = "Skills are SKILL.md markdown; pack is only a list."
+
+[[module]]
+id = "pack-wp-operations"
+name = "WordPress operations skills pack"
+kind = "pack"
+tier = 0
+deps = ["wp-operations", "skills"]
+offline = "full"
+min_ram_mb = 16
+platforms = ["linux"]
+surfaces = ["sonic"]
+repo = "fredporter/SnackMachine"
+order = 560
+legacy_id = "wp-operations"
+legacy_homes = ["SnackMachine/src/snackmachine_ext/recipes/wp-operations.json"]
+description = "WordPress skillpack"
+data = []
+secrets = []
+health = "true"
+exit_path = "Skills are SKILL.md markdown; pack is only a list."
