@@ -1,0 +1,11 @@
+{
+  "schema": "udos.ui-hub-card/1",
+  "id": "sonic",
+  "title": "SonicScrewdriver",
+  "description": "Install and update family products",
+  "icon": "build",
+  "kind": "surface",
+  "route": "/sonic",
+  "owner": "SonicScrewdriver",
+  "repository": "https://github.com/fredporter/SonicScrewdriver"
+}
