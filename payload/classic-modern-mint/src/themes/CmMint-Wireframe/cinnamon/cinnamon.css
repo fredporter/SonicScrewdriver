@@ -302,3 +302,20 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   color: #000000;
 }
+
+/* Hover text (right toolbar): white plaque like desktop icon titles
+   -- white bg, black Chicago 12pt standard, square (Fred 2026-12-28).
+   Left toolbar carries no hover text at all. */
+.tooltip {
+  background-color: #ffffff; color: #000000;
+  font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
+  border: 2px solid #000000; border-radius: 0;
+  padding: 2px 8px; box-shadow: 3px 3px 0 #000000;
+}
+
+/* Diamond chrome pattern on panel/menu chrome (Fred 2026-12-28):
+   same pinstripe as Diamond dashboard header + window titlebars. */
+.panel-top, .panel-bottom {
+  background-image: repeating-linear-gradient(180deg,
+    #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);
+}

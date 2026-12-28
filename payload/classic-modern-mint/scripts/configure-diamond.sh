@@ -92,6 +92,8 @@ TARGETS=".local/share/cmmint/diamond/diamond.py
 .local/share/cinnamon/applets/diamond@cmmint/settings-schema.json
 .local/share/cinnamon/applets/diamond@cmmint/stylesheet.css
 .local/share/cinnamon/applets/diamond@cmmint/icon.svg
+.local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-black.svg
+.local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-white.svg
 .local/share/applications/cmmint-diamond.desktop
 .local/share/icons/hicolor/scalable/apps/diamond.svg"
 
@@ -168,6 +170,10 @@ for f in applet.js metadata.json settings-schema.json stylesheet.css; do
 done
 install_file "$HERE/src/diamond/diamond.svg" \
   ".local/share/cinnamon/applets/diamond@cmmint/icon.svg"
+install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-gem-v3-black.svg" \
+  ".local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-black.svg"
+install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-gem-v3-white.svg" \
+  ".local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-white.svg"
 install_file "$HERE/src/diamond/diamond.svg" \
   ".local/share/icons/hicolor/scalable/apps/diamond.svg"
 

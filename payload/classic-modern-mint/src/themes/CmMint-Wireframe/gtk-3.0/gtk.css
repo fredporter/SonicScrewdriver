@@ -261,8 +261,10 @@ button.flat:hover { border-color: transparent; background-color: #ffffff; }
 window, .background, .sidebar, placessidebar, toolbar, .toolbar,
 headerbar, .titlebar { background-color: #ffffff; }
 headerbar, .titlebar {
-  background-image: repeating-linear-gradient(to bottom,
-    #ffffff 0, #ffffff 2px, #000000 2px, #000000 3px, #ffffff 3px, #ffffff 5px);
+  /* Diamond chrome pattern (Fred 2026-12-28): same pinstripe as the
+     Diamond dashboard header on every window chrome bar. */
+  background-image: repeating-linear-gradient(180deg,
+    #ffffff 0, #ffffff 3px, #bbbbbb 3px, #bbbbbb 4px);
   border-bottom: 2px solid #000000; box-shadow: none;
 }
 headerbar:backdrop, .titlebar:backdrop {

@@ -92,7 +92,7 @@ grep -q "1:0:top" "$CMMINT_HOME/gsettings.log" || fail "menu bar not on top"
 python3 - "$HERE" <<'PY2'
 import pathlib, re, sys
 root = pathlib.Path(sys.argv[1]) / "src/themes/CmMint-Wireframe"
-allowed = {"#000000", "#ffffff", "#000", "#fff"}
+allowed = {"#000000", "#ffffff", "#000", "#fff", "#bbbbbb"}  # Diamond chrome pinstripe grey
 for f in list(root.rglob("*.css")) + list(root.rglob("*.xml")):
     hexes = {h.lower() for h in re.findall(r"#[0-9a-fA-F]{3,6}\b", f.read_text())}
     bad = hexes - allowed

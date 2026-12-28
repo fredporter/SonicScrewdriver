@@ -71,6 +71,7 @@ Themed name -> source:
   cinnamon-settings -> settings
   clock -> schedule
   computer -> computer
+  dashboard -> dashboard
   diamond -> diamond
   display-symbolic -> monitor
   distributor-logo-linuxmint -> eco
@@ -144,6 +145,7 @@ Themed name -> source:
   md.obsidian.Obsidian -> @obsidian
   media-flash -> sd_card
   media-removable -> usb
+  menu-book -> menu_book
   mintinstall -> storefront
   mintupdate -> update
   mintupdate-checking -> sync

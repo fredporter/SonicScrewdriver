@@ -21,7 +21,7 @@ class DiamondApplet extends Applet.Applet {
     constructor(metadata, orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
         this.actor.add_style_class_name("diamond-applet");
-        this.set_applet_tooltip("Diamond — CmMint start menu");
+        // No hover text on the left toolbar (Fred 2026-12-28).
         this.settings = new Settings.AppletSettings(
             this, metadata.uuid, instanceId);
         this.settings.bind("style", "style", () => {});
@@ -38,10 +38,10 @@ class DiamondApplet extends Applet.Applet {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER });
         const iconPath = GLib.get_home_dir() +
-            "/.local/share/cinnamon/applets/diamond@cmmint/icon.svg";
+            "/.local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-black.svg";
         this._glyph = new St.Icon({
             gicon: Gio.FileIcon.new(Gio.File.new_for_path(iconPath)),
-            icon_size: 22,
+            icon_size: 28,
             y_align: Clutter.ActorAlign.CENTER });
         this._glyph.add_style_class_name("diamond-glyph");
         box.add_actor(this._glyph);
@@ -49,6 +49,10 @@ class DiamondApplet extends Applet.Applet {
             y_align: Clutter.ActorAlign.CENTER });
         this._title.add_style_class_name("diamond-title");
         box.add_actor(this._title);
+        // Hover inversion: black bar -> white title + white gem
+        // (Fred 2026-12-28: inverted text was not showing).
+        this.actor.connect("enter-event", () => this._setHover(true));
+        this.actor.connect("leave-event", () => this._setHover(false));
         this.actor.set_x_align(Clutter.ActorAlign.CENTER);
         this.actor.set_y_align(Clutter.ActorAlign.CENTER);
         this.actor.add_actor(box);
@@ -64,6 +68,17 @@ class DiamondApplet extends Applet.Applet {
         const flat = new PopupMenu.PopupMenuItem("◆ Flat Modern");
         flat.connect("activate", () => { this.style = "flat"; });
         this._applet_context_menu.addMenuItem(flat);
+    }
+
+    _setHover(on) {
+        const dir = GLib.get_home_dir() +
+            "/.local/share/cinnamon/applets/diamond@cmmint/";
+        this._glyph.set_gicon(Gio.FileIcon.new(Gio.File.new_for_path(
+            dir + (on ? "icon-gem-v3-white.svg" : "icon-gem-v3-black.svg"))));
+        if (on)
+            this._title.add_style_class_name("diamond-title-hover");
+        else
+            this._title.remove_style_class_name("diamond-title-hover");
     }
 
     _updateTitle() {

@@ -291,11 +291,14 @@ MAP = {
     "battery-low-charging-symbolic": "battery_charging_20",
     "battery-empty-symbolic": "battery_0_bar",
     "battery-caution-symbolic": "battery_alert",
+    "dashboard": "dashboard",
+    "menu-book": "menu_book",
     # Added with the Material pivot (themed names the desktop needs):
     "muse": "@muse",
     "diamond": "diamond",
 }
-EXTRA = {"apps/muse.svg": "muse", "apps/diamond.svg": "diamond",
+EXTRA = {"apps/muse.svg": "muse", "apps/diamond.svg": "diamond", "apps/dashboard.svg": "dashboard",
+         "apps/menu-book.svg": "menu-book",
          "actions/window-restore.svg": "window-restore",
          "actions/window-restore-symbolic.svg": "window-restore-symbolic",
          "actions/go-up.svg": "go-up",
@@ -334,24 +337,24 @@ EXTRA.update({f"mimetypes/{n}.svg": n for n in (
 CUSTOM = {
     "chrome": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
                '<circle cx="12" cy="12" r="8.8" fill="none" '
-               'stroke="#000000" stroke-width="2.6"/>'
+               'stroke="#000000" stroke-width="1.7"/>'
                '<circle cx="12" cy="12" r="3.4"/>'
                '<path d="M12 8.6V3.4M14.9 13.7l4.5 2.6M9.1 13.7l-4.5 2.6" '
-               'stroke="#000000" stroke-width="2"/>'),
+               'stroke="#000000" stroke-width="1.4"/>'),
     "firefox": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
                '<circle cx="12" cy="12" r="8.8" fill="none" '
-                'stroke="#000000" stroke-width="2.6"/>'
+                'stroke="#000000" stroke-width="1.7"/>'
                 '<path d="M15.8 5.6c1.9 1.6 2.8 3.9 2.3 6.3-.5 2.9-3 5-6 5.1'
                 '-2.6.1-4.9-1.5-5.8-3.9 1.2 1.1 2.9 1.4 4.4.8-1-1-1.2-2.6-.5-3.9'
                 '.7 1 2 1.5 3.2 1.3-.9-1.9-.6-4.2.8-5.7Z"/>'
                 '<circle cx="10.4" cy="14.8" r="1.7"/>'),
     "steam": ('<circle cx="12" cy="12" r="8.8" fill="#ffffff"/>'
                '<circle cx="12" cy="12" r="8.8" fill="none" '
-              'stroke="#000000" stroke-width="2.6"/>'
+              'stroke="#000000" stroke-width="1.7"/>'
               '<path d="M6.4 16.4 13.6 11.6" stroke="#000000" '
-              'stroke-width="2.6"/>'
+              'stroke-width="1.7"/>'
               '<circle cx="15.9" cy="8.4" r="2.7" fill="#ffffff" '
-              'stroke="#000000" stroke-width="2"/>'
+              'stroke="#000000" stroke-width="1.4"/>'
               '<circle cx="7.6" cy="15.6" r="1.9"/>'),
     "vlc": ('<path d="M12 2.5 20 19.5a1.6 1.6 0 0 1-1.4 2.4H5.4A1.6 1.6 0 0 1 '
             '4 19.5Z"/>'
