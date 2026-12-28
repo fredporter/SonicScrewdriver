@@ -179,4 +179,22 @@ assert "outline-offset: -7px" in diamond, "diamond tile hover inset ring missing
 print("ok: nested-border spacing/flush rules present gtk3+gtk4+cinnamon+diamond")
 PY5
 
+
+echo "== content scrollbar clipping inset (Fred 2026-12-28) =="
+python3 - "$HERE" <<PY6
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    for needle in ("Content scrollbar clipping",
+                   "scrollbar.vertical { padding: 3px; }",
+                   "scrollbar.horizontal { padding: 3px; }",
+                   "scrollbar button { min-width: 14px; min-height: 14px; padding: 5px; }",
+                   ".nemo-window scrollbar slider { margin: 3px; }",
+                   ".nemo-window scrollbar.horizontal slider { min-height: 12px; }"):
+        assert needle in css, f"{rel}: missing {needle!r}"
+print("ok: scrollbar steppers/handle inset from outer edges gtk3+gtk4")
+PY6
+
 echo "ALL PASS"

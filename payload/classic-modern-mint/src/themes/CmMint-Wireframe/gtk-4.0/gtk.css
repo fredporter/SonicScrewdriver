@@ -738,3 +738,33 @@ scale.horizontal { min-width: 120px; }
 .nemo-window .path-bar button, .nemo-window .path-bar button label {
   font-weight: normal;
 }
+
+/* Content scrollbar clipping (Fred 2026-12-28: "its the content
+   slides at the sides and bottom are clipping", still clipped
+   after 32f2318). Pixel scan of his live Finder: horizontal
+   trough dither painted only the top 28px of a 37px allocation,
+   the right stepper chevron ink ran to x1114 overlapping the
+   window border at x1108-1111, and chevron arms touched the
+   trough top/bottom lines -- the 24px stepper button + 2px
+   padding filled the whole trough thickness and its glyph
+   painted past the button/allocation at the window edge.
+   Fix: 3px trough padding puts steppers and handle from
+   every outer edge (right/bottom included), stepper button
+   content box 14px inside 5px padding (glyph allocation, not
+   just min-size, is what shrinks the 64px-intrinsic chevron),
+   handle margin 3px. Preferred thickness 32px generic / 31px Finder, trough
+   paint = allocation, single divider line kept. */
+scrollbar.vertical { padding: 3px; }
+scrollbar.horizontal { padding: 3px; }
+scrollbar button { min-width: 14px; min-height: 14px; padding: 5px; }
+scrollbar button image {
+  min-width: 14px; min-height: 14px; -gtk-icon-transform: none;
+}
+scrollbar slider { margin: 3px; }
+.nemo-window scrollbar button { min-width: 14px; min-height: 14px; padding: 5px; }
+.nemo-window scrollbar button image {
+  min-width: 14px; min-height: 14px; -gtk-icon-transform: none;
+}
+.nemo-window scrollbar slider { margin: 3px; }
+.nemo-window scrollbar.horizontal slider { min-height: 12px; }
+.nemo-window scrollbar.vertical slider { min-width: 12px; }
