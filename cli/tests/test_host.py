@@ -10,7 +10,7 @@ def test_plan_covers_both_hosts():
     mac = {s["id"] for s in plan("apple-host", "macos")}
     linux = {s["id"] for s in plan("linux-host", "linux")}
     assert {"popcorn", "xcode", "muse-login", "seed-folders"} <= mac
-    assert {"cronova", "cmmint", "muse-login", "seed-folders"} <= linux
+    assert {"cronova", "cmmint", "agent-chat", "muse-login", "seed-folders"} <= linux
 
 
 def test_apply_seeds_folders_idempotently(tmp_path):

@@ -1,5 +1,15 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-28 (Material 3 mono icons, Classic Modern bar)
+
+- Icons: Material Symbols wght 300, light black outline, solid white
+  fill, thin white keyline, all surfaces (desktop/file/Finder/window
+  controls/toolbar); retro outline set + System 7 theme doc retired
+  (Depot backup tarballs / git history).
+- Menu bar: gemstone Diamond + "Classic Modern" title, Chicago 12pt
+  standard weight everywhere, apps section hidden, right icons tight.
+- Agent chat (IRC) + Sonic Terminal: docs/AGENT-CHAT.md, host story step.
+
 ## 1.0.0 — 2026-12-25 (Classic Modern style finalised)
 
 - Desktop icon labels: ChicagoFLF 14 (host-detected, never bundled) on a

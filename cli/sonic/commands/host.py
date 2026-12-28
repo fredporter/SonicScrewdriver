@@ -243,6 +243,8 @@ def plan(role: str, plat: str) -> list[dict]:
              "kind": "manual", "detail": "Feedmachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb)."},
+            {"id": "agent-chat", "title": "Agent chat (IRC) + Sonic Terminal",
+             "kind": "manual", "detail": "Local-first IRC for humans and agents (Fred 2026-12-28): payload/classic-modern-mint/scripts/configure-agent-irc.sh --apply installs the stdlib IRC server as systemd user units (loopback + Tailscale IP :6667 only, never public; channels #agents/#sonic, sonicbot !ping/!status, no password/secrets) and preconfigures HexChat (Everland Agents network, auto-join both); configure-terminal.sh --apply puts the Sonic banner/menu in Terminal (SONIC_TERMINAL=0 opts out, agent-chat alias connects). Proof: agent-chat or HexChat joins #agents and !status answers. Docs: payload/classic-modern-mint/docs/AGENT-CHAT.md; revert via configure-agent-irc.sh --revert --apply."},
         ]
     if role == "apple-host":
         steps += [
