@@ -992,24 +992,45 @@ def install_linux_tools(home: Path, tools: dict) -> dict:
     return tools
 
 
-def apply(home: Path, plat: str, cleanup_caches: bool = False,
-          offline: bool = False, family_source: str | None = None,
-          role: str = "workstation") -> dict:
-    done: list[str] = []
-    notes: dict = {}
-    # family clone/update (idempotent, never overwrite dirty trees)
-    if not offline and shutil.which("git"):
-        cloned, present, failed, blocked = [], [], [], []
-        authed = bool(family_source) or github_authenticated(home)
-        notes["github_authenticated"] = authed
-        (home / "Code").mkdir(parents=True, exist_ok=True)
-        clone_env = {**os.environ, "HOME": str(home),
-                     "GIT_TERMINAL_PROMPT": "0",
-                     "PATH": f"{home}/.local/bin:{os.environ.get('PATH', '')}"}
-        for name in FAMILY:
-            dest = home / "Code" / name
-            if dest.is_dir() or (home / "Code" / f"{name}-current").is_dir():
-                present.append(name); continue
+
+def clone_family(home: Path, offline: bool = False,
+                 family_source: str | None = None) -> dict:
+    """Clone missing family repos; local sources work fully offline.
+
+    Layouts accepted for a local source: <src>/<name>.git (bare mirror
+    from `sonic mirror sync`), <src>/<name>, <src>/Mirrors/<name>.git,
+    <src>/Code/<name> (USB/Depot copy). Local clones keep full history;
+    GitHub clones stay --depth 1. Missing local repos are reported as
+    blocked with a remedy, never silently fetched from the network.
+    """
+    from sonic.lib.mirrors import is_local_source, resolve_offline_source
+    cloned, present, failed, blocked = [], [], [], []
+    local_source = is_local_source(family_source)
+    authed = bool(family_source) or github_authenticated(home)
+    (home / "Code").mkdir(parents=True, exist_ok=True)
+    clone_env = {**os.environ, "HOME": str(home),
+                 "GIT_TERMINAL_PROMPT": "0",
+                 "PATH": f"{home}/.local/bin:{os.environ.get('PATH', '')}"}
+    for name in FAMILY:
+        dest = home / "Code" / name
+        if dest.is_dir() or (home / "Code" / f"{name}-current").is_dir():
+            present.append(name); continue
+        if local_source:
+            src_path = resolve_offline_source(family_source, name)
+            if src_path is None:
+                blocked.append({"repo": name,
+                                "reason": f"not in local source {family_source}",
+                                "remedy": "Run `sonic mirror sync` on a host "
+                                          "that has it, or copy it to the "
+                                          "USB/Depot source, then re-run."})
+                continue
+            src, depth = str(src_path), []
+        elif offline:
+            blocked.append({"repo": name,
+                            "reason": "offline, network clone skipped",
+                            "remedy": "Use --family-source ~/Mirrors (or USB)"})
+            continue
+        else:
             if not family_source and name in PRIVATE_FAMILY and not authed:
                 blocked.append({"repo": name,
                                 "reason": "private repo, GitHub not signed in",
@@ -1017,14 +1038,43 @@ def apply(home: Path, plat: str, cleanup_caches: bool = False,
                 continue
             src = (f"{family_source}/{name}" if family_source
                    else f"https://github.com/fredporter/{name}.git")
-            r = subprocess.run(["git", "clone", "--depth", "1", src, str(dest)],
-                               capture_output=True, text=True, timeout=600,
-                               env=clone_env)
-            (cloned if r.returncode == 0 else failed).append(name)
-        notes["family"] = {"cloned": cloned, "present": present,
-                           "failed": failed, "blocked": blocked}
-        if not failed and not blocked:
+            depth = ["--depth", "1"]
+        r = subprocess.run(["git", "clone", *depth, src, str(dest)],
+                           capture_output=True, text=True, timeout=600,
+                           env=clone_env)
+        (cloned if r.returncode == 0 else failed).append(name)
+    return {"github_authenticated": authed,
+            "offline_local_source": local_source,
+            "family": {"cloned": cloned, "present": present,
+                       "failed": failed, "blocked": blocked}}
+
+
+def apply(home: Path, plat: str, cleanup_caches: bool = False,
+          offline: bool = False, family_source: str | None = None,
+          role: str = "workstation") -> dict:
+    done: list[str] = []
+    notes: dict = {}
+    # family clone/update (idempotent, never overwrite dirty trees).
+    # Grid-down: a LOCAL family source (~/Mirrors, Depot, USB stick)
+    # clones even with --offline; only network sources are skipped.
+    from sonic.lib.mirrors import is_local_source
+    local_source = is_local_source(family_source)
+    if shutil.which("git") and (not offline or local_source):
+        family_notes = clone_family(home, offline, family_source)
+        notes.update(family_notes)
+        fam = family_notes["family"]
+        if not fam["failed"] and not fam["blocked"]:
             done.append("family")
+    elif offline:
+        notes["family"] = {"cloned": [], "present": [], "failed": [],
+                           "blocked": [{"repo": n,
+                                        "reason": "offline and no local "
+                                                  "--family-source given",
+                                        "remedy": "Plug in the USB/Depot copy "
+                                                  "or point --family-source at "
+                                                  "~/Mirrors (sonic mirror sync)"}
+                                       for n in FAMILY
+                                       if not (home / "Code" / n).is_dir()]}
     # tools: detect honestly; uv user-local install where safe
     tools = {t: (home / ".local" / "bin" / t).exists() or
              (home.resolve() == Path.home().resolve() and shutil.which(t) is not None)
@@ -1308,8 +1358,8 @@ def check_cmd(role, home, as_json):
 @_opts
 @click.option("--cleanup-caches", is_flag=True,
               help="Also move known app caches to Trash (recoverable).")
-@click.option("--offline", is_flag=True, help="Skip network steps (family clone, installers).")
-@click.option("--family-source", default=None, help="Clone family from this dir/URL prefix instead of GitHub.")
+@click.option("--offline", is_flag=True, help="Skip network steps. With a local --family-source (~/Mirrors, Depot, USB) family still clones offline.")
+@click.option("--family-source", default=None, help="Clone family from this dir/URL prefix instead of GitHub. Local dir = mirrors/USB/Depot layout, works with --offline.")
 def apply_cmd(role, home, as_json, cleanup_caches, offline, family_source):
     result = apply(Path(home), _platform(), cleanup_caches, offline,
                    family_source, role)

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Grid-down LAN + offline bootstrap (2026-12-28): `sonic lan` —
+  authenticated stdlib reverse proxy bound only to the private LAN IP
+  (never 0.0.0.0/public), token file 0600 fail-closed, routes
+  / -> MarkSmith 5175, /knowledge/ 8495, /published/ 8499,
+  /public/ 8090; `sonic lan token|install|status|serve`, systemd user
+  unit sonic-lan-gateway. `sonic mirror sync|status` — bare mirrors of
+  ~/Code in ~/Mirrors from local checkouts, no network.
+  `sonic host apply --offline --family-source ~/Mirrors` (or Depot/USB
+  layout) now clones family offline with full history; missing repos
+  report blocked+remedy, never a silent network fetch.
+  docs/grid-down.md carries the LAN profile, offline bootstrap and the
+  listener register (intended vs fixed, all hosts).
+
 - Agent guardrails (2026-12-27): protected main + sandbox worktrees for
   the whole family. Identical .githooks/guardrail.py in every repo
   (hash-checked), hooksPath pinned to the primary checkout, pre-commit
