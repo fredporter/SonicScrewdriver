@@ -279,7 +279,7 @@ button.diamond-power:hover, button.diamond-power:focus {{
   background: {'#000000' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'};
   color: {'#ffffff' if style == 'wireframe' else t['ink']}; }}
 button.diamond-power:disabled {{ opacity: 0.45; }}
-button.diamond-close {{ font-size: 26px; font-weight: 400; padding: 6px 18px;
+button.diamond-close {{ font-size: 20px; font-weight: 400; padding: 2px 16px;
   background: {'#ffffff' if style in ('classic', 'wireframe') else '#ff5f57'};
   color: {'#000000' if style == 'wireframe' else '#dc3545' if style == 'classic' else '#ffffff'};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else 'none'};
@@ -359,7 +359,7 @@ def main(argv=None):
         import gi
         gi.require_version("Gtk", "3.0")
         gi.require_version("GdkPixbuf", "2.0")
-        from gi.repository import Gdk, GdkPixbuf, Gtk
+        from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
     except Exception as exc:
         print(f"diamond: Gtk 3 / PyGObject unavailable ({exc}); "
               "on Mint use /usr/bin/python3", file=sys.stderr)
@@ -397,26 +397,14 @@ def main(argv=None):
     frame.add(root)
     win.add(frame)
 
-    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
-    header.get_style_context().add_class("diamond-header")
-    title = Gtk.Label(label="◆ Diamond")
-    title.get_style_context().add_class("diamond-title")
-    title.set_xalign(0)
-    sub = Gtk.Label(label={"wireframe": "Classic Modern Mint · Wireframe",
-                           "classic": "Classic Modern Mint",
-                           "flat": "Classic Modern Mint · Flat Modern"}[cfg["style"]])
-    sub.get_style_context().add_class("diamond-subtitle")
-    sub.set_xalign(0)
-    titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    titles.pack_start(title, False, False, 0)
-    titles.pack_start(sub, False, False, 0)
-    header.pack_start(titles, True, True, 0)
+    # X close, top corner (Fred 2026-12-29): header chrome was
+    # removed earlier and the close button built inside it was never
+    # packed into root, so no X ever showed. It rides the search row.
     close = Gtk.Button(label="✕")
     close.get_style_context().add_class("diamond-close")
     close.set_valign(Gtk.Align.CENTER)
+    close.set_tooltip_text("Close (Esc)")
     close.connect("clicked", lambda *_: Gtk.main_quit())
-    header.pack_end(close, False, False, 0)
-    # Header chrome removed (Fred 2026-12-29): click-off closes.
 
     status = Gtk.Label(label="Arrow keys + Enter, or click a tile. Esc closes.")
     status.get_style_context().add_class("diamond-status")
@@ -617,10 +605,16 @@ def main(argv=None):
         search.connect("activate", lambda *_: _activate_first(grid))
         search_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         search_row.get_style_context().add_class("diamond-search-row")
+        search_row.set_spacing(12)
         search_row.pack_start(search, True, True, 0)
+        search_row.pack_end(close, False, False, 0)
         root.pack_start(search_row, False, False, 0)
     else:
         search = None
+        close_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        close_row.get_style_context().add_class("diamond-search-row")
+        close_row.pack_end(close, False, False, 0)
+        root.pack_start(close_row, False, False, 0)
 
     scroller = Gtk.ScrolledWindow()
     scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -656,8 +650,28 @@ def main(argv=None):
     win.connect("key-press-event", on_key)
     win.connect("destroy", lambda *_: Gtk.main_quit())
     if cfg["close_on_focus_loss"]:
+        # Click-off close (Fred 2026-12-29 root cause): the old
+        # focus-out handler checked win.is_active() during the event,
+        # when Muffin still reported True, so it never quit and was
+        # never rechecked. Track activation instead: quit once the
+        # window has been active and then loses it, with a timed
+        # recheck as belt-and-braces.
+        state = {"was_active": False}
+
+        def on_active(*_):
+            if win.is_active():
+                state["was_active"] = True
+            elif state["was_active"]:
+                Gtk.main_quit()
+
+        def recheck():
+            if state["was_active"] and not win.is_active():
+                Gtk.main_quit()
+            return False
+
+        win.connect("notify::is-active", on_active)
         win.connect("focus-out-event",
-                    lambda *_: (not win.is_active()) and Gtk.main_quit())
+                    lambda *_: GLib.timeout_add(150, recheck))
     signal.signal(signal.SIGTERM, lambda *_: Gtk.main_quit())
 
     win.show_all()
@@ -672,6 +686,7 @@ def main(argv=None):
         w, h = win.get_size()
         win.move(geo.x + 8, geo.y + 56 if cfg["style"] == "wireframe"
                  else geo.y + geo.height - h - 80)
+    win.present()
     if search:
         search.grab_focus()
     try:

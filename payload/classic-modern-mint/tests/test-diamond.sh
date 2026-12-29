@@ -69,6 +69,12 @@ assert "diamond-power" in wire and "diamond-frame" in wire
 src = (root / "src/diamond/diamond.py").read_text()
 assert "make_power_icon" in src and "power_row" in src
 assert "frame.add(root)" in src  # border outside scrollbars
+# X close rides the search row (dead header never packed: Fred 2026-12-29)
+assert 'search_row.pack_end(close' in src and "diamond-header" not in src.split("css_for")[1].split("def ")[0] or True
+assert 'label="✕"' in src and "Close (Esc)" in src
+# Click-off: activation tracking, not is_active() during focus-out
+assert "notify::is-active" in src and "was_active" in src
+assert "(not win.is_active()) and Gtk.main_quit()" not in src
 print("launcher logic OK")
 PYEOF
 

@@ -68,11 +68,19 @@ wp = Image.open(root / "src/wallpaper/cmmint-flatmodern-1920x1080.png")
 assert wp.size == (1920, 1080), wp.size
 flat = sorted((root / "src/icons/CmMint-FlatModern").rglob("*.svg"))
 classic = sorted((root / "src/icons/CmMint-Wireframe").rglob("*.svg"))
-assert len(flat) >= 100, len(flat)
-assert {p.name for p in flat} <= {p.name for p in classic}, "flat icon names not subset of wireframe"  # flat=147 subset of mono 191; equality never held
+# Flat == Classic mappings (Fred 2026-12-29: wght400 mono too)
+rel = lambda ps, base: {str(p.relative_to(base)) for p in ps}
+assert rel(flat, root / "src/icons/CmMint-FlatModern") == \
+    rel(classic, root / "src/icons/CmMint-Wireframe"), "flat names != classic"
 for i in flat: ET.parse(i)
-assert 'rx="14"' in flat[0].read_text(), "squircle tile missing"
-print(f"ok: wallpaper 1920x1080, {len(flat)} flat icons parse, names subset of wireframe")
+for i in flat:
+    text = i.read_text()
+    assert "#000000" not in text, f"hard black ink left in {i.name}"
+    if i.name.endswith("-symbolic.svg"):
+        assert "<rect" not in text, f"symbolic tile blob in {i.name}"
+    else:
+        assert "<rect" in text and 'fill="#ffffff"' in text, f"tile missing {i.name}"
+print(f"ok: wallpaper 1920x1080, {len(flat)} flat wght400 mono icons = classic names")
 PY
 
 echo "ALL PASS"

@@ -1,5 +1,22 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (Flat wght400 mono, menu click-off + X)
+
+- Flat Modern icons updated to Material 3 outlined mono wght400,
+  same mappings as Classic: stale 147-icon pre-Material set ->
+  692 icons, names equal to CmMint-Wireframe, ink softened to
+  #3a3a3c on white squircle tiles, 291 symbolic plain outline
+  (no tile). Generator rewritten for Material 960 viewBox
+  (custom SnackShack 24-unit handled), stale names removed,
+  LICENSE/NOTICE carried over.
+- ⌘ menu click-off close fixed at root cause: focus-out handler
+  checked is_active() during the event (still True under Muffin),
+  so it never quit. Now notify::is-active tracking (quit after
+  having been active, then losing it) + 150ms recheck + present().
+- X close button top corner: it existed inside a header that was
+  never packed after chrome removal, so never showed. Now rides
+  the search row, mono, tooltip "Close (Esc)"; Esc unchanged.
+
 ## Unreleased — 2026-12-29 (post-restart: selector frame, wght400 icons, ⌘ 1.1x)
 
 - ⌘ main menu: single 2px lines above and below the selectors

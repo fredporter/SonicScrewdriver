@@ -1,8 +1,8 @@
 [Icon Theme]
 Name=CmMint Flat Modern
-Comment=Flat modern squircle icons, Bootstrap/GridCore accents
+Comment=Material Symbols wght400 (mono), flat squircle tiles; symbolic plain outline
 Inherits=Papirus,hicolor
-Directories=scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions
+Directories=scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 
 [scalable/apps]
 Size=64
@@ -46,3 +46,9 @@ Type=Scalable
 MinSize=16
 MaxSize=512
 
+[scalable/emblems]
+Size=64
+Context=Emblems
+Type=Scalable
+MinSize=16
+MaxSize=512
