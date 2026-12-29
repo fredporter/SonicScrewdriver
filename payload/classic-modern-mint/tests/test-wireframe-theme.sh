@@ -341,4 +341,23 @@ grep -q "viewport.frame" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
 python3 "$HERE/scripts/normalize-symbolic-icons.py" --check >/dev/null \
   || { echo "FAIL: symbolic icon canvas/aliases" >&2; exit 1; }
 echo "ok: crisp native icons, single interior lines, compact chromes"
+# Black icons / no thick window border (Fred 2026-12-29).
+python3 - "$HERE" <<'PYBLACK'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1]) / "src/themes/CmMint-Wireframe"
+for rel in ("gtk-3.0/gtk.css", "gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    assert "Black icons, no grey" in css, rel
+    assert "#c8c8c8" not in css, f"{rel}: grey disabled ink back"
+    assert "No extra thick window border" in css, rel
+    tail = css.rsplit("No extra thick window border", 1)[1]
+    assert "box-shadow: 0 0 0 2px #000000;" in tail, rel
+    assert "6px 6px" not in tail, f"{rel}: offset shadow slab back on windows"
+cin = (root / "cinnamon/cinnamon.css").read_text()
+assert ".popup-menu-item:insensitive { color: #000000; }" in cin
+assert "StIcon:insensitive" in cin
+meta = (root / "metacity-1/metacity-theme-3.xml").read_text()
+assert '<distance name="left_width" value="1"/>' in meta
+print("ok: black icons inactive, single window ring, no shadow slab")
+PYBLACK
 echo "ALL PASS"

@@ -16,9 +16,9 @@
   <frame_geometry name="normal" title_scale="large"
       rounded_top_left="false" rounded_top_right="false"
       rounded_bottom_left="false" rounded_bottom_right="false">
-    <distance name="left_width" value="2"/>
-    <distance name="right_width" value="2"/>
-    <distance name="bottom_height" value="2"/>
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
     <distance name="left_titlebar_edge" value="10"/>
     <distance name="right_titlebar_edge" value="10"/>
     <distance name="button_width" value="26"/>
@@ -38,9 +38,9 @@
     <distance name="title_vertical_pad" value="7"/>
   </frame_geometry>
   <frame_geometry name="borderless" parent="normal">
-    <distance name="left_width" value="2"/>
-    <distance name="right_width" value="2"/>
-    <distance name="bottom_height" value="2"/>
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
     <distance name="title_vertical_pad" value="4"/>
   </frame_geometry>
 
@@ -59,11 +59,11 @@
     <rectangle color="C_chrome_stripe" x="2" y="39" width="width-4" height="1" filled="true"/>
     <rectangle color="C_chrome_stripe" x="2" y="43" width="width-4" height="1" filled="true"/>
     <!-- Outer border wraps the chrome too (Fred 2026-12-28):
-         explicit filled 2px edges, continuous with body border. -->
-    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
-    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
+         explicit filled 1px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-1" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="1" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-1" y="0" width="1" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="titlebar_unfocused">
     <rectangle color="#ffffff" x="2" y="2" width="width-4" height="height-2" filled="true"/>
@@ -79,30 +79,30 @@
     <rectangle color="C_chrome_stripe_unfocused" x="2" y="39" width="width-4" height="1" filled="true"/>
     <rectangle color="C_chrome_stripe_unfocused" x="2" y="43" width="width-4" height="1" filled="true"/>
     <!-- Outer border wraps the chrome too (Fred 2026-12-28):
-         explicit filled 2px edges, continuous with body border. -->
-    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
-    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
+         explicit filled 1px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-1" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="1" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-1" y="0" width="1" height="height" filled="true"/>
   </draw_ops>
   <!-- Border all the way around the window (Fred 2026-12-28). -->
   <draw_ops name="frame_focused">
     <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
     <!-- Outer border wraps the chrome too (Fred 2026-12-28):
-         explicit filled 2px edges, continuous with body border. -->
-    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
-    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
+         explicit filled 1px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-1" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="1" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-1" y="0" width="1" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="frame_unfocused">
     <rectangle color="#000000" x="0" y="0" width="width" height="height" filled="true"/>
     <!-- Outer border wraps the chrome too (Fred 2026-12-28):
-         explicit filled 2px edges, continuous with body border. -->
-    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/>
-    <rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/>
-    <rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
+         explicit filled 1px edges, continuous with body border. -->
+    <rectangle color="#000000" x="0" y="0" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="height-1" width="width" height="1" filled="true"/>
+    <rectangle color="#000000" x="0" y="0" width="1" height="height" filled="true"/>
+    <rectangle color="#000000" x="width-1" y="0" width="1" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="title_focused">
     <rectangle color="#ffffff" x="(width-title_width)/2-10" y="4"
