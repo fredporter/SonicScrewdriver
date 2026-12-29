@@ -7,10 +7,11 @@
 # Default dry-run; --apply writes launchers. Reversible: delete the
 # the .desktop file + profile dir printed below.
 set -euo pipefail
-APPLY=0; [ "${1:-}" = "--apply" ] && APPLY=1
+APPLY=0; OPTIONAL=0
+for a in "$@"; do case "$a" in --apply) APPLY=1;; --optional) OPTIONAL=1;; *) echo "unknown argument: $a" >&2; exit 2;; esac; done
 BASE="${MARKSMITH_URL:-http://127.0.0.1:5175}"
 CHROME="$(command -v google-chrome || command -v chromium || true)"
-[ -n "$CHROME" ] || { echo "no chrome/chromium found" >&2; exit 1; }
+[ -n "$CHROME" ] || { if [ "$OPTIONAL" = 1 ]; then echo "skip webapps: no chrome/chromium yet (configure-browser/depot-offline first)"; exit 0; fi; echo "no chrome/chromium found" >&2; exit 1; }
 APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/512x512/apps"
 SRC_ICON="$HOME/Code/MarkSmith/frontend-vue/public/icon-512.png"

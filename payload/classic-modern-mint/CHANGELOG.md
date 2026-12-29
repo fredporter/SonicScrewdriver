@@ -1,5 +1,25 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (reinstall prep + design recheck)
+
+- Ventoy/Mint menus: Install to local HDD (not live) and Drive
+  Partitioning and Formatting (GParted + Disks from the pinned
+  image) as first-class entries in UEFI, legacy and F6 menus;
+  prepare-reinstall-usb.sh gates USB writes on the KODAK backup
+  marker + stick serial 92072331FD905612879 (0B = replug).
+  docs/REINSTALL-EVERLAND.md: exact manual reinstall steps.
+- first-run: Zen/Firefox apt removed; wires browser, Style,
+  defaults, global menu, agent IRC, Depot-offline, webapps,
+  Obsidian (offline), opt-in minimal purge. live-apply gains
+  browser/Style/defaults/webapps/Obsidian/IRC, local-only.
+- configure-desktop-defaults rewritten non-clobbering (2026-12-25
+  Mint-Y/Papirus/bottom-panel version retired); README/DEFAULTS
+  refreshed. Style hover switch natural size (was stretched
+  half-bar); Settings search reparented into a true full-width
+  row; Xed launcher env override so its menus export up top.
+- Capsule repacked after Monaco/Style/chrome; USB write still
+  gated on backup marker (prep lane wrote no USB).
+
 ## Unreleased — 2026-12-29 (Monaco + CmMint Style)
 
 - Third font: Monaco for toolbar date/time and Chromium URL

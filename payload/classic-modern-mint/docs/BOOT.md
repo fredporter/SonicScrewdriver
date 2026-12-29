@@ -33,14 +33,18 @@ Use this path when you want to choose, not just load:
   Inspect), Sonic Terminal entry, **F6** Sonic Terminal menu
   (text console, safe graphics, inspect) from anywhere in Ventoy.
 - **Mint boot menu** (isolinux, 3s auto-advance, arrows interrupt):
-  Try CmMint, **Install Classic Modern Mint**, compatibility mode,
+  Try CmMint, **Install Classic Modern Mint to local HDD (not
+  live)**, **Drive Partitioning and Formatting**, compatibility mode,
   plain Mint (no persistence), OEM install, Hardware Detection,
   Boot from local drive, Memory test.
-- **Drive/partition tools**: no dedicated tools image is on the
-  stick yet — exact gap, recorded 2026-12-28. Today the tools path
-  is Sonic Terminal (F6) / live session (Disks, GParted if present
-  in the live image). Adding a pinned tools ISO (e.g. GParted Live)
-  as its own Ventoy entry is future work; do not claim it exists.
+- **Install to local HDD** (`only-ubiquity`, not live) and
+  **Drive Partitioning and Formatting (GParted + Disks)** are
+  first-class entries in both Mint menus and the F6 menu
+  (2026-12-29). GParted 1.5.0 + gnome-disk-utility 46.0 are in the
+  pinned Mint image, so no separate tools ISO is needed; the Tools
+  entry boots live with `cmmint.tools=partition` and live-apply
+  opens both apps. Exact reinstall steps + gates:
+  docs/REINSTALL-EVERLAND.md.
 
 Legacy still boots the same styled live desktop; it is slower to
 present and curtain-less. UEFI is the default instruction for

@@ -5,13 +5,15 @@
 # managed by the extension, closing back to the reader.
 # Default dry-run; --apply installs Chromium if needed + launchers.
 set -euo pipefail
-APPLY=0; [ "${1:-}" = "--apply" ] && APPLY=1
+APPLY=0; NO_INSTALL=0
+for a in "$@"; do case "$a" in --apply) APPLY=1;; --no-install) NO_INSTALL=1;; *) echo "unknown argument: $a" >&2; exit 2;; esac; done
 SRC="$(cd "$(dirname "$0")/../src/browser" && pwd)"
 BASE="$HOME/.local/share/cmmint-browser"
 APPS="$HOME/.local/share/applications"
 echo "== Chromium (Linux browser; Chrome separate, untouched)"
 if ! command -v chromium >/dev/null; then
-  if [ "$APPLY" = 1 ]; then sudo apt-get install -y chromium; else echo "dry-run: sudo apt-get install -y chromium"; fi
+  if [ "$NO_INSTALL" = 1 ]; then echo "chromium absent + --no-install: launchers only (Depot-offline or first-run installs it; Firefox shipped default meanwhile)"
+  elif [ "$APPLY" = 1 ]; then sudo apt-get install -y chromium; else echo "dry-run: sudo apt-get install -y chromium"; fi
 else chromium --version; fi
 [ "$APPLY" = 1 ] || { echo "dry-run: install app to $BASE/app, launchers + default handler"; exit 0; }
 mkdir -p "$BASE/app" "$APPS"

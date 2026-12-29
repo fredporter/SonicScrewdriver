@@ -1610,6 +1610,10 @@ headerbar button.titlebutton, .titlebar button.titlebutton { margin: 0 2px; }
 .dialog-action-area, messagedialog .dialog-action-area { padding: 8px; }
 frame > frame, frame > box > frame { border: none; box-shadow: none; }
 
+/* Settings search full row (reparented GtkBox, 2026-12-29) */
+box.cmmint-search-bar { padding: 12px; border-bottom: 2px solid #000000; }
+box.cmmint-search-bar entry { margin: 0; min-width: 0; }
+
 /* Compost/Finder/toolbar checkover (Fred 2026-12-29 15:17-15:20:
    "thick border in compost", "active tab in compost is all
    white", "divider line missing at bottom of horizontal

@@ -11,4 +11,6 @@ grep -q "monaco_font_src" "$HERE/scripts/create-persistence.sh"
 grep -q "icon-theme|Mint-Y" "$HERE/scripts/apply-flatmodern-theme.sh"
 grep -q "Serif headings" "$HERE/src/themes/CmMint-FlatModern/cinnamon/cinnamon.css"
 grep -q "CmMint Style" "$HERE/config/diamond.toml"
+grep -q "set_halign(Gtk.Align.START)" "$HERE/src/style/cmmint-style.py" || { echo "hover switch stretched half-bar regression"; exit 1; }
+if grep -A2 'kind == "bool"' "$HERE/src/style/cmmint-style.py" | grep -q "set_size_request(230"; then echo "bool switch forced 230px"; exit 1; fi
 echo "test-style: PASS"

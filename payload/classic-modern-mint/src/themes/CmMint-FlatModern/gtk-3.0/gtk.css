@@ -204,3 +204,7 @@ label.title-3, label.heading { font-weight: bold; color: @fm_ink; }
 /* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
 window { font-family: Inter, sans-serif; }
 headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }
+
+/* Settings search full row (reparented GtkBox, 2026-12-29) */
+box.cmmint-search-bar { padding: 12px; border-bottom: 2px solid #000000; }
+box.cmmint-search-bar entry { margin: 0; min-width: 0; }

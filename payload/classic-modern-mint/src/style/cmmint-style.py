@@ -305,7 +305,15 @@ def gui(vals, capsule, argv):
                       (vals.__setitem__(k, w_.get_value() if kd == "float"
                                         else int(w_.get_value())),
                        refresh_preview()))
-        w.set_size_request(230, -1)
+        if kind == "bool":
+            # Natural switch size: forcing the 230px column width
+            # stretched the track into a broken half-bar.
+            w.set_halign(Gtk.Align.START)
+            w.set_valign(Gtk.Align.CENTER)
+            w.set_hexpand(False)
+        else:
+            w.set_size_request(230, -1)
+            w.set_hexpand(True)
         grid.attach(w, 1, row, 1, 1)
         row += 1
 

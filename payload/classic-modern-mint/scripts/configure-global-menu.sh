@@ -107,6 +107,7 @@ TARGETS=".local/share/cinnamon/applets/globalmenu@cmmint/applet.js
 .local/share/cinnamon/applets/globalmenu@cmmint/stylesheet.css
 .config/environment.d/cmmint-global-menu.conf
 .config/autostart/cmmint-global-menu-env.desktop
+.local/share/applications/org.x.editor.desktop
 .xprofile"
 
 if [ "$MODE" = undo ]; then
@@ -253,11 +254,44 @@ PYEOF
       "GTK_MODULES=$GTK_MODULES_VALUE" UBUNTU_MENUPROXY=1 2>/dev/null \
       && echo "+ live dbus/systemd activation env updated" || true
   fi
+  # Xed (Text Editor, core five): guarantee the exporter env at
+  # launch, even when the session env is stale (app started before
+  # .xprofile/env push, or dbus-activated). Without GTK_MODULES +
+  # UBUNTU_MENUPROXY in its own process, Xed keeps File/Edit/View
+  # in-window (Fred recheck 2026-12-29). Desktop override only;
+  # system file untouched, --undo restores/removes via TARGETS.
+  XED_SYS="${CMMINT_SYSTEM_APPLICATIONS:-/usr/share/applications}/org.x.editor.desktop"
+  if [ -f "$XED_SYS" ]; then
+    mkdir -p "$HOME/.local/share/applications"
+    python3 - "$XED_SYS" "$HOME/.local/share/applications/org.x.editor.desktop" "$GTK_MODULES_VALUE" <<'PYEOF'
+import pathlib, sys
+src, dst, modules = sys.argv[1:4]
+out = []
+for line in pathlib.Path(src).read_text().splitlines():
+    if line.startswith("Exec="):
+        cmd = line[5:]
+        if "UBUNTU_MENUPROXY" not in cmd:
+            cmd = f"env GTK_MODULES={modules} UBUNTU_MENUPROXY=1 {cmd}"
+        out.append("Exec=" + cmd)
+    elif line.startswith("DBusActivatable="):
+        out.append("DBusActivatable=false")
+    else:
+        out.append(line)
+out.append("X-CmMint-GlobalMenu=xed-env")
+pathlib.Path(dst).write_text("\n".join(out) + "\n")
+PYEOF
+    echo "+ write ~/.local/share/applications/org.x.editor.desktop (Xed menus export to toolbar)"
+    command -v update-desktop-database >/dev/null 2>&1 && \
+      update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
+  else
+    echo "note: $XED_SYS not present; no Xed launcher override"
+  fi
 else
   say "write ~/.config/environment.d/cmmint-global-menu.conf (GTK_MODULES=$GTK_MODULES_VALUE UBUNTU_MENUPROXY=1)"
   say "write ~/.config/autostart/cmmint-global-menu-env.desktop (dbus-update-activation-environment)"
   say "write ~/.xprofile managed global-menu block (GTK_MODULES/UBUNTU_MENUPROXY for the whole session)"
   say "live dbus-update-activation-environment --systemd GTK_MODULES=... UBUNTU_MENUPROXY=1"
+  say "write ~/.local/share/applications/org.x.editor.desktop (Xed env override, menus up top)"
 fi
 
 # Terminal menubar (core five): GNOME/Sonic Terminal ships with
