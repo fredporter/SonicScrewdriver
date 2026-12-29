@@ -12,7 +12,8 @@ Simple v1 (`src/style/cmmint-style.py`, ⌘ menu card
 - **Pack**: Classic Modern (current mono look) / Flat Modern
   (colours, Mint-Y modern colour icons, Serif headings + Inter body)
 - **3 base fonts**: display (ChicagoFLF), body (Inter),
-  mono (Monaco — date/time + Chromium URL destinations)
+  mono (Monaco — date/time, window info/status bars,
+  Chromium URLs)
 - **Sizing slider**: one scale for fonts, toolbar icons, menu type
 - **Hover opens popovers** toggle
 - **Apply / Revert**, live preview, values in
@@ -34,7 +35,18 @@ CLI: `--list`, `--check`, `--apply [--dry-run]`, `--revert`.
 
 Three base fonts: ChicagoFLF (display, standard weight never
 bold), Inter (body/prose), Monaco (mono: toolbar date/time,
-reader/Inspect URLs, link destinations). Monaco is
+window info/status bars, reader/Inspect URLs, link
+destinations).
+
+Sizes are relative, never hardcoded (Fred 2026-12-29: date/time
+was a fixed 10px, too small): menu/stage type is 12pt at slider
+1.0 and Monaco date/time + status bars ride at **0.82x the menu
+font** (9.8pt at 1.0), regenerated in pt by the sizing slider
+at every scale. The theme base uses `0.82em`; Style overrides
+win by matching the theme's strongest clock selector with a
+single font-family (St drops comma lists). Chromium Monaco
+URLs are `--cmmint-url-size:12.5px` at slider 1.0 (was 12px),
+rewritten by Style Apply. Monaco is
 Apple-licensed and not in Depot; like ChicagoFLF it is
 host-seeded from the flashing host's own installed file
 (`create-persistence.sh`, `CMMINT_MONACO_FONT` override) and

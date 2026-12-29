@@ -82,15 +82,38 @@ def save(vals):
     CFG.write_text("\n".join(lines) + "\n")
 
 
+# Date/time is always smaller than the menu font, by ratio --
+# never a hardcoded size (Fred 2026-12-29). Menu/stage base is
+# 12pt at slider 1.0; clock + statusbar + URLs ride at 0.82x.
+CLOCK_RATIO = 0.82
+MENU_PT = 12.0
+
+
+def clock_pt(s):
+    # Single relative scale: date/time and bottom info row
+    # are exactly this size (Fred 2026-12-29).
+    return MENU_PT * s * CLOCK_RATIO
+
+
 def cinnamon_css(v):
     bw = 2  # locked
     s = v["size_scale"]
+    menu = MENU_PT * s
+    clock = clock_pt(s)
+    # St parser: single font-family only -- a comma list drops
+    # the whole rule (proven live, clock stayed Chicago). The
+    # clock selector matches the theme's strongest rule so the
+    # generated size actually wins over the theme base.
     return f"""{MARK}
-.cmmint-clock .applet-label {{ font-family: {v['mono_font']}, "JetBrains Mono", monospace;
-  font-size: {11*s:.1f}pt; font-weight: normal; }}
-.applet-label {{ font-family: {v['display_font']}; font-size: {12*s:.1f}pt; }}
+stage {{ font-size: {menu:.1f}pt; }}
+.applet-label {{ font-family: {v['display_font']}; font-size: {menu:.1f}pt; }}
+.panel-top .globalmenu-button {{ font-size: {menu:.1f}pt; }}
+.panel-top .applet-box.cmmint-clock .applet-label,
+.panel-bottom .applet-box.cmmint-clock .applet-label {{
+  font-family: {v['mono_font']}; font-size: {clock:.1f}pt;
+  font-weight: normal; }}
 .panelRight StIcon, .panelRight .applet-box StIcon {{ icon-size: {round(20*s)}px; }}
-.panel-top {{ border-bottom: {bw}px solid #000000; }}
+.panel-top {{ border-bottom: {bw}px solid #000000; box-shadow: 0 {bw}px 0 #000000; }}
 .popup-menu, .menu {{ border: {bw}px solid #000000; }}
 {MARK_END}
 """
@@ -98,11 +121,24 @@ def cinnamon_css(v):
 
 def gtk_css(v):
     bw = 2  # locked
+    s = v["size_scale"]
+    status = clock_pt(s)  # bottom info row = date/time size exactly, same relative scale
     search = f"border-bottom: {bw}px solid #000000;"  # locked on
+    # Info/status bar Monaco at the clock ratio, generated from
+    # the slider + mono-font choice (Fred 2026-12-29).
     return f"""{MARK}
 button {{ margin: 4px; }}
 entry.search, .search-entry {{ {search} }}
 window, .window-frame {{ border: {bw}px solid #000000; }}
+statusbar, .statusbar,
+.nemo-window statusbar, .nemo-window .statusbar {{
+  font-family: "{v['mono_font']}", "JetBrains Mono", monospace;
+  font-size: {status:.1f}pt; font-weight: normal; }}
+statusbar label, .statusbar label,
+statusbar button, .statusbar button,
+statusbar combobox button, .statusbar combobox button {{
+  font-family: "{v['mono_font']}", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal; }}
 {MARK_END}
 """
 
@@ -176,6 +212,9 @@ def apply(vals, capsule=None, dry=False):
             t = ext.read_text()
             t = re.sub(r"font-family:Monaco,'JetBrains Mono',monospace",
                        f"font-family:{vals['mono_font']},'JetBrains Mono',monospace", t)
+            # Monaco URL size rides the sizing slider (12.5px at 1.0).
+            t = re.sub(r"--cmmint-url-size:[0-9.]+px",
+                       f"--cmmint-url-size:{12.5*vals['size_scale']:.1f}px", t)
 
             ext.write_text(t)
     return actions

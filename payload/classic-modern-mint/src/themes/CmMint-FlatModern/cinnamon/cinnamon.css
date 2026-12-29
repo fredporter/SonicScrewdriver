@@ -174,7 +174,7 @@ StEntry:focus, #menu-search-entry:focus {
   border: 1px solid #d1d1d6; border-radius: 12px; background-color: #e8e8ed;
 }
 .expo-background, .workspace-overview-background-shade {
-  background-color: rgba(33,37,41,0.88);
+  background-color: rgba(33,37,41,0.82);
 }
 
 /* ---------- check / radio / slider / scrollbar ---------- */
@@ -227,7 +227,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 /* Date/time is Monaco (Fred 2026-12-29: third font style). */
 .cmmint-clock .applet-label {
   font-family: Monaco; /* St parser: single family only */
-  font-size: 10px; font-weight: normal;
+  font-size: 0.82em; font-weight: normal; /* 0.82x menu/stage, relative (Fred 2026-12-29) */
 }
 
 /* Flat definition (Fred 2026-12-29): colours, modern colour
@@ -247,3 +247,10 @@ stage { font-family: Inter; }
 .panel-button:hover, .applet-box:hover { color: #212529; }
 .applet-box:hover StIcon, .panel-button:hover StIcon { color: #212529; }
 .popup-menu-item:hover StIcon, .popup-menu-item:active StIcon { color: #ffffff; }
+/* Toolbar margin (Fred 2026-12-29: bring everything in
+   1 character space from either side). One Chicago 12pt
+   character is ~8px; left/right panel zones carry it so
+   the main icon and the clock clear the screen edges by
+   the same amount. */
+.panelLeft { padding-left: 8px; }
+.panelRight { padding-right: 8px; }

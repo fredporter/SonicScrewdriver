@@ -76,6 +76,32 @@ FINDER_STEMS = {
     "nemo-sidebar-hide", "nemo-sidebar-places", "nemo-sidebar-tree",
 }
 
+# Finder LHS sidebar (Fred 2026-12-29: device/drive/folder
+# icons too small, USB blurred): Nemo requests these
+# non-symbolic icons at 16px, so the glyph itself must fill
+# the canvas like the symbolic Finder set -- crisp native SVG,
+# no CSS raster upscale. Folder+plaque specials are excluded
+# (their first scale() is the plaque, not the folder).
+SIDEBAR_STEMS = {
+    "user-home", "user-desktop", "user-bookmarks",
+    "emblem-favorite", "xapp-favorite", "favorite", "starred",
+    "drive-harddisk", "drive-removable-media",
+    "media-removable", "media-flash", "folder", "folder-open",
+    "folder-recent", "folder-saved-search", "folder-remote",
+    "computer", "user-trash", "user-trash-full",
+    "network-workgroup", "network-server",
+    # Filepicker rows (Fred 2026-12-29: icons too small):
+    # places + mimetype glyphs fill the same canvas, so the
+    # chooser's fixed cell renders them larger, native SVG.
+    "folder-desktop", "folder-documents", "folder-download",
+    "folder-music", "folder-pictures", "folder-publicshare",
+    "folder-templates", "folder-videos", "inode-directory",
+    "text-x-generic", "text-plain", "image-x-generic",
+    "audio-x-generic", "video-x-generic", "package-x-generic",
+    "application-x-executable", "application-octet-stream",
+    "unknown",
+}
+
 ALIASES = {
     "status/dialog-warning-symbolic.svg": "status/mintupdate-warning-symbolic.svg",
     "status/dialog-error-symbolic.svg": "status/mintupdate-error-symbolic.svg",
@@ -277,6 +303,35 @@ def main():
         path.write_text(text[:m.start(1)] + str(new_scale) + text[m.end(1):])
         changed += 1
         print(f"scale {path.name}: {fw:.2f}x{fh:.2f} "
+              f"{current} -> {new_scale}")
+
+    for path in sorted(ICONS.rglob("*.svg")):
+        if path.name.endswith("-symbolic.svg"):
+            continue
+        if path.stem not in SIDEBAR_STEMS:
+            continue
+        fw, fh = occupancy(path)
+        longest = max(fw, fh)
+        if longest == 0 or longest >= FINDER_TARGET - 0.08:
+            continue
+        text = path.read_text()
+        m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
+        if not m:
+            problems.append(f"no scale transform: {path.name}")
+            continue
+        current = float(m.group(1))
+        if current < 0.5:
+            continue  # folder+plaque: scale is the plaque glyph
+        factor = min(FINDER_TARGET / longest, MAX_SCALE_UP)
+        new_scale = round(current * factor, 3)
+        if check:
+            problems.append(
+                f"sidebar under-filled {path.name}: {fw:.2f}x{fh:.2f} "
+                f"scale {current} -> {new_scale}")
+            continue
+        path.write_text(text[:m.start(1)] + str(new_scale) + text[m.end(1):])
+        changed += 1
+        print(f"sidebar scale {path.name}: {fw:.2f}x{fh:.2f} "
               f"{current} -> {new_scale}")
 
     if check:

@@ -172,7 +172,8 @@ grep -q 'panel1:left:0:diamond@cmmint:15' "$KEY" || fail "seed diamond applet id
 grep -q 'panel1:left:1:menu@cinnamon.org:0' "$KEY" || fail "seed hidden menu id"
 grep -q 'panel1:left:2:globalmenu@cmmint:16' "$KEY" || fail "seed globalmenu id"
 grep -q 'panel1:right:0:systray@cinnamon.org:3' "$KEY" || fail "seed systray id"
-grep -q 'panel1:right:11:cornerbar@cinnamon.org:14' "$KEY" || fail "seed cornerbar id"
+grep -q 'panel1:right:10:calendar@cinnamon.org:13' "$KEY" || fail "seed calendar id"
+if grep -q 'cornerbar' "$KEY"; then fail "seed cornerbar bar back"; fi
 grep -q "picture-uri='file:///home/mint/" "$KEY" || fail "seed wallpaper uri not live home"
 grep -q "name='CmMint-Wireframe'" "$KEY" || fail "seed cinnamon theme"
 grep -q 'text-scaling-factor=1.2' "$KEY" || fail "seed text scaling"
@@ -186,7 +187,7 @@ if command -v dbus-run-session >/dev/null 2>&1 && command -v gsettings >/dev/nul
   GOT="$(HOME="$SEED" XDG_CONFIG_HOME="$SEED/.config" dbus-run-session -- \
     gsettings get org.cinnamon enabled-applets)"
   case "$GOT" in
-    *diamond@cmmint:15*globalmenu@cmmint:16*cornerbar@cinnamon.org:14*) ;;
+    *diamond@cmmint:15*globalmenu@cmmint:16*calendar@cinnamon.org:13*) ;;
     *) fail "compiled dconf enabled-applets readback: $GOT" ;;
   esac
 fi

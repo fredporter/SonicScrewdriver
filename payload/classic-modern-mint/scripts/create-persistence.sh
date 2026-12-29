@@ -361,7 +361,8 @@ PYEOF2
   # a keyfile.d directory. enabled-applets is the exact final list
   # of panel -> diamond -> globalmenu over the stock Mint panel:
   # diamond 15, hidden stock menu 0, globalmenu 16, then the stock
-  # right zone (systray 3 ... cornerbar 14) in stock order.
+  # right zone (systray 3 ... calendar 13) in stock order;
+  # no cornerbar show-desktop bar (desktop click, Fred 2026-12-29).
   mkdir -p "$home/.config/dconf"
   cat > "$home/.config/dconf/cmmint-seed.keyfile" <<EOF
 # CmMint pre-seeded live desktop settings (create-persistence.sh).
@@ -369,7 +370,7 @@ PYEOF2
 # final state on login. Fonts: ChicagoFLF 12 titlebar/desktop
 # when seeded from the flashing host, Inter fallback otherwise.
 [org/cinnamon]
-enabled-applets=['panel1:left:0:diamond@cmmint:15', 'panel1:left:1:menu@cinnamon.org:0', 'panel1:left:2:globalmenu@cmmint:16', 'panel1:right:0:systray@cinnamon.org:3', 'panel1:right:1:xapp-status@cinnamon.org:4', 'panel1:right:2:notifications@cinnamon.org:5', 'panel1:right:3:printers@cinnamon.org:6', 'panel1:right:4:removable-drives@cinnamon.org:7', 'panel1:right:5:keyboard@cinnamon.org:8', 'panel1:right:6:favorites@cinnamon.org:9', 'panel1:right:7:network@cinnamon.org:10', 'panel1:right:8:sound@cinnamon.org:11', 'panel1:right:9:power@cinnamon.org:12', 'panel1:right:10:calendar@cinnamon.org:13', 'panel1:right:11:cornerbar@cinnamon.org:14']
+enabled-applets=['panel1:left:0:diamond@cmmint:15', 'panel1:left:1:menu@cinnamon.org:0', 'panel1:left:2:globalmenu@cmmint:16', 'panel1:right:0:systray@cinnamon.org:3', 'panel1:right:1:xapp-status@cinnamon.org:4', 'panel1:right:2:notifications@cinnamon.org:5', 'panel1:right:3:printers@cinnamon.org:6', 'panel1:right:4:removable-drives@cinnamon.org:7', 'panel1:right:5:keyboard@cinnamon.org:8', 'panel1:right:6:favorites@cinnamon.org:9', 'panel1:right:7:network@cinnamon.org:10', 'panel1:right:8:sound@cinnamon.org:11', 'panel1:right:9:power@cinnamon.org:12', 'panel1:right:10:calendar@cinnamon.org:13']
 next-applet-id=17
 panels-enabled=['1:0:top']
 panels-height=['1:48']

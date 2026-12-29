@@ -297,7 +297,7 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    "-GtkPaned-handle-size: 0;"):
         assert needle in css, f"{rel}: missing {needle!r}"
 gm = (root / "src/globalmenu/applet/globalmenu@cmmint/stylesheet.css").read_text()
-assert "globalmenu-first" in gm and "padding-left: 6px" in gm
+assert "globalmenu-first" in gm and "padding-left: 12px" in gm
 gmjs = (root / "src/globalmenu/applet/globalmenu@cmmint/applet.js").read_text()
 assert "globalmenu-first" in gmjs
 dia = (root / "src/diamond/applet/diamond@cmmint/stylesheet.css").read_text()
@@ -306,7 +306,7 @@ diajs = (root / "src/diamond/applet/diamond@cmmint/applet.js").read_text()
 assert "diamond-no-title" in diajs
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"right"+chr(34)+": 20" in apply and chr(34)+"left"+chr(34)+": 22" in apply
-print("ok: cell separators allocate glyph space, junction flush, File x=50, right zone 24")
+print("ok: cell separators allocate glyph space, junction flush, File x=47 (1-char toolbar margin, even main-icon spacing), right zone 24")
 PY10
 
 # Chicago never bold (Fred 2026-12-29)
@@ -360,6 +360,18 @@ meta = (root / "metacity-1/metacity-theme-3.xml").read_text()
 assert '<distance name="left_width" value="1"/>' in meta
 print("ok: black icons inactive, single window ring, no shadow slab")
 PYBLACK
+python3 - "$HERE" <<'PYMAX'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+meta = (root / "src/themes/CmMint-Wireframe/metacity-1/metacity-theme-3.xml").read_text()
+assert 'name="maximized_focused" geometry="maximized"' in meta
+assert 'state="maximized" style="maximized_focused"' in meta
+assert '<distance name="left_width" value="2"/>' in meta.split('name="maximized"')[1]
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert cin.rstrip().endswith("}") and "Toolbar strut line" in cin
+assert "box-shadow: 0 2px 0 #000000" in cin
+print("ok: maximised 2px frame, panel strut border")
+PYMAX
 echo "ALL PASS"
 
 echo "== window chrome icons one geometry (Fred 2026-12-29) =="

@@ -313,7 +313,7 @@ DESIRED = {"left": ["menu@cinnamon.org", "separator@cinnamon.org",
            "right": ["systray@cinnamon.org", "xapp-status@cinnamon.org",
                      "notifications@cinnamon.org", "network@cinnamon.org",
                      "sound@cinnamon.org", "power@cinnamon.org",
-                     "calendar@cinnamon.org", "cornerbar@cinnamon.org"]}
+                     "calendar@cinnamon.org"]}  # no cornerbar: desktop click shows desktop (Fred 2026-12-29)
 current = gget("org.cinnamon", "enabled-applets", [])
 parsed, next_id = [], 0
 for entry in current:
@@ -322,6 +322,7 @@ for entry in current:
         parsed.append({"zone": parts[1], "pos": int(parts[2]),
                        "uuid": parts[3], "id": int(parts[4])})
         next_id = max(next_id, int(parts[4]) + 1)
+parsed = [p for p in parsed if p["uuid"] != "cornerbar@cinnamon.org"]
 ids = {}
 for zone, uuids in DESIRED.items():
     for uuid in uuids:

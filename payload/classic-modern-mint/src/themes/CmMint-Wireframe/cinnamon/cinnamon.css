@@ -318,7 +318,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
    JetBrains Mono fallback when Monaco is not host-seeded. */
 .cmmint-clock .applet-label {
   font-family: Monaco; /* St parser: single family only -- comma list dropped the whole rule, clock stayed Chicago (Fred 2026-12-29) */
-  font-size: 11pt; font-weight: normal; color: #000000;
+  font-size: 0.82em; font-weight: normal; color: #000000; /* 0.82x menu (stage/applet 12pt), Fred 2026-12-29: relative, never hardcoded */
 }
 
 /* Hover text (right toolbar): white plaque like desktop icon titles
@@ -585,5 +585,32 @@ StIcon:insensitive {
 }
 .panel-top .applet-box.cmmint-clock .applet-label,
 .panel-bottom .applet-box.cmmint-clock .applet-label {
-  font-family: Monaco; font-size: 10px; /* Fred 2026-12-29 15:27: date/time 10px */ font-weight: normal;
+  font-family: Monaco; font-size: 0.82em; /* Fred 2026-12-29: date/time smaller than menu font, relative 0.82x (was hardcoded 10px, too small); Style slider regenerates pt */ font-weight: normal;
 }
+
+/* Toolbar strut line + relative clock, final word (Fred
+   2026-12-29: windows tucking under top toolbar, top border cut
+   off; date/time smaller than menu, not hardcoded). Panel
+   reserves its 48px in the workarea (panels-autohide 1:false,
+   configure-global-menu.sh); its 2px bottom border is the line
+   maximised windows stop below. Clock is 0.82em of the 12pt
+   menu/stage font; CmMint Style regenerates both in pt from
+   the sizing slider so the ratio holds at every size. */
+/* St does not paint the panel border inside its allocation
+   (measured live: rows 46-47 white); stock Mint-Y uses a
+   box-shadow for the panel edge -- same here, 2px ink line
+   directly below the toolbar, over the maximised window's
+   top edge (Muffin suppresses the frame border maximised). */
+.panel-top { border-bottom: 2px solid #000000;
+  box-shadow: 0 2px 0 #000000; }
+.panel-top .applet-box.cmmint-clock .applet-label,
+.panel-bottom .applet-box.cmmint-clock .applet-label {
+  font-family: Monaco; font-size: 0.82em; font-weight: normal;
+}
+/* Toolbar margin (Fred 2026-12-29: bring everything in
+   1 character space from either side). One Chicago 12pt
+   character is ~8px; left/right panel zones carry it so
+   the main icon and the clock clear the screen edges by
+   the same amount. */
+.panelLeft { padding-left: 8px; }
+.panelRight { padding-right: 8px; }

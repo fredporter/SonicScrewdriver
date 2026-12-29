@@ -1722,3 +1722,106 @@ expander:checked, treeview expander:checked {
 scrollbar button, .nemo-window scrollbar button {
   -gtk-icon-transform: none; min-width: 16px; min-height: 16px;
 }
+
+/* Info/status bar Monaco, final word (Fred 2026-12-29: Monaco
+   for the info bar at the bottom of windows -- Finder, Text
+   Editor, core apps). 0.82em of the window/menu font, same
+   ratio as the toolbar clock; labels/buttons 1em of the bar
+   so nothing double-shrinks. CmMint Style regenerates this
+   from the sizing slider + mono-font choice in user CSS. */
+statusbar, .statusbar,
+.nemo-window statusbar, .nemo-window .statusbar {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 9.8pt; font-weight: normal; color: #000000; /* = clock pt exactly (0.82 x 12pt menu); em base differed, too large */
+}
+statusbar label, .statusbar label,
+statusbar button, .statusbar button,
+statusbar combobox button, .statusbar combobox button {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal; color: #000000;
+}
+/* Maximised CSD windows keep a visible 2px top border below
+   the system toolbar (Fred 2026-12-29: top border cut off);
+   the workarea strut already stops them at the panel edge. */
+.maximized decoration, window.maximized decoration {
+  border-top: 2px solid #000000; box-shadow: none;
+}
+
+/* Actual tabs (Fred 2026-12-29: Compost/Trash tab row
+   unappealing -- black bar + boxed cell). Tab grammar: tabs
+   sit on the header baseline rule, share single 2px borders
+   (grid touch, -2px seams), inactive tabs are shorter
+   (4px top offset), the active tab is full height, white,
+   and connected to the content below (its white bottom edge
+   covers the baseline segment). Labels always black on
+   white, visible in both states. Applies to Compost Bin
+   and document tabs (Text Editor) alike. */
+notebook > header {
+  padding: 6px 8px 0 8px; background-color: #ffffff;
+  border-bottom: 2px solid #000000;
+}
+notebook > header tab {
+  min-width: 140px; min-height: 28px;
+  margin: 4px -2px 0 0; padding: 3px 16px;
+  border: 2px solid #000000; border-bottom: none;
+  background-color: #ffffff; color: #000000;
+}
+notebook > header tab:checked {
+  margin-top: 0; margin-bottom: -2px; padding-bottom: 5px;
+  background-color: #ffffff; color: #000000;
+  border-bottom: 2px solid #ffffff;
+}
+notebook > header tab:checked label,
+notebook > header tab:not(:checked) label { color: #000000; }
+.compost-bin notebook > header { padding: 6px 8px 0 8px; }
+.compost-bin notebook > header tab { margin-right: -2px; }
+.compost-bin notebook > header tab:first-child {
+  border-left: 2px solid #000000;
+}
+/* Finder LHS sidebar allocation for the enlarged glyphs
+   (Fred 2026-12-29): sidebar icons fill their canvas in the
+   icon theme (native SVG, crisp); rows allocate the space
+   so expander/icon/label never touch. */
+.nemo-window .sidebar treeview.view,
+.nemo-window .places-treeview {
+  -GtkTreeView-horizontal-separator: 20;
+  -GtkTreeView-vertical-separator: 10;
+  -GtkTreeView-expander-size: 18;
+}
+
+/* Compost continuous outside border (Fred 2026-12-29: border
+   failed around tabs and bottom info bar, no thick lines).
+   One 2px outside line: notebook carries left/right/bottom,
+   header baseline joins it, page/bottom bar inside --
+   never doubled. */
+.compost-bin notebook {
+  border-left: 2px solid #000000; border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000; border-top: none;
+  margin: 0; padding: 0;
+}
+.compost-bin notebook > header {
+  border-left: none; border-right: none; margin: 0;
+}
+.compost-bin notebook > stack { border: none; margin: 0; padding: 6px; }
+.compost-bin notebook box { border: none; }
+/* Filepicker expand arrows match Finder column (Fred
+   2026-12-29): equilateral pan triangles, expander 18. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-expander-size: 18;
+}
+filechooser treeview.view expander,
+.file-chooser treeview.view expander {
+  min-width: 18px; min-height: 18px; color: #000000;
+}
+
+/* Filepicker icons enlarged (Fred 2026-12-29: too small).
+   Chooser cell size is fixed in GTK; icon transform
+   re-renders the SVG glyph larger, still crisp black. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view { -gtk-icon-transform: scale(1.5); }
+filechooser placessidebar row image,
+.file-chooser placessidebar row image {
+  -gtk-icon-transform: scale(1.5);
+  min-width: 24px; min-height: 24px;
+}

@@ -39,6 +39,9 @@
 # in the toolbar. System Settings / Software Manager have no
 # GtkMenuBar to export (empty model, verified live), so the
 # applet synthesises core fallback menus for those two only.
+# Finder/Xed launcher overrides guarantee the env per-process
+# (see below); the applet also turns a click on the exposed
+# desktop into Show Desktop (Mac behaviour, no corner bar).
 # Package install is the one
 # system step and is NOT
 # done here (no sudo): if missing, --apply prints the apt line.
@@ -90,7 +93,8 @@ for needle in ["com.canonical.AppMenu.Registrar", "org.gtk.Menus",
                "appmenu-gtk-module", "UBUNTU_MENUPROXY",
                "setGlobalMenuPresent", "diamond@cmmint",
                "CORE_FALLBACK_MENUS", "cinnamon-settings.py",
-               "mintinstall.py"]:
+               "mintinstall.py", "toggle_desktop",
+               "_onFocusForDesktop", "WindowType.DESKTOP"]:
     assert needle in js, needle
 css = (base / "stylesheet.css").read_text()
 assert "ChicagoFLF" in css and "12pt" in css, css
@@ -108,6 +112,7 @@ TARGETS=".local/share/cinnamon/applets/globalmenu@cmmint/applet.js
 .config/environment.d/cmmint-global-menu.conf
 .config/autostart/cmmint-global-menu-env.desktop
 .local/share/applications/org.x.editor.desktop
+.local/share/applications/nemo.desktop
 .xprofile"
 
 if [ "$MODE" = undo ]; then
@@ -254,18 +259,28 @@ PYEOF
       "GTK_MODULES=$GTK_MODULES_VALUE" UBUNTU_MENUPROXY=1 2>/dev/null \
       && echo "+ live dbus/systemd activation env updated" || true
   fi
-  # Xed (Text Editor, core five): guarantee the exporter env at
-  # launch, even when the session env is stale (app started before
-  # .xprofile/env push, or dbus-activated). Without GTK_MODULES +
-  # UBUNTU_MENUPROXY in its own process, Xed keeps File/Edit/View
-  # in-window (Fred recheck 2026-12-29). Desktop override only;
-  # system file untouched, --undo restores/removes via TARGETS.
-  XED_SYS="${CMMINT_SYSTEM_APPLICATIONS:-/usr/share/applications}/org.x.editor.desktop"
-  if [ -f "$XED_SYS" ]; then
-    mkdir -p "$HOME/.local/share/applications"
-    python3 - "$XED_SYS" "$HOME/.local/share/applications/org.x.editor.desktop" "$GTK_MODULES_VALUE" <<'PYEOF'
+  # Finder (Nemo) + Text Editor (Xed), core five: guarantee the
+  # exporter env at launch, even when the session env is stale
+  # (app started before .xprofile/env push, or dbus/systemd
+  # activated with a clean environment). Without GTK_MODULES +
+  # UBUNTU_MENUPROXY in its own process the app keeps
+  # File/Edit/View in-window and exports no menubar path --
+  # proven live 2026-12-29: Nemo pid had neither variable and
+  # its windows had no _GTK_MENUBAR_OBJECT_PATH, while the
+  # Registrar applet was alive (Fred: "finder window - menu
+  # items dont relocate to system toolbar!"). Desktop overrides
+  # only; system files untouched, --undo restores/removes via
+  # TARGETS. Every Exec= line (incl. Desktop Actions) is
+  # wrapped; DBusActivatable=false stops systemd activation
+  # bypassing the override. Apps already running keep their
+  # old env until relaunched.
+  for app in nemo org.x.editor; do
+    APP_SYS="${CMMINT_SYSTEM_APPLICATIONS:-/usr/share/applications}/$app.desktop"
+    if [ -f "$APP_SYS" ]; then
+      mkdir -p "$HOME/.local/share/applications"
+      python3 - "$APP_SYS" "$HOME/.local/share/applications/$app.desktop" "$GTK_MODULES_VALUE" "$app" <<'PYEOF'
 import pathlib, sys
-src, dst, modules = sys.argv[1:4]
+src, dst, modules, app = sys.argv[1:5]
 out = []
 for line in pathlib.Path(src).read_text().splitlines():
     if line.startswith("Exec="):
@@ -277,20 +292,27 @@ for line in pathlib.Path(src).read_text().splitlines():
         out.append("DBusActivatable=false")
     else:
         out.append(line)
-out.append("X-CmMint-GlobalMenu=xed-env")
+if not any(l.startswith("DBusActivatable=") for l in out):
+    # Insert into [Desktop Entry] so activation cannot bypass Exec.
+    idx = next((i for i, l in enumerate(out)
+                if l.startswith("Exec=")), len(out))
+    out.insert(idx, "DBusActivatable=false")
+out.append(f"X-CmMint-GlobalMenu={app}-env")
 pathlib.Path(dst).write_text("\n".join(out) + "\n")
 PYEOF
-    echo "+ write ~/.local/share/applications/org.x.editor.desktop (Xed menus export to toolbar)"
-    command -v update-desktop-database >/dev/null 2>&1 && \
-      update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
-  else
-    echo "note: $XED_SYS not present; no Xed launcher override"
-  fi
+      echo "+ write ~/.local/share/applications/$app.desktop ($app menus export to toolbar)"
+    else
+      echo "note: $APP_SYS not present; no $app launcher override"
+    fi
+  done
+  command -v update-desktop-database >/dev/null 2>&1 && \
+    update-desktop-database -q "$HOME/.local/share/applications" 2>/dev/null || true
 else
   say "write ~/.config/environment.d/cmmint-global-menu.conf (GTK_MODULES=$GTK_MODULES_VALUE UBUNTU_MENUPROXY=1)"
   say "write ~/.config/autostart/cmmint-global-menu-env.desktop (dbus-update-activation-environment)"
   say "write ~/.xprofile managed global-menu block (GTK_MODULES/UBUNTU_MENUPROXY for the whole session)"
   say "live dbus-update-activation-environment --systemd GTK_MODULES=... UBUNTU_MENUPROXY=1"
+  say "write ~/.local/share/applications/nemo.desktop (Finder env override, menus up top)"
   say "write ~/.local/share/applications/org.x.editor.desktop (Xed env override, menus up top)"
 fi
 
@@ -354,6 +376,10 @@ for entry in current:
         parsed.append({"zone": parts[1], "pos": int(parts[2]),
                        "uuid": parts[3], "id": int(parts[4])})
         next_id = max(next_id, int(parts[4]) + 1)
+# No grey show-desktop corner bar (Fred 2026-12-29): clicking
+# the exposed desktop shows the desktop instead (globalmenu
+# applet captured-event). Drop cornerbar wherever it sits.
+parsed = [p for p in parsed if p["uuid"] != "cornerbar@cinnamon.org"]
 gm = next((p for p in parsed if p["uuid"] == "globalmenu@cmmint"), None)
 if gm is None:
     gm = {"zone": "left", "pos": 2, "uuid": "globalmenu@cmmint",

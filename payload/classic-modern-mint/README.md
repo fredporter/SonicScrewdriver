@@ -13,7 +13,8 @@ uServer/cmmint is historical reference only.
   checkerboard desktop, grey pinstripe chrome, full 2px border
   (nested borders never double), ChicagoFLF standard weight (never
   bold) titles/desktop, Inter body, Monaco mono (third font:
-  toolbar date/time + browser URL destinations; Chicago/Monaco are
+  toolbar date/time at 0.82x menu size, window info/status
+  bars, browser URLs; Chicago/Monaco are
   host-seeded, never bundled — licence unverified).
 - **Flat Modern (opt-in pack)**: flat modern-macOS-like, in colour.
   `scripts/apply-theme-pack.sh --pack wireframe|flat`.

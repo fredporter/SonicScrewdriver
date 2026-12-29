@@ -26,10 +26,13 @@
     <border name="title_border" left="8" right="8" top="4" bottom="4"/>
     <border name="button_border" left="2" right="2" top="4" bottom="4"/>
   </frame_geometry>
+  <!-- Maximised keeps the full 2px frame: windows stop below
+       the system toolbar (workarea strut) with the top border
+       visible, never tucked under it (Fred 2026-12-29). -->
   <frame_geometry name="maximized" parent="normal">
-    <distance name="left_width" value="0"/>
-    <distance name="right_width" value="0"/>
-    <distance name="bottom_height" value="0"/>
+    <distance name="left_width" value="2"/>
+    <distance name="right_width" value="2"/>
+    <distance name="bottom_height" value="2"/>
   </frame_geometry>
   <frame_geometry name="small" parent="normal" title_scale="medium">
     <distance name="button_width" value="34"/>
@@ -142,7 +145,71 @@
     <button function="unstick" state="prelight" draw_ops="glyph_unstick"/>
     <button function="unstick" state="pressed" draw_ops="glyph_unstick"/>
   </frame_style>
+  <frame_style name="maximized_focused" geometry="maximized">
+    <piece position="entire_background" draw_ops="frame_focused"/>
+    <piece position="titlebar" draw_ops="titlebar_focused"/>
+    <piece position="title" draw_ops="title_focused"/>
+    <button function="close" state="normal" draw_ops="btn_close"/>
+    <button function="close" state="prelight" draw_ops="btn_close_hover"/>
+    <button function="close" state="pressed" draw_ops="btn_pressed"/>
+    <button function="minimize" state="normal" draw_ops="btn_minimize"/>
+    <button function="minimize" state="prelight" draw_ops="btn_minimize_hover"/>
+    <button function="minimize" state="pressed" draw_ops="btn_pressed"/>
+    <button function="maximize" state="normal" draw_ops="btn_maximize"/>
+    <button function="maximize" state="prelight" draw_ops="btn_maximize_hover"/>
+    <button function="maximize" state="pressed" draw_ops="btn_pressed"/>
+    <button function="restore" state="normal" draw_ops="btn_maximize"/>
+    <button function="restore" state="prelight" draw_ops="btn_maximize_hover"/>
+    <button function="restore" state="pressed" draw_ops="btn_pressed"/>
+    <button function="menu" state="normal" draw_ops="glyph_menu"/>
+    <button function="menu" state="prelight" draw_ops="glyph_menu"/>
+    <button function="menu" state="pressed" draw_ops="glyph_menu"/>
+    <button function="shade" state="normal" draw_ops="glyph_shade"/>
+    <button function="shade" state="prelight" draw_ops="glyph_shade"/>
+    <button function="shade" state="pressed" draw_ops="glyph_shade"/>
+    <button function="unshade" state="normal" draw_ops="glyph_unshade"/>
+    <button function="unshade" state="prelight" draw_ops="glyph_unshade"/>
+    <button function="unshade" state="pressed" draw_ops="glyph_unshade"/>
+    <button function="stick" state="normal" draw_ops="glyph_stick"/>
+    <button function="stick" state="prelight" draw_ops="glyph_stick"/>
+    <button function="stick" state="pressed" draw_ops="glyph_stick"/>
+    <button function="unstick" state="normal" draw_ops="glyph_unstick"/>
+    <button function="unstick" state="prelight" draw_ops="glyph_unstick"/>
+    <button function="unstick" state="pressed" draw_ops="glyph_unstick"/>
+  </frame_style>
   <frame_style name="normal_unfocused" geometry="normal">
+    <piece position="entire_background" draw_ops="frame_unfocused"/>
+    <piece position="titlebar" draw_ops="titlebar_unfocused"/>
+    <piece position="title" draw_ops="title_unfocused"/>
+    <button function="close" state="normal" draw_ops="btn_grey"/>
+    <button function="close" state="prelight" draw_ops="btn_close_hover"/>
+    <button function="close" state="pressed" draw_ops="btn_pressed"/>
+    <button function="minimize" state="normal" draw_ops="btn_grey"/>
+    <button function="minimize" state="prelight" draw_ops="btn_minimize_hover"/>
+    <button function="minimize" state="pressed" draw_ops="btn_pressed"/>
+    <button function="maximize" state="normal" draw_ops="btn_grey"/>
+    <button function="maximize" state="prelight" draw_ops="btn_maximize_hover"/>
+    <button function="maximize" state="pressed" draw_ops="btn_pressed"/>
+    <button function="restore" state="normal" draw_ops="btn_grey"/>
+    <button function="restore" state="prelight" draw_ops="btn_maximize_hover"/>
+    <button function="restore" state="pressed" draw_ops="btn_pressed"/>
+    <button function="menu" state="normal" draw_ops="glyph_menu"/>
+    <button function="menu" state="prelight" draw_ops="glyph_menu"/>
+    <button function="menu" state="pressed" draw_ops="glyph_menu"/>
+    <button function="shade" state="normal" draw_ops="glyph_shade"/>
+    <button function="shade" state="prelight" draw_ops="glyph_shade"/>
+    <button function="shade" state="pressed" draw_ops="glyph_shade"/>
+    <button function="unshade" state="normal" draw_ops="glyph_unshade"/>
+    <button function="unshade" state="prelight" draw_ops="glyph_unshade"/>
+    <button function="unshade" state="pressed" draw_ops="glyph_unshade"/>
+    <button function="stick" state="normal" draw_ops="glyph_stick"/>
+    <button function="stick" state="prelight" draw_ops="glyph_stick"/>
+    <button function="stick" state="pressed" draw_ops="glyph_stick"/>
+    <button function="unstick" state="normal" draw_ops="glyph_unstick"/>
+    <button function="unstick" state="prelight" draw_ops="glyph_unstick"/>
+    <button function="unstick" state="pressed" draw_ops="glyph_unstick"/>
+  </frame_style>
+  <frame_style name="maximized_unfocused" geometry="maximized">
     <piece position="entire_background" draw_ops="frame_unfocused"/>
     <piece position="titlebar" draw_ops="titlebar_unfocused"/>
     <piece position="title" draw_ops="title_unfocused"/>
@@ -178,12 +245,12 @@
   <frame_style_set name="normal">
     <frame focus="yes" state="normal" style="normal_focused"/>
     <frame focus="no" state="normal" style="normal_unfocused"/>
-    <frame focus="yes" state="maximized" style="normal_focused"/>
-    <frame focus="no" state="maximized" style="normal_unfocused"/>
+    <frame focus="yes" state="maximized" style="maximized_focused"/>
+    <frame focus="no" state="maximized" style="maximized_unfocused"/>
     <frame focus="yes" state="shaded" style="normal_focused"/>
     <frame focus="no" state="shaded" style="normal_unfocused"/>
-    <frame focus="yes" state="maximized_and_shaded" style="normal_focused"/>
-    <frame focus="no" state="maximized_and_shaded" style="normal_unfocused"/>
+    <frame focus="yes" state="maximized_and_shaded" style="maximized_focused"/>
+    <frame focus="no" state="maximized_and_shaded" style="maximized_unfocused"/>
   </frame_style_set>
 
   <window type="normal" style_set="normal"/>
