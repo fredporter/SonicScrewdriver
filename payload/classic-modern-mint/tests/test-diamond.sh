@@ -23,11 +23,12 @@ d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 
 cfg, apps = d.load_config(str(root / "config/diamond.toml"))
 names = [a["name"] for a in apps]
-assert names[:7] == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
-                     "FeedMaster", "SonicScrewdriver", "Files"], names
-assert len(apps) == 15 and cfg["columns"] == 4 and cfg["show_search"]
+assert names[:8] == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
+                     "FeedMaster", "SonicScrewdriver", "Web Reader", "Files"], names
+assert len(apps) == 16 and cfg["columns"] == 4 and cfg["show_search"]
 assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["SonicScrewdriver"]
-assert len(d.filter_apps(apps, "")) == 15
+assert [a["name"] for a in d.filter_apps(apps, "web reader")] == ["Web Reader"]
+assert len(d.filter_apps(apps, "")) == 16
 for gone in ("Setup Stories", "Chrome", "Steam", "Firefox", "Terminal"):
     assert gone not in names, gone
 assert [a["name"] for a in d.DEFAULT_APPS] == names

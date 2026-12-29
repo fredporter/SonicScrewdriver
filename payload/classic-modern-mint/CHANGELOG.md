@@ -1,5 +1,20 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (Web Reader card, finalised for USB)
+
+- ⌘ main menu gains a **Web Reader** card (mono `menu-book`,
+  Chromium reading mode + Inspect, opens reader single window);
+  browser desktop entry renamed CmMint Browser -> Web Reader.
+- Persistence pre-seed now carries the Web Reader router app,
+  Web Reader + MarkSmith WebApp launchers and default-handler
+  mimeapps, so the card is present on first live desktop.
+  Chromium itself installs via configure-browser.sh --apply
+  (not in the official ISO); Chrome separate/manual-only.
+- Customisations finalised for a fresh Sonic USB write: two-path
+  boot (UEFI direct / legacy menu), ChicagoFLF seeded from the
+  flashing host, minimal-Mint manifest, SnackBar/SnackShack/
+  SnackMachine/FeedMaster definitions in the menu.
+
 ## Unreleased — 2026-12-29 (minimal Mint trim)
 
 - Fred approved removing everything in the minimal-Mint audit

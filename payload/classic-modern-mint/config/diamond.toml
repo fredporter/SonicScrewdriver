@@ -62,6 +62,14 @@ commands = [["gtk-launch", "sonic-terminal.desktop"], ["gnome-terminal", "--titl
 
 
 [[apps]]
+name = "Web Reader"
+subtitle = "Chromium · reading mode · Inspect"
+glyph = "▤"
+icon = "menu-book"
+accent = "primary"
+commands = [["gtk-launch", "cmmint-browser.desktop"], ["{home}/.local/share/cmmint-browser/app/cmmint-browser.py"]]
+
+[[apps]]
 name = "Files"
 subtitle = "Home · Vault · Documents"
 glyph = "▤"

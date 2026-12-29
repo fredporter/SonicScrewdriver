@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CmMint Browser: Chromium is the Linux browser (single reading
+# Web Reader: Chromium is the Linux browser (single reading
 # window, no tabs); Chrome stays separate/manual-only, untouched.
 # MarkSmith = its own WebApp window. Escape hatch = one plain window
 # managed by the extension, closing back to the reader.
@@ -22,7 +22,7 @@ cat > "$APPS/cmmint-browser.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=CmMint Browser
+Name=Web Reader
 Comment=Single reading window, no tabs (Chromium)
 Exec=$ROUTER %u
 Icon=menu-book

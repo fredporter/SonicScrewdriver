@@ -1,6 +1,6 @@
-# CmMint Browser — Chromium, reading mode, Chrome separate
+# Web Reader — Chromium, reading mode, Chrome separate
 
-Fred, 2026-12-29: Chromium is the Linux browser. Chrome stays
+Fred, 2026-12-29: Chromium is the Linux browser, labelled **Web Reader** on the ⌘ main menu card (mono `menu-book` icon, opens the reader single window). Chrome stays
 separate and manual-only (Google profile/extensions), never the
 default handler, never the WebApp host.
 

@@ -171,7 +171,7 @@ Version=1.0
 Type=Application
 Name=Diamond
 GenericName=CmMint Start Menu
-Comment=⌘ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
+Comment=⌘ Classic Modern menu — MarkSmith, SnackBar, SnackShack, SnackMachine, FeedMaster, SonicScrewdriver, Web Reader
 Exec=python3 "$LIVE_HOME/.local/share/cmmint/diamond/diamond.py" --toggle --style wireframe
 Icon=diamond
 Terminal=false
@@ -194,6 +194,58 @@ EOF
         "value": true
     }
 }
+EOF
+
+  # Web Reader (Chromium reading browser, Fred 2026-12-29): seed
+  # the router app + launchers so the ⌘ Web Reader card works on
+  # first desktop. Chromium itself is not in the official ISO;
+  # configure-browser.sh --apply installs it (post-install/first
+  # run with network), Chrome stays separate/manual-only.
+  mkdir -p "$home/.local/share/cmmint-browser/app" "$home/.config"
+  cp -r "$PAYLOAD/src/browser/." "$home/.local/share/cmmint-browser/app/"
+  rm -rf "$home/.local/share/cmmint-browser/app/__pycache__"
+  chmod +x "$home/.local/share/cmmint-browser/app/cmmint-browser.py"
+  cat > "$home/.local/share/applications/cmmint-browser.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Web Reader
+Comment=Single reading window, no tabs (Chromium)
+Exec=$LIVE_HOME/.local/share/cmmint-browser/app/cmmint-browser.py %u
+Icon=menu-book
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;
+StartupWMClass=CmMintReader
+Actions=plain;marksmith;
+
+[Desktop Action plain]
+Name=Open plain browser window
+Exec=$LIVE_HOME/.local/share/cmmint-browser/app/cmmint-browser.py --plain
+
+[Desktop Action marksmith]
+Name=Open MarkSmith
+Exec=$LIVE_HOME/.local/share/cmmint-browser/app/cmmint-browser.py --marksmith
+EOF
+  cat > "$home/.local/share/applications/marksmith-webapp.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=MarkSmith
+Comment=MarkSmith + UIHub, one WebApp window (Chromium, no tabs)
+Exec=$LIVE_HOME/.local/share/cmmint-browser/app/cmmint-browser.py --marksmith
+Icon=applications-internet
+Terminal=false
+Categories=Utility;
+StartupWMClass=MarkSmithWebApp
+EOF
+  chmod +x "$home/.local/share/applications/cmmint-browser.desktop" \
+           "$home/.local/share/applications/marksmith-webapp.desktop"
+  cat > "$home/.config/mimeapps.list" <<'EOF'
+[Default Applications]
+x-scheme-handler/http=cmmint-browser.desktop
+x-scheme-handler/https=cmmint-browser.desktop
+text/html=cmmint-browser.desktop
 EOF
 
   # Global menu applet + session env (configure-global-menu.sh

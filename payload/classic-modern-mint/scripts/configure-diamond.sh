@@ -78,7 +78,7 @@ if tomllib:
     cfg = tomllib.loads((root / "config/diamond.toml").read_text())
     names = [a["name"] for a in cfg["apps"]]
     for want in ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
-                 "FeedMaster", "SonicScrewdriver", "Files",
+                 "FeedMaster", "SonicScrewdriver", "Web Reader", "Files",
                  "System Settings", "Shut Down"]:
         assert want in names, f"app missing: {want}"
     assert cfg["diamond"]["columns"] == 4
@@ -198,7 +198,7 @@ Version=1.0
 Type=Application
 Name=Diamond
 GenericName=CmMint Start Menu
-Comment=⌘ Classic Modern menu — MarkSmith, SnackBar, SnackShack, SnackMachine, FeedMaster, SonicScrewdriver
+Comment=⌘ Classic Modern menu — MarkSmith, SnackBar, SnackShack, SnackMachine, FeedMaster, SonicScrewdriver, Web Reader
 Exec=python3 "$CMMINT_DIR/diamond/diamond.py" --toggle --style $STYLE
 Icon=diamond
 Terminal=false

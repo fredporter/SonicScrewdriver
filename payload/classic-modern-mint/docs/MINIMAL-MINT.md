@@ -12,7 +12,7 @@ System Settings. Applied on everland 2026-12-29: packages
 VS Code, LibreOffice, Firefox, Thunderbird (profile migrated to
 Betterbird, mailto repointed), Zen, Steam (userdata/config backed
 up to ~/Backups/minimal-mint-2026-12-29/ first), GIMP/Drawing,
-VLC/Celluloid/Hypnotix (media defaults -> CmMint Browser until
+VLC/Celluloid/Hypnotix (media defaults -> Web Reader until
 HomeNook ships a handler), Ansible, Go/Rust toolchains, Java,
 Pandoc, IBus, Onboard/Orca/speech, Pix/Thingy/Sticky/WebApp
 Manager, Transmission/Warpinator, GNOME Calendar/Calculator/
