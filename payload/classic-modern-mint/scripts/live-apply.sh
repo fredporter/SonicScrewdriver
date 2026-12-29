@@ -54,6 +54,7 @@ step panel    bash "$HERE/scripts/configure-panel.sh" $APPLY_ARG
 step diamond  bash "$HERE/scripts/configure-diamond.sh" $APPLY_ARG --style "$PACK"
 step globalmenu bash "$HERE/scripts/configure-global-menu.sh" $APPLY_ARG
 step theme    bash "$HERE/scripts/apply-theme-pack.sh" --pack "$PACK" $APPLY_ARG
+step searchrows bash "$HERE/scripts/configure-search-rows.sh" $APPLY_ARG
 
 if [ "$APPLY" = 1 ] && [ "$FAIL" = 0 ]; then
   printf 'pack=%s\napplied=%s\n' "$PACK" "$(date -Is 2>/dev/null || date)" \

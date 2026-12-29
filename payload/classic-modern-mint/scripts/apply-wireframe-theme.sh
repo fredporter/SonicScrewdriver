@@ -302,6 +302,7 @@ PYEOF
     log "+ removed desktop label plaque block from user gtk.css"
   fi
   run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
+  CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" --revert $([ "$APPLY" = 1 ] && echo --apply)
   log "revert done (apply=$APPLY); backup kept at $BACKUP"
 }
 
@@ -338,6 +339,7 @@ if [ "$REVERT" = 1 ]; then do_revert; exit 0; fi
 
 backup_first
 install_files
+CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" $([ "$APPLY" = 1 ] && echo --apply)
 apply_settings
 install_autostart
 log "Wireframe theme done (apply=$APPLY). Undo: $0 --revert --apply"

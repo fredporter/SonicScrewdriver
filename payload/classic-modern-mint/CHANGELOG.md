@@ -1,5 +1,65 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (checkover: search rows, one token scale)
+
+- Software Manager search truly out of chrome: the previous CSS
+  margin hack (58px headerbar offset, invisible title) only made
+  chrome taller with search still on pinstripe. Now a user-level
+  anchor-checked launcher (`scripts/configure-search-rows.sh`,
+  `src/search-rows/`) reparents `search_tool_item` from the
+  GtkHeaderBar into a white content row at the top of `vbox4`,
+  full width, solid 2px line under the search box; title/back/
+  menu stay in compact pinstripe chrome. No system file touched,
+  no fork; an upstream anchor move fails open to stock.
+- System Settings search: same launcher pattern expands the entry
+  to a full padded row (the old 900px CSS min-width made it vanish
+  at the default 800px window); primary toolbar carries the solid
+  2px line under the search box where the scroller begins.
+  Section headings Chicago standard weight, heading icons 24px.
+- ⌘ menu search sits in a row with the solid line under it, full
+  width to the frame, scroller starting on a hard edge.
+- One token scale across Settings/Software/Finder/dialogs/menus/
+  popovers (Wireframe GTK3+GTK4+Cinnamon, Flat Modern search row):
+  2px lines, 12px pad, 44px controls, 36px rows/menu items/tabs, 44px
+  chrome, boxed headerbar controls alike (no naked grey back/menu
+  beside boxed close), separators meeting container edges, one
+  6px menu/popover/dialog shadow, focus/hover ring inside the
+  border at one offset, disabled grey, grid cards single shared
+  2px lines inset 12px. Chicago standard weight, never bold;
+  Featured/Categories/Top Rated headings lose their Glade bold.
+- Icons crisp + one canvas: removed every
+  `-gtk-icon-transform: scale()` (raster upscale = blur, proven
+  against native render); icons render native SVG at requested
+  size, symbolic glyphs normalised to fill their canvas
+  (`scripts/normalize-symbolic-icons.py`, chevrons/pans/window
+  controls were 26-52% of canvas), missing symbolic names
+  (dialog-*, media-playback-*, starred, generic mimetypes...)
+  aliased to vendored Material wght300 instead of Papirus
+  fallback, Software/Settings chrome icons native 24px.
+- Interior lines single: GtkScrolledWindow + GtkViewport both
+  carry `.frame`, stacking a second 2px under search-row lines
+  (4px measured); scroller/viewport frames paint nothing now.
+- Chromes compact, measured: titlebar/headerbar 44px, generic
+  controls 52px -> 44px allocated, ⌘ search row 108px -> 84px,
+  Settings/Software search rows 68-70px. Finder toolbar buttons
+  allocated 52x68 (hidden label line inside the button, 78px bar);
+  label line collapsed and button padding cut so a fresh Nemo
+  process gets the 44px bar token (a long-running Nemo keeps its
+  loaded CSS until restarted).
+- Dialog icons mono too: non-symbolic `dialog-warning/error/
+  information/question` (what GtkMessageDialog requests) aliased
+  to the same Material glyphs instead of Papirus fallback;
+  Diamond tile/power/row icons trimmed and scaled to one optical
+  canvas (88/72, 32/24) from a 2x render, downscale only.
+- Symbolic icons plain outline: stripped the white halo/keyline
+  from every `*-symbolic.svg` (Gtk symbolic recolouring painted
+  it foreground, turning warning/info/storefront outlines into
+  solid blobs); generator now renders symbolic stems plain and
+  non-symbolic icons keep the white silhouette.
+- Known app-drawn residue (not theme): Software Manager banner
+  artwork/rounded tile and colour app icons, card app names in
+  bold Inter (not Chicago).
+
 ## Unreleased — 2026-12-29 (power icon row, borders outside, search rows)
 
 - ⌘ menu: Lock/Suspend/Log Out/Restart/Shut Down are a mono icon

@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=CmMint System 1 wireframe
-Comment=Material Symbols wght200 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
+Comment=Material Symbols wght300 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
 Inherits=Papirus,hicolor
 Directories=24x24/actions,scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 

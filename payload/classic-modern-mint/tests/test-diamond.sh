@@ -171,7 +171,8 @@ grep -q "#Tooltip" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || 
 # System Menu list view + search padding (Fred 2026-12-29).
 grep -q "def make_row" "$HERE/src/diamond/diamond.py" || fail "system menu list rows"
 grep -q "diamond-row" "$HERE/src/diamond/diamond.py" || fail "list row style"
-grep -q "set_margin_bottom(18)" "$HERE/src/diamond/diamond.py" || fail "search bottom padding"
+grep -q "diamond-search-row" "$HERE/src/diamond/diamond.py" || fail "search row solid line"
+grep -q "padding: 12px 28px" "$HERE/src/diamond/diamond.py" || fail "search row padding"
 grep -q "0.75" "$HERE/src/diamond/diamond.py" || fail "menu max 75% screen"
 
 echo "diamond tests OK"
