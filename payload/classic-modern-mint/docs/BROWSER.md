@@ -20,6 +20,15 @@ spawns another window. MarkSmith remains its own WebApp window.
 
 Live-DOM stylesheet by default — narrow column, site chrome hidden,
 links/buttons/forms fully working because nothing is extracted.
+Prose styling matches the docs libraries (Fred, 2026-12-29): USX
+usx-prose contract + publishing recipe on uico tokens — Inter,
+42rem measure, 1.0625rem/1.65, semibold headings with h2 hairline,
+primary links (underline on hover), JetBrains Mono code, hairline
+tables, token-styled form controls. Light/dark follows the system
+preference until pinned with the ◐ bar button, like published
+pages. Token values are embedded in `reading.css` (an extension
+stylesheet cannot load the Depot USX bundle on arbitrary pages);
+keep them in step with `~/Code/Depot/usx/usx.css` when USX moves.
 **Extract** gives clean article text; **Original** toggles per site;
 **Inspect** is the escape hatch. MarkSmith and
 tailnet tools are exempt.

@@ -1,5 +1,15 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (reader prose = docs libraries)
+
+- Chromium reader output gets docs-library prose styling (Fred):
+  USX usx-prose contract + publishing recipe on uico tokens —
+  Inter 1.0625rem/1.65 at 42rem measure, semibold headings, h2
+  hairline, primary links, JetBrains Mono code, hairline tables,
+  token-styled forms/buttons preserved and working. Light/dark
+  follows system preference, ◐ bar button pins it like published
+  pages. Georgia serif reader retired.
+
 ## Unreleased — 2026-12-29 (Flat wght400 mono, menu click-off + X)
 
 - Flat Modern icons updated to Material 3 outlined mono wght400,

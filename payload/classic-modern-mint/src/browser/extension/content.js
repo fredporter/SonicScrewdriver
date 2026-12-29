@@ -46,9 +46,18 @@
     '<span id="cmmint-url"></span>' +
     '<button data-a="extract">Extract</button>' +
     '<button data-a="toggle">Original</button>' +
-    '<button data-a="plain">Inspect</button>';
+    '<button data-a="plain">Inspect</button>' +
+    '<button data-a="theme" title="Light/dark">◐</button>';
   document.documentElement.appendChild(bar);
   bar.querySelector("#cmmint-url").textContent = location.href;
+  // Light/dark like the published pages: system pref until pinned.
+  const themeKey = "cmmint-theme";
+  function applyTheme() {
+    const t = localStorage.getItem(themeKey);
+    if (t === "dark" || t === "light") document.documentElement.dataset.cmmintTheme = t;
+    else delete document.documentElement.dataset.cmmintTheme;
+  }
+  applyTheme();
   function apply() {
     const off = localStorage.getItem(offKey) === "1";
     document.documentElement.classList.toggle("cmmint-reading", !off && !extracted);
@@ -73,6 +82,13 @@
     if (a === "back") history.back();
     if (a === "fwd") history.forward();
     if (a === "plain") openPanel(location.href);
+    if (a === "theme") {
+      const dark = document.documentElement.dataset.cmmintTheme === "dark" ||
+        (!document.documentElement.dataset.cmmintTheme &&
+         matchMedia("(prefers-color-scheme: dark)").matches);
+      localStorage.setItem(themeKey, dark ? "light" : "dark");
+      applyTheme();
+    }
     if (a === "toggle") {
       if (extracted) { location.reload(); return; }
       localStorage.setItem(offKey, localStorage.getItem(offKey) === "1" ? "0" : "1");

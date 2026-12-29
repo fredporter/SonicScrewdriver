@@ -1,18 +1,163 @@
-#cmmint-bar{position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;color:#000;border-bottom:2px solid #000;font:13px system-ui,sans-serif}
-#cmmint-bar button{background:#fff;color:#000;border:2px solid #000;border-radius:0;padding:2px 10px;font:inherit;cursor:pointer}
-#cmmint-bar button:hover{background:#000;color:#fff}
-#cmmint-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333}
-html.cmmint-reading body{max-width:72ch!important;margin:56px auto 40px!important;padding:0 20px!important;background:#fff!important;color:#111!important;font:18px/1.65 Georgia,serif!important}
-html.cmmint-reading header,html.cmmint-reading footer,html.cmmint-reading nav,html.cmmint-reading aside{display:none!important}
-html.cmmint-reading img,html.cmmint-reading video{max-width:100%!important;height:auto!important}
-html.cmmint-reading a{color:#0645ad!important}
-html.cmmint-reading input,html.cmmint-reading textarea,html.cmmint-reading select,html.cmmint-reading button{font:16px system-ui,sans-serif!important}
-html.cmmint-extracted body{max-width:72ch;margin:56px auto 40px;padding:0 20px;background:#fff;color:#111;font:18px/1.65 Georgia,serif}
+/* CmMint Reading Browser — prose styling (Fred, 2026-12-29:
+   "Prose styling on Reading output too, just like our docs
+   libraries!").
+   Mirrors the docs-library look: USX 3.7.2 usx-prose contract +
+   publishing recipe (.pub, int.pub/uico grammar) on uico tokens.
+   Token values are embedded (an extension stylesheet on arbitrary
+   pages cannot load the Depot bundle); keep in step with
+   ~/Code/Depot/usx/usx.css when USX moves. No webfonts, no CDN:
+   Inter + JetBrains Mono are system fonts on CmMint. */
 
-#cmmint-panel{position:fixed;top:37px;right:0;bottom:0;width:min(560px,55vw);z-index:2147483646;background:#fff;border-left:2px solid #000;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;font:13px system-ui,sans-serif}
+html{
+  /* uico base/accent (oklch) + USX token deltas */
+  --cmmint-bg:light-dark(oklch(.985 .008 257),oklch(.16 .015 257));
+  --cmmint-fg:light-dark(oklch(.30 .02 257),oklch(.86 .012 257));
+  --cmmint-muted:light-dark(oklch(.44 .02 257),oklch(.68 .015 257));
+  --cmmint-surface:light-dark(oklch(.955 .01 257),oklch(.21 .015 257));
+  --cmmint-surface-2:light-dark(oklch(.92 .012 257),oklch(.27 .015 257));
+  --cmmint-border:light-dark(oklch(.90 .012 257),oklch(.32 .015 257));
+  --cmmint-primary:light-dark(oklch(.52 .10 223),oklch(.74 .09 223));
+  --cmmint-on-primary:light-dark(oklch(.985 .008 257),oklch(.16 .015 257));
+  --cmmint-radius:2px;              /* uico --border-radius */
+  --cmmint-sans:'Inter',system-ui,-apple-system,sans-serif;
+  --cmmint-mono:'JetBrains Mono','SF Mono','Fira Code',monospace;
+}
+html[data-cmmint-theme="dark"]{color-scheme:dark}
+html[data-cmmint-theme="light"]{color-scheme:light}
+
+/* ── Reader chrome (bar + Inspect panel) ─────────────────────── */
+#cmmint-bar{position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--cmmint-bg);color:var(--cmmint-fg);border-bottom:1px solid var(--cmmint-border);font:13px var(--cmmint-sans)}
+#cmmint-bar button{background:transparent;color:var(--cmmint-muted);border:1px solid var(--cmmint-border);border-radius:var(--cmmint-radius);padding:2px 10px;font:inherit;cursor:pointer}
+#cmmint-bar button:hover{color:var(--cmmint-fg);background:var(--cmmint-surface)}
+#cmmint-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cmmint-muted)}
+#cmmint-panel{position:fixed;top:37px;right:0;bottom:0;width:min(560px,55vw);z-index:2147483646;background:var(--cmmint-bg);color:var(--cmmint-fg);border-left:1px solid var(--cmmint-border);transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;font:13px var(--cmmint-sans)}
 #cmmint-panel.open{transform:translateX(0)}
-#cmmint-panel-head{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:2px solid #000;background:#fff;color:#000}
-#cmmint-panel-head button{background:#fff;color:#000;border:2px solid #000;padding:0 8px;font:inherit;cursor:pointer}
-#cmmint-panel-head button:hover{background:#000;color:#fff}
-#cmmint-panel-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333}
+#cmmint-panel-head{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--cmmint-border);background:var(--cmmint-bg);color:var(--cmmint-fg)}
+#cmmint-panel-head button{background:transparent;color:var(--cmmint-muted);border:1px solid var(--cmmint-border);border-radius:var(--cmmint-radius);padding:0 8px;font:inherit;cursor:pointer}
+#cmmint-panel-head button:hover{color:var(--cmmint-fg);background:var(--cmmint-surface)}
+#cmmint-panel-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cmmint-muted)}
 #cmmint-panel-frame{flex:1;width:100%;border:0;background:#fff}
+
+/* ── Prose: docs-library recipe over the live DOM ──────────────
+   Live-DOM by default so links, buttons and forms keep working;
+   Extract renders the same prose on the cloned article. */
+html.cmmint-reading,html.cmmint-extracted{color-scheme:light dark}
+html.cmmint-reading[data-cmmint-theme="dark"],
+html.cmmint-extracted[data-cmmint-theme="dark"]{color-scheme:dark}
+html.cmmint-reading[data-cmmint-theme="light"],
+html.cmmint-extracted[data-cmmint-theme="light"]{color-scheme:light}
+
+:is(html.cmmint-reading,html.cmmint-extracted) body{
+  max-width:42rem!important;              /* .pub --pub-measure */
+  margin:56px auto 0!important;
+  padding:1.25rem 1.25rem 4rem!important;
+  background:var(--cmmint-bg)!important;
+  color:var(--cmmint-fg)!important;
+  font-family:var(--cmmint-sans)!important;
+  font-size:1.0625rem!important;          /* .pub */
+  line-height:1.65!important;
+  overflow-wrap:break-word;
+}
+html.cmmint-reading header,html.cmmint-reading footer,
+html.cmmint-reading nav,html.cmmint-reading aside{display:none!important}
+
+/* Headings: semibold, tight leading, hairline under h2 (usx-prose) */
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(h1,h2,h3,h4,h5,h6){
+  font-family:var(--cmmint-sans)!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  letter-spacing:-.01em;
+  color:var(--cmmint-fg)!important;
+  text-wrap:balance;
+}
+:is(html.cmmint-reading,html.cmmint-extracted) body h1{font-size:2rem!important;line-height:1.15!important;margin:.25rem 0 .75rem!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body h2{font-size:1.375rem!important;margin:2.5rem 0 .75rem!important;padding-bottom:.35rem;border-bottom:1px solid var(--cmmint-border)}
+:is(html.cmmint-reading,html.cmmint-extracted) body h3{font-size:1.125rem!important;margin:2rem 0 .5rem!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(h4,h5,h6){font-size:1rem!important;margin:1.5rem 0 .5rem!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(h5,h6){
+  color:var(--cmmint-muted)!important;text-transform:uppercase;letter-spacing:.05em;font-size:.8125rem!important}
+
+/* Body rhythm */
+:is(html.cmmint-reading,html.cmmint-extracted) body p{margin:0 0 1rem!important;text-wrap:pretty}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(p,li,dd,figcaption,td,th){color:inherit}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(strong,b){font-weight:600}
+:is(html.cmmint-reading,html.cmmint-extracted) body small{font-size:.875rem;color:var(--cmmint-muted)}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(ul,ol){margin:0 0 1rem!important;padding-left:1.5rem!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body li{margin:.25rem 0}
+:is(html.cmmint-reading,html.cmmint-extracted) body li>:is(ul,ol){margin:.25rem 0 0!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body dt{font-weight:600}
+:is(html.cmmint-reading,html.cmmint-extracted) body dd{margin:0 0 .5rem 1.5rem}
+:is(html.cmmint-reading,html.cmmint-extracted) body blockquote{
+  margin:1.5rem 0!important;padding:.25rem 0 .25rem 1rem;
+  border-left:3px solid var(--cmmint-border);color:var(--cmmint-muted)}
+:is(html.cmmint-reading,html.cmmint-extracted) body hr{
+  border:0;border-top:1px solid var(--cmmint-border);margin:2.5rem 0!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body mark{
+  padding:0 .15em;background:light-dark(oklch(.90 .09 95),oklch(.42 .07 95));color:inherit}
+
+/* Links: primary, underline on hover only (.pub / usx-prose) */
+:is(html.cmmint-reading,html.cmmint-extracted) body a{
+  color:var(--cmmint-primary)!important;text-decoration:none!important;text-underline-offset:.15em}
+:is(html.cmmint-reading,html.cmmint-extracted) body a:hover,
+:is(html.cmmint-reading,html.cmmint-extracted) body a:focus-visible{text-decoration:underline!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body :focus-visible{
+  outline:2px solid var(--cmmint-primary);outline-offset:2px;border-radius:var(--cmmint-radius)}
+
+/* Code */
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(code,kbd,samp){
+  font-family:var(--cmmint-mono)!important;font-size:.875em;
+  padding:.1em .35em;border-radius:var(--cmmint-radius);
+  background:var(--cmmint-surface);color:var(--cmmint-fg)}
+:is(html.cmmint-reading,html.cmmint-extracted) body pre{
+  margin:1.5rem 0!important;padding:1rem;overflow-x:auto;
+  border:1px solid var(--cmmint-border);border-radius:calc(var(--cmmint-radius)*2);
+  background:var(--cmmint-surface);color:var(--cmmint-fg);
+  font-family:var(--cmmint-mono)!important;font-size:.875rem;line-height:1.45;tab-size:2}
+:is(html.cmmint-reading,html.cmmint-extracted) body pre code{
+  padding:0;background:transparent;font-size:inherit}
+:is(html.cmmint-reading,html.cmmint-extracted) body kbd{
+  border:1px solid var(--cmmint-border);box-shadow:0 1px 0 var(--cmmint-border)}
+
+/* Tables: sans, small, hairline grid, tabular numbers */
+:is(html.cmmint-reading,html.cmmint-extracted) body table{
+  width:100%;margin:1.5rem 0!important;border-collapse:collapse;
+  font-size:.875rem;font-variant-numeric:tabular-nums}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(th,td){
+  padding:.5rem 1rem;border:1px solid var(--cmmint-border);
+  text-align:left;vertical-align:top;background:transparent!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body th{
+  background:var(--cmmint-surface)!important;font-weight:600}
+:is(html.cmmint-reading,html.cmmint-extracted) body tbody tr:nth-child(even){
+  background:light-dark(oklch(.97 .008 257),oklch(.19 .015 257))}
+
+/* Media + disclosure */
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(img,video,svg,canvas){
+  max-width:100%!important;height:auto!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body figure{margin:1.75em 0!important}
+:is(html.cmmint-reading,html.cmmint-extracted) body figure img{border-radius:var(--cmmint-radius)}
+:is(html.cmmint-reading,html.cmmint-extracted) body figcaption{
+  color:var(--cmmint-muted);font-size:.8125rem;margin-top:.5rem}
+:is(html.cmmint-reading,html.cmmint-extracted) body details{
+  margin:1rem 0;padding:.5rem 1rem;border:1px solid var(--cmmint-border);
+  border-radius:var(--cmmint-radius)}
+:is(html.cmmint-reading,html.cmmint-extracted) body summary{cursor:pointer;font-weight:500}
+
+/* Forms preserved: token-styled controls, fully working */
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(input,textarea,select,button){
+  font-family:var(--cmmint-sans)!important;font-size:1rem!important;
+  color:var(--cmmint-fg);accent-color:var(--cmmint-primary)}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(
+  input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),
+  textarea,select){
+  background:var(--cmmint-bg);border:1px solid var(--cmmint-border);
+  border-radius:var(--cmmint-radius);padding:.45em .6em;max-width:100%}
+:is(html.cmmint-reading,html.cmmint-extracted) body button,
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(input[type=submit],input[type=button]){
+  background:var(--cmmint-surface);border:1px solid var(--cmmint-border);
+  border-radius:var(--cmmint-radius);padding:.45em 1em;cursor:pointer}
+:is(html.cmmint-reading,html.cmmint-extracted) body button:hover,
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(input[type=submit],input[type=button]):hover{
+  background:var(--cmmint-surface-2)}
+:is(html.cmmint-reading,html.cmmint-extracted) body :is(input[type=submit],button[type=submit]){
+  background:var(--cmmint-primary);border-color:var(--cmmint-primary);color:var(--cmmint-on-primary)}
+:is(html.cmmint-reading,html.cmmint-extracted) body label{font-size:.9375rem}
