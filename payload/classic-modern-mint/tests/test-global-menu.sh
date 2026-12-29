@@ -160,7 +160,7 @@ grep -q "set org.gnome.Terminal.Legacy.Settings default-show-menubar false" \
   "$GM_TEST_GSET_LOG" || fail "terminal menubar not restored on undo"
 # Core fallback menus: Settings + Software only.
 for needle in CORE_FALLBACK_MENUS cinnamon-settings.py mintinstall.py \
-    _onFocusForDesktop toggle_desktop WindowType.DESKTOP; do
+    _onFocusForDesktop _restoreDesktop _connectPanelRestore WindowType.DESKTOP; do
   grep -q "$needle" \
     "$HERE/src/globalmenu/applet/globalmenu@cmmint/applet.js" \
     || fail "applet missing $needle"

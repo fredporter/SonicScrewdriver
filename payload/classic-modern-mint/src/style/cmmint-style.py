@@ -33,10 +33,10 @@ REGISTRY = [
     ("pack", "Theme pack", "Pack", "choice", "wireframe",
      ["wireframe", "flat"], "Classic Modern or Flat Modern"),
     ("display_font", "Display font", "Base fonts", "choice",
-     "ChicagoFLF", ["ChicagoFLF", "Inter", "Monaco"],
+     "ChicagoFLF", ["ChicagoFLF", "Noto Serif", "Inter", "Monaco"],
      "Standard weight, never bold"),
     ("body_font", "Body font", "Base fonts", "choice",
-     "Inter", ["Inter", "ChicagoFLF", "Monaco"], ""),
+     "Inter", ["Inter", "Noto Serif", "ChicagoFLF", "Monaco"], ""),
     ("mono_font", "Mono font", "Base fonts", "choice",
      "Monaco", ["Monaco", "JetBrains Mono", "ChicagoFLF"],
      "Third font; host-seeded, JetBrains fallback"),
@@ -123,13 +123,13 @@ def gtk_css(v):
     bw = 2  # locked
     s = v["size_scale"]
     status = clock_pt(s)  # bottom info row = date/time size exactly, same relative scale
-    search = f"border-bottom: {bw}px solid #000000;"  # locked on
     # Info/status bar Monaco at the clock ratio, generated from
-    # the slider + mono-font choice (Fred 2026-12-29).
+    # the slider + mono-font choice (Fred 2026-12-29). No button
+    # margin / window border / search-entry underline here: the
+    # theme and Muffin own those, and user-CSS copies doubled the
+    # outer frame to 4px and broke linked/tab seams (audit
+    # 2026-12-29, Compost/Finder measured).
     return f"""{MARK}
-button {{ margin: 4px; }}
-entry.search, .search-entry {{ {search} }}
-window, .window-frame {{ border: {bw}px solid #000000; }}
 statusbar, .statusbar,
 .nemo-window statusbar, .nemo-window .statusbar {{
   font-family: "{v['mono_font']}", "JetBrains Mono", monospace;
@@ -210,7 +210,7 @@ def apply(vals, capsule=None, dry=False):
         actions.append(f"reader url font/measure -> {ext}")
         if not dry:
             t = ext.read_text()
-            t = re.sub(r"font-family:Monaco,'JetBrains Mono',monospace",
+            t = re.sub(r"font-family:[^,]+,'JetBrains Mono',monospace",
                        f"font-family:{vals['mono_font']},'JetBrains Mono',monospace", t)
             # Monaco URL size rides the sizing slider (12.5px at 1.0).
             t = re.sub(r"--cmmint-url-size:[0-9.]+px",

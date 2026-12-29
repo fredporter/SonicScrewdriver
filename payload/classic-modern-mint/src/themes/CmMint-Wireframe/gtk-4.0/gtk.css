@@ -1122,6 +1122,11 @@ headerbar box.linked, .titlebar box.linked { margin: 0 4px; }
   background-color: #ffffff; border-bottom: 2px solid #000000;
   padding: 12px;
 }
+/* Settings back-button toolbar: no blank row above the
+   search row on the home page (audit 2026-12-29). */
+toolbar.cmmint-settings-topbar {
+  min-height: 0; padding: 0 12px; border-bottom: none;
+}
 .cmmint-search-row entry, .cmmint-search-bar entry {
   margin: 0; min-width: 0; min-height: 36px;
 }

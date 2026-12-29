@@ -474,12 +474,13 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
 /* System toolbar right side one step smaller (Fred 2026-12-28
    14:12: "reduce system icons in size - system toolbar right
    hand side. use material3 outlined where possible").
-   Right zone 24px canvas (was 28); left Diamond/title, menus
+   Right zone 20px canvas (live zone + Style base, Fred 2026-12-29);
+   left Diamond/title, menus
    and window icons unchanged at 28. Glyphs are the CmMint
    Material 3 outlined mono set via the icon theme; app tray
    icons that ship their own pixmap cannot be rethemed. */
 .panelRight StIcon, .panelRight .panel-status-button StIcon,
-.panelRight .applet-box StIcon { icon-size: 24px; }
+.panelRight .applet-box StIcon { icon-size: 20px; }
 
 /* ===== Checkover: shell menus/popovers/dialogs (Fred 2026-12-29) =====
    Same tokens as GTK: line 2px, pad 12px, row 36px, Chicago 12pt

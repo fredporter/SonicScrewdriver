@@ -4,7 +4,7 @@
   if (window.__cmmintReader) return;
   window.__cmmintReader = true;
   const u = new URL(location.href);
-  const exempt = (u.port === "5175" && ["127.0.0.1", "localhost"].includes(u.hostname)) ||
+  const exempt = u.protocol === "file:" || (u.port === "5175" && ["127.0.0.1", "localhost"].includes(u.hostname)) ||
                  (u.hostname.endsWith(".ts.net") && u.port === "8443");
   // One window: Inspect slides the plain page in from the right.
   const panel = document.createElement("div");

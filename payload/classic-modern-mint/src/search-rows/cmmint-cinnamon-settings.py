@@ -51,7 +51,7 @@ EXPAND = ANCHOR + '''        # CmMint search row (Fred 2026-12-29): full-width p
             _cmmint_main.pack_start(_cmmint_row, False, False, 0)
             _cmmint_main.reorder_child(_cmmint_row, 1)
             _cmmint_row.show_all()
-        self.top_bar.get_style_context().add_class("cmmint-search-bar")
+        self.top_bar.get_style_context().add_class("cmmint-settings-topbar")
         _cmmint_back_img = self.button_back.get_image()
         if _cmmint_back_img is not None and hasattr(_cmmint_back_img, "set_pixel_size"):
             _cmmint_back_img.set_pixel_size(24)

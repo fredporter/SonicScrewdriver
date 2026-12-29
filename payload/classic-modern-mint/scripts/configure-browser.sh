@@ -57,7 +57,7 @@ Actions=mission-control;
 
 [Desktop Action mission-control]
 Name=Mission Control
-Exec=$ROUTER --marksmith http://127.0.0.1:5175/workflow?tab=mission-control
+Exec=$ROUTER --marksmith "http://127.0.0.1:5175/workflow?tab=mission-control"
 EOF
 chmod +x "$APPS/cmmint-browser.desktop" "$APPS/marksmith-webapp.desktop"
 xdg-mime default cmmint-browser.desktop x-scheme-handler/http
