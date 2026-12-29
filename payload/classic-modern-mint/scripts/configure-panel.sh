@@ -185,7 +185,7 @@ write_entry "$APPS/cmmint-popcorn.desktop" <<EOF
 Version=1.0
 Type=Application
 Name=Popcorn
-GenericName=Snackbar Popcorn Tray
+GenericName=SnackShack Tray
 Comment=Surface manager tray — MarkSmith surfaces, runners, Ollama status
 Exec="$WRAPPER"
 Icon=popcorn-time
@@ -232,7 +232,7 @@ write_entry "$AUTOSTART/cmmint-popcorn.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Popcorn (CmMint)
-Comment=Snackbar Popcorn tray — autostart in live and installed sessions
+Comment=SnackShack tray — autostart in live and installed sessions
 Exec="$WRAPPER"
 Icon=popcorn-time
 Terminal=false

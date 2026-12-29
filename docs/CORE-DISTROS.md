@@ -40,7 +40,7 @@ installs the pods for that role; nothing else installs pods.
 | Cronova scheduler | pods | linux-host | shadow run live, report-only; `apple-*` dispatch/queue to iMac |
 | FeedMachine poller/parser + feed relay | feeds | linux-host (Dell-canonical; Google Dell-only) | live; RSS/Atom + NNTP parser, tailnet relay via Snackbar |
 | Snackbar bridge (Apple Intelligence, tailnet 8490) | pods | apple-host serves, linux-host consumes | live, fail-closed, six AI Shortcuts verified |
-| Snackbar Popcorn + clipboard | pods | apple-host, workstation | live |
+| SnackShack + clipboard | pods | apple-host, workstation | live |
 | Beacon read-only portal (`sonic beacon serve`) | beacons | linux-host | live: global-knowledge + Dell vault published editions, tailnet-only |
 | Secret Store | pods | apple-host canonical | live; keys only there, never files/`.env` |
 | Muse Code | — (Developer Mode tool, not a distro) | any, optional after install | pinned in Depot |

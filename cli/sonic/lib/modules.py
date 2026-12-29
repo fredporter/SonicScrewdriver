@@ -1,7 +1,7 @@
 """Canonical module/snack manifest loader (manifest/modules.toml).
 
 One definition every arranger reads: Sonic terminal, CmMint desktop,
-Popcorn menu. Stdlib only (tomllib) so tier-0 pocketknife hosts and
+SnackShack menu. Stdlib only (tomllib) so tier-0 pocketknife hosts and
 grid-down boots can arrange modules with no venv, no network.
 """
 from __future__ import annotations

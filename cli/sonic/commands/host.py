@@ -241,7 +241,7 @@ def plan(role: str, plat: str) -> list[dict]:
     ]
     if plat == "macos":
         steps += [
-            {"id": "popcorn", "title": "Popcorn menu + clipboard manager",
+            {"id": "popcorn", "title": "SnackShack menu + clipboard manager",
              "kind": "auto", "detail": "LaunchAgent com.udos.ucore-menu running snackbar.popcorn.unified_menu_simple from MarkSmith venv with PYTHONPATH=MarkSmith/backend:Snackbar; clipboard capture flag on; Ctrl+Cmd+V cycles buffer; concealed copies skipped."},
             {"id": "xcode", "title": "Remove Xcode, keep Command Line Tools",
              "kind": "manual", "detail": "User data/caches move to Trash automatically; /Applications/Xcode.app needs admin: drag to Trash in Finder. DEVELOPER_DIR=/Library/Developer/CommandLineTools keeps git working; never agree the Xcode licence just to clone."},
@@ -1019,7 +1019,7 @@ def linux_units(home: Path) -> dict:
         # WantedBy=default.target (+ linger in apply) or the tray dies
         # at login (proven dell-mint 2026-12-25).
         "popcorn-tray.service":
-            "[Unit]\nDescription=Snackbar Popcorn tray (Linux)\n"
+            "[Unit]\nDescription=SnackShack tray (Linux)\n"
             "After=default.target\n\n"
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/Snackbar\n"

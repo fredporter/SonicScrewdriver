@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CmMint Popcorn launcher — Snackbar Popcorn tray in the live/installed
+# CmMint Popcorn launcher — SnackShack tray in the live/installed
 # session. Installed by scripts/configure-panel.sh to
 # ~/.local/share/cmmint/popcorn-launch.sh; the desktop entry and the
 # autostart entry both call this wrapper, never a hardcoded home path

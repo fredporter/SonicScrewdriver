@@ -90,7 +90,7 @@ sonic host story --role <role> [--out path]
    `system.health.get` against the local backend.
 8. MarkSmith up with health proof: systemd user units + linger on Linux,
    LaunchAgents on macOS, loopback bind, Tailscale Serve exposure only.
-9. Popcorn menu: macOS clipboard manager (below); Linux tray
+9. SnackShack menu: macOS clipboard manager (below); Linux tray
    `popcorn-tray.service` (Snackbar `deploy/popcorn-tray.service`)
    running `/usr/bin/python3 -m snackbar.popcorn.linux_tray` with
    `PYTHONPATH=~/Code/Snackbar` — system Python because
@@ -99,7 +99,7 @@ sonic host story --role <role> [--out path]
    `sonic host check` reports `popcorn_linux_tray_module`,
    `popcorn_tray_unit` and `popcorn_running`. Never a copied script
    outside the repo.
-   macOS only — Popcorn menu + clipboard manager: LaunchAgent
+   macOS only — SnackShack menu + clipboard manager: LaunchAgent
    `com.udos.ucore-menu` running `snackbar.popcorn.unified_menu_simple`
    from the MarkSmith venv with
    `PYTHONPATH=MarkSmith/backend:Snackbar`, clipboard capture flag on,
@@ -157,7 +157,7 @@ sonic host story --role <role> [--out path]
 | Role | Host | Duties |
 |---|---|---|
 | `linux-host` | dell-mint | MarkSmith, Cronova, CmMint/USB, Depot mirror, Popcorn Linux tray, Ollama bridge client only |
-| `apple-host` | iMac | Apple Intelligence bridge, Ollama host (M4+/16GB gate), Apple adapters, Snackbar Popcorn + secret store |
+| `apple-host` | iMac | Apple Intelligence bridge, Ollama host (M4+/16GB gate), Apple adapters, SnackShack + secret store |
 | `workstation` | MacBook / new user | Same install, no host duties, Ollama bridge client only |
 
 MacBook returned 2026-12-24 and was brought to parity the same day

@@ -9,7 +9,7 @@ on every platform; MarkSmith is installed/updated through Sonic.
 | Host | Role | Always on |
 |---|---|---|
 | dell-mint (Linux Mint) | `linux-host`: MarkSmith backend/frontend, Cronova scheduler, FeedMachine canonical host, CmMint/USB build host, Depot mirror, canonical vault `~/Vaults/User/{binders,shared,published}` (UnionFS retired) | yes |
-| iMac (macOS, Apple silicon) | `apple-host`: Apple Intelligence bridge, Apple Mail/Contacts/Reminders/Shortcuts, Snackbar Popcorn, Secret Store | yes |
+| iMac (macOS, Apple silicon) | `apple-host`: Apple Intelligence bridge, Apple Mail/Contacts/Reminders/Shortcuts, SnackShack, Secret Store | yes |
 | MacBook | `workstation`: same install, no host duties | no |
 | New user Mac/Linux | Sonic standalone first, then family install | n/a |
 
@@ -56,7 +56,7 @@ no manual venv steps. See QUICKSTART.md.
    permissions, secret-store entry, Apple Intelligence check — one step
    per screen, exact entry, live proof at the end. Doing setup is using
    the product for the first time.
-4. Proof: MarkSmith UI opens, `/api/health` ok, Popcorn menu present.
+4. Proof: MarkSmith UI opens, `/api/health` ok, SnackShack menu present.
 
 ### Linux (Mint/Ubuntu first)
 1. Download `sonic_0.1.0_amd64.deb` + sha256 — or use the
@@ -140,7 +140,7 @@ Shortcuts/App Intents actions Fred has approved.
 ## iMac onboarding — done 2026-12-24 (record, not a to-do)
 
 The iMac is online as `apple-host`: family in `~/Code`, MarkSmith +
-Snackbar Popcorn up, Secret Store live, Apple Intelligence bridge
+SnackShack up, Secret Store live, Apple Intelligence bridge
 verified from dell-mint (six AI Shortcuts, tailnet 8490, fail-closed),
 Cronova `apple-*` dispatch/queue registered (shadow/report-only).
 Canonical vault host is decided: Dell `~/Vaults/User/{binders,shared,

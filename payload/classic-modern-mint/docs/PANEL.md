@@ -1,6 +1,6 @@
 # CmMint panel, start menu & Popcorn (live session)
 
-MarkSmith distro live session: the Popcorn menu is present from
+MarkSmith distro live session: the SnackShack menu is present from
 login, and the Mint panel/toolbar + start menu are customised for
 the family. Applied by `scripts/configure-panel.sh` — **dry-run by
 default**, `--apply` backs up first, `--undo` restores, `--preview`
