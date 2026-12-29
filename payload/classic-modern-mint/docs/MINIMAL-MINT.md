@@ -1,7 +1,10 @@
 # Minimal Mint — CmMint trim (Fred, 2026-12-29)
 
-MarkSmith is the editor, Chromium reading browser (+ Inspect escape
-hatch) is the browser, Chrome separate/manual, Betterbird is mail,
+MarkSmith is the editor. Everland: Chromium Web Reader (+ Inspect
+escape hatch), Chrome separate/manual. Shipped CmMint: Firefox
+(in the ISO) is default browser, Chrome not bundled (users install
+later), Chromium .deb + Betterbird tarball ride the stick Depot for
+offline install. Betterbird is mail,
 HomeNook plays media, essential system apps tucked away in
 System Settings. Applied on everland 2026-12-29: packages
 2,479 -> 2,106, disk free 91 -> 101 GB, visible apps 111 -> 94

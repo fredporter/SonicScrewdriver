@@ -241,11 +241,29 @@ StartupWMClass=MarkSmithWebApp
 EOF
   chmod +x "$home/.local/share/applications/cmmint-browser.desktop" \
            "$home/.local/share/applications/marksmith-webapp.desktop"
+
+  cat > "$home/.local/share/applications/betterbird.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Betterbird
+GenericName=Email Client
+Comment=Betterbird mail (Depot distribution on the CmMint stick)
+Exec=$LIVE_HOME/opt/betterbird/betterbird %u
+Icon=mail-client
+Terminal=false
+Categories=Network;Email;News;
+StartupWMClass=betterbird
+MimeType=x-scheme-handler/mailto;message/rfc822;
+EOF
+  chmod +x "$home/.local/share/applications/betterbird.desktop"
   cat > "$home/.config/mimeapps.list" <<'EOF'
 [Default Applications]
-x-scheme-handler/http=cmmint-browser.desktop
-x-scheme-handler/https=cmmint-browser.desktop
-text/html=cmmint-browser.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+text/html=firefox.desktop
+x-scheme-handler/mailto=betterbird.desktop
+message/rfc822=betterbird.desktop
 EOF
 
   # Global menu applet + session env (configure-global-menu.sh

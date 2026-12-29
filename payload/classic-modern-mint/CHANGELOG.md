@@ -8,8 +8,11 @@
 - Persistence pre-seed now carries the Web Reader router app,
   Web Reader + MarkSmith WebApp launchers and default-handler
   mimeapps, so the card is present on first live desktop.
-  Chromium itself installs via configure-browser.sh --apply
-  (not in the official ISO); Chrome separate/manual-only.
+  Shipped default browser is Firefox (in the ISO, seed mimeapps);
+  Web Reader router falls back to Firefox without Chromium.
+  Chromium .deb + Betterbird tarball ride the stick Depot for
+  offline install (scripts/depot-offline-install.sh); Chrome not
+  bundled, users install it themselves later.
 - Customisations finalised for a fresh Sonic USB write: two-path
   boot (UEFI direct / legacy menu), ChicagoFLF seeded from the
   flashing host, minimal-Mint manifest, SnackBar/SnackShack/

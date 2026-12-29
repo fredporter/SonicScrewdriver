@@ -6,7 +6,7 @@ window (owned by the extension). Re-invoking navigates + focuses the
 existing window via loopback DevTools instead of opening another.
 Chrome is never touched: separate binary, separate profiles.
 """
-import base64, hashlib, json, os, socket, struct, subprocess, sys, time
+import base64, hashlib, json, os, shutil, socket, struct, subprocess, sys, time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -90,6 +90,17 @@ def evaluate_reader(expr):
     return True
 
 def launch(kind, url):
+    # Shipped CmMint default is Firefox (in the Mint ISO, Fred
+    # 2026-12-29); Chromium Web Reader is the everland/optional
+    # enhancement. No Chromium -> open in Firefox, never fail.
+    if not shutil.which("chromium"):
+        browser = shutil.which("firefox") or shutil.which("google-chrome")
+        if browser:
+            env = dict(os.environ, DISPLAY=os.environ.get("DISPLAY", ":0"))
+            subprocess.Popen([browser, url], env=env,
+                             stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+            return
     cfg = WINDOWS[kind]
     cfg["profile"].mkdir(parents=True, exist_ok=True)
     cmd = ["chromium", f"--app={url}", f"--user-data-dir={cfg['profile']}",

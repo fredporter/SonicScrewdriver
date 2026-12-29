@@ -1,8 +1,6 @@
 # Web Reader — Chromium, reading mode, Chrome separate
 
-Fred, 2026-12-29: Chromium is the Linux browser, labelled **Web Reader** on the ⌘ main menu card (mono `menu-book` icon, opens the reader single window). Chrome stays
-separate and manual-only (Google profile/extensions), never the
-default handler, never the WebApp host.
+Fred, 2026-12-29: on everland Chromium is the Linux browser, labelled **Web Reader** on the ⌘ main menu card (mono `menu-book` icon, opens the reader single window). **Shipped CmMint (USB/minimal) default browser is Firefox** — it comes with Linux Mint (146 in the 22.3 ISO) and stays default handler in the seed; the Web Reader router falls back to Firefox when Chromium is absent, and the Chromium .deb rides the stick Depot for offline install if wanted. Chrome is not bundled — users install it themselves later; on everland it stays separate/manual-only, never default, never WebApp host. Betterbird mail is distributed via Depot on the stick (tarball + offline install script), not apt.
 
 ## Windows — Chromium manages its own, no pile-up
 
