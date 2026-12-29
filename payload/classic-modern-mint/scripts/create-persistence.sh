@@ -143,7 +143,7 @@ EOS
   [ -f "$home/.local/share/icons/CmMint-Wireframe/.cmmint-stamp" ] || \
     { echo "seed: icon stamp missing" >&2; exit 1; }
 
-  # Diamond ◆ applet + launcher (configure-diamond.sh final state,
+  # Diamond ⌘ applet + launcher (configure-diamond.sh final state,
   # style=wireframe; spice id 15 matches enabled-applets below).
   mkdir -p "$home/.local/share/cinnamon/applets/diamond@cmmint" \
            "$home/.local/share/cmmint/diamond" \
@@ -156,8 +156,8 @@ EOS
   done
   cp "$PAYLOAD/src/diamond/diamond.svg" \
      "$home/.local/share/cinnamon/applets/diamond@cmmint/icon.svg"
-  cp "$PAYLOAD/src/diamond/applet/diamond@cmmint/icon-gem-v3-black.svg" \
-     "$PAYLOAD/src/diamond/applet/diamond@cmmint/icon-gem-v3-white.svg" \
+  cp "$PAYLOAD/src/diamond/applet/diamond@cmmint/icon-command-black.svg" \
+     "$PAYLOAD/src/diamond/applet/diamond@cmmint/icon-command-white.svg" \
      "$home/.local/share/cinnamon/applets/diamond@cmmint/"
   cp "$PAYLOAD/src/diamond/diamond.py" "$home/.local/share/cmmint/diamond/"
   chmod +x "$home/.local/share/cmmint/diamond/diamond.py"
@@ -171,7 +171,7 @@ Version=1.0
 Type=Application
 Name=Diamond
 GenericName=CmMint Start Menu
-Comment=◆ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
+Comment=⌘ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
 Exec=python3 "$LIVE_HOME/.local/share/cmmint/diamond/diamond.py" --toggle --style wireframe
 Icon=diamond
 Terminal=false

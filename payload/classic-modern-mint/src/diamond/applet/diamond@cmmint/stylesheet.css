@@ -1,4 +1,4 @@
-/* Diamond panel button: ◆ glyph (icon) + "Classic Modern" title.
+/* Diamond panel button: ⌘ glyph (icon) + "Classic Modern" title.
    Chicago title text is 12pt standard weight everywhere -- menu bar,
    window titles, desktop labels (Fred 2026-12-28: no bold Chicago,
    same size; "eight" read as standard weight, not size 8). */
@@ -23,7 +23,7 @@
     padding-left: 8px;
 }
 
-/* Active/hover: black bar, WHITE title + inverted gem -- readable,
+/* Active/hover: black bar, WHITE title + white ⌘ -- readable,
    never black-on-black (Fred 2026-12-28). */
 .diamond-applet:hover, .diamond-applet:active, .diamond-applet:checked {
     background-color: #000000; color: #ffffff;

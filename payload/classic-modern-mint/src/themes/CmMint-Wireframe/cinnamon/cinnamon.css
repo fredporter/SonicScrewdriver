@@ -305,12 +305,15 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 
 /* Hover text (right toolbar): white plaque like desktop icon titles
    -- white bg, black Chicago 12pt standard, square (Fred 2026-12-28).
-   Left toolbar carries no hover text at all. */
-.tooltip {
+   Left toolbar carries no hover text at all.
+   #Tooltip is the real selector: Cinnamon's tooltip actor is named
+   "Tooltip" with no style class, so .tooltip alone never matched
+   and hover text rendered bare (Fred 2026-12-29: hard to read). */
+#Tooltip, .tooltip {
   background-color: #ffffff; color: #000000;
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   border: 2px solid #000000; border-radius: 0;
-  padding: 2px 8px; box-shadow: 3px 3px 0 #000000;
+  padding: 6px 12px; box-shadow: 3px 3px 0 #000000;
 }
 
 /* Panel chrome: St has no repeating-linear-gradient; plain white

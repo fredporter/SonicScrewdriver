@@ -204,7 +204,7 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
 StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   background-color: #0dcaf0;
 }
-.tooltip {
+#Tooltip, .tooltip {
   background-color: rgba(29,29,31,0.92); color: #ffffff;
   border-radius: 10px;
   padding: 10px 16px; font-size: 12pt;

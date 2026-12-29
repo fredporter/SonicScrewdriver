@@ -1,6 +1,8 @@
-# Diamond ◆ start menu / dashboard (2026-12-25)
+# Diamond ⌘ start menu / dashboard (2026-12-25)
 
-The CmMint start menu: a **◆ button first in the panel** opening a
+The CmMint start menu: a **⌘ button first in the panel**
+(⌘ replaced the gemstone Diamond 2026-12-29, Fred; internal
+name/uuid stay Diamond) opening a
 large **icon-grid dashboard — no sidebar**, 10-foot type, in
 three packs: **Wireframe** (System 1 base, 1-bit black/white,
 Chicago, pinstripe header, drops from the top menu bar — the
@@ -14,7 +16,7 @@ monochrome. Flat/Classic are chosen, never silent.
 
 | Piece | File | Job |
 |---|---|---|
-| ◆ panel button | `src/diamond/applet/diamond@cmmint/` (Cinnamon applet, ~50 lines JS) | Label ◆, click toggles the dashboard, Ctrl+click opens the traditional Mint menu, right-click switches style, settings for style + search on/off |
+| ⌘ panel button | `src/diamond/applet/diamond@cmmint/` (Cinnamon applet, ~50 lines JS) | Label ⌘, click toggles the dashboard, Ctrl+click opens the traditional Mint menu, right-click switches style, settings for style + search on/off |
 | Dashboard | `src/diamond/diamond.py` (one file, Python Gtk 3, system PyGObject, no venv/deps) | 1280×860 grid, search, keyboard, both styles, app launching |
 | Config | `config/diamond.toml` | Style, columns, search, app list + candidate commands |
 | Configure | `scripts/configure-diamond.sh` | Dry-run default, backup-first `--apply`, `--undo`, `--check`, `--preview` |
@@ -32,7 +34,7 @@ that reason.
 ## 10-foot layout
 
 ```
-[◆] [▦ MarkSmith] [◉ Popcorn] [▶ Sonic] [★ Setup] ... [Tue 25 Dec 12:00]
+[⌘] [▦ MarkSmith] [◉ Popcorn] [▶ Sonic] [★ Setup] ... [Tue 25 Dec 12:00]
  └─ click ─► ┌ ◆ Diamond                    ✕ ┐
              │ Search apps…                  │  (optional)
              │ ▦ MarkSmith  ◉ Popcorn  ▶ Sonic Terminal  ★ Setup Stories │
@@ -46,7 +48,7 @@ that reason.
 - Header title 40px, search 26px, status 19px. Focus/hover is a
   4px Bootstrap-primary frame — visible across a room.
 - Keyboard: type to search (focus starts there), arrows move,
-  Enter launches, Esc closes. Click ◆ again, ✕, or click away
+  Enter launches, Esc closes. Click ⌘ again, ✕, or click away
   (focus loss) closes. Launching closes the dashboard.
 - Search is optional: `show_search = false`, `--no-search`, or the
   applet setting.
@@ -98,12 +100,12 @@ fake HOME with stubbed gsettings/dconf — the live desktop is
 never touched. Preview PNGs are size-checked (1920×1080).
 
 Proven live on everland 2026-12-28: `--apply` (wireframe)
-put ◆ top-left replacing the stock menu; screenshot verified.
+put ⌘ top-left replacing the stock menu; screenshot verified.
 
 ## Traditional Mint menu (Ctrl+click, 2026-12-28)
 
 Fred asked for a way back to the traditional menu: **Ctrl+click
-the ◆ opener** and the real stock Mint/Cinnamon menu
+the ⌘ opener** and the real stock Mint/Cinnamon menu
 (`menu@cinnamon.org`) opens, themed by CmMint-Wireframe grey
 chrome. Normal click is still Diamond; right-click still switches
 style, and its context menu also carries "Traditional Mint menu
@@ -122,3 +124,23 @@ Mint menu, not a reimplementation. Its popup anchors top-left
 under the menu bar. The stock applet's overlay key (Super) also
 works again while it is on the panel. --undo restores the exact
 prior panel.
+
+## RHS hover popovers + boxed tooltip (2026-12-29)
+
+Fred: hovering right-side toolbar elements acts like a click.
+The ⌘ applet wires hover onto the stock RHS applets that have a
+popover (notifications, printers, removable drives, keyboard,
+favorites, network, sound, power, calendar): 350ms intent delay
+(passing over the tray pops nothing), popover opens, closes 450ms
+after the pointer leaves both element and popover. Click, Esc and
+keyboard keep working through the menu itself. Setting
+`hover-popovers` (default on) in the applet settings turns it off.
+
+No popover, no hover action -- boxed tooltip text instead:
+systray and xapp-status icons belong to their apps (click is
+theirs), cornerbar is an action (show desktop) that hover must
+never trigger. Their hover text is the white plaque: white bg,
+black Chicago 12pt, 2px border, padding, hard shadow. Root cause
+of the old bare text: Cinnamon's tooltip actor is named `Tooltip`
+with no style class, so the theme's `.tooltip` rule never matched;
+the plaque now targets `#Tooltip, .tooltip`.

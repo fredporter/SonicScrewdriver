@@ -90,13 +90,13 @@ run_cfg() { HOME="$TMP/home" PATH="$TMP/bin:$PATH" \
 
 # Dry-run writes nothing. Default style is wireframe.
 OUT="$(run_cfg)"
-echo "$OUT" | grep -q "Diamond ◆ (wireframe" || fail "default style not wireframe"
+echo "$OUT" | grep -q "Diamond ⌘ (wireframe" || fail "default style not wireframe"
 OUT="$(run_cfg --style flat)"
 echo "$OUT" | grep -q "dry-run:.*diamond@cmmint" || fail "dry-run panel plan"
 echo "$OUT" | grep -q "hidden beside Diamond; Ctrl+click" || fail "dry-run menu plan"
 [ "$(find "$TMP/home" -type f | wc -l)" = 1 ] || fail "dry-run wrote files"
 
-# Apply (Flat): installs, ◆ first, stock menu hidden beside it, style seeded.
+# Apply (Flat): installs, ⌘ first, stock menu hidden beside it, style seeded.
 run_cfg --apply --style flat >/dev/null
 H="$TMP/home"
 [ -x "$H/.local/share/cmmint/diamond/diamond.py" ] || fail "launcher install"
@@ -105,9 +105,9 @@ grep -q '^style = "flat"' "$H/.local/share/cmmint/diamond/diamond.toml" || fail 
 grep -q -- '--style flat' "$H/.local/share/applications/cmmint-diamond.desktop" || fail "entry style"
 grep -q '"value": "flat"' "$H/.config/cinnamon/spices/diamond@cmmint/4.json" || fail "spice style"
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
-  grep -q "panel1:left:0:diamond@cmmint:4" || fail "◆ not first in panel"
+  grep -q "panel1:left:0:diamond@cmmint:4" || fail "⌘ not first in panel"
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
-  grep -q "panel1:left:1:menu@cinnamon.org" || fail "stock menu not hidden beside ◆"
+  grep -q "panel1:left:1:menu@cinnamon.org" || fail "stock menu not hidden beside ⌘"
 python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['hide-traditional-menu']['value'] is True" \
   "$H/.config/cinnamon/spices/diamond@cmmint/4.json" || fail "hide-traditional-menu not seeded"
 grep -q "CONTROL_MASK" "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" \
@@ -125,7 +125,7 @@ grep -q SENTINEL-OLD-ENTRY "$H/.local/share/applications/cmmint-diamond.desktop"
 [ ! -e "$H/.config/cinnamon/spices/diamond@cmmint/4.json" ] || fail "undo spice"
 grep -q "dconf load" "$STUB_LOG" || fail "undo dconf"
 
-# --keep-menu keeps the stock menu visible alongside ◆.
+# --keep-menu keeps the stock menu visible alongside ⌘.
 : > "$STUB_LOG"
 run_cfg --apply --keep-menu >/dev/null
 grep "enabled-applets" "$STUB_LOG" | tail -1 | \
@@ -148,9 +148,17 @@ for style in ("classic", "flat"):
 print("previews OK")
 PYEOF
 
-# Classic Modern title beside ◆, Chicago 12pt standard weight.
+# Classic Modern title beside ⌘, Chicago 12pt standard weight.
 grep -q "Classic Modern" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "Classic Modern title"
 grep -q "show-app-name" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "app-name setting bind"
 grep -q show-app-name "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "show-app-name schema"
+
+# ⌘ toolbar symbol + RHS hover popovers + boxed tooltip plaque.
+grep -q "icon-command-black.svg" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon"
+[ -f "$HERE/src/diamond/applet/diamond@cmmint/icon-command-white.svg" ] || fail "command icon white"
+grep -q "icon_size: 23" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon size 1.2x font"
+grep -q "_wireHoverPopovers" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "hover popovers"
+grep -q hover-popovers "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "hover-popovers schema"
+grep -q "#Tooltip" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "boxed tooltip selector"
 
 echo "diamond tests OK"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Diamond ◆ start menu / dashboard for Classic Modern Mint.
+# Diamond ⌘ start menu / dashboard for Classic Modern Mint.
 # Dry-run by default; --apply changes (backup first, user-local
 # only, no sudo, no autostart), --undo restores the newest backup,
 # --check validates the payload, --preview prints preview paths.
@@ -10,8 +10,8 @@
 #   bash scripts/configure-diamond.sh --apply --style flat --keep-menu
 #   bash scripts/configure-diamond.sh --undo
 #
-# --apply installs the Gtk launcher + config, the tiny ◆ Cinnamon
-# applet, a Diamond .desktop entry/icon, and puts ◆ first in the
+# --apply installs the Gtk launcher + config, the tiny ⌘ Cinnamon
+# applet, a Diamond .desktop entry/icon, and puts ⌘ first in the
 # panel left zone. The stock Cinnamon menu applet stays on the
 # panel hidden beside Diamond: Ctrl+click Diamond opens the
 # traditional Mint menu (Fred 2026-12-28); --keep-menu leaves its
@@ -41,7 +41,7 @@ if [ "$MODE" = preview ]; then
   echo "Diamond previews (mockups, not the live desktop):"
   echo "  classic: $HERE/src/diamond/cmmint-diamond-classic.png"
   echo "  flat:    $HERE/src/diamond/cmmint-diamond-flat.png"
-  echo "Layout: [◆] panel button -> 1280x860 dashboard, 4x3 large"
+  echo "Layout: [⌘] panel button -> 1280x860 dashboard, 4x3 large"
   echo "icon grid, search on top, NO sidebar. 10-foot type throughout."
   exit 0
 fi
@@ -72,7 +72,8 @@ assert schema["style"]["options"] == {"Wireframe (System 1)": "wireframe",
                                       "Flat Modern": "flat"}
 assert schema["style"]["default"] == "wireframe"
 js = (root / need[2]).read_text()
-assert "◆" in js and "--toggle" in js and "diamond.py" in js
+assert "⌘" in js and "--toggle" in js and "diamond.py" in js
+assert "icon-command-black.svg" in js and "_wireHoverPopovers" in js
 if tomllib:
     cfg = tomllib.loads((root / "config/diamond.toml").read_text())
     names = [a["name"] for a in cfg["apps"]]
@@ -93,8 +94,8 @@ TARGETS=".local/share/cmmint/diamond/diamond.py
 .local/share/cinnamon/applets/diamond@cmmint/settings-schema.json
 .local/share/cinnamon/applets/diamond@cmmint/stylesheet.css
 .local/share/cinnamon/applets/diamond@cmmint/icon.svg
-.local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-black.svg
-.local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-white.svg
+.local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg
+.local/share/cinnamon/applets/diamond@cmmint/icon-command-white.svg
 .local/share/applications/cmmint-diamond.desktop
 .local/share/icons/hicolor/scalable/apps/diamond.svg"
 
@@ -131,7 +132,7 @@ if [ "$APPLY" = 1 ]; then
     { echo "cannot read org.cinnamon enabled-applets; refusing --apply" >&2; exit 1; }
 fi
 say() { if [ "$APPLY" = 1 ]; then echo "+ $*"; else echo "dry-run: $*"; fi; }
-echo "Diamond ◆ ($STYLE, keep-menu=$KEEP_MENU, apply=$APPLY) — user-local only, no autostart"
+echo "Diamond ⌘ ($STYLE, keep-menu=$KEEP_MENU, apply=$APPLY) — user-local only, no autostart"
 
 if [ "$APPLY" = 1 ]; then
   BK="$CMMINT_DIR/diamond-backup-$(date +%Y%m%d%H%M%S)"
@@ -171,17 +172,17 @@ for f in applet.js metadata.json settings-schema.json stylesheet.css; do
 done
 install_file "$HERE/src/diamond/diamond.svg" \
   ".local/share/cinnamon/applets/diamond@cmmint/icon.svg"
-install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-gem-v3-black.svg" \
-  ".local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-black.svg"
-install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-gem-v3-white.svg" \
-  ".local/share/cinnamon/applets/diamond@cmmint/icon-gem-v3-white.svg"
+install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-command-black.svg" \
+  ".local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg"
+install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-command-white.svg" \
+  ".local/share/cinnamon/applets/diamond@cmmint/icon-command-white.svg"
 install_file "$HERE/src/diamond/diamond.svg" \
   ".local/share/icons/hicolor/scalable/apps/diamond.svg"
 
 if [ "$APPLY" = 1 ]; then
   chmod +x "$CMMINT_DIR/diamond/diamond.py"
   # Chosen pack becomes the installed default (applet setting seeded
-  # below to match; right-click ◆ switches per session).
+  # below to match; right-click ⌘ switches per session).
   python3 - "$CMMINT_DIR/diamond/diamond.toml" "$STYLE" <<'PYEOF'
 import re, sys
 from pathlib import Path
@@ -196,7 +197,7 @@ Version=1.0
 Type=Application
 Name=Diamond
 GenericName=CmMint Start Menu
-Comment=◆ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
+Comment=⌘ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
 Exec=python3 "$CMMINT_DIR/diamond/diamond.py" --toggle --style $STYLE
 Icon=diamond
 Terminal=false
@@ -212,7 +213,7 @@ else
   say "write entry ~/.local/share/applications/cmmint-diamond.desktop (Exec diamond.py --toggle --style $STYLE, Icon=diamond)"
 fi
 
-# Panel: ◆ first in left zone; stock menu removed unless --keep-menu.
+# Panel: ⌘ first in left zone; stock menu removed unless --keep-menu.
 CMMINT_DIAMOND_APPLY="$APPLY" CMMINT_DIAMOND_STYLE="$STYLE" \
 CMMINT_DIAMOND_KEEP_MENU="$KEEP_MENU" python3 - <<'PYEOF'
 import ast, json, os, shutil, subprocess
@@ -272,7 +273,7 @@ menu["zone"] = "left"
 print(f"{'+' if APPLY else 'dry-run:'} stock menu@cinnamon.org "
       + ("visible beside Diamond (--keep-menu)" if KEEP else
          "hidden beside Diamond; Ctrl+click Diamond opens it"))
-# ◆ first in left zone, everything else keeps relative order.
+# ⌘ first in left zone, everything else keeps relative order.
 left = [diamond, menu] + sorted(
     (p for p in parsed if p["zone"] == "left"
      and p is not diamond and p is not menu),
@@ -311,6 +312,6 @@ if APPLY:
     spice.write_text(json.dumps(data, indent=4) + "\n")
 PYEOF
 
-echo "Diamond done (apply=$APPLY, style=$STYLE). ◆ in panel left; click toggles the grid."
+echo "Diamond done (apply=$APPLY, style=$STYLE). ⌘ in panel left; click toggles the grid."
 [ "$APPLY" = 0 ] && echo "Dry-run only — nothing written. Re-run with --apply to install."
 exit 0

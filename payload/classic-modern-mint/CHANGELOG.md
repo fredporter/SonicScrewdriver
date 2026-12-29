@@ -1,5 +1,16 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (⌘ toolbar, RHS hover popovers)
+
+- Menu bar: ⌘ command symbol replaces the gemstone Diamond
+  top-left (glyph at most 1.2x the 12pt toolbar font, black outline, white on
+  hover; Ctrl+click/Super Mint menu, click dashboard, right-click
+  style switch unchanged).
+- RHS hover: popover applets open on hover (350ms intent, grace
+  close); systray/xapp-status/cornerbar keep boxed tooltip text
+  (white plaque, black Chicago, 2px border -- `#Tooltip` selector
+  fix, `.tooltip` never matched Cinnamon's tooltip actor).
+
 ## Unreleased — 2026-12-28 (Material 3 mono icons, Classic Modern bar)
 
 - Icons: Material Symbols wght 300, light black outline, solid white
