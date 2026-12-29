@@ -77,25 +77,9 @@ DEFAULT_APPS = [
          icon="utilities-terminal", accent="info",
          commands=[["gtk-launch", "sonic-terminal.desktop"],
                    ["gnome-terminal", "--title=SonicScrewdriver"]]),
-    dict(name="Setup Stories", subtitle="Setup Steps, one at a time", glyph="★",
-         icon="preferences-system", accent="success",
-         commands=[["gtk-launch", "cmmint-setup-stories.desktop"],
-                   ["xdg-open", "http://127.0.0.1:5175/setup"]]),
     dict(name="Files", subtitle="Home · Vault · Documents", glyph="▤",
          icon="system-file-manager", accent="primary",
          commands=[["nemo", "{home}"], ["xdg-open", "{home}"]]),
-    dict(name="Chrome", subtitle="Web browser", glyph="◎",
-         icon="google-chrome", accent="danger",
-         commands=[["google-chrome"], ["chromium"], ["chromium-browser"]]),
-    dict(name="Steam", subtitle="Games · HomeNook", glyph="●",
-         icon="steam", accent="dark",
-         commands=[["steam"]]),
-    dict(name="Firefox", subtitle="Web browser", glyph="◐",
-         icon="firefox", accent="warning",
-         commands=[["firefox"]]),
-    dict(name="Terminal", subtitle="Shell", glyph=">_",
-         icon="utilities-terminal", accent="dark",
-         commands=[["gnome-terminal"], ["xterm"]]),
     dict(name="System Settings", subtitle="Full system menu", glyph="⚙",
          icon="preferences-system", accent="secondary", action="system-menu",
          commands=[["cinnamon-settings"]]),
@@ -260,6 +244,16 @@ button.diamond-tile:disabled {{ opacity: 0.45; }}
   border-radius: {0 if style in ('classic', 'wireframe') else 28}px; padding: 10px 26px; }}
 .diamond-name {{ font-size: 27px; font-weight: 400; }}
 .diamond-sub {{ font-size: 16px; color: {t['muted']}; }}
+button.diamond-row {{ background: {t['paper']}; color: {t['ink']};
+  border: none; border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-radius: 0; padding: 10px 16px; }}
+button.diamond-row:hover, button.diamond-row:focus {{
+  outline: 2px solid #000000; outline-offset: -4px;
+  background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
+button.diamond-row:disabled {{ opacity: 0.45; }}
+.diamond-row-glyph {{ font-size: 28px; font-weight: 400; padding: 2px 10px; }}
+.diamond-row-name {{ font-size: 22px; font-weight: 400; }}
+.diamond-row-sub {{ font-size: 16px; color: {t['muted']}; }}
 .diamond-status {{ font-size: 19px; color: {t['muted']}; padding: 8px 28px 18px; }}
 button.diamond-close {{ font-size: 26px; font-weight: 400; padding: 6px 18px;
   background: {'#ffffff' if style in ('classic', 'wireframe') else '#ff5f57'};
@@ -458,25 +452,73 @@ def main(argv=None):
                         lambda *_a, a=argv: (launch(a), Gtk.main_quit()))
         return btn
 
+    def make_row(app):
+        """System Menu list row: mono icon, name, category (Fred 2026-12-29)."""
+        argv = resolve(app)
+        btn = Gtk.Button()
+        btn.get_style_context().add_class("diamond-row")
+        btn.set_can_focus(True)
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        icon_name = app.get("icon", "")
+        # Mono first: symbolic variant wins over colour app icon.
+        if icon_name and icon_theme.has_icon(icon_name + "-symbolic"):
+            icon_name = icon_name + "-symbolic"
+        if icon_name and icon_theme.has_icon(icon_name):
+            try:  # mono rows: desaturate colour app icons
+                pix = icon_theme.load_icon(icon_name, 32, 0)
+                grey = pix.copy(); pix.saturate_and_pixelate(grey, 0.0, False)
+                img = Gtk.Image.new_from_pixbuf(grey)
+            except Exception:
+                img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.BUTTON)
+            img.set_pixel_size(32)
+            img.set_size_request(44, 32)
+            box.pack_start(img, False, False, 0)
+        else:
+            glyph = Gtk.Label(label=app.get("glyph", "▦"))
+            glyph.get_style_context().add_class("diamond-row-glyph")
+            glyph.set_size_request(44, 32)
+            box.pack_start(glyph, False, False, 0)
+        name = Gtk.Label(label=app["name"])
+        name.get_style_context().add_class("diamond-row-name")
+        name.set_xalign(0)
+        box.pack_start(name, False, False, 0)
+        sub_lbl = Gtk.Label(label=app.get("subtitle", ""))
+        sub_lbl.get_style_context().add_class("diamond-row-sub")
+        sub_lbl.set_xalign(1)
+        sub_lbl.set_ellipsize(3)  # Pango.EllipsizeMode.END
+        box.pack_end(sub_lbl, True, True, 0)
+        btn.add(box)
+        if argv is None:
+            btn.set_sensitive(False)
+            btn.set_tooltip_text(f"{app['name']} is not installed yet")
+        else:
+            btn.connect("clicked",
+                        lambda *_a, a=argv: (launch(a), Gtk.main_quit()))
+        return btn
+
     mode = {"system": False}
     def show_system_menu():
+        # List view in the same popover window/size (max 75% screen).
         mode["system"] = True
-        status.set_text("System menu — click an app, Esc or Back returns.")
-        for child in grid.get_children():
-            grid.remove(child)
-        for i, app in enumerate(system_apps()[:48]):
-            tile = make_tile(app)
-            grid.attach(tile, i % cfg["columns"], i // cfg["columns"], 1, 1)
-        grid.show_all()
+        status.set_text("System menu — click an app, Esc returns.")
+        rebuild(search.get_text() if search else "")
 
     def rebuild(query=""):
         for child in grid.get_children():
             grid.remove(child)
         shown = filter_apps(system_apps() if mode["system"] else apps, query)
-        for i, app in enumerate(shown):
-            tile = tiles.get(app["name"]) or make_tile(app)
-            tiles[app["name"]] = tile
-            grid.attach(tile, i % cfg["columns"], i // cfg["columns"], 1, 1)
+        if mode["system"]:
+            grid.set_row_spacing(0)
+            grid.set_row_homogeneous(False)
+            for i, app in enumerate(shown):
+                grid.attach(make_row(app), 0, i, cfg["columns"], 1)
+        else:
+            grid.set_row_spacing(20)
+            grid.set_row_homogeneous(True)
+            for i, app in enumerate(shown):
+                tile = tiles.get(app["name"]) or make_tile(app)
+                tiles[app["name"]] = tile
+                grid.attach(tile, i % cfg["columns"], i // cfg["columns"], 1, 1)
         if not shown:
             status.set_text(f"No apps match “{query}”.")
         grid.show_all()
@@ -486,6 +528,7 @@ def main(argv=None):
         search.get_style_context().add_class("diamond-search")
         search.set_placeholder_text("Search apps…")
         search.set_margin_top(22)
+        search.set_margin_bottom(18)
         search.set_margin_start(28)
         search.set_margin_end(28)
         search.connect("search-changed",

@@ -23,18 +23,21 @@ d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 
 cfg, apps = d.load_config(str(root / "config/diamond.toml"))
 names = [a["name"] for a in apps]
-assert names[:7] == ["MarkSmith", "Popcorn", "Sonic Terminal",
-                     "Setup Stories", "Files", "Chrome", "Steam"], names
-assert len(apps) == 12 and cfg["columns"] == 4 and cfg["show_search"]
-assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["Sonic Terminal"]
-assert len(d.filter_apps(apps, "")) == 12
+assert names[:7] == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
+                     "FeedMaster", "SonicScrewdriver", "Files"], names
+assert len(apps) == 15 and cfg["columns"] == 4 and cfg["show_search"]
+assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["SonicScrewdriver"]
+assert len(d.filter_apps(apps, "")) == 15
+for gone in ("Setup Stories", "Chrome", "Steam", "Firefox", "Terminal"):
+    assert gone not in names, gone
+assert [a["name"] for a in d.DEFAULT_APPS] == names
 assert d.filter_apps(apps, "zzz") == []
 
 # Resolve: first runnable candidate; missing app -> None (dimmed).
-fake_which = lambda p: "/usr/bin/" + p if p in ("xdg-open", "steam") else None
+fake_which = lambda p: "/usr/bin/" + p if p == "xdg-open" else None
 by = {a["name"]: a for a in apps}
-assert d.resolve(by["Steam"], which=fake_which) == ["steam"]
-assert d.resolve(by["Chrome"], which=fake_which) is None
+assert d.resolve(by["Files"], home="/home/mint", which=fake_which) == ["xdg-open", "/home/mint"]
+assert d.resolve(by["SnackBar"], home="/nonexistent", which=fake_which) is None
 assert d.resolve(by["MarkSmith"], home="/nonexistent",
                  which=fake_which) == ["xdg-open", "http://127.0.0.1:5175/"]
 assert d.expand(["{home}/x"], home="/home/mint") == ["/home/mint/x"]
@@ -156,9 +159,15 @@ grep -q show-app-name "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.j
 # ⌘ toolbar symbol + RHS hover popovers + boxed tooltip plaque.
 grep -q "icon-command-black.svg" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon"
 [ -f "$HERE/src/diamond/applet/diamond@cmmint/icon-command-white.svg" ] || fail "command icon white"
-grep -q "icon_size: 23" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon size 1.2x font"
+grep -q "icon_size: 19" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon size ~font"
 grep -q "_wireHoverPopovers" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "hover popovers"
 grep -q hover-popovers "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "hover-popovers schema"
 grep -q "#Tooltip" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "boxed tooltip selector"
+
+# System Menu list view + search padding (Fred 2026-12-29).
+grep -q "def make_row" "$HERE/src/diamond/diamond.py" || fail "system menu list rows"
+grep -q "diamond-row" "$HERE/src/diamond/diamond.py" || fail "list row style"
+grep -q "set_margin_bottom(18)" "$HERE/src/diamond/diamond.py" || fail "search bottom padding"
+grep -q "0.75" "$HERE/src/diamond/diamond.py" || fail "menu max 75% screen"
 
 echo "diamond tests OK"

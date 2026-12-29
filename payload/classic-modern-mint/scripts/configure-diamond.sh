@@ -77,11 +77,12 @@ assert "icon-command-black.svg" in js and "_wireHoverPopovers" in js
 if tomllib:
     cfg = tomllib.loads((root / "config/diamond.toml").read_text())
     names = [a["name"] for a in cfg["apps"]]
-    for want in ["MarkSmith", "Popcorn", "Sonic Terminal", "Setup Stories",
-                 "Files", "Chrome", "Steam"]:
+    for want in ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
+                 "FeedMaster", "SonicScrewdriver", "Files",
+                 "System Settings", "Shut Down"]:
         assert want in names, f"app missing: {want}"
     assert cfg["diamond"]["columns"] == 4
-print("diamond check OK: launcher, applet, config, 12 apps, three styles")
+print("diamond check OK: launcher, applet, config, three styles")
 PYEOF
   exit 0
 fi
@@ -197,7 +198,7 @@ Version=1.0
 Type=Application
 Name=Diamond
 GenericName=CmMint Start Menu
-Comment=⌘ Large icon grid dashboard — MarkSmith, Popcorn, Sonic, Setup, Files, Chrome, Steam
+Comment=⌘ Classic Modern menu — MarkSmith, SnackBar, SnackShack, SnackMachine, FeedMaster, SonicScrewdriver
 Exec=python3 "$CMMINT_DIR/diamond/diamond.py" --toggle --style $STYLE
 Icon=diamond
 Terminal=false
