@@ -22,8 +22,21 @@
 //     calls org.gtk.Actions.Activate in the app.
 //   * LibreOffice exports the same GtkShell properties natively,
 //     so it works too. Apps with no menubar export (Chrome,
-//     Electron, GNOME Terminal with its menubar off) simply show
-//     nothing here and keep their own UI -- graceful fallback.
+//     Electron) simply show nothing here and keep their own UI.
+//   * Core-apps fallback (Fred 2026-12-29, core five only:
+//     Finder, Settings, Software, Terminal, Text Editor):
+//     System Settings and Software Manager have no GtkMenuBar
+//     at all -- the module stamps _GTK_MENUBAR_OBJECT_PATH but
+//     the exported model is empty (verified live), and Software
+//     Manager's real menu is a headerbar hamburger Gtk.Menu
+//     that never exports. For those two WM classes only, this
+//     applet synthesises File / Settings-or-Software / Window
+//     menus whose items do real things (close/minimise/maximise
+//     the focused window, open a settings module, open Software
+//     Sources / Update Manager / Driver Manager). Finder, Text
+//     Editor and Terminal export real menus automatically
+//     (Terminal once its menubar is enabled by
+//     configure-global-menu.sh). No other app gets a fallback.
 //   * While menus are present the Diamond's "Classic Modern"
 //     title yields (hidden); otherwise it shows beside the gem.
 //
@@ -38,6 +51,7 @@ const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Main = imports.ui.main;
+const Meta = imports.gi.Meta;
 const Pango = imports.gi.Pango;
 const PopupMenu = imports.ui.popupMenu;
 const St = imports.gi.St;
@@ -97,6 +111,81 @@ function actionName(action) {
     return dot >= 0 ? action.substring(dot + 1) : action;
 }
 
+// Core-apps fallback menus (see header). Keyed by lower-case
+// WM_CLASS. Item: {label, window: "close"|"minimize"|"maximize"}
+// or {label, spawn: [argv...]}, or "separator". Spawned commands
+// inherit the Cinnamon environment (GTK_MODULES included), so
+// windows they open export their own menus where they have any.
+const CORE_FALLBACK_MENUS = {
+    "cinnamon-settings.py": [
+        { label: "File", items: [
+            { label: "Close Window", window: "close" } ] },
+        { label: "Settings", items: [
+            { label: "Appearance", items: [
+                { label: "Themes",
+                  spawn: ["cinnamon-settings", "themes"] },
+                { label: "Backgrounds",
+                  spawn: ["cinnamon-settings", "background"] },
+                { label: "Fonts",
+                  spawn: ["cinnamon-settings", "fonts"] },
+                { label: "Effects",
+                  spawn: ["cinnamon-settings", "effects"] } ] },
+            { label: "Panel and Applets", items: [
+                { label: "Panel",
+                  spawn: ["cinnamon-settings", "panel"] },
+                { label: "Applets",
+                  spawn: ["cinnamon-settings", "applets"] },
+                { label: "Desklets",
+                  spawn: ["cinnamon-settings", "desklets"] },
+                { label: "Extensions",
+                  spawn: ["cinnamon-settings", "extensions"] } ] },
+            { label: "Desktop", items: [
+                { label: "Desktop",
+                  spawn: ["cinnamon-settings", "desktop"] },
+                { label: "Windows",
+                  spawn: ["cinnamon-settings", "windows"] },
+                { label: "Workspaces",
+                  spawn: ["cinnamon-settings", "workspaces"] },
+                { label: "Hot Corners",
+                  spawn: ["cinnamon-settings", "hotcorner"] } ] },
+            { label: "Hardware", items: [
+                { label: "Keyboard",
+                  spawn: ["cinnamon-settings", "keyboard"] },
+                { label: "Mouse",
+                  spawn: ["cinnamon-settings", "mouse"] },
+                { label: "Display",
+                  spawn: ["cinnamon-settings", "display"] },
+                { label: "Sound",
+                  spawn: ["cinnamon-settings", "sound"] },
+                { label: "Power",
+                  spawn: ["cinnamon-settings", "power"] } ] },
+            "separator",
+            { label: "Notifications",
+              spawn: ["cinnamon-settings", "notifications"] },
+            { label: "Privacy",
+              spawn: ["cinnamon-settings", "privacy"] },
+            { label: "General",
+              spawn: ["cinnamon-settings", "general"] },
+            { label: "Account Details",
+              spawn: ["cinnamon-settings", "user"] } ] },
+        { label: "Window", items: [
+            { label: "Minimize", window: "minimize" },
+            { label: "Maximize", window: "maximize" },
+            "separator",
+            { label: "Close Window", window: "close" } ] } ],
+    "mintinstall.py": [
+        { label: "File", items: [
+            { label: "Close Window", window: "close" } ] },
+        { label: "Software", items: [
+            { label: "Software Sources", spawn: ["mintsources"] },
+            { label: "Update Manager", spawn: ["mintupdate"] },
+            { label: "Driver Manager", spawn: ["mintdrivers"] } ] },
+        { label: "Window", items: [
+            { label: "Minimize", window: "minimize" },
+            { label: "Maximize", window: "maximize" },
+            "separator",
+            { label: "Close Window", window: "close" } ] } ] };
+
 class GlobalMenuApplet extends Applet.Applet {
     constructor(metadata, orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
@@ -116,6 +205,8 @@ class GlobalMenuApplet extends Applet.Applet {
         this._menuPath = null;
         this._actionsPath = null;
         this._focusXid = 0;
+        this._wmClass = "";
+        this._fallbackXid = 0;  // xid showing synthesised core menus
         this._refreshToken = 0;
         this._registered = {};     // xid -> [service, path] (registrar)
         this._changedSub = 0;
@@ -130,7 +221,8 @@ class GlobalMenuApplet extends Applet.Applet {
         this._pollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 800, () => {
             const win = global.display.focus_window;
             const xid = win ? win.get_xwindow() : 0;
-            if (xid !== this._focusXid || (xid && !this._busName))
+            if (xid !== this._focusXid ||
+                (xid && !this._busName && xid !== this._fallbackXid))
                 this._scheduleRefresh();
             return GLib.SOURCE_CONTINUE;
         });
@@ -218,6 +310,7 @@ class GlobalMenuApplet extends Applet.Applet {
         const xid = win ? win.get_xwindow() : 0;
         const wmClass = win ? (win.get_wm_class() || "") : "";
         this._focusXid = xid;
+        this._wmClass = wmClass.toLowerCase();
         if (!xid || wmClass === "Nemo-desktop" ||
             win.get_window_type() !== 0 /* Meta.WindowType.NORMAL */) {
             this._clearMenus();
@@ -251,7 +344,13 @@ class GlobalMenuApplet extends Applet.Applet {
                     menuPath = m[2];
             }
             if (!busName || !menuPath) {
-                this._clearMenus();
+                // No export at all (e.g. launched without the
+                // session env): core fallback apps still get
+                // their synthesised menus; anything else clears.
+                if (CORE_FALLBACK_MENUS[this._wmClass])
+                    this._renderFallback(xid);
+                else
+                    this._clearMenus();
                 return;
             }
             if (busName === this._busName && menuPath === this._menuPath)
@@ -390,13 +489,31 @@ class GlobalMenuApplet extends Applet.Applet {
                 top.push(item);
             }
         }
+        if (!top.length && CORE_FALLBACK_MENUS[this._wmClass]) {
+            // Exported model is empty: the app has no GtkMenuBar
+            // (System Settings / Software Manager). Synthesise
+            // the core fallback menus instead of showing nothing.
+            this._renderFallback(this._focusXid);
+            return;
+        }
+        this._fallbackXid = 0;
+        this._renderButtons(top.map(item => ({
+            label: cleanLabel(this._str(item, "label")),
+            open: (button) => this._openTopMenu(item, button) })));
+        this._setPresent(top.length > 0);
+    }
+
+    // Render a row of top-bar menu buttons. entries:
+    // [{label, open(button)}]. Classic Mac: with a menu open,
+    // sliding across the bar switches menus.
+    _renderButtons(entries) {
         this._closeOpenMenu();
         for (const child of this._box.get_children())
             child.destroy();
         let firstButton = true;
-        for (const item of top) {
+        for (const entry of entries) {
             const button = new St.Button({
-                label: cleanLabel(this._str(item, "label")),
+                label: entry.label,
                 style_class: "globalmenu-button",
                 y_align: Clutter.ActorAlign.CENTER,
                 can_focus: true });
@@ -404,13 +521,11 @@ class GlobalMenuApplet extends Applet.Applet {
                 if (this._openButton === button)
                     this._closeOpenMenu();
                 else
-                    this._openTopMenu(item, button);
+                    entry.open(button);
             });
-            // Classic Mac: with a menu open, sliding across the
-            // bar switches menus.
             button.connect("enter-event", () => {
                 if (this._openMenu && this._openButton !== button)
-                    this._openTopMenu(item, button);
+                    entry.open(button);
                 return Clutter.EVENT_PROPAGATE;
             });
             if (firstButton) {
@@ -420,7 +535,83 @@ class GlobalMenuApplet extends Applet.Applet {
             }
             this._box.add_actor(button);
         }
-        this._setPresent(top.length > 0);
+    }
+
+    _renderFallback(xid) {
+        const spec = CORE_FALLBACK_MENUS[this._wmClass];
+        if (!spec) {
+            this._clearMenus();
+            return;
+        }
+        this._fallbackXid = xid;
+        this._renderButtons(spec.map(menuSpec => ({
+            label: menuSpec.label,
+            open: (button) => this._openFallbackMenu(menuSpec, button) })));
+        this._setPresent(true);
+    }
+
+    _openFallbackMenu(menuSpec, button) {
+        this._closeOpenMenu();
+        const menu = new PopupMenu.PopupMenu(button, this.orientation);
+        Main.uiGroup.add_actor(menu.actor);
+        menu.actor.hide();
+        this.menuManager.addMenu(menu);
+        this._openMenu = menu;
+        this._openButton = button;
+        menu.connect("open-state-changed", (m, open) => {
+            if (!open && this._openMenu === m) {
+                this._openMenu = null;
+                this._openButton = null;
+            }
+        });
+        this._buildFallbackItems(menu, menuSpec.items);
+        menu.open(true);
+    }
+
+    _buildFallbackItems(menu, items) {
+        for (const item of items) {
+            if (item === "separator") {
+                menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+                continue;
+            }
+            if (item.items) {
+                const sub = new PopupMenu.PopupSubMenuMenuItem(item.label);
+                this._buildFallbackItems(sub.menu, item.items);
+                menu.addMenuItem(sub);
+                continue;
+            }
+            const menuItem = new PopupMenu.PopupMenuItem(item.label);
+            menuItem.connect("activate", () => {
+                this._closeOpenMenu();
+                this._fallbackActivate(item);
+            });
+            menu.addMenuItem(menuItem);
+        }
+    }
+
+    _fallbackActivate(item) {
+        if (item.spawn) {
+            try {
+                Gio.Subprocess.new(item.spawn, Gio.SubprocessFlags.NONE);
+            } catch (e) {
+                global.log("globalmenu: fallback spawn " +
+                    item.spawn.join(" ") + ": " + e);
+            }
+            return;
+        }
+        const win = global.display.focus_window;
+        if (!win || win.get_xwindow() !== this._fallbackXid)
+            return;
+        if (item.window === "close")
+            win.delete(global.get_current_time());
+        else if (item.window === "minimize")
+            win.minimize();
+        else if (item.window === "maximize") {
+            if (win.get_maximized())
+                win.unmaximize(Meta.MaximizeFlags.BOTH);
+            else
+                win.maximize(Meta.MaximizeFlags.BOTH);
+        }
     }
 
     _setPresent(present) {
@@ -438,6 +629,7 @@ class GlobalMenuApplet extends Applet.Applet {
     }
 
     _clearMenus() {
+        this._fallbackXid = 0;
         this._busName = null;
         this._menuPath = null;
         this._menus = {};

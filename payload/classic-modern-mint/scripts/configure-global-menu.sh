@@ -31,7 +31,15 @@
 # because that Nemo had no appmenu env at all). The applet also
 # exports the env into Cinnamon itself, so panel-launched apps
 # work immediately, no relogin; apps already running still need
-# a restart to pick the module up. Package install is the one
+# a restart to pick the module up. Terminal (core five, Fred
+# 2026-12-29) exports only once its menubar exists, so --apply
+# sets org.gnome.Terminal.Legacy.Settings default-show-menubar
+# true (prior value backed up, --undo restores it); the module
+# then hides the in-window line and File/Edit/View/... render
+# in the toolbar. System Settings / Software Manager have no
+# GtkMenuBar to export (empty model, verified live), so the
+# applet synthesises core fallback menus for those two only.
+# Package install is the one
 # system step and is NOT
 # done here (no sudo): if missing, --apply prints the apt line.
 set -euo pipefail
@@ -80,7 +88,9 @@ js = (base / "applet.js").read_text()
 for needle in ["com.canonical.AppMenu.Registrar", "org.gtk.Menus",
                "org.gtk.Actions", "_GTK_MENUBAR_OBJECT_PATH",
                "appmenu-gtk-module", "UBUNTU_MENUPROXY",
-               "setGlobalMenuPresent", "diamond@cmmint"]:
+               "setGlobalMenuPresent", "diamond@cmmint",
+               "CORE_FALLBACK_MENUS", "cinnamon-settings.py",
+               "mintinstall.py"]:
     assert needle in js, needle
 css = (base / "stylesheet.css").read_text()
 assert "ChicagoFLF" in css and "12pt" in css, css
@@ -115,6 +125,15 @@ if [ "$MODE" = undo ]; then
   if [ -f "$BK/dconf-cinnamon.txt" ] && command -v dconf >/dev/null 2>&1; then
     dconf load /org/cinnamon/ < "$BK/dconf-cinnamon.txt"
     echo "+ dconf /org/cinnamon/ restored (panel applets back as-was)"
+  fi
+  if [ -f "$BK/terminal-menubar.txt" ] && command -v gsettings >/dev/null 2>&1; then
+    prior="$(cat "$BK/terminal-menubar.txt")"
+    case "$prior" in
+      true|false)
+        gsettings set org.gnome.Terminal.Legacy.Settings \
+          default-show-menubar "$prior" 2>/dev/null || true
+        echo "+ Terminal default-show-menubar restored to $prior" ;;
+    esac
   fi
   echo "Global Menu undo done. Log out/in if the panel does not redraw;"
   echo "apps already running keep their exported menus until restarted."
@@ -239,6 +258,28 @@ else
   say "write ~/.config/autostart/cmmint-global-menu-env.desktop (dbus-update-activation-environment)"
   say "write ~/.xprofile managed global-menu block (GTK_MODULES/UBUNTU_MENUPROXY for the whole session)"
   say "live dbus-update-activation-environment --systemd GTK_MODULES=... UBUNTU_MENUPROXY=1"
+fi
+
+# Terminal menubar (core five): GNOME/Sonic Terminal ships with
+# default-show-menubar false, so there is no menubar to export.
+# Enable it; the exporter hides the in-window line while the
+# Registrar exists, so File/Edit/View/Search/Terminal/Tabs/Help
+# live in the toolbar. Prior value backed up for --undo.
+if [ "$APPLY" = 1 ]; then
+  # grep -c, not -q: pipefail + early grep exit SIGPIPEs gsettings.
+  if [ "$(gsettings list-schemas 2>/dev/null | \
+       grep -c '^org\.gnome\.Terminal\.Legacy\.Settings$')" -ge 1 ]; then
+    gsettings get org.gnome.Terminal.Legacy.Settings \
+      default-show-menubar > "$BK/terminal-menubar.txt" 2>/dev/null || \
+      echo absent > "$BK/terminal-menubar.txt"
+    gsettings set org.gnome.Terminal.Legacy.Settings \
+      default-show-menubar true
+    echo "+ Terminal default-show-menubar true (menubar exports to toolbar)"
+  else
+    echo "note: GNOME Terminal schema absent; Terminal menubar not enabled"
+  fi
+else
+  say "gsettings set org.gnome.Terminal.Legacy.Settings default-show-menubar true (Terminal exports File/Edit/View)"
 fi
 
 # Panel: globalmenu in the left zone right after ◆ and the hidden

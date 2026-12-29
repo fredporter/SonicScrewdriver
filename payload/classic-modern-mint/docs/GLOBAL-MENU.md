@@ -103,11 +103,32 @@ dconf state.
 |---|---|---|
 | Nemo (Files) | ✅ | File/Edit/View/Go/Bookmarks/Help in toolbar, in-window line hidden |
 | Xed (Text Editor) | ✅ | File/Edit/View/Search/Tools/Documents/Help |
-| Cinnamon Settings | ✅ | exports its menubar model |
-| LibreOffice Writer | ✅ | native GtkShell export (`/org/libreoffice/…/menus/menubar`); duplicate app-menu/menubar sections deduped by label |
-| GNOME Terminal | ❌ by default | menubar off (`default-show-menubar false`), so nothing to export; enabling its menubar makes it export |
+| Cinnamon Settings | ⚠️ synthesised | no GtkMenuBar at all: module stamps `_GTK_MENUBAR_OBJECT_PATH` but the exported model is empty (verified live 2026-12-29). Core fallback in the applet: File / Settings (module shortcuts) / Window |
+| Software Manager | ⚠️ synthesised | same empty model; its real menu is a headerbar hamburger `Gtk.Menu` that never exports, so Show installed / Refresh / Preferences / About stay in that hamburger. Core fallback: File / Software (Software Sources, Update Manager, Driver Manager) / Window |
+| GNOME / Sonic Terminal | ✅ after `--apply` | menubar off by default (`default-show-menubar false`), so nothing to export; `configure-global-menu.sh --apply` sets it `true` (prior value backed up, `--undo` restores) and File/Edit/View/Search/Terminal/Tabs/Help export, in-window line hidden |
+| LibreOffice Writer | ✅ | native GtkShell export (`/org/libreoffice/…/menus/menubar`); duplicate app-menu/menubar sections deduped by label. Not in Fred's core five (2026-12-29); works automatically, no per-app work done |
 | Chrome / Electron (VS Code etc.) | ❌ | no GtkMenuBar, no export; title shows, app keeps its own UI |
 | GTK4/libadwaita apps | ❌ | no GTK3 module path; fallback as above |
+
+Classification (Fred 2026-12-29: *"if the menu thing needs to
+be done per app, let me know which apps… we dont need every
+app done like this"*; approved core five: **Finder, Settings,
+Software, Terminal, Text Editor**):
+
+- **Automatic** (real GtkMenuBar + session env, nothing
+  per-app): Finder/Nemo, Text Editor/Xed — and any other GTK3
+  app with a menubar, LibreOffice included. The mechanism is
+  the env + exporter + applet above; an app launched without
+  the session env (e.g. from an SSH shell with no
+  `GTK_MODULES`) exports nothing until restarted from the
+  panel/Diamond/session.
+- **Per-app, core five only**: Terminal (enable its menubar,
+  done by `--apply`) and Settings/Software (no menubar exists
+  to transfer, so the applet synthesises File / Settings-or-
+  Software / Window for those two WM classes only).
+- **Not done**: every other app. Chrome/Electron/GTK4 keep
+  their own UI and the "Classic Modern" title shows. Any
+  further per-app fallback needs Fred's approval first.
 
 Qt apps that register dbusmenu menus with the Registrar are
 recorded (`GetMenuForWindow`/`GetMenus` answer correctly) but

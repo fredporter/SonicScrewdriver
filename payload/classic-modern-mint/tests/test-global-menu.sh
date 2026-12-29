@@ -35,6 +35,10 @@ elif [ "$1" = get ] && [ "$3" = panels-autohide ]; then
   echo "['1:intellihide', '2:false']"
 elif [ "$1" = get ] && [ "$3" = next-applet-id ]; then
   echo 17
+elif [ "$1" = list-schemas ]; then
+  echo org.gnome.Terminal.Legacy.Settings
+elif [ "$1" = get ] && [ "$3" = default-show-menubar ]; then
+  echo false
 elif [ "$1" = set ]; then
   echo "$*" >> "$GM_TEST_GSET_LOG"
 fi
@@ -129,5 +133,16 @@ grep -q "panels-autohide" "$GM_TEST_GSET_LOG" \
 grep -q "1:false" "$GM_TEST_GSET_LOG" \
   || fail "panels-autohide panel1 not false"
 grep -q "dconf load" "$GM_TEST_GSET_LOG" || fail "undo dconf restore"
+# Terminal menubar: apply enables it, undo restored the prior false.
+grep -q "set org.gnome.Terminal.Legacy.Settings default-show-menubar true" \
+  "$GM_TEST_GSET_LOG" || fail "terminal menubar not enabled on apply"
+grep -q "set org.gnome.Terminal.Legacy.Settings default-show-menubar false" \
+  "$GM_TEST_GSET_LOG" || fail "terminal menubar not restored on undo"
+# Core fallback menus: Settings + Software only.
+for needle in CORE_FALLBACK_MENUS cinnamon-settings.py mintinstall.py; do
+  grep -q "$needle" \
+    "$HERE/src/globalmenu/applet/globalmenu@cmmint/applet.js" \
+    || fail "applet missing $needle"
+done
 
 echo "global-menu tests OK: payload, dry-run, apply, panel order, undo, title yield"
