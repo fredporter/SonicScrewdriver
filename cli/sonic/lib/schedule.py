@@ -231,7 +231,7 @@ class Dispatcher:
             path = self._queue_job(job, "apple-intelligence job declares no bridge op")
             return "queued", f"fail-closed queue: {path}"
         try:
-            sys.path.insert(0, str(Path.home() / "Code" / "SnackMachine"))
+            sys.path.insert(0, str(Path.home() / "Code" / "Snackbar"))
             from snackbar.linux_secret_store import load_bridge_token
             token = load_bridge_token()
         except Exception as exc:  # token unavailable -> fail closed
