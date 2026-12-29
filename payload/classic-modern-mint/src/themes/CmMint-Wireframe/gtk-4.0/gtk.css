@@ -411,7 +411,7 @@ switch slider {
   min-width: 26px; min-height: 26px; margin: 3px;
   border: none; background-color: #000000;
 }
-switch:disabled slider { background-color: #c8c8c8; }
+switch:disabled slider { background-color: #000000; }
 
 /* --- FLUSH: spinbutton is one bounding box -- outer border only,
    steppers share single divider lines, entry borderless inside. --- */
@@ -1106,7 +1106,7 @@ headerbar > button:checked, headerbar box.linked > button:checked {
 }
 headerbar > button:disabled, .titlebar > button:disabled,
 headerbar box.linked > button:disabled {
-  background-color: #ffffff; color: #c8c8c8; border-color: #c8c8c8;
+  background-color: #ffffff; color: #000000; border-color: #000000;
 }
 headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 28px; min-height: 28px; padding: 2px; margin: 0 2px;
@@ -1165,7 +1165,7 @@ combobox button:focus {
   box-shadow: none; outline: 2px solid #000000; outline-offset: -6px;
 }
 headerbar button:hover, .titlebar button:hover { outline: none; }
-button:disabled, entry:disabled, modelbutton:disabled { color: #c8c8c8; }
+button:disabled, entry:disabled, modelbutton:disabled { color: #000000; }
 
 popover, popover.background {
   background-color: #ffffff; color: #000000;
@@ -1314,3 +1314,53 @@ dialog .dialog-action-area button, messagedialog .dialog-action-area button {
   min-height: 36px; padding: 4px 12px;
 }
 messagedialog image { min-width: 48px; min-height: 48px; }
+
+/* Black icons, no grey, even inactive (Fred 2026-12-29:
+   "icons in Black (no grey - even if inactive)"). Disabled and
+   backdrop states never dim or grey a glyph; state reads from
+   position/fill, not faded ink. Inverse states stay white. */
+image, button image, menuitem image, modelbutton image,
+headerbar image, .titlebar image, toolbar image, .sidebar image {
+  color: #000000; opacity: 1;
+}
+*:disabled image, image:disabled, button:disabled image,
+menuitem:disabled image, modelbutton:disabled image,
+headerbar button:disabled, .titlebar button:disabled,
+headerbar box.linked > button:disabled,
+button:disabled, entry:disabled, menuitem:disabled,
+modelbutton:disabled {
+  color: #000000; border-color: #000000; opacity: 1;
+}
+headerbar:backdrop, .titlebar:backdrop,
+headerbar:backdrop image, .titlebar:backdrop image,
+headerbar:backdrop button, .titlebar:backdrop button {
+  color: #000000; opacity: 1;
+}
+switch:disabled slider { background-color: #000000; }
+button:active image, button:checked image,
+button.suggested-action image, button.destructive-action image,
+headerbar button:hover image, .titlebar button:hover image,
+row:selected image, menuitem:hover image, menuitem:selected image {
+  color: #ffffff;
+}
+
+/* No extra thick window border (Fred 2026-12-29: "Remove extra
+   thick borders from windows too, they're creeping back in to
+   bordering the active area. dont want it."). The ONE 2px ring
+   stays outside the whole window; the 6px offset shadow slab
+   that stacked on the bottom/right edges and read as a thick
+   border is gone, and no inner scrolled/frame rectangle may
+   redraw a second border around the active area. */
+decoration, .window-frame, window.csd decoration,
+decoration:backdrop, window.csd decoration:backdrop {
+  border: none; border-radius: 0;
+  box-shadow: 0 0 0 2px #000000;
+  margin: 10px;
+}
+.maximized decoration, .fullscreen decoration, .tiled decoration {
+  box-shadow: none; margin: 0;
+}
+scrolledwindow.frame, scrolledwindow > frame > border,
+frame.view > border, notebook.frame > border {
+  border: none; box-shadow: none;
+}

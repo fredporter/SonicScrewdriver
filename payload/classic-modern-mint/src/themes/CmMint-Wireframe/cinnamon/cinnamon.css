@@ -493,7 +493,7 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   color: #000000; border-radius: 0;
 }
-.popup-menu-item:insensitive { color: #c8c8c8; }
+.popup-menu-item:insensitive { color: #000000; }
 .popup-separator-menu-item {
   height: 2px; margin: 6px 0;
   background-color: #000000; border: none;
@@ -505,4 +505,40 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   border: 2px solid #000000; border-radius: 0;
   padding: 6px 12px; box-shadow: 3px 3px 0 #000000;
+}
+
+/* Black icons, no grey, even inactive (Fred 2026-12-29).
+   Shell symbolic icons paint pure black in every state --
+   panel, window list, menus, insensitive rows. Inverse
+   (black-fill) states keep white glyphs. */
+StIcon, .panel-button StIcon, .panel-status-button StIcon,
+.applet-box StIcon, .window-list-item-box StIcon,
+.grouped-window-list-item-box StIcon, .popup-menu-icon,
+.popup-menu-item StIcon, .menu-application-button StIcon,
+.menu-category-button StIcon, .menu-favorites-button StIcon,
+.menu-places-button StIcon {
+  color: #000000;
+}
+.popup-menu-item:insensitive, .popup-menu-item:insensitive StIcon,
+StIcon:insensitive {
+  color: #000000;
+}
+.panel-button:active StIcon, .panel-status-button:active StIcon,
+.applet-box:active StIcon, .popup-menu-item:hover StIcon,
+.popup-menu-item:active StIcon, .popup-menu-item:focus StIcon,
+.popup-menu-item:selected StIcon,
+.menu-application-button:hover StIcon,
+.menu-category-button:hover StIcon,
+.appmenu-application-button:hover StIcon,
+.appmenu-category-button:hover StIcon,
+.appmenu-application-button-selected StIcon,
+.appmenu-category-button-selected StIcon {
+  color: #ffffff;
+}
+
+/* No extra thick window border (Fred 2026-12-29): shell frame
+   paints nothing -- no border, no offset shadow slab stacking
+   on the GTK decoration ring around the active area. */
+.window-frame, .window-frame:focus, .window-frame:backdrop {
+  border: none; box-shadow: none;
 }
