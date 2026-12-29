@@ -2,6 +2,12 @@
 
 ## Unreleased — 2026-12-29 (⌘ toolbar, RHS hover popovers)
 
+- Finder LHS: sidebar/Places base font 15pt -> 12pt (filechooser
+  13pt -> 12pt), row pitch 40px -> 36px, matching Chicago 12
+  toolbar scale (Fred: LHS overall too large).
+- Notifications popover widened to 480px with 560px scroll cap
+  (Fred: too thin, content towers; theme omitted stock width).
+
 - Menu bar: ⌘ command symbol replaces the gemstone Diamond
   top-left (glyph at most 1.2x the 12pt toolbar font, black outline, white on
   hover; Ctrl+click/Super Mint menu, click dashboard, right-click

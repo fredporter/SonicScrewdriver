@@ -247,8 +247,8 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
     for needle in ("Bigger icons, sidebar follows the zoomed pane",
                    "28px",
                    ".nemo-window .sidebar treeview.view,",
-                   "font-size: 15pt;",
-                   "min-height: 40px; padding: 6px 10px;",
+                   "font-size: 12pt;",
+                   "min-height: 36px; padding: 4px 10px;",
                    "-gtk-icon-transform: scale(1.75);",
                    "-gtk-icon-transform: scale(1.65);"):
         assert needle in css, f"{rel}: missing {needle!r}"
@@ -258,7 +258,9 @@ assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
 assert ".panelRight StIcon" in cin and cin.count("icon-size: 24px") == 1
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"left"+chr(34)+": 28" in apply
-print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font up")
+cin2 = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert "width: 480px;" in cin2 and "#traycontainer" in cin2 and "max-height: 560px" in cin2, "notifications popover width/scroll missing"
+print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font 12pt, notifications 480px")
 PY8
 
 

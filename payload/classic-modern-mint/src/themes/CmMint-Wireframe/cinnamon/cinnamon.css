@@ -157,7 +157,18 @@ StEntry:focus, #menu-search-entry:focus { border-color: #000000; }
   border: 2px solid #000000; border-radius: 0;
   box-shadow: 6px 6px 0 #000000;
   padding: 16px; spacing: 12px; font-size: 12pt;
+  /* Wide enough that body text wraps in lines, not a tower
+     (Fred 2026-12-29: popover too thin, content towers).
+     Stock Cinnamon sets 34em; our theme omitted width, so
+     the applet menu collapsed to content minimum. */
+  width: 480px;
+  spacing-rows: 26px; spacing-columns: 10px;
 }
+/* Notifications applet popover: same 480px measure, list
+   scrolls past ~560px instead of towering off-screen. */
+#traycontainer { min-width: 480px; max-height: 640px; }
+#traycontainer StScrollView { max-height: 560px; }
+.notification-applet-padding { padding: 8px 12px; }
 .modal-dialog, .run-dialog, .prompt-dialog {
   background-color: #ffffff; color: #000000;
   border: 2px solid #000000; border-radius: 0;

@@ -936,12 +936,16 @@ treeview.view expander {
   -gtk-icon-transform: scale(1.75);
 }
 placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+/* Finder LHS base font reduced (Fred 2026-12-29: filepicker
+   LHS overall too large): 15pt -> 12pt, matching Chicago 12
+   toolbar/title scale; row pitch 40px -> 36px so the 28px
+   icon canvas stays centred on the label, no double borders. */
 .nemo-window .sidebar, .nemo-window placessidebar,
 .nemo-window .sidebar treeview.view, .nemo-window placessidebar row {
-  font-size: 15pt;
+  font-size: 12pt;
 }
 .nemo-window .sidebar row, .nemo-window placessidebar row {
-  min-height: 40px; padding: 6px 10px;
+  min-height: 36px; padding: 4px 10px;
 }
 
 /* Correction (Fred 2026-12-28 13:56: window toolbar icons, not
@@ -976,7 +980,7 @@ placessidebar { -GtkPlacesSidebar-icon-size: 28; }
   margin: 0 8px;
 }
 .nemo-window .sidebar row, .nemo-window placessidebar row {
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 menuitem, modelbutton { min-height: 36px; padding: 6px 12px; }
 toolbar button, .toolbar button { margin: 0 4px; }
@@ -1026,7 +1030,7 @@ filechooserwidget treeview.view,
 filechooser treeview.view,
 filechooserwidget treeview.view,
 .file-chooser treeview.view {
-  font-size: 13pt;
+  font-size: 12pt;
   -GtkTreeView-horizontal-separator: 36;
   -GtkTreeView-vertical-separator: 12;
 }
@@ -1037,7 +1041,7 @@ placessidebar row image,
   margin-right: 8px;
 }
 placessidebar row {
-  min-height: 40px; padding: 6px 12px;
+  min-height: 36px; padding: 4px 12px;
 }
 scrolledwindow > junction,
 .nemo-window scrolledwindow > junction {

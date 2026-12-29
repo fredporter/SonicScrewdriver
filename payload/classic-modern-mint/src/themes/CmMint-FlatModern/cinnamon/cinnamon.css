@@ -145,7 +145,12 @@ StEntry:focus, #menu-search-entry:focus {
   border: 1px solid #d1d1d6; border-radius: 18px;
   box-shadow: 0 18px 48px rgba(0,0,0,0.28);
   padding: 18px; spacing: 12px; font-size: 13pt;
+  width: 480px;
+  spacing-rows: 26px; spacing-columns: 10px;
 }
+#traycontainer { min-width: 480px; max-height: 640px; }
+#traycontainer StScrollView { max-height: 560px; }
+.notification-applet-padding { padding: 8px 12px; }
 .modal-dialog, .run-dialog, .prompt-dialog {
   background-color: #f5f5f7; color: #1d1d1f;
   border: 1px solid #d1d1d6; border-radius: 18px;
