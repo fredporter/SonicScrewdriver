@@ -1,17 +1,22 @@
 # everland reinstall — exact manual steps (prep 2026-12-29)
 
-Status: **backup gate GREEN, USB-write gate still red on the stick.**
-Verified 2026-12-29: `/media/wizard/KODAK/everland-reinstall-backup-2026-12-29/`
-659M, 15,820 files, sha256 check 15,820 ok / 0 not-ok,
-`MANIFEST.sha256` e17ba922acd527a51ac77d1616f1a982106c6d4894de3883b38e0d3fda3614df.
-Sonic was dirty (102 files) at snapshot time, so a **final
-incremental backup after the prep commits land is prudent before
-Fred wipes everland** — the verified backup does not include work
-committed after 15:28 AEST.
-Remaining gate: CmMint stick serial `92072331FD905612879`
-enumerates at **0B** (ejected). Fred: physically replug it, then
-`prepare-reinstall-usb.sh --check` must show all gates ok before
-any write. A 0B stick is not writable however correct its serial.
+Status: **backup gate GREEN, USB written and ejected 2026-12-29.**
+Final styling commit `238ee41` pushed clean, then: post-238ee41
+incremental backup to `/media/wizard/KODAK/everland-reinstall-backup-2026-12-29/`
+(`everland-post238ee41-incremental-2026-12-29.tar.gz` sha256
+`a85dff21dbffac775b87c2e7b605bc10c9427bc0c8ae8fb42d878a19753b6f73`,
+2,354 files extract-verified, secrets ciphertext only; folder
+`sha256sum -c SHA256SUMS` all OK), capsule repacked
+(`aaef83888a43710e8f2b4a16143ff0bf5400191974a3f4a0ef00a7c43cc54abf`),
+layout assembled, persistence reseeded
+(`ccce14a1c860e6563d318b4382c922db36bff7606e54a9ef023dd6cbf71f9c19`),
+and `prepare-reinstall-usb.sh --write --confirm-serial
+92072331FD905612879 --with-persistence` copy-over completed with
+menu/capsule/persistence hashes matched on-stick vs Depot layout.
+Stick sync + unmount + power-off ejected (gone from lsblk).
+Remaining gate is Fred's: bare-metal F12 boot, then the manual
+reinstall steps below. Internal disk untouched so far.
+PIN: `~/Code/Depot/cmmint/PIN-20261229-final.md`.
 
 Never a target, ever: Verbatim serial `1604000000008994`
 (Northampton photos), the KODAK backup drive, the MXT microSD.
@@ -50,8 +55,8 @@ install or partition.
 ## Refresh the USB (only when both gates are green)
 
 ```sh
-cd ~/Code/SonicScrewdriver/cli && python3 -m sonic cmmint layout
-python3 -m sonic cmmint pack            # refresh capsule in Depot
+cd ~/Code/SonicScrewdriver/cli && python3 -m sonic cmmint pack
+python3 -m sonic cmmint layout          # assemble USB layout in Depot
 bash ../payload/classic-modern-mint/scripts/create-persistence.sh \
   --apply --reseed \
   --out ~/Code/Depot/cmmint/usb-layout/persistence/cmmint.dat
@@ -119,5 +124,10 @@ GParted/Disks screenshot state); legacy menu listed the same
 entries. Proof-only longer menu timers in the image; entries and
 kernel lines identical to the stick layout. That proves
 menu/kernel/installer logic only — bare-metal F12 on serial
-`92072331FD905612879` is Fred's final gate. No USB write happened
-in the prep lane: stick was 0B/ejected throughout.
+`92072331FD905612879` is Fred's final gate. Final phase
+2026-12-29 (post-238ee41): backup incremental verified, artifacts
+rebuilt pack → layout → persistence reseed, USB copy-over written
+with on-stick hash matches (menus, capsule, persistence),
+Install/Partitioning entries grep-verified on-stick, depot-offline
+bundle present (364M), stick ejected via udisksctl power-off.
+No restart, reinstall or internal-disk wipe has happened.
