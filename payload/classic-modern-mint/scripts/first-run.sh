@@ -30,4 +30,5 @@ done
 # Theme pack: Classic (System 7) is the USB/first-run default;
 # Flat Modern is the Setup-story alternative (--theme-pack flat).
 bash "$HERE/scripts/apply-theme-pack.sh" --pack "$PACK" $APPLY_ARG
+bash "$HERE/scripts/configure-search-rows.sh" $APPLY_ARG
 echo "First-run complete (apply=$APPLY). No crontab; only autostart is Popcorn tray (configure-panel, reversible)."

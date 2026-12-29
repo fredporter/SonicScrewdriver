@@ -1072,3 +1072,245 @@ scrolledwindow, .nemo-window scrolledwindow {
 headerbar label, .titlebar label, menubar, .menubar, menuitem,
 modelbutton, toolbar label, .toolbar label, tooltip,
 scrolledwindow > * > box > box > label { font-weight: normal; }
+
+/* ===== Checkover: one token scale (Fred 2026-12-29) =====
+   GTK4 parity with gtk-3.0: line 2px ink, pad 12px, control/row/
+   menu/tab 36px, chrome bar 44px, Chicago 12pt standard weight,
+   NEVER bold. Search row (.cmmint-search-row, reparented into
+   content by the cmmint-mintinstall wrapper) is white with ONE
+   solid 2px line under the search box = the scroller's top edge.
+   No headerbar margin hacks, no invisible title. */
+headerbar, .titlebar {
+  min-height: 44px; padding: 4px 12px;
+  border-bottom: 2px solid #000000;
+}
+headerbar label, .titlebar label, headerbar label.title,
+.titlebar label.title, menubar, .menubar, modelbutton, tooltip {
+  opacity: 1;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal;
+}
+headerbar > button, .titlebar > button,
+headerbar box.linked > button, .titlebar box.linked > button {
+  min-width: 32px; min-height: 32px; padding: 2px 6px; margin: 0 4px;
+  border: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+headerbar > button:hover, .titlebar > button:hover,
+headerbar box.linked > button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+headerbar > button:checked, headerbar box.linked > button:checked {
+  background-color: #ffffff; color: #000000;
+  outline: 2px solid #000000; outline-offset: -6px;
+}
+headerbar > button:disabled, .titlebar > button:disabled,
+headerbar box.linked > button:disabled {
+  background-color: #ffffff; color: #c8c8c8; border-color: #c8c8c8;
+}
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 28px; min-height: 28px; padding: 2px; margin: 0 2px;
+}
+headerbar entry, .titlebar entry {
+  min-width: 0; min-height: 36px; margin: 0 4px;
+}
+headerbar box.linked, .titlebar box.linked { margin: 0 4px; }
+.linked > *:not(:first-child) { margin-left: -2px; }
+.linked.vertical > *:not(:first-child) { margin-left: 0; margin-top: -2px; }
+
+.cmmint-search-row, .cmmint-search-bar {
+  background-color: #ffffff; border-bottom: 2px solid #000000;
+  padding: 12px;
+}
+.cmmint-search-row entry, .cmmint-search-bar entry {
+  margin: 0; min-width: 0; min-height: 36px;
+}
+.cmmint-search-row button {
+  min-width: 32px; min-height: 32px; padding: 2px 6px; margin: 0;
+  border: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+.cmmint-search-row button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+.cmmint-search-row button:checked {
+  background-color: #ffffff; color: #000000;
+  outline: 2px solid #000000; outline-offset: -6px;
+}
+.cmmint-search-row .linked > *:not(:first-child) { margin-left: -2px; }
+scrollbar.vertical { border-left: 2px solid #000000; border-top: none; }
+scrollbar.horizontal { border-top: 2px solid #000000; border-left: none; }
+
+.cmmint-section-heading, label.title-1, label.title-2,
+label.title-3, label.heading {
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 14pt; font-weight: normal; color: #000000;
+}
+scrolledwindow > * > box > box > label {
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-weight: normal;
+}
+
+separator { background-color: #000000; min-height: 2px; min-width: 2px; }
+separator.horizontal { margin: 6px 0; }
+separator.vertical { margin: 0 6px; }
+popover separator { margin: 6px 8px; }
+
+button, entry, spinbutton, combobox button { min-height: 36px; }
+button { padding: 6px 12px; }
+entry { padding: 6px 12px; }
+row, modelbutton, notebook > header tab { min-height: 36px; }
+checkbutton, radiobutton { min-height: 36px; }
+button:hover, button:focus, entry:focus, spinbutton:focus,
+combobox button:focus {
+  box-shadow: none; outline: 2px solid #000000; outline-offset: -6px;
+}
+headerbar button:hover, .titlebar button:hover { outline: none; }
+button:disabled, entry:disabled, modelbutton:disabled { color: #c8c8c8; }
+
+popover, popover.background {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000; padding: 6px;
+}
+modelbutton { padding: 6px 12px; }
+dialog, messagedialog { background-color: #ffffff; color: #000000; }
+tooltip {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 3px 3px 0 #000000; padding: 6px 12px;
+}
+
+flowbox { padding: 12px; }
+flowboxchild { margin: -1px; padding: 0; }
+flowboxchild > button { border: 2px solid #000000; border-radius: 0; }
+grid > button { margin: -1px; }
+
+decoration, .window-frame, window.csd decoration {
+  border: none; border-radius: 0;
+  box-shadow: 0 0 0 2px #000000, 6px 6px 0 #000000;
+  margin: 10px;
+}
+scrolledwindow.frame, scrolledwindow > frame > border {
+  border: none; box-shadow: none;
+}
+
+/* Combobox dropdown arrow: theme never styled it, so combos read
+   as plain entries with no affordance (checkover 2026-12-29). */
+combobox arrow, combobox button arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+  min-width: 24px; min-height: 24px; color: #000000;
+}
+
+
+/* ===== Checkover 2: crisp icons, single interior lines, compact
+   chromes (Fred 2026-12-29) =====
+   GTK4 parity: -gtk-icon-transform scale() raster-upscales and
+   blurs (proven live); GTK4 CSS -gtk-icon-size renders the SVG
+   native at 24px instead. Scroller/viewport .frame borders stacked
+   under search-row lines (4px measured); they paint nothing now.
+   Chrome 44px, toolbar 44px, controls 44px allocated. */
+.nemo-window toolbar button image, .nemo-window .path-bar button image,
+menuitem image, .menu image, headerbar button.titlebutton image,
+.titlebar button.titlebutton image, .titlebutton image,
+headerbar image, .titlebar image, .nemo-window .sidebar image,
+.nemo-window placessidebar image, .nemo-window statusbar image,
+.nemo-window .statusbar image, .nemo-window .statusbar-icon,
+.nemo-window image.statusbar-icon,
+.nemo-window button.statusbar-icon image,
+.nemo-window .statusbar-icon image,
+.nemo-window statusbar button image,
+.nemo-window .statusbar button image,
+.nemo-window .sidebar treeview.view,
+.nemo-window placessidebar treeview.view,
+.nemo-window .places-treeview, filechooser treeview.view,
+filechooserwidget treeview.view, .file-chooser treeview.view,
+placessidebar row image, treeview.view expander,
+scrollbar button, .nemo-window scrollbar button {
+  -gtk-icon-transform: none;
+}
+toolbar button image, .toolbar button image, menuitem image,
+.menu image, headerbar button image, .titlebar button image,
+.sidebar row image, placessidebar row image,
+.nemo-window toolbar image, .nemo-window .sidebar image,
+.nemo-window statusbar image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+}
+treeview.view expander { min-width: 16px; min-height: 16px; }
+placessidebar { -GtkPlacesSidebar-icon-size: 24; }
+placessidebar row image, .nemo-window placessidebar row image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  margin-right: 8px;
+}
+.nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 12;
+  -GtkTreeView-vertical-separator: 6;
+  -GtkTreeView-expander-size: 14;
+}
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 16;
+  -GtkTreeView-vertical-separator: 8;
+}
+scrolledwindow, scrolledwindow.frame, scrolledwindow > viewport,
+viewport.frame, treeview.frame, list.frame {
+  border: none; box-shadow: none;
+}
+frame > scrolledwindow, frame > viewport { margin: 0; }
+notebook > stack { border: none; box-shadow: none; }
+button, entry, spinbutton, combobox button {
+  min-height: 32px; padding: 4px 12px;
+}
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  min-height: 44px; padding: 4px 12px;
+}
+.nemo-window toolbar button, .nemo-window .path-bar button,
+.nemo-window .path-bar-button {
+  min-width: 32px; min-height: 32px; padding: 4px 8px; margin: 0 4px;
+}
+.nemo-window entry, .nemo-window combobox button {
+  min-height: 32px; padding: 4px 12px;
+}
+toolbar, .toolbar { min-height: 44px; padding: 4px 12px; }
+toolbar button, .toolbar button {
+  min-width: 32px; min-height: 32px; padding: 4px 8px;
+}
+
+/* Finder chrome allocation (live AT-SPI proof): Nemo toolbar buttons
+   allocated 52x68 and status buttons 50x46 although the visible
+   glyph is a native 32px icon. The hidden toolbar label kept its
+   line height inside the button, making the toolbar 78px tall.
+   Collapse that label line and use 2px button padding so the
+   32px native icon sits in a 40px button inside a 44px bar. */
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  min-height: 44px; padding: 2px 12px;
+}
+.nemo-window toolbar button, .nemo-window .path-bar button,
+.nemo-window .path-bar-button {
+  min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px;
+}
+.nemo-window toolbar button label, .nemo-window .path-bar button label {
+  font-size: 1px; min-height: 0; margin: 0; padding: 0;
+}
+.nemo-window statusbar, .nemo-window .statusbar {
+  min-height: 44px; padding: 2px 12px;
+}
+.nemo-window statusbar button, .nemo-window .statusbar button {
+  min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px;
+}
+.nemo-window statusbar scale, .nemo-window .statusbar scale {
+  margin: 0 18px 0 12px; padding: 0;
+}
+
+/* Dialog/menu/filepicker chrome: same 44px control token, no
+   oversized eject/model rows. */
+modelbutton { min-height: 32px; padding: 4px 12px; }
+placessidebar button { min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px; }
+filechooser placessidebar row, filechooserwidget placessidebar row {
+  min-height: 44px; padding: 4px 12px;
+}
+dialog .dialog-action-area button, messagedialog .dialog-action-area button {
+  min-height: 36px; padding: 4px 12px;
+}
+messagedialog image { min-width: 48px; min-height: 48px; }

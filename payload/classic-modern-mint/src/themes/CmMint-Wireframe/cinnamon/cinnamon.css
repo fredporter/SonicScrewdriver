@@ -473,3 +473,36 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
    icons that ship their own pixmap cannot be rethemed. */
 .panelRight StIcon, .panelRight .panel-status-button StIcon,
 .panelRight .applet-box StIcon { icon-size: 24px; }
+
+/* ===== Checkover: shell menus/popovers/dialogs (Fred 2026-12-29) =====
+   Same tokens as GTK: line 2px, pad 12px, row 36px, Chicago 12pt
+   standard weight never bold, one 6px hard shadow. Before: menu
+   shadow 3px vs modal 4px vs window 6px, category rows 40px vs
+   popup items 36px, insensitive items still black, menu search
+   padding 8+2 against the 12px token. */
+.menu, .popup-menu-content, .modal-dialog, .notification,
+#notification, .run-dialog, .prompt-dialog, .switcher-list,
+.desklet-with-borders {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000;
+}
+.popup-menu-item, .menu-category-button, .menu-application-button,
+.appmenu-category-button, .appmenu-application-button {
+  min-height: 36px; padding: 6px 12px; spacing: 8px;
+  font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
+  color: #000000; border-radius: 0;
+}
+.popup-menu-item:insensitive { color: #c8c8c8; }
+.popup-separator-menu-item {
+  height: 2px; margin: 6px 0;
+  background-color: #000000; border: none;
+}
+.appmenu-search-box, .menu-search-box { padding: 12px; }
+#menu-search-entry, #appmenu-search-entry { margin: 0; }
+#Tooltip, .tooltip {
+  background-color: #ffffff; color: #000000;
+  font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
+  border: 2px solid #000000; border-radius: 0;
+  padding: 6px 12px; box-shadow: 3px 3px 0 #000000;
+}

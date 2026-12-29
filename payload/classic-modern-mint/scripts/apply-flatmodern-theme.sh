@@ -214,6 +214,7 @@ do_revert(){
   fi
   if [ -f "$ICON_DST/$MARKER" ]; then run rm -rf "$ICON_DST"; fi
   run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
+  CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" --revert $([ "$APPLY" = 1 ] && echo --apply)
   log "revert done (apply=$APPLY); backup kept at $BACKUP"
 }
 
@@ -249,6 +250,7 @@ if [ "$REVERT" = 1 ]; then do_revert; exit 0; fi
 
 backup_first
 install_files
+CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" $([ "$APPLY" = 1 ] && echo --apply)
 apply_settings
 install_autostart
 log "Flat Modern theme done (apply=$APPLY). Undo: $0 --revert --apply"

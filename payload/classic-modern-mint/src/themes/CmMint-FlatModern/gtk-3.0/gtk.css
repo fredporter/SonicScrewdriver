@@ -176,3 +176,27 @@ flowbox { padding: 10px; }
 flowboxchild { margin: -1px; padding: 0; }
 grid > button { margin: -1px; }
 headerbar entry, .titlebar entry { margin: 4px 8px; }
+
+/* Checkover (Fred 2026-12-29): search row out of chrome, solid
+   line under the search box, same spacing tokens as Wireframe in
+   Flat Modern dress. Software/Settings search rows come from the
+   configure-search-rows wrappers (.cmmint-search-row/-bar). */
+toolbar.primary-toolbar, .primary-toolbar, toolbar.cmmint-search-bar {
+  background-color: @fm_paper; background-image: none;
+  border-bottom: 1px solid @fm_line; padding: 12px; box-shadow: none;
+}
+toolbar.primary-toolbar entry, .primary-toolbar entry,
+toolbar.cmmint-search-bar entry { margin: 0; min-width: 0; }
+.cmmint-search-row {
+  background-color: @fm_paper; border-bottom: 1px solid @fm_line;
+  padding: 12px;
+}
+.cmmint-search-row entry { margin: 0; min-width: 0; }
+.cmmint-search-row .linked > *:not(:first-child) { margin-left: -1px; }
+headerbar entry, .titlebar entry { margin: 0 4px; min-width: 0; }
+separator.horizontal { margin: 6px 0; }
+separator.vertical { margin: 0 6px; }
+menu separator, .menu separator, popover separator { margin: 6px 8px; }
+flowbox { padding: 12px; }
+.cmmint-section-heading, label.title-1, label.title-2,
+label.title-3, label.heading { font-weight: bold; color: @fm_ink; }

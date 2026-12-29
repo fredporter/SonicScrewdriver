@@ -1120,28 +1120,318 @@ scrolledwindow.frame, scrolledwindow > frame > border {
   border: none; box-shadow: none;
 }
 
-/* Search full row, padded, out of chrome (Fred 2026-12-29:
-   System Settings search touching edges -> full row at top with
-   padding; Software Manager search out of chrome into top of
-   content area). Settings search lives in a GtkToolbar: wide
-   entry + 12px margin reads as a full padded row under the
-   titlebar. Software search lives in the headerbar linked box:
-   top margin drops it below the chrome controls as its own
-   content row, title/buttons lifted clear. */
-toolbar entry { min-width: 900px; margin: 12px; }
-headerbar box.linked { margin: 58px 12px 12px 12px; }
-headerbar entry { min-width: 520px; margin: 0; }
-headerbar label.title { opacity: 0; }
-headerbar label.title, headerbar button.titlebutton,
-headerbar > button { margin-bottom: 64px; }
-/* Section headings in title font (Fred 2026-12-29: Appearance /
-   Preferences etc title font size). Cinnamon Settings hardcodes
-   Pango size 12000 in markup, so CSS size cannot grow it; the
-   Chicago title face at that size is the title treatment. */
-scrolledwindow > * > box > box > label { font-family: "ChicagoFLF", "Inter", sans-serif; }
 
-/* Chicago retro font: standard weight, NEVER bold (Fred
-   2026-12-29). Hierarchy by size, not weight. */
-headerbar label, .titlebar label, menubar, .menubar, menuitem,
-modelbutton, toolbar label, .toolbar label, tooltip,
-scrolledwindow > * > box > box > label { font-weight: normal; }
+/* ===== Checkover: one token scale (Fred 2026-12-29) =====
+   Inconsistencies found live: Software Manager search painted on
+   pinstripe chrome under a 160px headerbar with an invisible title
+   (the old margin hack below, removed); System Settings search
+   vanished at the default 800px window (900px CSS min-width) and
+   had no line under it -- the scroller top had no edge; headerbar
+   back/menu buttons naked grey beside boxed close/min/max; entry
+   focus drew a second outer ring; separators held 8px in so section
+   lines never met the edges; menu shadow 3px vs window 6px;
+   controls 40px vs rows/tabs 38px vs menu items 36px.
+   Tokens, everywhere: line 2px ink, pad 12px, control/row/menu/tab
+   36px, chrome bar 44px, chrome icon canvas 24px (Finder 28px),
+   Chicago 12pt standard weight, NEVER bold (hierarchy by size).
+   Search rows: white content row, 12px padding, ONE solid 2px line
+   under the search box = the scroller's top edge, full width.
+   Software search is reparented into content by the
+   cmmint-mintinstall wrapper (.cmmint-search-row); Settings search
+   expands full-row via cmmint-cinnamon-settings (.cmmint-search-bar
+   on its primary toolbar); the ⌘ menu search row is in diamond.py.
+   No headerbar margin hacks: they broke every other headerbar app. */
+
+/* Chrome bar: pinstripe, title visible, every control boxed alike. */
+headerbar, .titlebar {
+  min-height: 44px; padding: 4px 12px;
+  border-bottom: 2px solid #000000;
+}
+headerbar label, .titlebar label, headerbar label.title,
+.titlebar label.title, menubar, .menubar, menuitem, modelbutton,
+toolbar label, .toolbar label, tooltip {
+  opacity: 1;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal;
+}
+headerbar > button, .titlebar > button,
+headerbar box.linked > button, .titlebar box.linked > button {
+  min-width: 32px; min-height: 32px; padding: 2px 6px; margin: 0 4px;
+  border: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+headerbar > button:hover, .titlebar > button:hover,
+headerbar box.linked > button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+headerbar > button:checked, headerbar box.linked > button:checked {
+  background-color: #ffffff; color: #000000;
+  outline: 2px solid #000000; outline-offset: -6px;
+}
+headerbar > button:disabled, .titlebar > button:disabled,
+headerbar box.linked > button:disabled {
+  background-color: #ffffff; color: #c8c8c8; border-color: #c8c8c8;
+}
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 28px; min-height: 28px; padding: 2px; margin: 0 2px;
+}
+headerbar entry, .titlebar entry {
+  min-width: 0; min-height: 36px; margin: 0 4px;
+}
+headerbar box.linked, .titlebar box.linked { margin: 0 4px; }
+.linked > *:not(:first-child) { margin-left: -2px; }
+.linked.vertical > *:not(:first-child) { margin-left: 0; margin-top: -2px; }
+
+/* Search row + solid line under the search box. The line is the
+   scroller's top edge: single, full width, flush with the window
+   border and the scrollbar divider below it. */
+toolbar.primary-toolbar, .primary-toolbar, toolbar.cmmint-search-bar {
+  background-color: #ffffff; background-image: none;
+  border-bottom: 2px solid #000000; padding: 12px; box-shadow: none;
+}
+toolbar.primary-toolbar entry, .primary-toolbar entry,
+toolbar.cmmint-search-bar entry {
+  margin: 0; min-width: 0; min-height: 32px; padding: 4px 12px;
+}
+.cmmint-search-row {
+  background-color: #ffffff; border-bottom: 2px solid #000000;
+  padding: 12px;
+}
+.cmmint-search-row entry { margin: 0; min-width: 0; min-height: 32px; padding: 4px 12px; }
+.cmmint-search-row button {
+  min-width: 32px; min-height: 32px; padding: 2px 6px; margin: 0;
+  border: 2px solid #000000; border-radius: 0;
+  background-color: #ffffff; color: #000000; box-shadow: none;
+}
+.cmmint-search-row button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+.cmmint-search-row button:checked {
+  background-color: #ffffff; color: #000000;
+  outline: 2px solid #000000; outline-offset: -6px;
+}
+.cmmint-search-row .linked > *:not(:first-child) { margin-left: -2px; }
+scrollbar.vertical { border-left: 2px solid #000000; border-top: none; }
+scrollbar.horizontal { border-top: 2px solid #000000; border-left: none; }
+
+/* Section headings: Chicago title face, standard weight. */
+.cmmint-section-heading, label.title-1, label.title-2,
+label.title-3, label.heading {
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 14pt; font-weight: normal; color: #000000;
+}
+scrolledwindow > * > box > box > label {
+  font-family: "ChicagoFLF", "Inter", sans-serif; font-weight: normal;
+}
+
+/* Separators meet the edges of their container; only menu/popover
+   separators keep the 8px hold inside their frame. */
+separator { background-color: #000000; min-height: 2px; min-width: 2px; }
+separator.horizontal { margin: 6px 0; }
+separator.vertical { margin: 0 6px; }
+menu separator, .menu separator, popover separator { margin: 6px 8px; }
+.nemo-window separator.horizontal { margin: -1px 0 0 0; min-height: 3px; }
+.nemo-window menu separator { margin: 6px 8px; }
+
+/* One control height; state never changes line weight. Focus/hover
+   ring is inside the existing border, same offset everywhere. */
+button, entry, spinbutton, combobox button { min-height: 36px; }
+button { padding: 6px 12px; }
+entry { padding: 6px 12px; }
+row, menuitem, modelbutton, notebook > header tab { min-height: 36px; }
+checkbutton, radiobutton { min-height: 36px; }
+button:hover, button:focus, entry:focus, spinbutton:focus,
+combobox button:focus {
+  box-shadow: none; outline: 2px solid #000000; outline-offset: -6px;
+}
+toolbar button:hover, .toolbar button:hover,
+headerbar button:hover, .titlebar button:hover { outline: none; }
+button:disabled, entry:disabled, menuitem:disabled,
+modelbutton:disabled { color: #c8c8c8; }
+
+/* Menus, popovers, dialogs, tooltips: same frame, same shadow. */
+menu, .menu, popover, popover.background {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 6px 6px 0 #000000; padding: 6px;
+}
+menuitem, modelbutton { padding: 6px 12px; }
+dialog, messagedialog, .dialog-vbox {
+  background-color: #ffffff; color: #000000;
+}
+dialog .dialog-action-area, messagedialog .dialog-action-area {
+  border-top: 2px solid #000000; padding: 12px;
+}
+tooltip {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-radius: 0;
+  box-shadow: 3px 3px 0 #000000; padding: 6px 12px;
+}
+
+/* Grid items touching: single shared 2px line, grid held in by the
+   12px pad token so the outer line sits inside the window border
+   (Software Manager cards/categories, Fred 2026-12-29). */
+flowbox { padding: 12px; }
+flowboxchild { margin: -1px; padding: 0; }
+flowboxchild > button { border: 2px solid #000000; border-radius: 0; }
+grid > button { margin: -1px; }
+
+/* Window border OUTSIDE the whole window: decoration ring wraps
+   chrome + search row + content + scrollbars; no inner rectangle
+   redraws it inside. */
+decoration, .window-frame, window.csd decoration {
+  border: none; border-radius: 0;
+  box-shadow: 0 0 0 2px #000000, 6px 6px 0 #000000;
+  margin: 10px;
+}
+scrolledwindow.frame, scrolledwindow > frame > border {
+  border: none; box-shadow: none;
+}
+
+/* Combobox dropdown arrow: theme never styled it, so combos read
+   as plain entries with no affordance (checkover 2026-12-29). */
+combobox arrow, combobox button arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+  min-width: 24px; min-height: 24px; color: #000000;
+}
+
+
+/* ===== Checkover 2: crisp icons, single interior lines, compact
+   chromes (Fred 2026-12-29: incorrectly sized/blurry icons,
+   unnecessary thick interior borders, oversized chromes) =====
+   Blur root cause, proven live: -gtk-icon-transform scale(1.75)
+   raster-upscales the 16px pixbuf GtkImage requested (grey fringe
+   pixels, chevron washed out), while a native 28px render of the
+   same Material wght300 SVG is crisp black. GTK3 CSS has no
+   -gtk-icon-size (invalid property, verified) and gtk-icon-sizes
+   is ignored for button/menu, so the transform was the only lever
+   -- and it blurs. Removed everywhere: icons render native at the
+   size the app requests (16px button/menu/sidebar/statusbar,
+   24px large-toolbar/places), symbolic glyphs normalised to fill
+   their canvas in the icon theme itself (chevrons/pans/window
+   controls were 26-52% of canvas), and wrappers set_pixel_size(24)
+   where CmMint owns the app (Software back/menu, Settings back).
+   Interior lines: GtkScrolledWindow AND its GtkViewport both carry
+   .frame, so the generic .frame border stacked under the search
+   row line making it 4px (pixel-measured Software + Diamond).
+   Scroller/viewport frames paint nothing; the search-row/headerbar
+   line is the single 2px edge. Real GtkFrame keeps its border.
+   Chromes measured: SSD titlebar 44px, CSD headerbar 44px, search
+   rows 68px, Finder toolbar was 78px, generic controls 52px.
+   Tokens now: chrome 44, toolbar 44, control 44 allocated
+   (min-height 32 + 4px padding), row/menu/tab 36. */
+.nemo-window toolbar button image, .nemo-window .path-bar button image,
+menuitem image, .menu image, headerbar button.titlebutton image,
+.titlebar button.titlebutton image, .titlebutton image,
+headerbar image, .titlebar image, .nemo-window .sidebar image,
+.nemo-window placessidebar image, .nemo-window statusbar image,
+.nemo-window .statusbar image, .nemo-window .statusbar-icon,
+.nemo-window image.statusbar-icon,
+.nemo-window button.statusbar-icon image,
+.nemo-window .statusbar-icon image,
+.nemo-window statusbar button image,
+.nemo-window .statusbar button image,
+.nemo-window .sidebar treeview.view,
+.nemo-window placessidebar treeview.view,
+.nemo-window .places-treeview, filechooser treeview.view,
+filechooserwidget treeview.view, .file-chooser treeview.view,
+placessidebar row image, treeview.view expander,
+scrollbar button, .nemo-window scrollbar button {
+  -gtk-icon-transform: none;
+}
+toolbar button image, .toolbar button image, menuitem image,
+.menu image, headerbar button image, .titlebar button image,
+.sidebar row image, placessidebar row image {
+  min-width: 16px; min-height: 16px;
+}
+.nemo-window image, .nemo-window button image,
+.nemo-window toolbar image, .nemo-window .sidebar image,
+.nemo-window placessidebar image, .nemo-window statusbar image,
+.nemo-window .statusbar image, .nemo-window menubar image,
+.nemo-window .statusbar-icon {
+  min-width: 16px; min-height: 16px;
+}
+treeview.view expander { min-width: 16px; min-height: 16px; }
+placessidebar { -GtkPlacesSidebar-icon-size: 24; }
+placessidebar row image, .nemo-window placessidebar row image {
+  min-width: 24px; min-height: 24px; margin-right: 8px;
+}
+/* Cell separators back to spacing-token values: they only existed
+   to allocate the scaled glyph's overflow paint. */
+.nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 12;
+  -GtkTreeView-vertical-separator: 6;
+  -GtkTreeView-expander-size: 14;
+}
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 16;
+  -GtkTreeView-vertical-separator: 8;
+}
+
+/* Single interior lines: scroller/viewport frames paint nothing. */
+scrolledwindow, scrolledwindow.frame, scrolledwindow > viewport,
+viewport.frame, treeview.frame, list.frame {
+  border: none; box-shadow: none;
+}
+frame > scrolledwindow, frame > viewport { margin: 0; }
+notebook > stack { border: none; box-shadow: none; }
+
+/* Compact chromes + controls, one height each. */
+button, entry, spinbutton, combobox button {
+  min-height: 32px; padding: 4px 12px;
+}
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  min-height: 44px; padding: 4px 12px;
+}
+.nemo-window toolbar button, .nemo-window .path-bar button,
+.nemo-window .path-bar-button {
+  min-width: 32px; min-height: 32px; padding: 4px 8px; margin: 0 4px;
+}
+.nemo-window entry, .nemo-window combobox button {
+  min-height: 32px; padding: 4px 12px;
+}
+toolbar, .toolbar { min-height: 44px; padding: 4px 12px; }
+toolbar button, .toolbar button {
+  min-width: 32px; min-height: 32px; padding: 4px 8px;
+}
+
+/* Finder chrome allocation (live AT-SPI proof): Nemo toolbar buttons
+   allocated 52x68 and status buttons 50x46 although the visible
+   glyph is a native 32px icon. The hidden toolbar label kept its
+   line height inside the button, making the toolbar 78px tall.
+   Collapse that label line and use 2px button padding so the
+   32px native icon sits in a 40px button inside a 44px bar. */
+.nemo-window toolbar, .nemo-window .primary-toolbar {
+  min-height: 44px; padding: 2px 12px;
+}
+.nemo-window toolbar button, .nemo-window .path-bar button,
+.nemo-window .path-bar-button {
+  min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px;
+}
+.nemo-window toolbar button label, .nemo-window .path-bar button label {
+  font-size: 1px; min-height: 0; margin: 0; padding: 0;
+}
+.nemo-window statusbar, .nemo-window .statusbar {
+  min-height: 44px; padding: 2px 12px;
+}
+.nemo-window statusbar button, .nemo-window .statusbar button {
+  min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px;
+}
+.nemo-window statusbar scale, .nemo-window .statusbar scale {
+  margin: 0 18px 0 12px; padding: 0;
+}
+
+/* Dialog/menu/filepicker chrome: same 44px control token, no
+   oversized eject/model rows. */
+modelbutton { min-height: 32px; padding: 4px 12px; }
+placessidebar button { min-width: 36px; min-height: 36px; padding: 2px; margin: 0 4px; }
+filechooser placessidebar row, filechooserwidget placessidebar row {
+  min-height: 44px; padding: 4px 12px;
+}
+dialog .dialog-action-area button, messagedialog .dialog-action-area button {
+  min-height: 36px; padding: 4px 12px;
+}
+messagedialog image { min-width: 48px; min-height: 48px; }

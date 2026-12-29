@@ -180,7 +180,7 @@ for needle in ("Nested borders collapse", "-slider-active-background-color: #c8c
     assert needle in cin, f"cinnamon.css: missing {needle!r}"
 diamond = (root / "src/diamond/diamond.py").read_text()
 assert "border: 4px solid" not in diamond, "diamond tile hover still jumps border weight"
-assert "outline-offset: -7px" in diamond, "diamond tile hover inset ring missing"
+assert "outline-offset: -6px" in diamond, "diamond tile hover inset ring missing"
 print("ok: nested-border spacing/flush rules present gtk3+gtk4+cinnamon+diamond")
 PY5
 
@@ -220,9 +220,9 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    ".nemo-window scrollbar slider { border: 2px solid #000000; }",
                    ".nemo-window separator.horizontal { min-height: 3px; }",
                    "scrollbar.horizontal button,",
-                   "-gtk-icon-transform: scale(0.75);",
-                   "-gtk-icon-transform: scale(1.3);",
-                   "-gtk-icon-transform: scale(1.5);"):
+                   "scrollbar.horizontal button,",
+                   "scrollbar.vertical button,",
+                   "treeview.view expander {"):
         assert needle in css, f"{rel}: missing {needle!r}"
 icons = root / "src/icons/CmMint-Wireframe/scalable"
 for name in ("actions/xsi-go-previous-symbolic.svg", "actions/xsi-pan-end-symbolic.svg",
@@ -249,8 +249,8 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    ".nemo-window .sidebar treeview.view,",
                    "font-size: 12pt;",
                    "min-height: 36px; padding: 4px 10px;",
-                   "-gtk-icon-transform: scale(1.75);",
-                   "-gtk-icon-transform: scale(1.65);"):
+                   "placessidebar { -GtkPlacesSidebar-icon-size: 24; }",
+                   "-GtkTreeView-horizontal-separator: 12;"):
         assert needle in css, f"{rel}: missing {needle!r}"
 cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
@@ -314,4 +314,31 @@ if grep -rn "font-weight: bold\|font-weight: 700\|font-weight: 600" "$HERE/src/t
   echo "FAIL: bold Chicago in wireframe theme/diamond" >&2; exit 1
 fi
 grep -qi "never bold" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" || { echo "FAIL: no-bold rule missing" >&2; exit 1; }
+# Checkover (Fred 2026-12-29): one token scale, solid line under
+# search boxes, no headerbar margin hack / invisible title.
+for css in "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+           "$HERE/src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"; do
+  grep -q ".cmmint-search-row" "$css" || { echo "FAIL: $css search row" >&2; exit 1; }
+  grep -q "Checkover: one token scale" "$css" || { echo "FAIL: $css checkover tokens" >&2; exit 1; }
+  if grep -q "margin: 58px\|opacity: 0\|min-width: 900px" "$css"; then
+    echo "FAIL: $css headerbar search hack remains" >&2; exit 1
+  fi
+done
+grep -q "separator.horizontal { margin: 6px 0; }" \
+  "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+  || { echo "FAIL: separators must meet container edges" >&2; exit 1; }
+bash "$HERE/tests/test-search-rows.sh" >/dev/null \
+  || { echo "FAIL: search-rows tests" >&2; exit 1; }
+echo "ok: checkover tokens, search-row line, no headerbar hack"
+# Checkover 2 (Fred 2026-12-29): no raster-upscale icon blur,
+# single interior lines, compact chromes.
+grep -q "Checkover 2: crisp icons" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+  || { echo "FAIL: checkover2 gtk3" >&2; exit 1; }
+grep -q -- "-gtk-icon-transform: none;" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+  || { echo "FAIL: icon transform not disabled" >&2; exit 1; }
+grep -q "viewport.frame" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
+  || { echo "FAIL: scroller frame double line" >&2; exit 1; }
+python3 "$HERE/scripts/normalize-symbolic-icons.py" --check >/dev/null \
+  || { echo "FAIL: symbolic icon canvas/aliases" >&2; exit 1; }
+echo "ok: crisp native icons, single interior lines, compact chromes"
 echo "ALL PASS"

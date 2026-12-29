@@ -16,9 +16,12 @@ LICENSE-Material-Symbols.txt with a NOTICE mapping every themed name
 to its Material Symbols source (or "custom" for brand glyphs Material
 does not carry: Chrome, Firefox, Steam, VLC, Obsidian, Popcorn, Muse).
 
-Every icon: light black outline, white-filled silhouette (thin white keyline
-backing so the checkerboard desktop does not show through), strictly
-1-bit black/white. Consistent weight 300, rendered at 64px.
+Non-symbolic icons: light black outline, white-filled silhouette
+(thin white keyline backing so the checkerboard desktop does not
+show through), strictly 1-bit black/white. Symbolic icons are the
+plain black outline only: Gtk symbolic recolouring would paint a
+white halo silhouette in the foreground and turn outline glyphs
+into solid blobs. Consistent weight 300, rendered at 64px.
 """
 import math
 import pathlib
@@ -92,6 +95,42 @@ MAP = {
     "edit-delete": "delete",
     "edit-delete-symbolic": "delete",
     "edit-find-symbolic": "search",
+    "dialog-warning-symbolic": "warning",
+    "dialog-error-symbolic": "error",
+    "dialog-information-symbolic": "info",
+    "dialog-question-symbolic": "help",
+    "emblem-ok-symbolic": "check_circle",
+    "process-stop-symbolic": "stop_circle",
+    "media-playback-start-symbolic": "play_arrow",
+    "media-playback-pause-symbolic": "pause",
+    "media-playback-stop-symbolic": "stop",
+    "starred-symbolic": "star",
+    "non-starred-symbolic": "star_border",
+    "help-about-symbolic": "info",
+    "preferences-system-symbolic": "settings",
+    "utilities-terminal-symbolic": "terminal",
+    "file-manager-symbolic": "folder_managed",
+    "software-install-symbolic": "download",
+    "text-x-generic-symbolic": "description",
+    "image-x-generic-symbolic": "image",
+    "audio-x-generic-symbolic": "audio_file",
+    "video-x-generic-symbolic": "movie",
+    "application-x-executable-symbolic": "deployed_code",
+    "dialog-warning": "warning",
+    "dialog-error": "error",
+    "dialog-information": "info",
+    "dialog-question": "help",
+    "emblem-ok": "check_circle",
+    "process-stop": "stop_circle",
+    "media-playback-start": "play_arrow",
+    "media-playback-pause": "pause",
+    "media-playback-stop": "stop",
+    "software-install": "download",
+    "open-menu": "menu",
+    "edit-find": "search",
+    "pan-down": "keyboard_arrow_down",
+    "view-grid": "grid_view",
+    "view-list": "view_list",
     "edit-paste": "content_paste",
     "emblem-default": "check_circle",
     "emblem-favorite": "favorite",
@@ -607,9 +646,16 @@ def halo(paths):
             f'<g fill="#000000">{body}</g></g>')
 
 
-def material_svg(name):
+def plain(paths):
+    body = "".join(f'<path d="{d}"/>' for d in paths)
+    return (f'<g transform="translate(480 -480) scale(0.94) '
+            f'translate(-480 480)"><g fill="#000000">{body}</g></g>')
+
+
+def material_svg(name, symbolic=False):
+    inner = plain(fetch(name)) if symbolic else halo(fetch(name))
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '
-            f'viewBox="0 -960 960 960">{halo(fetch(name))}</svg>\n')
+            f'viewBox="0 -960 960 960">{inner}</svg>\n')
 
 
 def folder_svg(glyph):
@@ -624,27 +670,30 @@ def folder_svg(glyph):
             f'translate(-480 480)" fill="#000000">{mini}</g></svg>\n')
 
 
-def custom_svg(key):
-    # Same white-filled silhouette backing, 24-grid equivalent.
+def custom_svg(key, symbolic=False):
+    # Non-symbolic: white-filled silhouette backing, 24-grid
+    # equivalent. Symbolic: plain black glyph only (see docstring).
+    halo_group = "" if symbolic else (
+        f'<g fill="#ffffff" stroke="#ffffff" stroke-width="2.8" '
+        f'stroke-linejoin="round">{CUSTOM[key]}</g>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '
             'viewBox="0 0 24 24">'
             '<g transform="translate(12 12) scale(0.93) translate(-12 -12)">'
-            f'<g fill="#ffffff" stroke="#ffffff" stroke-width="2.8" '
-            f'stroke-linejoin="round">{CUSTOM[key]}</g>'
+            f'{halo_group}'
             f'<g fill="#000000">{CUSTOM[key]}</g></g></svg>\n')
 
 
-def render(spec):
+def render(spec, symbolic=False):
     if spec.startswith("@"):
-        return custom_svg(spec[1:])
+        return custom_svg(spec[1:], symbolic=symbolic)
     if spec.startswith("folder+"):
         return folder_svg(spec.split("+", 1)[1])
-    return material_svg(spec)
+    return material_svg(spec, symbolic=symbolic)
 
 
 INDEX_THEME = """[Icon Theme]
 Name=CmMint System 1 wireframe
-Comment=Material Symbols wght200 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
+Comment=Material Symbols wght300 (mono) on System 1 wireframe: light black outline, white fill, 1-bit
 Inherits=Papirus,hicolor
 Directories=24x24/actions,scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 
@@ -721,7 +770,7 @@ def main():
     for rel, stem in sorted(targets.items()):
         out = ICONS / "scalable" / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(render(MAP[stem]))
+        out.write_text(render(MAP[stem], symbolic=stem.endswith("-symbolic")))
     (ICONS / "index.theme").write_text(INDEX_THEME)
     licence = _open_tar().extractfile("package/LICENSE").read().decode()
     (ICONS / "LICENSE-Material-Symbols.txt").write_text(licence)

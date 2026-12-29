@@ -229,15 +229,20 @@ window.diamond {{ background: {t['surface']}; color: {t['ink']};
   padding: 18px 28px; }}
 .diamond-title {{ font-size: 40px; font-weight: 400; }}
 .diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
-entry.diamond-search {{ font-size: 26px; padding: 14px 20px;
+entry.diamond-search {{ font-size: 22px; padding: 8px 16px;
   background: {t['search_bg']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {0 if style in ('classic', 'wireframe') else 999}px; }}
+/* Solid line under the ⌘ search box (Fred 2026-12-29): the search
+   row owns the line, full width to the frame, so the scroller below
+   starts on a hard edge instead of floating in white. */
+.diamond-search-row {{ padding: 12px 28px;
+  border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']}; }}
 button.diamond-tile {{ background: {t['paper']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {t['tile_radius']}px; padding: 22px 12px; }}
 button.diamond-tile:hover, button.diamond-tile:focus {{
-  border: 2px solid; outline: 2px solid #000000; outline-offset: -7px; /* hover ring inside tile border: no weight jump (Fred 2026-12-28) */ border-color: {'#000000' if style == 'wireframe' else '#0d6efd'};
+  border: 2px solid; outline: 2px solid #000000; outline-offset: -6px; /* hover ring inside tile border: no weight jump (Fred 2026-12-28) */ border-color: {'#000000' if style == 'wireframe' else '#0d6efd'};
   background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
 button.diamond-tile:disabled {{ opacity: 0.45; }}
 .diamond-glyph {{ font-size: 64px; font-weight: 400;
@@ -248,7 +253,7 @@ button.diamond-row {{ background: {t['paper']}; color: {t['ink']};
   border: none; border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: 0; padding: 10px 16px; }}
 button.diamond-row:hover, button.diamond-row:focus {{
-  outline: 2px solid #000000; outline-offset: -4px;
+  outline: 2px solid #000000; outline-offset: -6px;
   background: {'#ffffff' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'}; }}
 button.diamond-row:disabled {{ opacity: 0.45; }}
 .diamond-row-glyph {{ font-size: 28px; font-weight: 400; padding: 2px 10px; }}
@@ -352,7 +357,8 @@ def main(argv=None):
     try:
         import gi
         gi.require_version("Gtk", "3.0")
-        from gi.repository import Gdk, Gtk
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import Gdk, GdkPixbuf, Gtk
     except Exception as exc:
         print(f"diamond: Gtk 3 / PyGObject unavailable ({exc}); "
               "on Mint use /usr/bin/python3", file=sys.stderr)
@@ -424,6 +430,39 @@ def main(argv=None):
     icon_theme = Gtk.IconTheme.get_default()
     tiles = {}
 
+    def mono_icon_image(icon_name, canvas, glyph):
+        """Crisp mono icon on a consistent optical canvas."""
+        try:
+            pix = icon_theme.load_icon(icon_name, canvas * 2, 0)
+            grey = pix.copy()
+            pix.saturate_and_pixelate(grey, 0.0, False)
+            # Trim transparent padding.
+            w, h = grey.get_width(), grey.get_height()
+            rs, n, data = grey.get_rowstride(), grey.get_n_channels(), grey.get_pixels()
+            minx, miny, maxx, maxy = w, h, -1, -1
+            for yy in range(h):
+                row = yy * rs
+                for xx in range(w):
+                    if n < 4 or data[row + xx * n + 3] > 20:
+                        minx, maxx = min(minx, xx), max(maxx, xx)
+                        miny, maxy = min(miny, yy), max(maxy, yy)
+            if maxx >= minx and maxy >= miny:
+                grey = grey.new_subpixbuf(minx, miny, maxx - minx + 1, maxy - miny + 1)
+            scale = min(glyph / grey.get_width(), glyph / grey.get_height())
+            nw = max(1, round(grey.get_width() * scale))
+            nh = max(1, round(grey.get_height() * scale))
+            scaled = grey.scale_simple(nw, nh, GdkPixbuf.InterpType.BILINEAR)
+            out = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, canvas, canvas)
+            out.fill(0x00000000)
+            scaled.composite(out, (canvas - nw) // 2, (canvas - nh) // 2,
+                             nw, nh, (canvas - nw) // 2, (canvas - nh) // 2,
+                             1.0, 1.0, GdkPixbuf.InterpType.BILINEAR, 255)
+            img = Gtk.Image.new_from_pixbuf(out)
+        except Exception:
+            img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DIALOG)
+        img.set_pixel_size(canvas)
+        return img
+
     def make_tile(app):
         argv = resolve(app)
         btn = Gtk.Button()
@@ -432,8 +471,7 @@ def main(argv=None):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         icon_name = app.get("icon", "")
         if icon_name and icon_theme.has_icon(icon_name):
-            img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.DIALOG)
-            img.set_pixel_size(88)
+            img = mono_icon_image(icon_name, 88, 72)
             box.pack_start(img, False, False, 0)
         else:
             glyph = Gtk.Label(label=app.get("glyph", "◆"))
@@ -489,13 +527,7 @@ def main(argv=None):
         if icon_name and icon_theme.has_icon(icon_name + "-symbolic"):
             icon_name = icon_name + "-symbolic"
         if icon_name and icon_theme.has_icon(icon_name):
-            try:  # mono: desaturate colour power icons (Suspend/Restart)
-                pix = icon_theme.load_icon(icon_name, 32, 0)
-                grey = pix.copy(); pix.saturate_and_pixelate(grey, 0.0, False)
-                img = Gtk.Image.new_from_pixbuf(grey)
-            except Exception:
-                img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.BUTTON)
-            img.set_pixel_size(32)
+            img = mono_icon_image(icon_name, 32, 24)
             btn.add(img)
         else:
             btn.add(Gtk.Label(label=app.get("glyph", "⏻")))
@@ -517,13 +549,7 @@ def main(argv=None):
         if icon_name and icon_theme.has_icon(icon_name + "-symbolic"):
             icon_name = icon_name + "-symbolic"
         if icon_name and icon_theme.has_icon(icon_name):
-            try:  # mono rows: desaturate colour app icons
-                pix = icon_theme.load_icon(icon_name, 32, 0)
-                grey = pix.copy(); pix.saturate_and_pixelate(grey, 0.0, False)
-                img = Gtk.Image.new_from_pixbuf(grey)
-            except Exception:
-                img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.BUTTON)
-            img.set_pixel_size(32)
+            img = mono_icon_image(icon_name, 32, 24)
             img.set_size_request(44, 32)
             box.pack_start(img, False, False, 0)
         else:
@@ -584,14 +610,14 @@ def main(argv=None):
         search = Gtk.SearchEntry()
         search.get_style_context().add_class("diamond-search")
         search.set_placeholder_text("Search apps…")
-        search.set_margin_top(22)
-        search.set_margin_bottom(18)
-        search.set_margin_start(28)
-        search.set_margin_end(28)
+        search.set_hexpand(True)
         search.connect("search-changed",
                        lambda e: rebuild(e.get_text()))
         search.connect("activate", lambda *_: _activate_first(grid))
-        root.pack_start(search, False, False, 0)
+        search_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        search_row.get_style_context().add_class("diamond-search-row")
+        search_row.pack_start(search, True, True, 0)
+        root.pack_start(search_row, False, False, 0)
     else:
         search = None
 
