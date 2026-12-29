@@ -19,7 +19,7 @@ Mono 11, 110x32), shell banner/menu/aliases from
 Boot side: two boot paths offered when flashing — UEFI direct
 CmMint load (curtain) or legacy menu path (Sonic/Install/tools);
 docs/BOOT.md. F6 Sonic Terminal menu in the Ventoy skin (`ventoy_grub.cfg`).
-- Webapp window: scripts/configure-webapps.sh (MarkSmith + UIHub in one window, separate from daily Chrome)
+- Browser: scripts/configure-browser.sh (Chromium Linux browser, single reading window no tabs, escape window for sign-ins, MarkSmith WebApp; Chrome separate/manual-only; docs/BROWSER.md)
 - Panel/menu/Popcorn: scripts/configure-panel.sh (64px 10-foot panel, CmMint start menu, Popcorn autostart; docs/PANEL.md, preview src/panel/panel-preview.html)
 - Global Menu: scripts/configure-global-menu.sh (Classic Mac File/Edit/View in the top toolbar beside ⌘, Classic Modern title yields; docs/GLOBAL-MENU.md)
 - Theme packs: scripts/apply-theme-pack.sh --pack classic|flat (dry-run default; config/theme-packs.toml). Wireframe (System 1 base, docs/WIREFRAME-THEME.md; System 7 theme doc retired 2026-12-28, recoverable from git history) is the live desktop; Flat Modern (docs/FLATMODERN-THEME.md) is the opt-in Setup/first-run alternative: first-run.sh [--apply] [--theme-pack flat]
