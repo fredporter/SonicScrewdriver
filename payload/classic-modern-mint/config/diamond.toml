@@ -97,3 +97,48 @@ glyph = "◆"
 icon = "folder-documents"
 accent = "info"
 commands = [["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]
+
+[[apps]]
+name = "Lock"
+subtitle = "Lock screen"
+glyph = "🔒"
+icon = "system-lock-screen"
+accent = "secondary"
+action = "power:lock"
+commands = [["cinnamon-screensaver-command", "--lock"]]
+
+[[apps]]
+name = "Suspend"
+subtitle = "Sleep"
+glyph = "☾"
+icon = "system-suspend"
+accent = "info"
+action = "power:suspend"
+commands = [["systemctl", "suspend"]]
+
+[[apps]]
+name = "Log Out"
+subtitle = "End session"
+glyph = "⇥"
+icon = "system-log-out"
+accent = "warning"
+action = "power:logout"
+commands = [["cinnamon-session-quit", "--logout", "--no-prompt"]]
+
+[[apps]]
+name = "Restart"
+subtitle = "Reboot"
+glyph = "↻"
+icon = "system-reboot"
+accent = "warning"
+action = "power:restart"
+commands = [["systemctl", "reboot"]]
+
+[[apps]]
+name = "Shut Down"
+subtitle = "Power off"
+glyph = "⏻"
+icon = "system-shutdown"
+accent = "danger"
+action = "power:shutdown"
+commands = [["systemctl", "poweroff"]]

@@ -105,6 +105,21 @@ DEFAULT_APPS = [
     dict(name="Vault", subtitle="Documents · binders", glyph="◆",
          icon="folder-documents", accent="info",
          commands=[["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]),
+    dict(name="Lock", subtitle="Lock screen", glyph="🔒",
+         icon="system-lock-screen", accent="secondary", action="power:lock",
+         commands=[["cinnamon-screensaver-command", "--lock"]]),
+    dict(name="Suspend", subtitle="Sleep", glyph="☾",
+         icon="system-suspend", accent="info", action="power:suspend",
+         commands=[["systemctl", "suspend"]]),
+    dict(name="Log Out", subtitle="End session", glyph="⇥",
+         icon="system-log-out", accent="warning", action="power:logout",
+         commands=[["cinnamon-session-quit", "--logout", "--no-prompt"]]),
+    dict(name="Restart", subtitle="Reboot", glyph="↻",
+         icon="system-reboot", accent="warning", action="power:restart",
+         commands=[["systemctl", "reboot"]]),
+    dict(name="Shut Down", subtitle="Power off", glyph="⏻",
+         icon="system-shutdown", accent="danger", action="power:shutdown",
+         commands=[["systemctl", "poweroff"]]),
 ]
 DEFAULTS = dict(style="wireframe", columns=4, show_search=True,
                 close_on_focus_loss=True, width=1280, height=860)
@@ -420,7 +435,19 @@ def main(argv=None):
         sub_lbl.set_justify(Gtk.Justification.CENTER)
         box.pack_start(sub_lbl, False, False, 0)
         btn.add(box)
-        if app.get("action") == "system-menu":
+        if str(app.get("action", "")).startswith("power:"):
+            def _power(*_a, a=app, argv=argv):
+                if a["action"] in ("power:restart", "power:shutdown", "power:logout"):
+                    dlg = Gtk.MessageDialog(transient_for=win, modal=True,
+                        message_type=Gtk.MessageType.QUESTION,
+                        buttons=Gtk.ButtonsType.OK_CANCEL,
+                        text=f"{a['name']} now?")
+                    resp = dlg.run(); dlg.destroy()
+                    if resp != Gtk.ResponseType.OK:
+                        return
+                launch(argv); Gtk.main_quit()
+            btn.connect("clicked", _power)
+        elif app.get("action") == "system-menu":
             btn.connect("clicked", lambda *_a: show_system_menu())
         elif argv is None:
             btn.set_sensitive(False)
