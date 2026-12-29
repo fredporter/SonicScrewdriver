@@ -317,7 +317,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
    configure-panel tags the calendar applet cmmint-clock;
    JetBrains Mono fallback when Monaco is not host-seeded. */
 .cmmint-clock .applet-label {
-  font-family: Monaco, "JetBrains Mono", monospace;
+  font-family: Monaco; /* St parser: single family only -- comma list dropped the whole rule, clock stayed Chicago (Fred 2026-12-29) */
   font-size: 11pt; font-weight: normal; color: #000000;
 }
 
@@ -548,4 +548,42 @@ StIcon:insensitive {
    on the GTK decoration ring around the active area. */
 .window-frame, .window-frame:focus, .window-frame:backdrop {
   border: none; box-shadow: none;
+}
+
+/* Toolbar hover inversion (Fred 2026-12-29 15:18: "hovering
+   system toolbar icons doesnt always invert them properly
+   (black on black) includes date/time").
+   Root cause: .applet-box:hover painted the black fill, but the
+   later black-icons block forced StIcon/applet-label black with
+   only an :active white variant -- hover was black-on-black for
+   every RHS icon and the clock. Hover now inverts glyph AND
+   label white on black, clock included; Monaco date/time rule
+   above stands (live proof needs Cinnamon reload after theme
+   install -- theme landed 15:08, shell had started 15:06). */
+.panel-top .applet-box:hover, .panel-bottom .applet-box:hover,
+.panel-top .panel-button:hover, .panel-bottom .panel-button:hover,
+.panel-top .panel-status-button:hover,
+.panel-bottom .panel-status-button:hover,
+.panel-top .applet-box:active, .panel-bottom .applet-box:active {
+  background-color: #000000; color: #ffffff;
+}
+.panel-top .applet-box:hover StIcon,
+.panel-bottom .applet-box:hover StIcon,
+.panel-top .panel-button:hover StIcon,
+.panel-bottom .panel-button:hover StIcon,
+.panel-top .panel-status-button:hover StIcon,
+.panel-bottom .panel-status-button:hover StIcon,
+.panel-top .applet-box:active StIcon,
+.panel-bottom .applet-box:active StIcon,
+.panel-top .applet-box:hover .applet-label,
+.panel-bottom .applet-box:hover .applet-label,
+.panel-top .applet-box:active .applet-label,
+.panel-bottom .applet-box:active .applet-label,
+.panel-top .applet-box.cmmint-clock:hover .applet-label,
+.panel-top .applet-box.cmmint-clock:active .applet-label {
+  color: #ffffff;
+}
+.panel-top .applet-box.cmmint-clock .applet-label,
+.panel-bottom .applet-box.cmmint-clock .applet-label {
+  font-family: Monaco; font-size: 10px; /* Fred 2026-12-29 15:27: date/time 10px */ font-weight: normal;
 }

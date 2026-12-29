@@ -1488,3 +1488,47 @@ notebook > header tab button { margin-left: 6px; }
 headerbar button.titlebutton, .titlebar button.titlebutton { margin: 0 2px; }
 .dialog-action-area, messagedialog .dialog-action-area { padding: 8px; }
 frame > frame, frame > box > frame { border: none; box-shadow: none; }
+
+/* Compost/Finder/toolbar checkover (Fred 2026-12-29 15:17-15:20):
+   same cascade fix as gtk-3.0 -- checked tab inverts black/white
+   (was white bg + white label + 4px bottom), horizontal scrollbar
+   bottom divider restored, sidebar glyphs at 24px canvas. */
+notebook > header tab:checked {
+  background-color: #000000; color: #ffffff;
+  border: 2px solid #000000;
+}
+notebook > header tab:checked label { color: #ffffff; }
+notebook > header tab:not(:checked) {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000;
+}
+notebook > header tab:not(:checked) label { color: #000000; }
+scrollbar.horizontal {
+  border-top: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+.compost-bin notebook > header { padding: 0; border-bottom: 2px solid #000000; }
+.compost-bin notebook > header tab { margin: 0; }
+.compost-bin notebook > header tab:first-child { border-left: none; }
+.sidebar row image, placessidebar row image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px; color: #000000;
+}
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+
+/* Notebook .frame border was the thick Compost edge: generic
+   .frame 2px on the notebook + Muffin overlay 2px = measured
+   4px outer. Notebook paints no frame; header/stack lines are
+   the single 2px grammar. */
+notebook.frame, .compost-bin notebook { border: none; box-shadow: none; }
+
+/* Expand/dropdown triangle equilateral (Fred 2026-12-29 15:27:
+   "too tall"): treeview expander was the inherited tall narrow
+   triangle (measured 6x11, ratio 0.55). Point it at the pan-*
+   equilateral geometry (ratio 0.866), native SVG, no upscale. */
+treeview.view expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  min-width: 18px; min-height: 18px; color: #000000;
+}
+treeview.view expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}

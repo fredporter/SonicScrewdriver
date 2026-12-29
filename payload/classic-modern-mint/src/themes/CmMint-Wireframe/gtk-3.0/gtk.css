@@ -694,7 +694,7 @@ scale slider { border: 2px solid #000000; }
 /* Nemo bottom-row icons carry .statusbar-icon (found in binary);
    scale glyph to toolbar size. */
 .nemo-window .statusbar-icon {
-  -gtk-icon-transform: scale(1.5);
+  -gtk-icon-transform: none; /* native SVG glyph fill, no raster upscale (Fred: blurry) */
   min-width: 24px; min-height: 24px;
 }
 .nemo-window image.statusbar-icon, .nemo-window button.statusbar-icon image,
@@ -1609,3 +1609,112 @@ notebook > header tab button { margin-left: 6px; }
 headerbar button.titlebutton, .titlebar button.titlebutton { margin: 0 2px; }
 .dialog-action-area, messagedialog .dialog-action-area { padding: 8px; }
 frame > frame, frame > box > frame { border: none; box-shadow: none; }
+
+/* Compost/Finder/toolbar checkover (Fred 2026-12-29 15:17-15:20:
+   "thick border in compost", "active tab in compost is all
+   white", "divider line missing at bottom of horizontal
+   scrollbar", Finder top/bottom row icons not styled, "filepicker
+   sidebar icons, too small").
+   Root causes, cascade-measured: the Xed two-boxes block above
+   repainted the checked tab white with a 4px bottom border, while
+   the higher-specificity checked-label rule stayed white --
+   white-on-white label + thick tab edge. scrollbar.horizontal
+   explicitly had border-bottom:none. The crisp-icon block reset
+   every Finder glyph to native 16px (measured 10-12px glyphs
+   against 12pt labels / 36px rows).
+   Fix, final word: checked tab inverts black/white with ONE 2px
+   border on every edge; horizontal scrollbar carries its 2px
+   divider top AND bottom; Finder/filepicker chrome glyphs back
+   to the 24px canvas (16px native x1.5, allocated 24px so
+   nothing touches), places sidebar native 28px. Compost notebook
+   sits flush on the window frame (no padded inner rectangle
+   doubling the border). */
+notebook > header tab:checked {
+  background-color: #000000; color: #ffffff;
+  border: 2px solid #000000;
+}
+notebook > header tab:checked label { color: #ffffff; }
+notebook > header tab:not(:checked) {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000;
+}
+notebook > header tab:not(:checked) label { color: #000000; }
+scrollbar.horizontal {
+  border-top: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+.compost-bin notebook > header { padding: 0; border-bottom: 2px solid #000000; }
+.compost-bin notebook > header tab { margin: 0; }
+.compost-bin notebook > header tab:first-child { border-left: none; }
+.compost-bin scrolledwindow, .compost-bin scrolledwindow > viewport,
+.compost-bin treeview.view { border: none; box-shadow: none; }
+.nemo-window toolbar button image, .nemo-window .path-bar button image,
+.nemo-window statusbar button image, .nemo-window .statusbar button image,
+.nemo-window .statusbar-icon, .nemo-window image.statusbar-icon,
+.nemo-window button.statusbar-icon image, .nemo-window .statusbar-icon image,
+.nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -gtk-icon-transform: none; /* native SVG glyph fill, no raster upscale (Fred: blurry) */
+  min-width: 24px; min-height: 24px; color: #000000;
+}
+.nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-horizontal-separator: 18;
+  -GtkTreeView-vertical-separator: 8;
+  -GtkTreeView-expander-size: 18;
+}
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+placessidebar row image, .nemo-window placessidebar row image,
+filechooser placessidebar row image {
+  -gtk-icon-transform: none;
+  min-width: 28px; min-height: 28px; margin-right: 8px; color: #000000;
+}
+.nemo-window toolbar button:checked image,
+.nemo-window statusbar button:checked image,
+.nemo-window .statusbar button:checked image { color: #ffffff; }
+
+/* Notebook .frame border was the thick Compost edge: generic
+   .frame 2px on the notebook + Muffin overlay 2px = measured
+   4px outer. Notebook paints no frame; header/stack lines are
+   the single 2px grammar. */
+notebook.frame, .compost-bin notebook { border: none; box-shadow: none; }
+/* Selected sidebar label + Finder bottom-row icons (audit
+   2026-12-29: KODAK row black with invisible label; bottom-left
+   folder/grid glyphs stayed 12px). Selected text inverts white;
+   every Finder button glyph is the native canvas-filled SVG. */
+.nemo-window .sidebar treeview.view:selected,
+.nemo-window placessidebar row:selected label,
+placessidebar row:selected label,
+filechooser treeview.view:selected,
+filechooserwidget treeview.view:selected { color: #ffffff; }
+.nemo-window button image, .nemo-window .sidebar button image {
+  -gtk-icon-transform: none; min-width: 24px; min-height: 24px;
+  color: #000000;
+}
+.nemo-window button:checked image { color: #ffffff; }
+
+/* Expand/dropdown triangle equilateral (Fred 2026-12-29 15:27:
+   "too tall"): treeview expander was the inherited tall narrow
+   triangle (measured 6x11, ratio 0.55). Point it at the pan-*
+   equilateral geometry (ratio 0.866), native SVG, no upscale. */
+treeview.view expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  min-width: 18px; min-height: 18px; color: #000000;
+}
+treeview.view expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+expander, treeview expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+expander:checked, treeview expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+/* Scrollbar chevrons native (filepicker audit: giant arrows from
+   old 1.3/1.65 raster scale + 92% glyph fill). */
+scrollbar button, .nemo-window scrollbar button {
+  -gtk-icon-transform: none; min-width: 16px; min-height: 16px;
+}

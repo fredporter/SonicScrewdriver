@@ -52,6 +52,29 @@ ICONS = HERE / "src/icons/CmMint-Wireframe/scalable"
 TARGET = 0.80          # long-dimension canvas fill
 THRESHOLD = 0.72       # only touch glyphs below this
 MAX_SCALE_UP = 1.9     # chevrons need 1.82x to fill canvas
+# Finder/filepicker sidebar+toolbar+bottom-row glyphs (Fred
+# 2026-12-29 15:20/15:25: "sidebar icons, too small", then
+# "icons are blurry"): no CSS raster upscale ever -- the SVG
+# glyph itself fills 92% of canvas so the native 16px render
+# GTK requests is ~15px, crisp black, matching 12pt labels.
+FINDER_TARGET = 0.92
+FINDER_STEMS = {
+    "user-home", "go-home", "favorite", "user-favorites",
+    "starred", "non-starred", "drive-harddisk",
+    "drive-removable-media", "folder", "folder-new",
+    "folder-open", "folder-recent", "folder-documents",
+    "folder-download", "folder-music", "folder-pictures",
+    "folder-videos", "folder-desktop", "folder-templates",
+    "folder-publicshare", "folder-remote", "folder-saved-search",
+    "computer", "user-trash", "user-trash-full",
+    "document-open-recent", "network-workgroup", "network-server",
+    "go-previous", "go-next", "go-up", "go-down", "go-jump",
+    "pan-start", "edit-find", "search", "system-search",
+    "view-grid", "view-list", "view-compact", "view-dual",
+    "view-sidebar", "view-refresh", "open-menu",
+    "sidebar-show", "sidebar-hide", "nemo-sidebar-show",
+    "nemo-sidebar-hide", "nemo-sidebar-places", "nemo-sidebar-tree",
+}
 
 ALIASES = {
     "status/dialog-warning-symbolic.svg": "status/mintupdate-warning-symbolic.svg",
@@ -121,6 +144,27 @@ def window_control_svg(stem):
             f'<g fill="#000000">{WINDOW_CONTROLS[stem]}</g></svg>\n')
 
 
+# Dropdown/expand triangles (Fred 2026-12-29 15:27: "expand
+# dropdown icon (triangle) use a triangle shape that is evenly
+# proportioned, current one is too tall"). Filled equilateral
+# triangles, one geometry all four directions: long dimension
+# 672 units, depth 582 (= 672 x 0.866), centred on the 960
+# canvas. Replaces the tall narrow chevron (bbox ratio 0.59)
+# with ratio 0.866 -- at 16px, 11.2 x 9.7px, crisp native SVG.
+PAN_TRIANGLES = {
+    "pan-down":  "M144 -771H816L480 -189Z",
+    "pan-up":    "M144 -189H816L480 -771Z",
+    "pan-end":   "M189 -816V-144L771 -480Z",
+    "pan-start": "M771 -816V-144L189 -480Z",
+}
+
+
+def pan_triangle_svg(stem):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" '
+            'height="64" viewBox="0 -960 960 960">'
+            f'<g fill="#000000"><path d="{PAN_TRIANGLES[stem]}"/></g></svg>\n')
+
+
 HALO_PATH = re.compile(
     r'<path d="[^"]*" fill="#ffffff" stroke="#ffffff"[^>]*/>')
 HALO_GROUP = re.compile(
@@ -184,11 +228,23 @@ def main():
     else:
         xsi.write_text(window_control_svg("window-close"))
 
+    for stem in PAN_TRIANGLES:
+        for name in (stem + ".svg", stem + "-symbolic.svg",
+                     "xsi-" + stem + "-symbolic.svg"):
+            out = ICONS / "actions" / name
+            if check:
+                if not out.exists() or out.read_text() != pan_triangle_svg(stem):
+                    problems.append(f"pan triangle drift: {name}")
+            else:
+                out.write_text(pan_triangle_svg(stem))
+
     changed = 0
     for path in sorted(ICONS.rglob("*-symbolic.svg")):
         if path.stem.removesuffix("-symbolic") in WINDOW_CONTROLS:
             continue
         if path.name == "xsi-window-close-symbolic.svg":
+            continue
+        if path.stem.removesuffix("-symbolic").removeprefix("xsi-") in PAN_TRIANGLES:
             continue
         text = path.read_text()
         stripped = strip_halo(text)
@@ -200,7 +256,10 @@ def main():
                 print(f"strip halo {path.name}")
         fw, fh = occupancy(path)
         longest = max(fw, fh)
-        if longest == 0 or longest >= THRESHOLD:
+        stem = (path.stem.removesuffix("-symbolic")
+                .removeprefix("xsi-").removeprefix("xapp-"))
+        target = FINDER_TARGET if stem in FINDER_STEMS else TARGET
+        if longest == 0 or longest >= target - 0.08:
             continue
         text = path.read_text()
         m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
@@ -208,7 +267,7 @@ def main():
             problems.append(f"no scale transform: {path.name}")
             continue
         current = float(m.group(1))
-        factor = min(TARGET / longest, MAX_SCALE_UP)
+        factor = min(target / longest, MAX_SCALE_UP)
         new_scale = round(current * factor, 3)
         if check:
             problems.append(

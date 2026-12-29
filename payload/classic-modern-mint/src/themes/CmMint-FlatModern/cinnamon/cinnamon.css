@@ -226,18 +226,24 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 
 /* Date/time is Monaco (Fred 2026-12-29: third font style). */
 .cmmint-clock .applet-label {
-  font-family: Monaco, "JetBrains Mono", monospace;
-  font-size: 11pt; font-weight: normal;
+  font-family: Monaco; /* St parser: single family only */
+  font-size: 10px; font-weight: normal;
 }
 
 /* Flat definition (Fred 2026-12-29): colours, modern colour
    icons (Mint-Y), Serif headings + Inter body. Classic stays
    mono Chicago/Inter/Monaco. */
-stage { font-family: Inter, sans-serif; }
+stage { font-family: Inter; }
 .calendar-month-label, .popup-menu .popup-subtitle-menu-item,
 .notification-title, .modal-dialog-title {
-  font-family: Georgia, "DejaVu Serif", serif; font-weight: normal;
+  font-family: Georgia; font-weight: normal;
 }
-.applet-label { font-family: Inter, sans-serif; font-weight: normal; }
+.applet-label { font-family: Inter; font-weight: normal; }
 .panel-button:hover, .applet-box:hover { background-color: rgba(13,110,253,0.12); }
 .popup-menu-item:active, .popup-menu-item:hover { background-color: #0d6efd; color: #ffffff; }
+
+/* Toolbar hover contrast (Fred 2026-12-29 15:18): Flat hover is a
+   pale wash, so glyphs/labels stay ink; popup hover inverts fully. */
+.panel-button:hover, .applet-box:hover { color: #212529; }
+.applet-box:hover StIcon, .panel-button:hover StIcon { color: #212529; }
+.popup-menu-item:hover StIcon, .popup-menu-item:active StIcon { color: #ffffff; }
