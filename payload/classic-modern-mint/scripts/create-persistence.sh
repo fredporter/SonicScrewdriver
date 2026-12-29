@@ -257,6 +257,24 @@ StartupWMClass=betterbird
 MimeType=x-scheme-handler/mailto;message/rfc822;
 EOF
   chmod +x "$home/.local/share/applications/betterbird.desktop"
+
+  # Obsidian (Fred 2026-12-29): default workspace ~/Documents/Vault.
+  # Seed creates the empty folder only — no Vault content on USB.
+  # Binary rides the stick Depot (AppImage/deb, offline install).
+  mkdir -p "$home/Documents/Vault"
+  cat > "$home/.local/share/applications/md.obsidian.Obsidian.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Obsidian
+Comment=Vault notes — default workspace ~/Documents/Vault
+Exec=sh -c "mkdir -p \$HOME/Documents/Vault; exec flatpak run md.obsidian.Obsidian \$HOME/Documents/Vault"
+Icon=obsidian
+Terminal=false
+Categories=Office;TextEditor;
+StartupWMClass=obsidian
+EOF
+  chmod +x "$home/.local/share/applications/md.obsidian.Obsidian.desktop"
   cat > "$home/.config/mimeapps.list" <<'EOF'
 [Default Applications]
 x-scheme-handler/http=firefox.desktop

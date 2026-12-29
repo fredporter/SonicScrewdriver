@@ -13,6 +13,9 @@
   Chromium .deb + Betterbird tarball ride the stick Depot for
   offline install (scripts/depot-offline-install.sh); Chrome not
   bundled, users install it themselves later.
+- Obsidian in Depot + on USB, ⌘ menu item (mono icon), default
+  workspace ~/Documents/Vault (seed creates empty folder only,
+  no Vault content on USB).
 - Customisations finalised for a fresh Sonic USB write: two-path
   boot (UEFI direct / legacy menu), ChicagoFLF seeded from the
   flashing host, minimal-Mint manifest, SnackBar/SnackShack/

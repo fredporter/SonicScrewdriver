@@ -107,6 +107,14 @@ accent = "info"
 commands = [["nemo", "{home}/Documents"], ["xdg-open", "{home}/Documents"]]
 
 [[apps]]
+name = "Obsidian"
+subtitle = "Vault · ~/Documents/Vault"
+glyph = "◆"
+icon = "obsidian"
+accent = "secondary"
+commands = [["flatpak", "run", "md.obsidian.Obsidian", "{home}/Documents/Vault"], ["obsidian", "{home}/Documents/Vault"], ["gtk-launch", "md.obsidian.Obsidian.desktop"]]
+
+[[apps]]
 name = "Lock"
 subtitle = "Lock screen"
 glyph = "🔒"

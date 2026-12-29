@@ -79,7 +79,7 @@ if tomllib:
     names = [a["name"] for a in cfg["apps"]]
     for want in ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
                  "FeedMaster", "SonicScrewdriver", "Web Reader", "Files",
-                 "System Settings", "Shut Down"]:
+                 "System Settings", "Obsidian", "Shut Down"]:
         assert want in names, f"app missing: {want}"
     assert cfg["diamond"]["columns"] == 4
 print("diamond check OK: launcher, applet, config, three styles")

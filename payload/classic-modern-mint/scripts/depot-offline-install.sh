@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline Depot install from the CmMint stick (no network).
-# Usage: depot-offline-install.sh [betterbird|chromium|all] [DEPOT_DIR]
+# Usage: depot-offline-install.sh [betterbird|chromium|obsidian|all] [DEPOT_DIR]
 # DEPOT_DIR defaults to the stick mount's depot/ (searched), else ~/Code/Depot.
 set -euo pipefail
 WHAT="${1:-all}"; DEPOT="${2:-}"
@@ -23,5 +23,18 @@ if [ "$WHAT" = chromium ] || [ "$WHAT" = all ]; then
     sudo apt-get install -y --no-download "$deb" || sudo dpkg -i "$deb"
     echo "Chromium installed offline; Web Reader card now uses it. Firefox remains default unless you change it."
   else echo "chromium .deb not in Depot (optional; Firefox is shipped default)"; fi
+fi
+
+if [ "$WHAT" = obsidian ] || [ "$WHAT" = all ]; then
+  mkdir -p "$HOME/Documents/Vault" "$HOME/opt"
+  appimage="$(ls "$DEPOT"/Obsidian-*.AppImage "$DEPOT"/desktop-apps/Obsidian-*.AppImage 2>/dev/null | head -1 || true)"
+  deb="$(ls "$DEPOT"/obsidian_*.deb "$DEPOT"/desktop-apps/obsidian_*.deb 2>/dev/null | head -1 || true)"
+  if [ -n "$appimage" ]; then
+    cp "$appimage" "$HOME/opt/Obsidian.AppImage"; chmod +x "$HOME/opt/Obsidian.AppImage"
+    echo "Obsidian AppImage installed to ~/opt/Obsidian.AppImage; workspace ~/Documents/Vault"
+  elif [ -n "$deb" ]; then
+    sudo apt-get install -y --no-download "$deb" || sudo dpkg -i "$deb"
+    echo "Obsidian installed offline; workspace ~/Documents/Vault"
+  else echo "Obsidian not in Depot"; fi
 fi
 echo "Offline Depot install done. Chrome is not bundled — install it yourself later if wanted."

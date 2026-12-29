@@ -25,10 +25,11 @@ cfg, apps = d.load_config(str(root / "config/diamond.toml"))
 names = [a["name"] for a in apps]
 assert names[:8] == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
                      "FeedMaster", "SonicScrewdriver", "Web Reader", "Files"], names
-assert len(apps) == 16 and cfg["columns"] == 4 and cfg["show_search"]
+assert len(apps) == 17 and cfg["columns"] == 4 and cfg["show_search"]
 assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["SonicScrewdriver"]
 assert [a["name"] for a in d.filter_apps(apps, "web reader")] == ["Web Reader"]
-assert len(d.filter_apps(apps, "")) == 16
+assert [a["name"] for a in d.filter_apps(apps, "obsidian")] == ["Obsidian"]
+assert len(d.filter_apps(apps, "")) == 17
 for gone in ("Setup Stories", "Chrome", "Steam", "Firefox", "Terminal"):
     assert gone not in names, gone
 assert [a["name"] for a in d.DEFAULT_APPS] == names
