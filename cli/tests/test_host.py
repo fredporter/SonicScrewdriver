@@ -442,7 +442,10 @@ def test_retired_sonic_screwdriver_unit_masked_plan_and_check(tmp_path):
     steps = {s["id"]: s for s in plan("linux-host", "linux")}
     assert steps["retired-units"]["kind"] == "manual"
     for unit in ("sonic-screwdriver.service", "sync-server.service",
-                 "oauth-server.service", "uServer-ui.service"):
+                 "oauth-server.service", "uServer-ui.service",
+                 "port-manager.service", "port-manager.timer",
+                 "port-manager-check.service", "snackbar-linux.service",
+                 "snackmachine.service"):
         assert unit in steps["retired-units"]["detail"]
     assert "systemctl mask sonic-screwdriver.service sync-server.service" \
         in steps["retired-units"]["detail"]
@@ -451,7 +454,10 @@ def test_retired_sonic_screwdriver_unit_masked_plan_and_check(tmp_path):
     c = check(tmp_path, "linux")  # sandbox home: host state not counted
     assert c["retired_system_units"] == {
         "sonic-screwdriver.service": None, "sync-server.service": None,
-        "oauth-server.service": None, "uServer-ui.service": None}
+        "oauth-server.service": None, "uServer-ui.service": None,
+        "port-manager.service": None, "port-manager.timer": None,
+        "port-manager-check.service": None, "snackbar-linux.service": None,
+        "snackmachine.service": None}
     assert c["retired_system_units_ok"] is False
 
 
