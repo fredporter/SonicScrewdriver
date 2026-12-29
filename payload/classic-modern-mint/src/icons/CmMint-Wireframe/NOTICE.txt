@@ -71,6 +71,54 @@ Themed name -> source:
   cinnamon-settings -> settings
   clock -> schedule
   computer -> computer
+  cs-actions -> bolt
+  cs-applets -> widgets
+  cs-backgrounds -> wallpaper
+  cs-bluetooth -> bluetooth
+  cs-cat-admin -> admin_panel_settings
+  cs-cat-appearance -> palette
+  cs-cat-hardware -> devices
+  cs-cat-prefs -> tune
+  cs-color -> palette
+  cs-date-time -> schedule
+  cs-default-applications -> apps
+  cs-desklets -> dashboard
+  cs-desktop -> desktop_windows
+  cs-desktop-effects -> animation
+  cs-display -> monitor
+  cs-drivers -> memory
+  cs-extensions -> extension
+  cs-firewall -> shield
+  cs-fonts -> text_fields
+  cs-general -> settings
+  cs-gestures -> gesture
+  cs-input-method -> keyboard
+  cs-keyboard -> keyboard
+  cs-language -> language
+  cs-login -> login
+  cs-mouse -> mouse
+  cs-network -> wifi
+  cs-nightlight -> nightlight
+  cs-notifications -> notifications
+  cs-online-accounts -> cloud
+  cs-overview -> info
+  cs-panel -> dock_to_bottom
+  cs-power -> power_settings_new
+  cs-printer -> print
+  cs-privacy -> shield
+  cs-region -> language
+  cs-screensaver -> lock
+  cs-sound -> volume_up
+  cs-sources -> library_books
+  cs-startup-programs -> rocket_launch
+  cs-tablet -> tablet
+  cs-themes -> palette
+  cs-thunderbolt -> bolt
+  cs-universal-access -> accessibility_new
+  cs-user -> person
+  cs-user-accounts -> group
+  cs-windows -> web_asset
+  cs-workspaces -> workspaces
   dashboard -> dashboard
   diamond -> diamond
   display-symbolic -> monitor
@@ -101,6 +149,7 @@ Themed name -> source:
   emblem-symbolic-link -> link
   eog -> image
   file-manager -> folder_managed
+  fingwit -> fingerprint
   firefox -> @firefox
   folder -> folder
   folder-documents -> folder+description
@@ -115,6 +164,7 @@ Themed name -> source:
   folder-saved-search -> saved_search
   folder-symbolic -> folder
   folder-videos -> folder+movie
+  gnome-online-accounts-gtk -> cloud
   go-down -> arrow_downward
   go-down-symbolic -> keyboard_arrow_down
   go-home -> home
@@ -126,6 +176,7 @@ Themed name -> source:
   go-up -> arrow_upward
   go-up-symbolic -> keyboard_arrow_up
   google-chrome -> @chrome
+  gufw -> shield
   help-about -> info
   help-browser -> help
   image-svg+xml -> image
@@ -147,6 +198,8 @@ Themed name -> source:
   media-removable -> usb
   menu-book -> menu_book
   mintinstall -> storefront
+  mintreport -> monitor_heart
+  mintsysadm -> admin_panel_settings
   mintupdate -> update
   mintupdate-checking -> sync
   mintupdate-checking-symbolic -> sync

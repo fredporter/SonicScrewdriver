@@ -1,5 +1,24 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (power icon row, borders outside, search rows)
+
+- ⌘ menu: Lock/Suspend/Log Out/Restart/Shut Down are a mono icon
+  row (boxed tooltips, confirmations kept), not cards; popover
+  border wraps outside the scrollbars.
+- Grid items touching collapse shared borders to one 2px line
+  (flowbox/grid negative-margin idiom); window border outside the
+  whole window incl. chrome+content+scrollbars.
+- System Settings: search full padded row at top; Appearance/
+  Preferences headings in Chicago title face. 53 new mono icons
+  (cs-* settings modules + mintreport/mintsysadm/fingwit/gufw/
+  online-accounts) -- settings fully monochrome.
+- Software Manager: search row moved out of chrome into top of
+  content area; cards/categories single shared lines, outer inset.
+- Chicago retro font: standard weight, NEVER bold (Fred
+  2026-12-29); hierarchy by size. Guardrail test added.
+- SnackBar tray icon optical size matched to neighbours (cropped
+  shopfront viewBox); tray unit Restart=always (clean-exit death).
+
 ## Unreleased — 2026-12-29 (⌘ toolbar, RHS hover popovers)
 
 - Finder LHS: sidebar/Places base font 15pt -> 12pt (filechooser

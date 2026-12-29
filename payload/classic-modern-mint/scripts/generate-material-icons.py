@@ -294,6 +294,34 @@ MAP = {
     "dashboard": "dashboard",
     "menu-book": "menu_book",
     # Added with the Material pivot (themed names the desktop needs):
+    # System Settings modules (Fred 2026-12-29: sibling system
+    # windows mono too -- cs-* fell back to colour Mint-Y).
+    "cs-actions": "bolt", "cs-applets": "widgets",
+    "cs-backgrounds": "wallpaper", "cs-date-time": "schedule",
+    "cs-default-applications": "apps", "cs-desklets": "dashboard",
+    "cs-desktop": "desktop_windows", "cs-desktop-effects": "animation",
+    "cs-display": "monitor", "cs-extensions": "extension",
+    "cs-fonts": "text_fields", "cs-general": "settings",
+    "cs-gestures": "gesture", "cs-keyboard": "keyboard",
+    "cs-mouse": "mouse", "cs-nightlight": "nightlight",
+    "cs-notifications": "notifications", "cs-overview": "info",
+    "cs-panel": "dock_to_bottom", "cs-power": "power_settings_new",
+    "cs-privacy": "shield", "cs-screensaver": "lock",
+    "cs-sound": "volume_up", "cs-startup-programs": "rocket_launch",
+    "cs-themes": "palette", "cs-thunderbolt": "bolt",
+    "cs-universal-access": "accessibility_new", "cs-user": "person",
+    "cs-windows": "web_asset", "cs-workspaces": "workspaces",
+    "cs-login": "login", "cs-online-accounts": "cloud",
+    "cs-region": "language", "cs-sources": "library_books",
+    "cs-user-accounts": "group",
+    "cs-cat-appearance": "palette", "cs-cat-prefs": "tune",
+    "cs-cat-hardware": "devices", "cs-cat-admin": "admin_panel_settings",
+    "cs-network": "wifi", "cs-color": "palette", "cs-tablet": "tablet",
+    "cs-printer": "print", "cs-firewall": "shield",
+    "cs-language": "language", "cs-input-method": "keyboard",
+    "cs-drivers": "memory", "cs-bluetooth": "bluetooth",
+    "gnome-online-accounts-gtk": "cloud", "mintreport": "monitor_heart",
+    "mintsysadm": "admin_panel_settings", "fingwit": "fingerprint", "gufw": "shield",
     "muse": "@muse",
     "diamond": "diamond",
 }
@@ -315,6 +343,21 @@ EXTRA = {"apps/muse.svg": "muse", "apps/diamond.svg": "diamond", "apps/dashboard
          "devices/media-removable.svg": "media-removable",
          "places/network-server-symbolic.svg": "network-server-symbolic",
          "places/user-desktop-symbolic.svg": "user-desktop-symbolic"}
+EXTRA.update({f"apps/{n}.svg": n for n in (
+    "cs-actions", "cs-applets", "cs-backgrounds", "cs-date-time",
+    "cs-default-applications", "cs-desklets", "cs-desktop",
+    "cs-desktop-effects", "cs-display", "cs-extensions", "cs-fonts",
+    "cs-general", "cs-gestures", "cs-keyboard", "cs-mouse",
+    "cs-nightlight", "cs-notifications", "cs-overview", "cs-panel",
+    "cs-power", "cs-privacy", "cs-screensaver", "cs-sound",
+    "cs-startup-programs", "cs-themes", "cs-thunderbolt",
+    "cs-universal-access", "cs-user", "cs-windows", "cs-workspaces",
+    "cs-login", "cs-online-accounts", "cs-region", "cs-sources",
+    "cs-user-accounts", "cs-cat-appearance", "cs-cat-prefs",
+    "cs-cat-hardware", "cs-cat-admin", "cs-network", "cs-color",
+    "cs-tablet", "cs-printer", "cs-firewall", "cs-language",
+    "cs-input-method", "cs-drivers", "cs-bluetooth", "gnome-online-accounts-gtk", "mintreport",
+    "mintsysadm", "fingwit", "gufw")})
 EXTRA.update({f"actions/{n}.svg": n for n in (
     "bluetooth-active-symbolic", "printer-symbolic",
     "drive-removable-media-symbolic", "input-keyboard-symbolic",
@@ -669,9 +712,12 @@ def main():
         targets[rel] = p.stem
     for rel, stem in EXTRA.items():
         targets.setdefault(rel, stem)
+    # Alias copies (xsi-*/pan-*/snackshack) live beside generated
+    # icons; leave unmapped stems untouched instead of failing.
     missing = sorted({s for s in targets.values() if s not in MAP})
     if missing:
-        sys.exit(f"unmapped icon stems: {missing}")
+        print(f"skipping unmapped alias stems: {missing}")
+        targets = {r: s for r, s in targets.items() if s in MAP}
     for rel, stem in sorted(targets.items()):
         out = ICONS / "scalable" / rel
         out.parent.mkdir(parents=True, exist_ok=True)

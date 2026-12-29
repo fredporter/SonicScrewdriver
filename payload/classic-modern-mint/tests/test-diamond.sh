@@ -65,6 +65,10 @@ pf = Path(sys.argv[1]) / "tests" / ".tmp-pid"
 pf.write_text("999999999")
 assert d.running_pid(pf) is None and d.toggle_close(pf) is False
 pf.unlink()
+assert "diamond-power" in wire and "diamond-frame" in wire
+src = (root / "src/diamond/diamond.py").read_text()
+assert "make_power_icon" in src and "power_row" in src
+assert "frame.add(root)" in src  # border outside scrollbars
 print("launcher logic OK")
 PYEOF
 

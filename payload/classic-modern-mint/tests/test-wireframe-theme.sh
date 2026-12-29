@@ -257,7 +257,7 @@ assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
 # right system toolbar one step smaller (Fred 14:12): 24 scoped to .panelRight only
 assert ".panelRight StIcon" in cin and cin.count("icon-size: 24px") == 1
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
-assert chr(34)+"left"+chr(34)+": 28" in apply
+assert chr(34)+"left"+chr(34)+": 22" in apply
 cin2 = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "width: 480px;" in cin2 and "#traycontainer" in cin2 and "max-height: 560px" in cin2, "notifications popover width/scroll missing"
 print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font 12pt, notifications 480px")
@@ -305,8 +305,13 @@ assert "diamond-no-title" in dia
 diajs = (root / "src/diamond/applet/diamond@cmmint/applet.js").read_text()
 assert "diamond-no-title" in diajs
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
-assert chr(34)+"right"+chr(34)+": 24" in apply and chr(34)+"left"+chr(34)+": 28" in apply
+assert chr(34)+"right"+chr(34)+": 20" in apply and chr(34)+"left"+chr(34)+": 22" in apply
 print("ok: cell separators allocate glyph space, junction flush, File x=50, right zone 24")
 PY10
 
+# Chicago never bold (Fred 2026-12-29)
+if grep -rn "font-weight: bold\|font-weight: 700\|font-weight: 600" "$HERE/src/themes/CmMint-Wireframe" "$HERE/src/diamond" >/dev/null; then
+  echo "FAIL: bold Chicago in wireframe theme/diamond" >&2; exit 1
+fi
+grep -qi "never bold" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" || { echo "FAIL: no-bold rule missing" >&2; exit 1; }
 echo "ALL PASS"

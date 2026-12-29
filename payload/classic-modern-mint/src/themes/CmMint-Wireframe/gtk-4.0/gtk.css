@@ -1066,3 +1066,9 @@ scrolledwindow, .nemo-window scrolledwindow {
     1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff,
     2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff;
 }
+
+/* Chicago retro font: standard weight, NEVER bold (Fred
+   2026-12-29). Hierarchy by size, not weight. */
+headerbar label, .titlebar label, menubar, .menubar, menuitem,
+modelbutton, toolbar label, .toolbar label, tooltip,
+scrolledwindow > * > box > box > label { font-weight: normal; }

@@ -1089,3 +1089,59 @@ scrolledwindow, .nemo-window scrolledwindow {
     1px 1px #ffffff, -1px -1px #ffffff, 1px -1px #ffffff, -1px 1px #ffffff,
     2px 0 #ffffff, -2px 0 #ffffff, 0 2px #ffffff, 0 -2px #ffffff;
 }
+
+/* Grid items touching: single shared line (Fred 2026-12-29:
+   "prevent double width lines appearing when grid items touch";
+   Software Manager cards/categories are FlowBox/Grid buttons at
+   0 spacing, so adjacent 2px borders stacked to 4px and the
+   outer cards sat flush on the window edge). Collapse shared
+   edges with -1px child margins (each seam overlaps exactly one
+   border width) and pull the grid in from the window edge so the
+   outer line is the grid's own, inside the window border. */
+flowbox { padding: 10px; }
+flowboxchild { margin: -1px; padding: 0; }
+flowboxchild > button { border: 2px solid #000000; border-radius: 0; }
+grid > button { margin: -1px; }
+/* Headerbar search: clear of the header rule and window edge
+   (System Settings/Software Manager search touched both). */
+headerbar entry, .titlebar entry { margin: 4px 8px; }
+headerbar button, .titlebar button { margin: 4px 2px; }
+/* Window border OUTSIDE the whole window (Fred 2026-12-29:
+   "window border still internalising, make it outside the whole
+   window"): decoration margin is the shadow room, the 2px ring
+   is the outermost painted line around chrome+content+scrollbar;
+   no inner scrolledwindow/frame rectangle may redraw it inside. */
+decoration, .window-frame, window.csd decoration {
+  border: none; border-radius: 0;
+  box-shadow: 0 0 0 2px #000000, 6px 6px 0 #000000;
+  margin: 10px;
+}
+scrolledwindow.frame, scrolledwindow > frame > border {
+  border: none; box-shadow: none;
+}
+
+/* Search full row, padded, out of chrome (Fred 2026-12-29:
+   System Settings search touching edges -> full row at top with
+   padding; Software Manager search out of chrome into top of
+   content area). Settings search lives in a GtkToolbar: wide
+   entry + 12px margin reads as a full padded row under the
+   titlebar. Software search lives in the headerbar linked box:
+   top margin drops it below the chrome controls as its own
+   content row, title/buttons lifted clear. */
+toolbar entry { min-width: 900px; margin: 12px; }
+headerbar box.linked { margin: 58px 12px 12px 12px; }
+headerbar entry { min-width: 520px; margin: 0; }
+headerbar label.title { opacity: 0; }
+headerbar label.title, headerbar button.titlebutton,
+headerbar > button { margin-bottom: 64px; }
+/* Section headings in title font (Fred 2026-12-29: Appearance /
+   Preferences etc title font size). Cinnamon Settings hardcodes
+   Pango size 12000 in markup, so CSS size cannot grow it; the
+   Chicago title face at that size is the title treatment. */
+scrolledwindow > * > box > box > label { font-family: "ChicagoFLF", "Inter", sans-serif; }
+
+/* Chicago retro font: standard weight, NEVER bold (Fred
+   2026-12-29). Hierarchy by size, not weight. */
+headerbar label, .titlebar label, menubar, .menubar, menuitem,
+modelbutton, toolbar label, .toolbar label, tooltip,
+scrolledwindow > * > box > box > label { font-weight: normal; }

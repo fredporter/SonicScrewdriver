@@ -170,3 +170,9 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-desktop.nemo-canvas-item:selected {
   background-color: #0d6efd; color: #ffffff; border-radius: 10px;
 }
+
+/* Grid items touching: single shared line (Fred 2026-12-29). */
+flowbox { padding: 10px; }
+flowboxchild { margin: -1px; padding: 0; }
+grid > button { margin: -1px; }
+headerbar entry, .titlebar entry { margin: 4px 8px; }

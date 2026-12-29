@@ -255,6 +255,24 @@ button.diamond-row:disabled {{ opacity: 0.45; }}
 .diamond-row-name {{ font-size: 22px; font-weight: 400; }}
 .diamond-row-sub {{ font-size: 16px; color: {t['muted']}; }}
 .diamond-status {{ font-size: 19px; color: {t['muted']}; padding: 8px 28px 18px; }}
+/* Border OUTSIDE the whole popover (Fred 2026-12-29): frame wraps
+   search + scroller + power row + status, so the scrollbar sits
+   INSIDE the border, never outside/internalising it. */
+frame.diamond-frame {{ border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-radius: {t['radius']}px; background: {t['surface']}; }}
+frame.diamond-frame > border {{ border: none; }}
+/* Power actions as an icon row, not cards (Fred 2026-12-29). */
+.diamond-power-row {{ border-top: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  padding: 10px 28px; }}
+button.diamond-power {{ background: {t['paper']}; color: {t['ink']};
+  border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-radius: {0 if style in ('classic', 'wireframe') else 12}px;
+  padding: 8px 14px; min-width: 56px; min-height: 48px; }}
+button.diamond-power:hover, button.diamond-power:focus {{
+  outline: 2px solid #000000; outline-offset: -6px;
+  background: {'#000000' if style == 'wireframe' else '#cfe2ff' if style == 'classic' else '#e7f1ff'};
+  color: {'#ffffff' if style == 'wireframe' else t['ink']}; }}
+button.diamond-power:disabled {{ opacity: 0.45; }}
 button.diamond-close {{ font-size: 26px; font-weight: 400; padding: 6px 18px;
   background: {'#ffffff' if style in ('classic', 'wireframe') else '#ff5f57'};
   color: {'#000000' if style == 'wireframe' else '#dc3545' if style == 'classic' else '#ffffff'};
@@ -366,7 +384,11 @@ def main(argv=None):
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-    win.add(root)
+    frame = Gtk.Frame()
+    frame.get_style_context().add_class("diamond-frame")
+    frame.set_shadow_type(Gtk.ShadowType.NONE)
+    frame.add(root)
+    win.add(frame)
 
     header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
     header.get_style_context().add_class("diamond-header")
@@ -430,17 +452,8 @@ def main(argv=None):
         box.pack_start(sub_lbl, False, False, 0)
         btn.add(box)
         if str(app.get("action", "")).startswith("power:"):
-            def _power(*_a, a=app, argv=argv):
-                if a["action"] in ("power:restart", "power:shutdown", "power:logout"):
-                    dlg = Gtk.MessageDialog(transient_for=win, modal=True,
-                        message_type=Gtk.MessageType.QUESTION,
-                        buttons=Gtk.ButtonsType.OK_CANCEL,
-                        text=f"{a['name']} now?")
-                    resp = dlg.run(); dlg.destroy()
-                    if resp != Gtk.ResponseType.OK:
-                        return
-                launch(argv); Gtk.main_quit()
-            btn.connect("clicked", _power)
+            btn.connect("clicked",
+                        lambda *_a, a=app, v=argv: power_click(a, v))
         elif app.get("action") == "system-menu":
             btn.connect("clicked", lambda *_a: show_system_menu())
         elif argv is None:
@@ -450,6 +463,46 @@ def main(argv=None):
         else:
             btn.connect("clicked",
                         lambda *_a, a=argv: (launch(a), Gtk.main_quit()))
+        return btn
+
+    def power_click(app, argv):
+        if app["action"] in ("power:restart", "power:shutdown", "power:logout"):
+            dlg = Gtk.MessageDialog(transient_for=win, modal=True,
+                message_type=Gtk.MessageType.QUESTION,
+                buttons=Gtk.ButtonsType.OK_CANCEL,
+                text=f"{app['name']} now?")
+            resp = dlg.run(); dlg.destroy()
+            if resp != Gtk.ResponseType.OK:
+                return
+        if argv:
+            launch(argv)
+        Gtk.main_quit()
+
+    def make_power_icon(app):
+        """Power action as mono icon button + boxed tooltip."""
+        argv = resolve(app)
+        btn = Gtk.Button()
+        btn.get_style_context().add_class("diamond-power")
+        btn.set_can_focus(True)
+        btn.set_tooltip_text(app["name"])
+        icon_name = app.get("icon", "")
+        if icon_name and icon_theme.has_icon(icon_name + "-symbolic"):
+            icon_name = icon_name + "-symbolic"
+        if icon_name and icon_theme.has_icon(icon_name):
+            try:  # mono: desaturate colour power icons (Suspend/Restart)
+                pix = icon_theme.load_icon(icon_name, 32, 0)
+                grey = pix.copy(); pix.saturate_and_pixelate(grey, 0.0, False)
+                img = Gtk.Image.new_from_pixbuf(grey)
+            except Exception:
+                img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.BUTTON)
+            img.set_pixel_size(32)
+            btn.add(img)
+        else:
+            btn.add(Gtk.Label(label=app.get("glyph", "⏻")))
+        if argv is None:
+            btn.set_sensitive(False)
+        else:
+            btn.connect("clicked", lambda *_a, a=app, v=argv: power_click(a, v))
         return btn
 
     def make_row(app):
@@ -506,7 +559,11 @@ def main(argv=None):
     def rebuild(query=""):
         for child in grid.get_children():
             grid.remove(child)
-        shown = filter_apps(system_apps() if mode["system"] else apps, query)
+        shown = filter_apps(system_apps() if mode["system"] else
+                            [a for a in apps
+                             if not str(a.get("action", "")).startswith("power:")],
+                            query)
+        power_row.set_visible(not mode["system"])
         if mode["system"]:
             grid.set_row_spacing(0)
             grid.set_row_homogeneous(False)
@@ -542,6 +599,13 @@ def main(argv=None):
     scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scroller.add(grid)
     root.pack_start(scroller, True, True, 0)
+    power_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    power_row.get_style_context().add_class("diamond-power-row")
+    for app in apps:
+        if str(app.get("action", "")).startswith("power:"):
+            power_row.pack_start(make_power_icon(app), False, False, 0)
+    power_row.set_halign(Gtk.Align.END)
+    root.pack_start(power_row, False, False, 0)
     root.pack_start(status, False, False, 0)
     rebuild()
     if getattr(args, "system_menu", False):
