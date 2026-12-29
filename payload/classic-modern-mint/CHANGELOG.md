@@ -1,5 +1,19 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (minimal Mint trim)
+
+- Fred approved removing everything in the minimal-Mint audit
+  except HexChat/Obsidian. Purged VS Code, LibreOffice, Firefox,
+  Thunderbird (profile migrated to Betterbird, mailto repointed),
+  Zen, Steam (userdata backed up first), GIMP, VLC/Celluloid/
+  Hypnotix, Ansible, Go/Rust, Java, Pandoc, IBus, Onboard/Orca,
+  Xapps smalls, Transmission/Warpinator, GNOME smalls, extra
+  Noto fonts, mint-l/Papirus/Yaru icons, old kernels (running +
+  one fallback kept). Packages 2,479 -> 2,106, free 91 -> 101 GB.
+  mint-meta/artwork preserved: bulky, captain, mint-x/y icons and
+  cursor themes stay until installer proof. Manifest + rationale:
+  docs/MINIMAL-MINT.md, scripts/minimal-mint-purge.txt.
+
 ## Unreleased — 2026-12-29 (reader prose = docs libraries)
 
 - Chromium reader output gets docs-library prose styling (Fred):

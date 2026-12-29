@@ -1,0 +1,11 @@
+code libreoffice libreoffice-base libreoffice-calc libreoffice-draw libreoffice-impress libreoffice-math libreoffice-writer firefox thunderbird
+linux-image-6.14.0-37-generic linux-image-6.17.0-23-generic linux-image-6.17.0-29-generic
+linux-headers-6.14.0-37-generic linux-headers-6.17.0-23-generic linux-headers-6.17.0-29-generic
+linux-modules-6.14.0-37-generic linux-modules-6.17.0-23-generic linux-modules-6.17.0-29-generic
+linux-modules-extra-6.14.0-37-generic linux-modules-extra-6.17.0-23-generic linux-modules-extra-6.17.0-29-generic
+mint-l-icons papirus-icon-theme yaru-theme-icon
+fonts-noto-extra fonts-noto-cjk ansible ansible-core golang-go golang-src golang-1.22-go golang-1.22-src rustc cargo
+default-jre default-jre-headless openjdk-21-jre openjdk-21-jre-headless pandoc pandoc-data
+gimp gimp-data drawing vlc vlc-bin celluloid hypnotix ibus ibus-data onboard onboard-common orca speech-dispatcher
+steam-installer steam-devices pix thingy sticky webapp-manager transmission-gtk transmission-common warpinator
+gnome-calendar gnome-calculator simple-scan
