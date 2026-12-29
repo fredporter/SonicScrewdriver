@@ -7,7 +7,7 @@
     font-size: 12pt;
     font-weight: normal;
     color: #000000;
-    padding: 2px 12px;
+    padding: 2px 8px; /* = menu-title spacing (Fred 2026-12-29) */
 }
 .diamond-glyph {
     font-family: ChicagoFLF;

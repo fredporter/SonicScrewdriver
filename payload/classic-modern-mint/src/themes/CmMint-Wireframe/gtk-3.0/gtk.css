@@ -1302,7 +1302,7 @@ combobox arrow, combobox button arrow {
    Blur root cause, proven live: -gtk-icon-transform scale(1.75)
    raster-upscales the 16px pixbuf GtkImage requested (grey fringe
    pixels, chevron washed out), while a native 28px render of the
-   same Material wght300 SVG is crisp black. GTK3 CSS has no
+   same Material wght400 SVG is crisp black. GTK3 CSS has no
    -gtk-icon-size (invalid property, verified) and gtk-icon-sizes
    is ignored for button/menu, so the transform was the only lever
    -- and it blurs. Removed everywhere: icons render native at the

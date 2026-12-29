@@ -1,5 +1,22 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (post-restart: selector frame, wght400 icons, ⌘ 1.1x)
+
+- ⌘ main menu: single 2px lines above and below the selectors
+  frame them properly, full width; search/power rows carry no
+  lines of their own, so nothing doubles.
+- Material 3 outlined mono icons thicker: wght300 -> wght400
+  (@material-symbols/svg-400, same 0.51.0 pin, ~+32% ink).
+  Audit of every icon name core surfaces request: 91 Papirus/
+  hicolor fallbacks + 37 missing -> 0 fallback, 238 ours
+  (683 MAP entries, 692 SVGs). 70 skipped alias copies that
+  stayed on old artwork now regenerate; panel dynamic names
+  (battery/network/sound/notifications), categories, installed
+  apps and Nemo sidebar PNGs all Material mono now.
+- ⌘ glyph 1.1x toolbar font height (measured 15px vs 14px
+  title text; 19px too large, 14px too small), spacing around
+  it equals menu-title spacing (8px); File origin held.
+
 ## Unreleased — 2026-12-29 (checkover: search rows, one token scale)
 
 - Software Manager search truly out of chrome: the previous CSS

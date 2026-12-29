@@ -12,12 +12,13 @@ Chicago 12pt standard weight -- same Chicago title size/weight on
 desktop labels and window titles, clock right), no bottom panel. Pinstripe active title bar,
 centred Chicago title, square close/zoom boxes, flat inactive
 windows. Desktop is a checkerboard pattern; Material Symbols icons in monochrome
-(Fred 2026-12-28: Material 3 geometry, wght 300 light stroke,
+(Fred 2026-12-28 Material 3 geometry; 2026-12-29 wght 400
+thicker stroke,
 white-filled silhouette, 1-bit;
 retro-Mac outline set retired to a Depot backup tarball) on white
 label plaques. Icon source/licence: src/icons/CmMint-Wireframe/
 NOTICE.txt + LICENSE-Material-Symbols.txt (Apache-2.0, pinned
- @material-symbols/svg-300); regenerate with
+ @material-symbols/svg-400); regenerate with
 scripts/generate-material-icons.py. Chicago menus/titles,
 Geneva-style small labels. Square buttons, default-button extra ring,
 dithered scrollbar trough.

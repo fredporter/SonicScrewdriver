@@ -303,7 +303,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 .panel-top .applet-box, .panel-bottom .applet-box {
   min-width: 0; padding: 2px 5px;
 }
-.panel-top .applet-box.diamond-applet { padding: 2px 12px; }
+.panel-top .applet-box.diamond-applet { padding: 2px 8px; }
 .grouped-window-list-item-box, .window-list-item-box { padding: 4px 7px; }
 
 /* Clock/date + every applet label: Chicago 12pt STANDARD weight

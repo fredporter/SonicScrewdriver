@@ -233,10 +233,12 @@ entry.diamond-search {{ font-size: 22px; padding: 8px 16px;
   background: {t['search_bg']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {0 if style in ('classic', 'wireframe') else 999}px; }}
-/* Solid line under the ⌘ search box (Fred 2026-12-29): the search
-   row owns the line, full width to the frame, so the scroller below
-   starts on a hard edge instead of floating in white. */
-.diamond-search-row {{ padding: 12px 28px;
+/* Selector framing (Fred 2026-12-29): single 2px lines ABOVE and
+   BELOW the selector grid/list frame it properly, full width to the
+   popover frame. The search row and power row carry no lines of
+   their own, so nothing doubles where they meet the selector frame. */
+.diamond-search-row {{ padding: 12px 28px; }}
+.diamond-selector-frame {{ border-top: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']}; }}
 button.diamond-tile {{ background: {t['paper']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
@@ -267,8 +269,7 @@ frame.diamond-frame {{ border: {'2px solid #000000' if style in ('classic', 'wir
   border-radius: {t['radius']}px; background: {t['surface']}; }}
 frame.diamond-frame > border {{ border: none; }}
 /* Power actions as an icon row, not cards (Fred 2026-12-29). */
-.diamond-power-row {{ border-top: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
-  padding: 10px 28px; }}
+.diamond-power-row {{ padding: 10px 28px; }}
 button.diamond-power {{ background: {t['paper']}; color: {t['ink']};
   border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {0 if style in ('classic', 'wireframe') else 12}px;
@@ -624,7 +625,12 @@ def main(argv=None):
     scroller = Gtk.ScrolledWindow()
     scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scroller.add(grid)
-    root.pack_start(scroller, True, True, 0)
+    # Lines above+below the selectors frame them (Fred 2026-12-29);
+    # scrollbar stays inside the popover frame, lines full width.
+    selector_frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    selector_frame.get_style_context().add_class("diamond-selector-frame")
+    selector_frame.pack_start(scroller, True, True, 0)
+    root.pack_start(selector_frame, True, True, 0)
     power_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
     power_row.get_style_context().add_class("diamond-power-row")
     for app in apps:
@@ -655,6 +661,8 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: Gtk.main_quit())
 
     win.show_all()
+    # Always open at the top of the selectors, never mid-scroll.
+    scroller.get_vadjustment().set_value(0)
     # Wireframe: drop from the top menu bar, Apple-menu style.
     # Classic/flat: sit bottom-left above the panel, like a start menu.
     display = Gdk.Display.get_default()

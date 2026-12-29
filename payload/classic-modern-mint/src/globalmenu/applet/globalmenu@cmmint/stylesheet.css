@@ -44,5 +44,5 @@
     padding: 0px;
 }
 .globalmenu-button.globalmenu-first {
-    padding-left: 4px;
+    padding-left: 6px; /* +2: ⌘ applet narrowed 2026-12-29, File x held */
 }

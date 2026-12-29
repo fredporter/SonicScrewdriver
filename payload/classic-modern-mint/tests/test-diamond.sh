@@ -163,7 +163,8 @@ grep -q show-app-name "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.j
 # ⌘ toolbar symbol + RHS hover popovers + boxed tooltip plaque.
 grep -q "icon-command-black.svg" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon"
 [ -f "$HERE/src/diamond/applet/diamond@cmmint/icon-command-white.svg" ] || fail "command icon white"
-grep -q "icon_size: 19" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon size ~font"
+grep -q "icon_size: 17" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "command icon size ~font"
+grep -q "diamond-selector-frame" "$HERE/src/diamond/diamond.py" || fail "selector framing lines"
 grep -q "_wireHoverPopovers" "$HERE/src/diamond/applet/diamond@cmmint/applet.js" || fail "hover popovers"
 grep -q hover-popovers "$HERE/src/diamond/applet/diamond@cmmint/settings-schema.json" || fail "hover-popovers schema"
 grep -q "#Tooltip" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "boxed tooltip selector"

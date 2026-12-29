@@ -2,7 +2,7 @@
 """Normalise CmMint-Wireframe symbolic icons to one canvas.
 
 Fred 2026-12-29: incorrectly sized/blurry icons everywhere; use
-Material 3 outlined mono (wght300) on a consistent canvas, no
+Material 3 outlined mono (wght400) on a consistent canvas, no
 upscaled blurry pixbufs.
 
 Two fixes, both in the vendored SVGs so every render size is crisp:
@@ -30,8 +30,13 @@ Two fixes, both in the vendored SVGs so every render size is crisp:
    media-playback-*, starred, help-about, preferences-system,
    utilities-terminal, file-manager, software-install and generic
    mimetype symbolic names get alias copies of the closest vendored
-   Material wght300 glyph. Generator MAP entries for the same names
+   Material wght400 glyph. Generator MAP entries for the same names
    live in generate-material-icons.py so regeneration keeps them.
+   Audit 2026-12-29: the generator MAP also covers the xsi-*/pan-*/
+   xapp-* alias copies (previously skipped, stayed wght300), panel
+   dynamic names (xsi-battery-level-*, wifi signal, volume, notif),
+   categories and Papirus-fallback app names directly, so this
+   script only normalises canvas/halo after regeneration.
 
 Run: python3 scripts/normalize-symbolic-icons.py [--check]
 --check reports occupancy/aliases without writing (exit 1 if any

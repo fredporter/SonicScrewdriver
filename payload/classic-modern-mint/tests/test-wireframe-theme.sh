@@ -117,10 +117,10 @@ for i in icons:
 lic = (root / "LICENSE-Material-Symbols.txt").read_text()
 assert "Apache License" in lic and "Version 2.0" in lic
 notice = (root / "NOTICE.txt").read_text()
-assert "svg-300" in notice and "folder -> folder" in notice
+assert "svg-400" in notice and "folder -> folder" in notice
 assert "Material Symbols" in (root / "index.theme").read_text()
 gen = (root.parent.parent.parent / "scripts/generate-material-icons.py").read_text()
-assert chr(34)+"0.51.0"+chr(34) in gen  # pinned svg-300 wght300
+assert chr(34)+"0.51.0"+chr(34) in gen  # pinned svg-400 wght400
 print(f"ok: {len(icons)} Material mono icons, 1-bit, Apache-2.0 licence+notice")
 PY3
 
@@ -297,7 +297,7 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    "-GtkPaned-handle-size: 0;"):
         assert needle in css, f"{rel}: missing {needle!r}"
 gm = (root / "src/globalmenu/applet/globalmenu@cmmint/stylesheet.css").read_text()
-assert "globalmenu-first" in gm and "padding-left: 4px" in gm
+assert "globalmenu-first" in gm and "padding-left: 6px" in gm
 gmjs = (root / "src/globalmenu/applet/globalmenu@cmmint/applet.js").read_text()
 assert "globalmenu-first" in gmjs
 dia = (root / "src/diamond/applet/diamond@cmmint/stylesheet.css").read_text()

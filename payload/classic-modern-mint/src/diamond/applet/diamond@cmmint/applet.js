@@ -47,10 +47,11 @@ class DiamondApplet extends Applet.Applet {
         // ⌘ command symbol (Fred 2026-12-29): single-stroke
         // geometric SVG, black outline; white on hover inversion.
         // Replaces the gemstone Diamond; internal name stays Diamond.
-        // Sized to the toolbar font (Fred 2026-12-29): 12pt = 16px,
-        // glyph extent at most 1.2x = 19.2px. Canvas 23px, glyph
-        // spans 52/64 of it = 18.7px (1.17x), centre-aligned with
-        // the Classic Modern title baseline block.
+        // 1.1x the toolbar font height (Fred 2026-12-29: 19px too
+        // large, 14px too small, 16px = font height, try 1.1).
+        // Measured live: title text 14px tall; canvas 17 renders
+        // the glyph ~15-16px = 1.1x, centre-aligned. Spacing
+        // around ⌘ equals menu-title spacing (8px, stylesheet).
         const box = new St.BoxLayout({ vertical: false,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER });
@@ -58,7 +59,7 @@ class DiamondApplet extends Applet.Applet {
             "/.local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg";
         this._glyph = new St.Icon({
             gicon: Gio.FileIcon.new(Gio.File.new_for_path(iconPath)),
-            icon_size: 19,
+            icon_size: 17,
             y_align: Clutter.ActorAlign.CENTER });
         this._glyph.add_style_class_name("diamond-glyph");
         box.add_actor(this._glyph);
