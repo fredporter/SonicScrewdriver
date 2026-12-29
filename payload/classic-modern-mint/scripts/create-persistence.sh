@@ -254,8 +254,8 @@ next-applet-id=17
 panels-enabled=['1:0:top']
 panels-height=['1:48']
 panels-autohide=['1:false']
-panel-zone-icon-sizes='[{"panelId": 1, "left": 28, "center": 28, "right": 24}]'
-panel-zone-symbolic-icon-sizes='[{"panelId": 1, "left": 28, "center": 28, "right": 24}]'
+panel-zone-icon-sizes='[{"panelId": 1, "left": 22, "center": 22, "right": 20}]'
+panel-zone-symbolic-icon-sizes='[{"panelId": 1, "left": 22, "center": 22, "right": 20}]'
 panel-zone-text-sizes='[{"panelId": 1, "left": 0.0, "center": 0, "right": 0}]'
 
 [org/cinnamon/theme]

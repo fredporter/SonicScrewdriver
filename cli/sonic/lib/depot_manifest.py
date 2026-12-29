@@ -26,7 +26,7 @@ _SOURCE = re.compile(r"https?://\S+")
 # Pinned Ollama (Apple host only, Fred 2026-12-24/25): version from the
 # running iMac service, sha256 from ~/Code/Depot/ollama/SHA256SUMS.
 # One general model only; raw port loopback-only, clients use the
-# authenticated Snackbar bridge. No download in apply: a missing or
+# authenticated SnackMachine bridge. No download in apply: a missing or
 # hash-mismatched artifact fails closed with a remedy.
 OLLAMA_VERSION = "0.40.25"
 OLLAMA_ARTIFACT_FILE = "Ollama-darwin.zip"
@@ -61,8 +61,8 @@ def ollama_pin_text() -> str:
         "- runtime: ~/Applications/Ollama.app, LaunchAgent "
         "com.udos.ollama-imac, OLLAMA_HOST=127.0.0.1:11434 loopback-only; "
         "raw 11434 is never exposed\n"
-        "- clients: authenticated Snackbar bridge /ollama/* (tailnet "
-        "8490, bearer from the Snackbar Secret Store, 3m keep-alive, "
+        "- clients: authenticated SnackMachine bridge /ollama/* (tailnet "
+        "8490, bearer from the SnackMachine Secret Store, 3m keep-alive, "
         "think:false default); no secret in this pin or any config\n"
         "- gate: Apple M4 or later and 16GB RAM; below gate apply skips "
         "Ollama gracefully and the host stays a bridge client\n"

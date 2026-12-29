@@ -64,14 +64,14 @@ the URL above, log in, MarkSmith loads. Without the token: 401.
   `#transport` verified 404 (incl. %-encoded). Kept. Everything else
   Serve is tailnet-only.
 - Legacy secret-server `0.0.0.0:30001`: FIXED. Superseded by the
-  Snackbar Secret Store + peer fetch. Stopped, disabled, masked;
+  SnackMachine Secret Store + peer fetch. Stopped, disabled, masked;
   unit backed up to `/etc/systemd/system/secret-server.service.bak-20261228-grid`.
   Re-enable only by restoring that unit deliberately.
 - SSH `0.0.0.0:22`: intended, key-only (`passwordauthentication no`,
   root login off) — grid-down admin path.
 - Samba 139/445: intended home sharing; password reset still Fred's
   step. Docker TCP `127.0.0.1:2375`: loopback only, noted.
-- MarkSmith 8484/5175, Snackbar 8498, Beacon 8495/8499, HomeNook
+- MarkSmith 8484/5175, SnackMachine 8498, Beacon 8495/8499, HomeNook
   heart 8488, verification 8496, ovr 8501, IRC 6667: loopback and/or
   tailnet only. LAN access goes through the gateway above.
 - Timers: feedmachine-poll, udos-publisher, cronova-shadow,
@@ -81,7 +81,7 @@ the URL above, log in, MarkSmith loads. Without the token: 401.
   audit are already gone (not-found).
 
 ### agentdigital (192.168.20.5)
-- No Funnel; Serve tailnet-only (8443 MarkSmith, 8490 Snackbar
+- No Funnel; Serve tailnet-only (8443 MarkSmith, 8490 SnackMachine
   bridge). Ollama 11434 loopback only, reached via the bridge.
   AirPlay/Dropbox/rapportd are macOS-intended. No changes.
 
@@ -92,7 +92,7 @@ the URL above, log in, MarkSmith loads. Without the token: 401.
   `~/.local/share/apple-intelligence/gateway.py` binds
   `GATEWAY_HOST` (default 127.0.0.1, set in the LaunchAgent).
   Plist backup: `com.udos.apple-intelligence.plist.bak-20261228-grid`.
-  Production bridge remains agentdigital Snackbar 8490 tailnet-only.
+  Production bridge remains agentdigital SnackMachine 8490 tailnet-only.
 - Swarmy manager `*:5174` (no bind option, no clients): FIXED —
   LaunchAgent booted out + disabled. Re-enable:
   `launchctl enable gui/$(id -u)/com.swarmy.manager` + bootstrap.

@@ -30,7 +30,7 @@ machine now has evidence, and the remaining gaps are named.
    Code/Depot. Skills step invoked the Muse CLI 32 times
    (install+enable x 7 skills x 2 runs, plus usage checks).
 6. `sonic host check` after — seed_folders true, family
-   MarkSmith/Snackbar/FeedMachine/SonicScrewdriver true.
+   MarkSmith/Snackbar/FeedMaster/SonicScrewdriver true.
 7. `sonic host capabilities --no-bridge-check` — linux, browsers;
    usb_build false (empty sandbox Depot, correct);
    depot_present true.
@@ -262,7 +262,7 @@ reproduced live in the VM: `Host key verification failed`, exit 128.
 
 Fixes (uncommitted, awaiting Fred's tap): clones are HTTPS via the gh
 credential helper with `GIT_TERMINAL_PROMPT=0`; `PRIVATE_FAMILY` =
-Snackbar, FeedMachine, PublishSmith, wp-operations (verified private via
+SnackMachine, FeedMaster, PublishSmith, wp-operations (verified private via
 `gh repo view` 2026-12-24; other seven family repos public); plan/story
 gain a manual **Sign in to GitHub** step between tools and family
 (`gh auth login` device flow, then `gh auth setup-git`, re-run apply);
@@ -277,7 +277,7 @@ cloud image, rebuilt .deb sha256
 to the proof depot — real Depot PIN refresh rides the commit):
 1. **Unauthenticated**: bootstrap cloned MarkSmith+SonicScrewdriver over
    HTTPS, canonical venv synced; `sonic host apply --json` cloned the
-   other five public repos, blocked Snackbar/FeedMachine/PublishSmith/
+   other five public repos, blocked Snackbar/FeedMaster/PublishSmith/
    wp-operations each with the gh-login remedy, `github_authenticated:
    false`, no hang; story contains the Sign in to GitHub step; check
    reported `github_authenticated: false`, family incomplete honestly.
@@ -318,7 +318,7 @@ Depot .deb, `sonic host apply --role linux-host --family-source
   knowledge.search, flow.tasks.list, snackbar.sync.get, ...).
   HTTP transport fail-closed: no MCP_TOKEN set, POST /mcp returns
   401 unauthorised with no auth and with a wrong bearer token
-  (token lives in the Snackbar Secret Store; none was provisioned
+  (token lives in the SnackMachine Secret Store; none was provisioned
   into the VM). Check: muse_mcp_marksmith true,
   mcp_build_present true, backend health ok, frontend 200,
   venv_count 1, family_complete true.

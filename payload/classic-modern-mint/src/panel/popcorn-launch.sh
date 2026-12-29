@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CmMint Popcorn launcher — SnackShack tray in the live/installed
+# CmMint Popcorn launcher — SnackMachine tray in the live/installed
 # session. Installed by scripts/configure-panel.sh to
 # ~/.local/share/cmmint/popcorn-launch.sh; the desktop entry and the
 # autostart entry both call this wrapper, never a hardcoded home path
@@ -12,12 +12,12 @@
 #   canonical venv has no `gi` module, /usr/bin/python3 does. So the
 #   wrapper prefers the canonical venv python ONLY if it can import
 #   gi/Ayatana, otherwise it falls back to the system python
-#   (CMMINT_SYSTEM_PYTHON, default /usr/bin/python3) with the Snackbar
+#   (CMMINT_SYSTEM_PYTHON, default /usr/bin/python3) with the SnackMachine
 #   repo on PYTHONPATH. No second venv is ever created.
 #
-# Snackbar resolution (live USB): CMMINT_SNACKBAR_HOME, then
-# ~/Code/Snackbar, then a Snackbar checkout beside the capsule.
-# If Snackbar is not present yet (fresh live session before family
+# SnackMachine resolution (live USB): CMMINT_SNACKBAR_HOME, then
+# ~/Code/Snackbar, then a SnackMachine checkout beside the capsule.
+# If SnackMachine is not present yet (fresh live session before family
 # install) the wrapper logs and exits 0 — autostart must never crash
 # loop or block the desktop. Run Setup Stories to install the family.
 set -uo pipefail
@@ -33,10 +33,10 @@ for cand in "${CMMINT_SNACKBAR_HOME:-}" \
     SNACKBAR_HOME="$(cd "$cand" && pwd)"; break; }
 done
 if [ -z "$SNACKBAR_HOME" ]; then
-  log "Snackbar not found (looked in ~/Code/Snackbar et al.) — Popcorn tray skipped."
+  log "SnackMachine not found (looked in ~/Code/Snackbar et al.) — Popcorn tray skipped."
   log "Install the family via Setup Stories, then launch Popcorn from the menu."
   command -v notify-send >/dev/null 2>&1 && \
-    notify-send "Popcorn" "Snackbar not installed yet — open Setup Stories." || true
+    notify-send "Popcorn" "SnackMachine not installed yet — open Setup Stories." || true
   exit 0
 fi
 

@@ -57,10 +57,10 @@ RETIRED_SYSTEM_UNITS = ("sonic-screwdriver.service", "sync-server.service",
 # Miniflux pilot (Fred approved 2026-12-28): native PostgreSQL 16 +
 # Depot-pinned Miniflux on the Linux host only; Macs consume the
 # tailnet API. Loopback bind + Tailscale Serve tailnet-only, never
-# Funnel. Secrets live in the Snackbar Secret Store under
+# Funnel. Secrets live in the SnackMachine Secret Store under
 # snackbar/feedmachine/miniflux/{db-password,admin-password,api-key}
 # (references only; values never in units, files or check output).
-# FeedMachine direct poll stays canonical during the parallel run.
+# FeedMaster direct poll stays canonical during the parallel run.
 MINIFLUX_VERSION = "2.3.7"
 MINIFLUX_BIND = "127.0.0.1:8502"
 MINIFLUX_SERVE_URL = "https://everland.tailc7bdeb.ts.net:8502"
@@ -138,14 +138,14 @@ AI_SHORTCUTS = [
     ("AI - Write Outline", "Write a clear outline from the following text. Return only the outline."),
     ("AI - Classify", "Classify the following text for binder filing. Return only the classification."),
 ]
-FAMILY = ["MarkSmith", "Snackbar", "Feedmachine", "PublishSmith", "SnackMachine",
+FAMILY = ["MarkSmith", "Snackbar", "Feedmachine", "PublishSmith", "SnackMachine",  # repo slugs; display: SnackMachine runtime, FeedMaster, SnackShack store
           "SonicScrewdriver", "uCode", "Groovebox", "HomeNook",
           "global-knowledge", "wp-operations"]
 # Verified via gh repo view 2026-12-24: these family repos are private and
 # clone only with the user's own GitHub credentials; the rest are public
 # and clone regardless. CogSocial/OllamaAddon are private too but are not
 # in the installer family list.
-PRIVATE_FAMILY = {"Snackbar", "Feedmachine", "PublishSmith", "wp-operations"}
+PRIVATE_FAMILY = {"Snackbar", "Feedmachine", "PublishSmith", "wp-operations"}  # repo slugs
 GITHUB_LOGIN_REMEDY = ("Run `gh auth login` (device flow: choose GitHub.com, "
                        "HTTPS, authenticate in the browser, enter the one-time "
                        "code), then `gh auth setup-git`, then re-run "
@@ -157,7 +157,7 @@ NODE_VERSION = "22.24.0"
 PNPM_VERSION = "9.15.9"
 GH_VERSION = "2.83.2"
 # Ollama (Fred 2026-12-24/25): Apple-host only, one general model,
-# loopback-only behind the authenticated Snackbar bridge. linux-host
+# loopback-only behind the authenticated SnackMachine bridge. linux-host
 # and workstation are clients and never install Ollama or a model.
 OLLAMA_LABEL = "com.udos.ollama-imac"
 OLLAMA_BIND = "127.0.0.1:11434"
@@ -219,11 +219,11 @@ def plan(role: str, plat: str) -> list[dict]:
          "detected and reported, install via the platform package manager. "
          "One backend venv: MarkSmith/backend/.venv."},
         {"id": "github-login", "title": "Sign in to GitHub",
-         "kind": "manual", "detail": "Private family repos (Snackbar, FeedMachine, PublishSmith, wp-operations) clone only with your own GitHub credentials; public repos clone regardless. " + GITHUB_LOGIN_REMEDY + " Account step: never automated, no token is stored by Sonic. Without sign-in, apply clones the public repos and reports each private repo blocked with this remedy; it never hangs on a credential prompt."},
+         "kind": "manual", "detail": "Private family repos (SnackMachine, FeedMaster, PublishSmith, wp-operations) clone only with your own GitHub credentials; public repos clone regardless. " + GITHUB_LOGIN_REMEDY + " Account step: never automated, no token is stored by Sonic. Without sign-in, apply clones the public repos and reports each private repo blocked with this remedy; it never hangs on a credential prompt."},
         {"id": "ssh-lockdown", "title": "Refresh + lock down SSH keys (Secret Store passphrases)",
-         "kind": "manual", "detail": "Private keys stay encrypted in ~/.ssh (700/600); passphrases live only in the Snackbar Secret Store under snackbar/ssh/<host>/<purpose>-passphrase, never in files or chat. In Terminal or the Setup Story in-page action (Keychain needs the GUI session): cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys audit, then refresh-github --host <host> for a fresh encrypted github_ed25519, paste the printed public key at https://github.com/settings/ssh/new, and verify-github must authenticate as fredporter before any old key is revoked at https://github.com/settings/keys. Client config per host: IdentitiesOnly yes, ForwardAgent no, StrictHostKeyChecking accept-new, AddKeysToAgent + UseKeychain on macOS. sonic host check reports ssh_keys metadata (fingerprint/encrypted/permissions) only."},
+         "kind": "manual", "detail": "Private keys stay encrypted in ~/.ssh (700/600); passphrases live only in the SnackMachine Secret Store under snackbar/ssh/<host>/<purpose>-passphrase, never in files or chat. In Terminal or the Setup Story in-page action (Keychain needs the GUI session): cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys audit, then refresh-github --host <host> for a fresh encrypted github_ed25519, paste the printed public key at https://github.com/settings/ssh/new, and verify-github must authenticate as fredporter before any old key is revoked at https://github.com/settings/keys. Client config per host: IdentitiesOnly yes, ForwardAgent no, StrictHostKeyChecking accept-new, AddKeysToAgent + UseKeychain on macOS. sonic host check reports ssh_keys metadata (fingerprint/encrypted/permissions) only."},
         {"id": "family", "title": "Clone/update the family into ~/Code",
-         "kind": "auto", "detail": "MarkSmith, Snackbar, FeedMachine, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (Snackbar, FeedMachine, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
+         "kind": "auto", "detail": "MarkSmith, SnackMachine, FeedMaster, PublishSmith, SnackMachine, SonicScrewdriver, uCode, Groovebox, HomeNook, global-knowledge, wp-operations, over HTTPS via the gh credential helper. Private repos (SnackMachine, FeedMaster, PublishSmith, wp-operations) need the GitHub sign-in step; without it they are reported blocked, not failed silently."},
         {"id": "guardrails", "title": "Agent guardrails: protected main + sandbox worktrees",
          "kind": "auto", "detail": "Every family repo carries .githooks/guardrail.py (identical, hash-checked); apply pins core.hooksPath to the primary checkout so a sandbox branch cannot weaken its own hook, writes the ~/Code/AGENTS.md workspace contract and creates ~/Code/.sandboxes + .guardrail-backups. Agents (Cursor/Codex/Gemini/Grok/Claude/Copilot/wizolt/Muse Code) work only in sandbox worktrees on agent/<shell>/<slug>; main lands only with Fred's approval (MARKSMITH_APPROVED_MAIN=1 + Approved-by: Fred trailer; late-shift exception global-knowledge/uCode). No SSH-key changes, no Setup Story bloat, no rebase/force-push of main, destructive ops need approval, backup before risky ops (sonic host guardrails backup). sonic host check reports guardrails_ok per repo; docs/GUARDRAILS.md is the full text."},
         {"id": "seed-folders", "title": "Seed iCloud/local folders from seed data",
@@ -241,16 +241,16 @@ def plan(role: str, plat: str) -> list[dict]:
     ]
     if plat == "macos":
         steps += [
-            {"id": "popcorn", "title": "SnackShack menu + clipboard manager",
+            {"id": "popcorn", "title": "SnackBar + clipboard manager",
              "kind": "auto", "detail": "LaunchAgent com.udos.ucore-menu running snackbar.popcorn.unified_menu_simple from MarkSmith venv with PYTHONPATH=MarkSmith/backend:Snackbar; clipboard capture flag on; Ctrl+Cmd+V cycles buffer; concealed copies skipped."},
             {"id": "xcode", "title": "Remove Xcode, keep Command Line Tools",
              "kind": "manual", "detail": "User data/caches move to Trash automatically; /Applications/Xcode.app needs admin: drag to Trash in Finder. DEVELOPER_DIR=/Library/Developer/CommandLineTools keeps git working; never agree the Xcode licence just to clone."},
             {"id": "cleanup", "title": "Cleanup/optimise (opt-in)",
              "kind": "auto", "detail": "--cleanup-caches moves known app caches to Trash (recoverable). Always-on: wake-on-network on, prevent sleep while display off, Remote Login on."},
             {"id": "ai-shortcuts", "title": "Create the AI Shortcuts (Apple Intelligence)",
-             "kind": "manual", "detail": "Shortcuts cannot be installed automatically. In Shortcuts, create each exactly named shortcut with a Use Model action (on-device Apple Intelligence), Shortcut Input as its input, and Stop and Output returning the model response: " + "; ".join(f"{n} — prompt: {pr}" for n, pr in AI_SHORTCUTS) + ". Doing this step is first use: run AI - Summarise on copied text and paste the result. sonic host check verifies each by name; missing shortcuts fail closed in the Snackbar bridge, never a cloud fallback."},
-            {"id": "snackbar-bridge", "title": "Snackbar Apple Intelligence bridge",
-             "kind": "auto", "detail": "LaunchAgent com.udos.snackbar-bridge (snackbar.bridge, loopback 8490) exposed tailnet-only via Tailscale Serve https 8490. Linux hosts POST /op/<operation>; /health and /status are the live proof. Optional bearer token from the Snackbar Secret Store."},
+             "kind": "manual", "detail": "Shortcuts cannot be installed automatically. In Shortcuts, create each exactly named shortcut with a Use Model action (on-device Apple Intelligence), Shortcut Input as its input, and Stop and Output returning the model response: " + "; ".join(f"{n} — prompt: {pr}" for n, pr in AI_SHORTCUTS) + ". Doing this step is first use: run AI - Summarise on copied text and paste the result. sonic host check verifies each by name; missing shortcuts fail closed in the SnackMachine bridge, never a cloud fallback."},
+            {"id": "snackbar-bridge", "title": "SnackMachine Apple Intelligence bridge",
+             "kind": "auto", "detail": "LaunchAgent com.udos.snackbar-bridge (snackbar.bridge, loopback 8490) exposed tailnet-only via Tailscale Serve https 8490. Linux hosts POST /op/<operation>; /health and /status are the live proof. Optional bearer token from the SnackMachine Secret Store."},
             {"id": "permissions", "title": "macOS permissions",
              "kind": "manual", "detail": "Accessibility, Automation, Input Monitoring for Popcorn/clipboard shortcut; Full Disk Access only where a step names it."},
         ]
@@ -261,18 +261,18 @@ def plan(role: str, plat: str) -> list[dict]:
             {"id": "cronova", "title": "Cronova scheduler on Linux",
              "kind": "manual", "detail": "Schedules/spool/receipts on the Linux host; apple-* jobs dispatch/queue to the iMac executor, fail-closed."},
             {"id": "browsers", "title": "Mint Firefox + Google Chrome (Depot-handled)",
-             "kind": "manual", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and FeedMachine incoming parsing; no browser profile data enters git or the Vault."},
-            {"id": "mint-snackbar", "title": "Mint Snackbar + MCP on the Linux host",
-             "kind": "manual", "detail": "Snackbar runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the Snackbar Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
+             "kind": "manual", "detail": "Firefox from the Linux Mint repo (never the Ubuntu snap) and Google Chrome stable, both recorded as pinned Depot artifacts (version, source, sha256 where downloadable) in ~/Code/Depot/browsers/PIN.md. Chrome carries the Muse extension: install from muse.ai/chrome-extension, sign in, and verify the extension sees this host (manual sign-in step inside this story). Browsers serve feeds and FeedMaster incoming parsing; no browser profile data enters git or the Vault."},
+            {"id": "mint-snackbar", "title": "Mint SnackMachine + MCP on the Linux host",
+             "kind": "manual", "detail": "SnackMachine runs on Linux too: snackbar.bridge client + feed relay under systemd user units, MCP stdio gateway registered for Muse Code pointing at local MarkSmith 127.0.0.1:8484. Secrets stay in the SnackMachine Secret Store on the Apple host; Linux holds no copied secrets, only tailnet calls."},
             {"id": "popcorn-linux", "title": "Popcorn tray (Linux)",
-             "kind": "auto", "detail": "systemd user units popcorn-tray.service + snackbar-rest-api.service (Sonic linux_units, WantedBy=default.target + linger: Cinnamon never activates graphical-session.target) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running + snackbar_rest_api_running/enabled. Never a copied script outside the Snackbar repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
-            {"id": "feed-relay", "title": "FeedMachine incoming + Snackbar feed relay",
-             "kind": "manual", "detail": "FeedMachine on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with Snackbar across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
-            {"id": "miniflux", "title": "Miniflux + PostgreSQL 16 pilot (FeedMachine upstream)",
+             "kind": "auto", "detail": "systemd user units popcorn-tray.service + snackbar-rest-api.service (Sonic linux_units, WantedBy=default.target + linger: Cinnamon never activates graphical-session.target) running /usr/bin/python3 -m snackbar.popcorn.linux_tray with PYTHONPATH=~/Code/Snackbar; system Python because PyGObject/Ayatana are distro packages, canonical venv stays the one venv. Proof: systemctl --user is-active popcorn-tray and the popcorn icon in the panel tray; sonic host check reports popcorn_running + snackbar_rest_api_running/enabled. Never a copied script outside the SnackMachine (slug Snackbar) repo (archiving uConnect killed the old copied tray, 2026-12-24)."},
+            {"id": "feed-relay", "title": "FeedMaster incoming + SnackMachine feed relay",
+             "kind": "manual", "detail": "FeedMaster on the Linux host polls RSS/Atom and newsgroup (NNTP) sources, normalises to markdown records with receipts, and sends/receives feeds with SnackMachine across the home network tailnet-only: incoming parsed items to the Apple host, outgoing edition/social queues back. Sync, never duplicate; dedupe by guid hash."},
+            {"id": "miniflux", "title": "Miniflux + PostgreSQL 16 pilot (FeedMaster upstream)",
              "kind": "manual", "detail": "Linux host only (Macs are tailnet API clients). Native apt PostgreSQL 16, loopback-only, dedicated miniflux role/db; Depot-pinned Miniflux "
              + MINIFLUX_VERSION + " binary (~/Code/Depot/miniflux/PIN.md, sha256 verified, run unmodified, never auto-update) as systemd user unit miniflux.service bound "
              + MINIFLUX_BIND + " only, exposed tailnet-only via Tailscale Serve " + MINIFLUX_SERVE_URL
-             + " (tailscale serve --bg --https=8502 http://127.0.0.1:8502; never Funnel). Secrets generated into the Snackbar Secret Store only: snackbar/feedmachine/miniflux/db-password, snackbar/feedmachine/miniflux/admin-password, snackbar/feedmachine/miniflux/api-key — units/config carry references or runtime injection, never values. POLLING_FREQUENCY=30 to match FeedMachine cadence, entry retention capped, sharing/integrations off, OPML import from feeds.txt (research category). Backup: miniflux-backup.timer (systemd user) running pg_dump on a schedule with one restore proof into a scratch db before cutover; bump = pg_dump first, verify upstream sha256, adapter tests, Approved-by: Fred. Parallel run: FeedMachine direct poll stays canonical, Miniflux pull is comparison-only and does not mark entries read; seed dedupe state (seed_from_miniflux) before any cutover. Rollback: stop miniflux + backup timer, direct poll untouched. Proof: sonic host check miniflux fields (pin present, units active/enabled, loopback bind, healthcheck OK, backup timer active/enabled)."},
+             + " (tailscale serve --bg --https=8502 http://127.0.0.1:8502; never Funnel). Secrets generated into the SnackMachine Secret Store only: snackbar/feedmachine/miniflux/db-password, snackbar/feedmachine/miniflux/admin-password, snackbar/feedmachine/miniflux/api-key — units/config carry references or runtime injection, never values. POLLING_FREQUENCY=30 to match FeedMaster cadence, entry retention capped, sharing/integrations off, OPML import from feeds.txt (research category). Backup: miniflux-backup.timer (systemd user) running pg_dump on a schedule with one restore proof into a scratch db before cutover; bump = pg_dump first, verify upstream sha256, adapter tests, Approved-by: Fred. Parallel run: FeedMaster direct poll stays canonical, Miniflux pull is comparison-only and does not mark entries read; seed dedupe state (seed_from_miniflux) before any cutover. Rollback: stop miniflux + backup timer, direct poll untouched. Proof: sonic host check miniflux fields (pin present, units active/enabled, loopback bind, healthcheck OK, backup timer active/enabled)."},
             {"id": "cmmint", "title": "CmMint/USB build readiness",
              "kind": "manual", "detail": "Pinned Mint ISO in Depot with sha256; sonic cmmint plan reports blockers (xorriso/ventoy/mkusb). Flashing a stick offers TWO boot instructions (payload docs/BOOT.md): UEFI entry (Dell F12: UEFI: VendorCoProductCode) = direct CmMint load with gridcore curtain, menus auto-advance 5s/3s, Normal mode if asked; legacy entry (USB Storage Device) = menu options path (Sonic Terminal F6, Install, tools; no curtain, no dedicated drive-tools image yet). Seed persistence via create-persistence.sh on a host with ChicagoFLF installed so live titles render Chicago (font copied from host, never bundled). Proof: QEMU both modes + bare-metal F12."},
             {"id": "retired-units", "title": "Mask retired uServer units",
@@ -287,14 +287,14 @@ def plan(role: str, plat: str) -> list[dict]:
             {"id": "ollama-agent", "title": "Ollama LaunchAgent (loopback-only)",
              "kind": "auto", "detail": f"LaunchAgent {OLLAMA_LABEL} runs ~/Applications/Ollama.app/Contents/Resources/ollama serve with OLLAMA_HOST={OLLAMA_BIND}, RunAtLoad + KeepAlive, logs in ~/Code/.udos/logs/. Raw 11434 is loopback-only and never exposed (no Serve, no Funnel); idempotent — an unchanged, loaded agent is not restarted."},
             {"id": "ollama-model", "title": f"Pull the one general model ({OLLAMA_MODEL})",
-             "kind": "auto", "detail": f"Exactly one general-purpose model: {OLLAMA_MODEL}, pulled with the app binary only when /api/tags shows it absent (present model is never re-pulled). No model-per-agent, no cloud grunt work; Apple Intelligence stays first via the Snackbar bridge."},
-            {"id": "ollama-bridge", "title": "Ollama via the authenticated Snackbar bridge",
-             "kind": "manual", "detail": "Bridge config reference: Snackbar bridge /ollama/{status,generate,embed} on tailnet 8490, bearer token from the Snackbar Secret Store only (Setup Story stores it; never in a plist, .env or repo), 3m keep-alive, think:false default. Clients call the bridge, never raw 11434; iMac offline fails closed, no silent cloud fallback."},
+             "kind": "auto", "detail": f"Exactly one general-purpose model: {OLLAMA_MODEL}, pulled with the app binary only when /api/tags shows it absent (present model is never re-pulled). No model-per-agent, no cloud grunt work; Apple Intelligence stays first via the SnackMachine bridge."},
+            {"id": "ollama-bridge", "title": "Ollama via the authenticated SnackMachine bridge",
+             "kind": "manual", "detail": "Bridge config reference: SnackMachine bridge /ollama/{status,generate,embed} on tailnet 8490, bearer token from the SnackMachine Secret Store only (Setup Story stores it; never in a plist, .env or repo), 3m keep-alive, think:false default. Clients call the bridge, never raw 11434; iMac offline fails closed, no silent cloud fallback."},
         ]
     else:
         steps.append(
             {"id": "ollama-client", "title": "Ollama client only (no local Ollama)",
-             "kind": "manual", "detail": f"This role never installs Ollama or a model locally. Calls go to the Apple host through the snack CLI / Snackbar bridge client (/ollama/* on the tailnet bridge, {OLLAMA_MODEL} on the iMac, 3m keep-alive, think:false default). Setup Story: provision the bridge bearer token into the Snackbar Secret Store on this host (exact entry shown in the story; the value never lands in config, a plist, .env or git). Apple host offline fails closed — queue, never a silent cloud or local-model fallback."})
+             "kind": "manual", "detail": f"This role never installs Ollama or a model locally. Calls go to the Apple host through the snack CLI / SnackMachine bridge client (/ollama/* on the tailnet bridge, {OLLAMA_MODEL} on the iMac, 3m keep-alive, think:false default). Setup Story: provision the bridge bearer token into the SnackMachine Secret Store on this host (exact entry shown in the story; the value never lands in config, a plist, .env or git). Apple host offline fails closed — queue, never a silent cloud or local-model fallback."})
     steps.append({"id": "proof", "title": "Live proof",
                   "kind": "auto", "detail": "sonic host check: every step verified on the real surface, not claimed."})
     return steps
@@ -446,14 +446,14 @@ def ollama_status(home: Path, plat: str, role: str,
         status["local_ollama_present"] = bool(
             app.is_dir() or (home / ".ollama").is_dir())
         status["bridge_client_present"] = (
-            (home / "Code" / "Snackbar").is_dir()
+            (home / "Code" / "SnackMachine").is_dir()
             or (home / ".local" / "bin" / "snack").exists())
         status["token_provisioning"] = "snackbar-secret-store (Setup Story)"
         status["healthy"] = (not status["local_ollama_present"]
                              and status["bridge_client_present"])
         status["skipped"] = True
         status["skip_reason"] = ("client role: no local Ollama/model by "
-                                 "design; calls use the Snackbar bridge")
+                                 "design; calls use the SnackMachine bridge")
     elif plat != "macos":
         status["healthy"] = False
         status["skipped"] = True
@@ -593,7 +593,7 @@ def apply_ollama(home: Path, plat: str, role: str,
                        env={**os.environ, "OLLAMA_HOST": OLLAMA_BIND})
         notes["model"] = (f"pulled {OLLAMA_MODEL}" if r.returncode == 0
                           else f"pull exit {r.returncode}")
-    notes["bridge"] = ("/ollama/* via Snackbar bridge, bearer from "
+    notes["bridge"] = ("/ollama/* via SnackMachine bridge, bearer from "
                        "Secret Store (Setup Story); no secret written")
     return notes
 
@@ -1019,7 +1019,7 @@ def linux_units(home: Path) -> dict:
         # WantedBy=default.target (+ linger in apply) or the tray dies
         # at login (proven dell-mint 2026-12-25).
         "popcorn-tray.service":
-            "[Unit]\nDescription=SnackShack tray (Linux)\n"
+            "[Unit]\nDescription=SnackMachine tray (Linux)\n"
             "After=default.target\n\n"
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/Snackbar\n"
@@ -1030,9 +1030,9 @@ def linux_units(home: Path) -> dict:
             "ExecStart=/usr/bin/python3 -m snackbar.popcorn.linux_tray\n"
             "Restart=always\nRestartSec=5\n\n"
             "[Install]\nWantedBy=default.target\n",
-        # Snackbar REST API host (loopback; tailnet via Serve).
+        # SnackMachine REST API host (loopback; tailnet via Serve).
         "snackbar-rest-api.service":
-            "[Unit]\nDescription=Snackbar rest_api Linux snack host (loopback)\n"
+            "[Unit]\nDescription=SnackMachine rest_api Linux snack host (loopback)\n"
             "After=network-online.target\nWants=network-online.target\n\n"
             "[Service]\nType=simple\n"
             f"WorkingDirectory={home}/Code/Snackbar\n"
@@ -1586,7 +1586,7 @@ def story_cmd(role, home, as_json, out):
 
 @host_cmd.command("capabilities")
 @click.option("--home", default=str(Path.home()))
-@click.option("--bridge-url", default=None, help="Snackbar bridge base URL for apple-intelligence check")
+@click.option("--bridge-url", default=None, help="SnackMachine bridge base URL for apple-intelligence check")
 @click.option("--no-bridge-check", is_flag=True, help="Skip bridge health check (offline)")
 def capabilities_cmd(home, bridge_url, no_bridge_check):
     """Report this host's capability register as JSON (route by capability, not hostname)."""

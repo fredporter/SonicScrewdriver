@@ -54,7 +54,7 @@ Private family repos clone with **your own** GitHub credentials —
 nothing is bundled. If a clone is blocked, that is an honest
 blocked-with-remedy step: run `gh auth login` (the Setup Story walks
 it), then re-run the install/story. No credential is ever asked for
-in chat or stored outside the Snackbar Secret Store.
+in chat or stored outside the SnackMachine Secret Store.
 
 ## 3. Setup Story
 
@@ -84,14 +84,14 @@ it names the remedy; fix that one thing and re-run.
 Never required to install or run the family. Developer Mode (that is
 the name — not Advanced or Engineering mode) adds Muse Code
 (Everyday Usage is a separate subscription from personal Muse),
-keys in the Snackbar Secret Store only via Setup Story.
+keys in the SnackMachine Secret Store only via Setup Story.
 
 ## Good to know
 
-- FeedMachine is Dell-canonical (Google integration Dell-only); a
+- FeedMaster is Dell-canonical (Google integration Dell-only); a
   workstation install does not start a second poller.
 - No Ollama on the Linux host: Apple Intelligence comes from the
-  apple-host via the Snackbar bridge (tailnet-only, port 8490,
+  apple-host via the SnackMachine bridge (tailnet-only, port 8490,
   fail-closed — no cloud fallback).
 - Dell vault canonical: `~/Vaults/User/{binders,shared,published}`;
   UnionFS is retired. USX is the only theme (Terminally is a

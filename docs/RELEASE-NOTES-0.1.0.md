@@ -16,7 +16,7 @@ rollback, registry, Depot, capsules.
 - `sonic host plan|apply|check|story` for linux-host, apple-host,
   workstation — family clone, pinned user-local tools, canonical
   venv sync, proven systemd units + linger, apply receipts, clean
-  `--json`, Setup Stories (AI Shortcuts, Snackbar bridge, browsers,
+  `--json`, Setup Stories (AI Shortcuts, SnackMachine bridge, browsers,
   feed relay).
 - Linux `.deb` bootstrap launcher: git/curl/ca-certificates only;
   bootstraps uv, clones MarkSmith + SonicScrewdriver, syncs the

@@ -8,7 +8,7 @@ Sonic CLI terminal work. Local-first by construction:
   Any other bind address is refused (fail-closed). Never public internet.
 - No password: the network boundary is loopback/tailnet. Nothing secret is
   stored anywhere; if that ever changes the password belongs in the
-  Snackbar Secret Store, never in a file here.
+  SnackMachine Secret Store, never in a file here.
 - Channels: #agents (agent chat) and #sonic (Sonic CLI talk), created at
   boot with topics. Any other channel can be joined on demand.
 - Bot mode joins both channels as `sonicbot` and answers !ping / !status /

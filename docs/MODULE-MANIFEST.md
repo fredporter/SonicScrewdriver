@@ -43,8 +43,8 @@ users arrange modules their way; the manifest stays canonical.
 |---|---|
 | MarkSmith `backend/app/models/snack.py` (spool Snack) | `spool-snack` entry; model carries `module_id` |
 | MarkSmith `backend/snackmachine/registry.py` (SnackSpec) | SnackSpec carries manifest fields (`tier/deps/offline/min_ram_mb/exit_path`) |
-| Snackbar `popcorn/snacks/*.py` + `snack_shack.py` | `clipboard-buffer`, `surface-manager`, `system-services`, `snack-shack` entries; Popcorn orders/filters by manifest |
-| Snackbar `popcorn/system_snacks.py` (SystemSnack tuple) | `reminders`…`markdown-tools` entries; tuple carries `module_id` |
+| SnackMachine `popcorn/snacks/*.py` + `snack_shack.py` | `clipboard-buffer`, `surface-manager`, `system-services`, `snack-shack` entries; Popcorn orders/filters by manifest |
+| SnackMachine `popcorn/system_snacks.py` (SystemSnack tuple) | `reminders`…`markdown-tools` entries; tuple carries `module_id` |
 | SnackMachine `recipes/*.json` packs | `pack-*` entries with `legacy_id`; recipes carry `manifest_id` and are validated against the manifest |
 
 `card.json` files, Sonic `registry.toml` and MarkSmith's modules

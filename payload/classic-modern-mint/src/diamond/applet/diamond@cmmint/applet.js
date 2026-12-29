@@ -58,7 +58,7 @@ class DiamondApplet extends Applet.Applet {
             "/.local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg";
         this._glyph = new St.Icon({
             gicon: Gio.FileIcon.new(Gio.File.new_for_path(iconPath)),
-            icon_size: 23,
+            icon_size: 19,
             y_align: Clutter.ActorAlign.CENTER });
         this._glyph.add_style_class_name("diamond-glyph");
         box.add_actor(this._glyph);

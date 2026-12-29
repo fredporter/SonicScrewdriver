@@ -156,7 +156,7 @@ def pre_commit() -> int:
     for f in files:
         if FORBIDDEN_PATH.search(f):
             return fail(f"forbidden path staged: {f} (secrets/SSH material "
-                        "never enters git; Snackbar Secret Store only)")
+                        "never enters git; SnackMachine Secret Store only)")
         size = git("cat-file", "-s", f":{f}").stdout.strip()
         if size.isdigit() and int(size) > MAX_FILE_BYTES:
             return fail(f"staged file over 5MiB: {f} ({int(size)//1048576}MiB)"
@@ -174,7 +174,7 @@ def pre_commit() -> int:
                     if re.search(pat, line) and not PLACEHOLDER.search(line):
                         return fail(f"possible {label} in staged {f} "
                                     "(value not echoed). Secrets live in the "
-                                    "Snackbar Secret Store as snackbar:// refs")
+                                    "SnackMachine Secret Store as snackbar:// refs")
             if cfg.get("usx") == "1" and f.endswith((".vue", ".html")) \
                     and USX_INLINE.search(line) \
                     and "guardrail-allow-usx" not in line:

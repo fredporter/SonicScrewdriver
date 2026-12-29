@@ -35,8 +35,8 @@ keeps Cronova's exact rules and receipt fields
 (`job/capability/kind/mode/status/detail/host/ran_at/duration_ms`):
 
 - `linux` jobs run locally, only if `shadow_safe = true`
-- `apple-intelligence` jobs dispatch to the Snackbar bridge on the
-  iMac (tailnet-only, bearer token from the Snackbar Secret Store);
+- `apple-intelligence` jobs dispatch to the SnackMachine bridge on the
+  iMac (tailnet-only, bearer token from the SnackMachine Secret Store);
   unreachable or tokenless queues fail-closed in `spool/queue/`
 - `macos` / `apple-*` queue fail-closed (no executor yet)
 - `email`/`social`/`send`/`publish`/`post` kinds are refused,

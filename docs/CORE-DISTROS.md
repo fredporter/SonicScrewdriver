@@ -9,7 +9,7 @@ Sync, never duplicate: each distro has one home; other surfaces mirror.
 | Distro | What it is | Canonical home | Ships as | Offline form |
 |---|---|---|---|---|
 | **pods** | Small self-contained service units (one job each: bridge, relay, poller) run under systemd/LaunchAgent with receipts | Sonic registry + host plan steps | Sonic host apply | Capsule service bundle |
-| **feeds** | Incoming/outgoing feed parsing and editions: RSS/Atom, newsgroup (NNTP), social queues | FeedMachine | Standalone funnel + MarkSmith module | Feed capsule (dated edition) |
+| **feeds** | Incoming/outgoing feed parsing and editions: RSS/Atom, newsgroup (NNTP), social queues | FeedMaster | Standalone funnel + MarkSmith module | Feed capsule (dated edition) |
 | **beacons** | Offline local portals: a device serving its collection tailnet/LAN-only, read-only first | Sonic Beacon role (revival plan) | Sonic profile | Beacon USB/device |
 | **nugget** | The smallest useful knowledge unit: one verified markdown nugget with uid, tags, provenance | global-knowledge entry contract | Wiki/tag standard | Inside any capsule |
 | **binder** | Mission/collection binder: documents, registers, dashboards for one endeavour | MarkSmith binders (Vault source of truth) | MarkSmith | Binder capsule |
@@ -38,8 +38,8 @@ installs the pods for that role; nothing else installs pods.
 |---|---|---|---|
 | MarkSmith backend + frontend | binder | linux-host, apple-host | live, systemd user units / LaunchAgents, linger |
 | Cronova scheduler | pods | linux-host | shadow run live, report-only; `apple-*` dispatch/queue to iMac |
-| FeedMachine poller/parser + feed relay | feeds | linux-host (Dell-canonical; Google Dell-only) | live; RSS/Atom + NNTP parser, tailnet relay via Snackbar |
-| Snackbar bridge (Apple Intelligence, tailnet 8490) | pods | apple-host serves, linux-host consumes | live, fail-closed, six AI Shortcuts verified |
+| FeedMaster poller/parser + feed relay | feeds | linux-host (Dell-canonical; Google Dell-only) | live; RSS/Atom + NNTP parser, tailnet relay via SnackMachine |
+| SnackMachine bridge (Apple Intelligence, tailnet 8490) | pods | apple-host serves, linux-host consumes | live, fail-closed, six AI Shortcuts verified |
 | SnackShack + clipboard | pods | apple-host, workstation | live |
 | Beacon read-only portal (`sonic beacon serve`) | beacons | linux-host | live: global-knowledge + Dell vault published editions, tailnet-only |
 | Secret Store | pods | apple-host canonical | live; keys only there, never files/`.env` |
@@ -64,7 +64,7 @@ travels on the CmMint USB (gate 1 passed 2026-12-25/28).
 
 ## Status 2026-12-28
 
-- feeds: FeedMachine live on Dell (RSS/newsreader, NNTP parser,
+- feeds: FeedMaster live on Dell (RSS/newsreader, NNTP parser,
   Flicket/Meta contracts, tailnet feed relay); Dell-canonical.
 - binder: live in MarkSmith; six binders registered; Dell vault
   canonical at `~/Vaults/User/{binders,shared,published}`,

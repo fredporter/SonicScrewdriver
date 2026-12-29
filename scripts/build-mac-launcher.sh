@@ -16,7 +16,7 @@ cat > "$OUT" <<'LAUNCHER'
 # private repos use your own GitHub credentials.
 set -euo pipefail
 VERSION="__VERSION__"
-FAMILY="MarkSmith Snackbar Feedmachine PublishSmith SnackMachine SonicScrewdriver uCode Groovebox HomeNook global-knowledge wp-operations"
+FAMILY="MarkSmith SnackMachine FeedMaster PublishSmith SnackMachine SonicScrewdriver uCode Groovebox HomeNook global-knowledge wp-operations"
 CODE_DIR="${SONIC_CODE_DIR:-$HOME/Code}"
 DRY_RUN=0
 ROLE="${SONIC_ROLE:-apple-host}"

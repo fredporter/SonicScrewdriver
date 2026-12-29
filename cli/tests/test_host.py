@@ -334,7 +334,7 @@ def test_ollama_check_client_and_below_gate(tmp_path):
     assert c["ollama"]["hosting"] is False
     assert c["ollama"]["skipped"] is True
     assert c["ollama"]["local_ollama_present"] is False
-    (tmp_path / "Code" / "Snackbar").mkdir(parents=True)
+    (tmp_path / "Code" / "SnackMachine").mkdir(parents=True)
     c = check(tmp_path, "linux", "linux-host")
     assert c["ollama_healthy"] is True
     # below-gate apple host: skipped with reason, not healthy, no crash

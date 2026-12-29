@@ -8,13 +8,13 @@ on every platform; MarkSmith is installed/updated through Sonic.
 
 | Host | Role | Always on |
 |---|---|---|
-| dell-mint (Linux Mint) | `linux-host`: MarkSmith backend/frontend, Cronova scheduler, FeedMachine canonical host, CmMint/USB build host, Depot mirror, canonical vault `~/Vaults/User/{binders,shared,published}` (UnionFS retired) | yes |
+| dell-mint (Linux Mint) | `linux-host`: MarkSmith backend/frontend, Cronova scheduler, FeedMaster canonical host, CmMint/USB build host, Depot mirror, canonical vault `~/Vaults/User/{binders,shared,published}` (UnionFS retired) | yes |
 | iMac (macOS, Apple silicon) | `apple-host`: Apple Intelligence bridge, Apple Mail/Contacts/Reminders/Shortcuts, SnackShack, Secret Store | yes |
 | MacBook | `workstation`: same install, no host duties | no |
 | New user Mac/Linux | Sonic standalone first, then family install | n/a |
 
-FeedMachine is Dell-canonical (polling/parsing runs on dell-mint;
-Google integration is Dell-only). Secrets live in the Snackbar Secret
+FeedMaster is Dell-canonical (polling/parsing runs on dell-mint;
+Google integration is Dell-only). Secrets live in the SnackMachine Secret
 Store only — no auth files, no `.env` secret lines, on any host.
 Developer Mode (never "Advanced"/"Engineering" mode) tools — Muse
 Code (Everyday Usage, a separate subscription from personal Muse)
@@ -56,7 +56,7 @@ no manual venv steps. See QUICKSTART.md.
    permissions, secret-store entry, Apple Intelligence check — one step
    per screen, exact entry, live proof at the end. Doing setup is using
    the product for the first time.
-4. Proof: MarkSmith UI opens, `/api/health` ok, SnackShack menu present.
+4. Proof: MarkSmith UI opens, `/api/health` ok, SnackBar present.
 
 ### Linux (Mint/Ubuntu first)
 1. Download `sonic_0.1.0_amd64.deb` + sha256 — or use the
@@ -102,7 +102,7 @@ credentials; no secrets are ever bundled in an installer or capsule.
 
 ## Cronova moves to Linux
 
-Cronova is the scheduler (Snackbar Routines is its face: scheduled
+Cronova is the scheduler (SnackMachine Routines is its face: scheduled
 Snacks and Skills). Scheduling belongs on the always-on Linux host:
 - dell-mint runs Cronova under systemd; schedules, spool and receipts
   live there. The Mac/iMac no longer need to be awake for a job to fire.
@@ -121,7 +121,7 @@ Snacks and Skills). Scheduling belongs on the always-on Linux host:
 
 Apple Intelligence is on-device on Apple silicon; Linux cannot call it
 directly and no cloud proxy is acceptable. The iMac runs a narrow
-bridge service (Snackbar side, tailnet-only on port 8490, token auth
+bridge service (SnackMachine side, tailnet-only on port 8490, token auth
 from the Secret Store) exposing named operations, not a general shell:
 `summarise`, `extract-tasks`, `write-outline`, `rewrite`, and
 Foundation Models on-device generation where available, plus

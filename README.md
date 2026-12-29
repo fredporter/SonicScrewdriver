@@ -1,7 +1,7 @@
 # Sonic-Screwdriver
 
 Hardware revival, device knowledge and the standalone entry point into
-the MarkSmith family (MarkSmith, Snackbar, FeedMachine, uCode).
+the MarkSmith family (MarkSmith, SnackMachine, FeedMaster, uCode).
 
 **Current status: 0.1.0 tag-ready (2026-12-28), awaiting Fred's tag
 tap.** Gates 1 (CmMint USB bare-metal, 2026-12-25/28) and 2
@@ -15,7 +15,7 @@ No disk-writing or flashing capability is currently advertised.
 
 The direction is Python/Linux, a Sonic-owned Ventoy-based boot experience,
 Classic Modern Mint, Beacon offline portals, and guide/crypt/time-capsule devices.
-Sonic installs the family and consumes MarkSmith/Snackbar/FeedMachine/uCode
+Sonic installs the family and consumes MarkSmith/Snackbar/FeedMaster/uCode
 capabilities as needed; it does not duplicate their platform services.
 
 ## Install — one link, first five minutes

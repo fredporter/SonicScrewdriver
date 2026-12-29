@@ -1,6 +1,6 @@
 # CmMint panel, start menu & Popcorn (live session)
 
-MarkSmith distro live session: the SnackShack menu is present from
+MarkSmith distro live session: the SnackBar is present from
 login, and the Mint panel/toolbar + start menu are customised for
 the family. Applied by `scripts/configure-panel.sh` — **dry-run by
 default**, `--apply` backs up first, `--undo` restores, `--preview`
@@ -69,7 +69,7 @@ The autostart entry calls the wrapper, never a hardcoded home, so
 the same entry works whatever `$HOME` is on the stick. The wrapper
 (`src/panel/popcorn-launch.sh`) resolves at run time:
 
-1. **Snackbar**: `$CMMINT_SNACKBAR_HOME`, `~/Code/Snackbar`, or a
+1. **SnackMachine**: `$CMMINT_SNACKBAR_HOME`, `~/Code/Snackbar`, or a
    checkout beside the capsule. Not installed yet (fresh live
    session) → log + notify + exit 0; autostart never crash-loops.
    Install via Setup Stories, then launch Popcorn from the menu.
@@ -79,7 +79,7 @@ the same entry works whatever `$HOME` is on the stick. The wrapper
    distro packages — verified on dell-mint: the canonical venv has
    no `gi`, `/usr/bin/python3` does. The wrapper uses the venv
    python only if it can import `gi`/Ayatana, otherwise system
-   python with the Snackbar repo on `PYTHONPATH`. No second venv
+   python with the SnackMachine repo on `PYTHONPATH`. No second venv
    is created, ever. `CMMINT_CANONICAL_VENV` is exported for
    children; `CMMINT_LARGE_TYPE=1` flags the 10-foot menu.
 3. **Single instance**: a second launch (menu click while the tray
@@ -95,7 +95,7 @@ that were absent, and reloads dconf. Log out/in if the panel does
 not redraw.
 
 Proof after apply (live session): Popcorn 🍿 in the right tray
-within ~5s of login (or a "Snackbar not installed yet" notice on a
+within ~5s of login (or a "SnackMachine not installed yet" notice on a
 bare stick), CmMint menu button bottom-left, four pinned launchers,
 start menu opens large with the four favourites first. Dry-run
 proof: `bash scripts/configure-panel.sh` writes nothing and lists

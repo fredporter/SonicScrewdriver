@@ -1,7 +1,7 @@
 """Host capability register: what this host can do, as JSON.
 
 Jobs and installers route by capability, not hardcoded hostname.
-Capabilities: linux|macos, apple-intelligence (Snackbar bridge health),
+Capabilities: linux|macos, apple-intelligence (SnackMachine bridge health),
 usb-build (Ventoy pinned in Depot), browsers (firefox/chrome present).
 Fail-closed: an unreachable bridge simply does not advertise the cap.
 """

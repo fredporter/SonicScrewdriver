@@ -139,7 +139,7 @@ def test_clone_family_offline_from_mirrors(tmp_path, monkeypatch):
     src = _make_repo(tmp_path / "seed" / "MarkSmith")
     mirrors = tmp_path / "Mirrors"
     sync_mirror(src, mirrors)
-    monkeypatch.setattr(host, "FAMILY", ["MarkSmith", "Snackbar"])
+    monkeypatch.setattr(host, "FAMILY", ["MarkSmith", "SnackMachine"])
     home = tmp_path / "home"
     home.mkdir()
     notes = host.clone_family(home, offline=True, family_source=str(mirrors))
@@ -147,4 +147,4 @@ def test_clone_family_offline_from_mirrors(tmp_path, monkeypatch):
     assert notes["family"]["cloned"] == ["MarkSmith"]
     assert (home / "Code/MarkSmith/README.md").exists()
     blocked = notes["family"]["blocked"]
-    assert [b["repo"] for b in blocked] == ["Snackbar"]  # no silent network
+    assert [b["repo"] for b in blocked] == ["SnackMachine"]  # no silent network

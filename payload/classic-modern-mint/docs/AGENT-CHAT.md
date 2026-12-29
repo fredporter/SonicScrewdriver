@@ -30,7 +30,7 @@ on Linux the mIRC-style GUI client is **HexChat**, preconfigured.
 - Binds **127.0.0.1:6667 and the Tailscale IP:6667 only** — never the
   public internet. The server refuses any other bind address.
 - No password and no secrets on disk: the boundary is loopback/tailnet.
-  If a password is ever needed it goes in the Snackbar Secret Store.
+  If a password is ever needed it goes in the SnackMachine Secret Store.
 - Channels: **#agents** (agent chat), **#sonic** (Sonic CLI talk).
 - Bot: **sonicbot** sits in both channels; `!ping`, `!status`
   (host, uptime, Sonic version), `!help`. It runs no shell commands

@@ -21,12 +21,36 @@ accent = "primary"
 commands = [["gtk-launch", "marksmith-webapp.desktop"], ["xdg-open", "http://127.0.0.1:5175/"]]
 
 [[apps]]
-name = "Popcorn"
-subtitle = "Surfaces · runners · status"
-glyph = "◉"
-icon = "popcorn-time"
+name = "SnackBar"
+subtitle = "Menu · surfaces · status"
+glyph = "☰"
+icon = "open-menu-symbolic"
 accent = "warning"
 commands = [["{home}/.local/share/cmmint/popcorn-launch.sh"]]
+
+[[apps]]
+name = "SnackShack"
+subtitle = "Store · catalogue · install"
+glyph = "⌂"
+icon = "snackshack"
+accent = "success"
+commands = [["xdg-open", "http://127.0.0.1:5175/snacks"]]
+
+[[apps]]
+name = "SnackMachine"
+subtitle = "Runtime · clipboard · secrets"
+glyph = "⚙"
+icon = "preferences-system"
+accent = "info"
+commands = [["xdg-open", "http://127.0.0.1:5175/snackbar"]]
+
+[[apps]]
+name = "FeedMaster"
+subtitle = "Feeds · social · spaces"
+glyph = "≋"
+icon = "applications-internet"
+accent = "primary"
+commands = [["xdg-open", "http://127.0.0.1:5175/feeds"]]
 
 [[apps]]
 name = "Sonic Terminal"
@@ -85,8 +109,9 @@ accent = "dark"
 commands = [["gnome-terminal"], ["xterm"]]
 
 [[apps]]
-name = "Settings"
-subtitle = "Cinnamon settings"
+name = "System Settings"
+subtitle = "Full system menu"
+action = "system-menu"
 glyph = "⚙"
 icon = "preferences-system"
 accent = "secondary"

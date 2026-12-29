@@ -13,7 +13,7 @@ Each generated unit calls the dispatch helper (`sonic schedule run
 equivalence is provable receipt-for-receipt:
 
   linux               run locally, only if shadow_safe = true
-  apple-intelligence  dispatch to the Snackbar bridge on the iMac
+  apple-intelligence  dispatch to the SnackMachine bridge on the iMac
                       (tailnet-only); unreachable -> fail-closed queue
   macos / apple-*     no executor yet -> fail-closed queue
   email/social/send/publish/post kinds are refused, live or shadow
@@ -231,7 +231,7 @@ class Dispatcher:
             path = self._queue_job(job, "apple-intelligence job declares no bridge op")
             return "queued", f"fail-closed queue: {path}"
         try:
-            sys.path.insert(0, str(Path.home() / "Code" / "Snackbar"))
+            sys.path.insert(0, str(Path.home() / "Code" / "SnackMachine"))
             from snackbar.linux_secret_store import load_bridge_token
             token = load_bridge_token()
         except Exception as exc:  # token unavailable -> fail closed

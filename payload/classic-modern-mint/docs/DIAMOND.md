@@ -60,7 +60,7 @@ lane's four launchers, via their `.desktop` entries), then Files,
 Chrome, Steam, Firefox, Terminal, Settings, Software, Vault.
 Each app lists candidate commands in `diamond.toml`; the first
 runnable one wins (`{home}` expands, no hardcoded user). A tile
-with no runnable candidate — Popcorn before Snackbar installs,
+with no runnable candidate — Popcorn before SnackMachine installs,
 Steam/Chrome on a bare stick — renders dimmed with a "not
 installed yet — see Setup Stories" tooltip instead of failing.
 MarkSmith/Setup fall back to `xdg-open` on `127.0.0.1:5175`, so

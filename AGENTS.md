@@ -38,7 +38,7 @@ enforce the mechanical parts; the rest is on you. Full text:
   renames or cleanups run `sonic host guardrails backup <repo>` (bundle +
   diff + status snapshot under `~/Code/.guardrail-backups/`) and state the
   restore path in your report.
-- **Secrets**: Snackbar Secret Store only, referenced as
+- **Secrets**: SnackMachine Secret Store only, referenced as
   `snackbar://<product>/<service>/<key>`. Never values in files, env files,
   chat, logs or commits. Missing secret = Setup Story step, not a workaround.
 - **Verify before claiming done**: fast tests run in pre-commit; run the

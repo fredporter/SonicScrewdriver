@@ -34,7 +34,7 @@ that is true for all its consumers.
 |---|---|---|
 | system | this standard + renderer built-ins | `$HOME`, `$USER`, `$HOSTNAME` |
 | host | host config sheet (HomeNook `config/`) | `$TAILNET_DOMAIN`, `$LAN_CIDR`, `$VAULT_ROOT`, `$HEART_PORT` |
-| binder | binder config / workspace settings | `$BINDER_SLUG`, `$WORKSPACE` (FeedMachine social workspaces) |
+| binder | binder config / workspace settings | `$BINDER_SLUG`, `$WORKSPACE` (FeedMaster social workspaces) |
 | snack | snack `config-sheet.toml` `[variables]` | `$SNACK_NAME`, `$SNACK_PORT`, `$WP_URL` |
 
 Resolution order: snack > binder > host > system. Environment variables of
@@ -55,7 +55,7 @@ env override is drift.
 - Ports are strings in sheets (`SNACK_PORT = "8080"`) so substitution works;
   bind addresses are always explicit (`127.0.0.1:8497`, never bare ports
   implying public).
-- FeedMachine social-feed variables (`id`, `show`, `copy`, `carousel[]`…)
+- FeedMaster social-feed variables (`id`, `show`, `copy`, `carousel[]`…)
   are payload fields, not system $Variables. They stay lowercase in JSON
   payloads and are never written with a `$` prefix.
 
@@ -69,7 +69,7 @@ env override is drift.
   `_APP_PASSWORD_SECRET` must hold a `snackbar://` reference or be absent.
   A literal value is a checker failure.
 - On Linux the reference resolves through the age-encrypted store
-  (`~/.config/snackbar/`); on macOS through the Snackbar Secret Store /
+  (`~/.config/snackbar/`); on macOS through the SnackMachine Secret Store /
   Keychain. Same reference, host-local resolution. No `.env` secret lines,
   no new auth files.
 
@@ -114,13 +114,13 @@ Rules:
 
 Estate audited on dell-mint (canonical), iMac and MacBook heads compared.
 
-Config sheets found (10): Snackbar `snacks-linux/` ×4
+Config sheets found (10): SnackMachine `snacks-linux/` ×4
 (wordpress-mcp, clipboard-linux, notify-linux, feed-relay), CogSocial
 snack + universal-snack template ×2, HomeNook `config/` ×2
 (home-network, vault-publishing), Sonic `registry.toml`, one legacy
 MarkSmith dev-config template.
 
-Compliant already: Snackbar snacks and CogSocial sheets use `$UPPER_SNAKE`
+Compliant already: SnackMachine snacks and CogSocial sheets use `$UPPER_SNAKE`
 throughout; CogSocial `API_TOKEN` holds a `snackbar://` reference and its
 builder fails closed on unresolved variables and literal secrets.
 Checker run 2026-12-24 on dell-mint: 8 sheets, 8 FAIL, 3 WARN (below).
@@ -149,7 +149,7 @@ Drift to fix (checker reports these as failures/warnings):
 5. CogSocial exists only on dell-mint (local repo, no remote); iMac and
    MacBook do not have it. Sheets cannot be checked on those hosts until
    the repo is pushed and cloned.
-6. MacBook Snackbar/FeedMachine are behind/diverged, so their sheets are
+6. MacBook Snackbar/FeedMaster are behind/diverged, so their sheets are
    stale copies; dell-mint is the sheet source of truth until sync.
 
 ## 4. Changing this standard

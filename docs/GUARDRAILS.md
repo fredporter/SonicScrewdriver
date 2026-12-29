@@ -70,7 +70,7 @@ recent ones. Forging an approval is a rule violation with a paper trail.
 - **Backup before risky ops**: `sonic host guardrails backup <repo>`
   (bundle of all refs + status + HEAD + worktree diff under
   `~/Code/.guardrail-backups/<repo>/<stamp>/`); state the restore path.
-- **Secrets**: Snackbar Secret Store only (`snackbar://...` refs). Missing
+- **Secrets**: SnackMachine Secret Store only (`snackbar://...` refs). Missing
   secret = Setup Story step.
 - **Verify**: full test suite + live proof before asking for a merge; USX
   audit gate + rendered screenshot for frontend.

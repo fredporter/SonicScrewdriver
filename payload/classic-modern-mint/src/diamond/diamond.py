@@ -16,7 +16,7 @@ wireframe is strictly monochrome.
 Apps come from diamond.toml beside this file (installed copy) or
 ../../config/diamond.toml (capsule checkout); built-in defaults
 below mirror that file so a lone copy still works. A tile whose
-commands are all missing (e.g. Popcorn before Snackbar installs,
+commands are all missing (e.g. SnackBar before SnackMachine installs,
 Steam on a bare stick) renders dimmed and explains itself instead
 of crashing.
 
@@ -61,9 +61,18 @@ DEFAULT_APPS = [
          icon="applications-internet", accent="primary",
          commands=[["gtk-launch", "marksmith-webapp.desktop"],
                    ["xdg-open", "http://127.0.0.1:5175/"]]),
-    dict(name="Popcorn", subtitle="Surfaces · runners · status", glyph="◉",
-         icon="popcorn-time", accent="warning",
+    dict(name="SnackBar", subtitle="Menu · surfaces · status", glyph="☰",
+         icon="open-menu-symbolic", accent="warning",
          commands=[["{home}/.local/share/cmmint/popcorn-launch.sh"]]),
+    dict(name="SnackShack", subtitle="Store · catalogue · install", glyph="⌂",
+         icon="snackshack", accent="success",
+         commands=[["xdg-open", "http://127.0.0.1:5175/snacks"]]),
+    dict(name="SnackMachine", subtitle="Runtime · clipboard · secrets", glyph="⚙",
+         icon="preferences-system", accent="info",
+         commands=[["xdg-open", "http://127.0.0.1:5175/snackbar"]]),
+    dict(name="FeedMaster", subtitle="Feeds · social · spaces", glyph="≋",
+         icon="applications-internet", accent="primary",
+         commands=[["xdg-open", "http://127.0.0.1:5175/feeds"]]),
     dict(name="Sonic Terminal", subtitle="Host check · Sonic menu", glyph="▶",
          icon="utilities-terminal", accent="info",
          commands=[["gtk-launch", "sonic-terminal.desktop"],
@@ -87,8 +96,8 @@ DEFAULT_APPS = [
     dict(name="Terminal", subtitle="Shell", glyph=">_",
          icon="utilities-terminal", accent="dark",
          commands=[["gnome-terminal"], ["xterm"]]),
-    dict(name="Settings", subtitle="Cinnamon settings", glyph="⚙",
-         icon="preferences-system", accent="secondary",
+    dict(name="System Settings", subtitle="Full system menu", glyph="⚙",
+         icon="preferences-system", accent="secondary", action="system-menu",
          commands=[["cinnamon-settings"]]),
     dict(name="Software", subtitle="Software Manager", glyph="⬇",
          icon="mintinstall", accent="success",
@@ -169,6 +178,33 @@ def filter_apps(apps, query):
     return [a for a in apps
             if q in a["name"].lower() or q in a.get("subtitle", "").lower()]
 
+
+
+def system_apps(home=None):
+    """Installed .desktop apps for the in-popover system menu."""
+    home = Path(home or Path.home())
+    seen, out = set(), []
+    for d in [home / ".local/share/applications", Path("/usr/share/applications")]:
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob("*.desktop")):
+            if f.name in seen:
+                continue
+            seen.add(f.name)
+            name = exec_ = icon = cats = ""
+            nodisplay = False
+            for line in f.read_text(errors="ignore").splitlines():
+                if line.startswith("Name=") and not name: name = line[5:]
+                elif line.startswith("Exec=") and not exec_: exec_ = line[5:]
+                elif line.startswith("Icon=") and not icon: icon = line[5:]
+                elif line.startswith("Categories="): cats = line[11:]
+                elif line.startswith("NoDisplay=true"): nodisplay = True
+            if name and exec_ and not nodisplay:
+                argv = [a for a in exec_.split() if not a.startswith("%")]
+                out.append(dict(name=name, subtitle=cats.replace(";", " · ").strip(" ·"),
+                                glyph="▦", icon=icon, accent="secondary",
+                                commands=[argv]))
+    return sorted(out, key=lambda a: a["name"].lower())
 
 def css_for(style):
     t = TOKENS[style]
@@ -266,6 +302,7 @@ def main(argv=None):
     ap.add_argument("--style", choices=STYLES)
     ap.add_argument("--config")
     ap.add_argument("--no-search", action="store_true")
+    ap.add_argument("--system-menu", action="store_true")
     ap.add_argument("--toggle", action="store_true",
                     help="close the dashboard if it is already open")
     ap.add_argument("--list", action="store_true",
@@ -377,7 +414,9 @@ def main(argv=None):
         sub_lbl.set_justify(Gtk.Justification.CENTER)
         box.pack_start(sub_lbl, False, False, 0)
         btn.add(box)
-        if argv is None:
+        if app.get("action") == "system-menu":
+            btn.connect("clicked", lambda *_a: show_system_menu())
+        elif argv is None:
             btn.set_sensitive(False)
             btn.set_tooltip_text(f"{app['name']} is not installed yet — "
                                  "see Setup Stories")
@@ -386,10 +425,21 @@ def main(argv=None):
                         lambda *_a, a=argv: (launch(a), Gtk.main_quit()))
         return btn
 
+    mode = {"system": False}
+    def show_system_menu():
+        mode["system"] = True
+        status.set_text("System menu — click an app, Esc or Back returns.")
+        for child in grid.get_children():
+            grid.remove(child)
+        for i, app in enumerate(system_apps()[:48]):
+            tile = make_tile(app)
+            grid.attach(tile, i % cfg["columns"], i // cfg["columns"], 1, 1)
+        grid.show_all()
+
     def rebuild(query=""):
         for child in grid.get_children():
             grid.remove(child)
-        shown = filter_apps(apps, query)
+        shown = filter_apps(system_apps() if mode["system"] else apps, query)
         for i, app in enumerate(shown):
             tile = tiles.get(app["name"]) or make_tile(app)
             tiles[app["name"]] = tile
@@ -415,8 +465,14 @@ def main(argv=None):
     root.pack_start(grid, True, True, 0)
     root.pack_start(status, False, False, 0)
     rebuild()
+    if getattr(args, "system_menu", False):
+        show_system_menu()
 
     def on_key(_win, event):
+        if event.keyval == Gdk.KEY_Escape and mode["system"]:
+            mode["system"] = False
+            rebuild()
+            return True
         if event.keyval == Gdk.KEY_Escape:
             Gtk.main_quit()
             return True

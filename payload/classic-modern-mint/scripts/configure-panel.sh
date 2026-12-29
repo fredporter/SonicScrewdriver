@@ -12,7 +12,7 @@
 #   * desktop entries: MarkSmith webapp (Mission Control / UIHub /
 #     Setup Stories actions), Popcorn, Sonic Terminal, Setup Stories
 #   * autostart: Popcorn tray in the session (live USB included);
-#     the wrapper resolves Snackbar + canonical venv at run time and
+#     the wrapper resolves SnackMachine + canonical venv at run time and
 #     exits quietly if the family is not installed yet
 #   * panel: single bottom panel, menu left, pinned launchers,
 #     systray/XApp status right (Popcorn lives there), big clock
@@ -232,7 +232,7 @@ write_entry "$AUTOSTART/cmmint-popcorn.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Popcorn (CmMint)
-Comment=SnackShack tray — autostart in live and installed sessions
+Comment=SnackMachine tray — autostart in live and installed sessions
 Exec="$WRAPPER"
 Icon=popcorn-time
 Terminal=false

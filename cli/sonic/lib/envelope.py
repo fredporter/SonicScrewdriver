@@ -13,7 +13,7 @@ from typing import Any
 
 
 class EnvelopeStatus(str, Enum):
-    """Snackbar-compatible status levels."""
+    """SnackMachine-compatible status levels."""
     SUCCESS = "success"
     WARN = "warn"
     ERROR = "error"

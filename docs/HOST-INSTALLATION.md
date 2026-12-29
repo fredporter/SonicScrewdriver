@@ -90,19 +90,19 @@ sonic host story --role <role> [--out path]
    `system.health.get` against the local backend.
 8. MarkSmith up with health proof: systemd user units + linger on Linux,
    LaunchAgents on macOS, loopback bind, Tailscale Serve exposure only.
-9. SnackShack menu: macOS clipboard manager (below); Linux tray
-   `popcorn-tray.service` (Snackbar `deploy/popcorn-tray.service`)
+9. SnackBar: macOS clipboard manager (below); Linux tray
+   `popcorn-tray.service` (SnackMachine `deploy/popcorn-tray.service`)
    running `/usr/bin/python3 -m snackbar.popcorn.linux_tray` with
    `PYTHONPATH=~/Code/Snackbar` — system Python because
    PyGObject/Ayatana are distro packages. `sonic host apply` writes
-   and enables the unit when the Snackbar module is present;
+   and enables the unit when the SnackMachine module is present;
    `sonic host check` reports `popcorn_linux_tray_module`,
    `popcorn_tray_unit` and `popcorn_running`. Never a copied script
    outside the repo.
-   macOS only — SnackShack menu + clipboard manager: LaunchAgent
+   macOS only — SnackBar + clipboard manager: LaunchAgent
    `com.udos.ucore-menu` running `snackbar.popcorn.unified_menu_simple`
    from the MarkSmith venv with
-   `PYTHONPATH=MarkSmith/backend:Snackbar`, clipboard capture flag on,
+   `PYTHONPATH=MarkSmith/backend:SnackMachine`, clipboard capture flag on,
    Ctrl+Cmd+V cycles the buffer, concealed copies skipped. Stale
    `Code/uCore` paths in old plists are rewritten, not honoured.
 10. macOS only — Xcode removal: user data/caches to Trash automatically,
@@ -116,17 +116,17 @@ sonic host story --role <role> [--out path]
     declarations (shadow run live, report-only; per-job approval to go
     live); `apple-*` jobs dispatch/queue to the iMac executor,
     fail-closed. No Ollama on Dell (client role, item 15); Apple
-    Intelligence via the Snackbar bridge (tailnet 8490). CmMint/USB
+    Intelligence via the SnackMachine bridge (tailnet 8490). CmMint/USB
     readiness via `sonic cmmint plan` and the pinned Depot ISO;
     reference-USB boot test passed (gate 1, 2026-12-25/28).
 13. Optional, after install — Developer Mode tools (never required,
     never in user mode; "Developer Mode" is the name, not Advanced or
-    Engineering): Muse Code (item 4–7), keys in the Snackbar
+    Engineering): Muse Code (item 4–7), keys in the SnackMachine
     Secret Store only via Setup Story.
 14. Theme: USX is the only theme; Terminally is a verbiage variant.
-    FeedMachine is Dell-canonical and Google integration is Dell-only,
+    FeedMaster is Dell-canonical and Google integration is Dell-only,
     so a workstation/apple-host install does not start a second
-    FeedMachine poller.
+    FeedMaster poller.
 15. Ollama, Apple-host only (Fred 2026-12-24/25): pinned 0.40.25 in
     Depot (`~/Code/Depot/ollama/Ollama-darwin.zip` + `SHA256SUMS`,
     sha256 `f5aef5fd…765c2d`; `sonic depot manifest` lists it and
@@ -141,9 +141,9 @@ sonic host story --role <role> [--out path]
     no re-pull, no restart), and a missing or hash-mismatched Depot
     artifact fails closed with a remedy — apply never auto-downloads
     Ollama. `linux-host` and `workstation` get a client-only step
-    instead: snack CLI / Snackbar bridge client calls to
+    instead: snack CLI / SnackMachine bridge client calls to
     `/ollama/{status,generate,embed}` (tailnet 8490, bearer token from
-    the Snackbar Secret Store via Setup Story, 3m keep-alive,
+    the SnackMachine Secret Store via Setup Story, 3m keep-alive,
     `think:false` default), explicitly no local Ollama and no local
     model; Apple host offline fails closed, never a cloud fallback.
     `sonic host check` proves it per role under `ollama` /
@@ -178,14 +178,14 @@ and `mcp_build_present` — version, skills and MCP are proved, not
 assumed from the installer having run.
 Receipts land in `~/Code/.udos/runtime/sonic-receipts.tsv`.
 
-## AI Shortcuts + Snackbar bridge (apple-host)
+## AI Shortcuts + SnackMachine bridge (apple-host)
 
 Shortcuts cannot be installed automatically, so they are a manual
 Setup Story step in sonic host plan/story --role apple-host, with
 the exact name and Use Model prompt for each of the six AI Shortcuts
 (Summarise, Rewrite Professional, Compose, Extract Tasks, Write
 Outline, Classify). sonic host check verifies each by name
-(ai_shortcuts, ai_shortcuts_ready) and the Snackbar bridge
+(ai_shortcuts, ai_shortcuts_ready) and the SnackMachine bridge
 health (snackbar_bridge, loopback 8490, tailnet Serve only).
 Missing Shortcuts fail closed in the bridge with a remedy; there is
 no cloud fallback and no Dell-local model.
@@ -208,17 +208,17 @@ publish is Fred's tap — see QUICKSTART.md): download → install (Linux one co
 sha256-verified `.command`) → Setup Story → `sonic host check`
 health proof. Developer Mode tools are optional afterwards.
 
-## Linux host browsers, Mint Snackbar, feed relay
+## Linux host browsers, Mint SnackMachine, feed relay
 
 The linux-host plan includes Mint Firefox (Linux Mint repo, never
 the Ubuntu snap) and Google Chrome stable as Depot-handled pinned
 artifacts (~/Code/Depot/browsers/PIN.md), with the Muse Chrome
 extension sign-in as a manual step inside the Setup Story. The
-Linux host runs its own Mint Snackbar (bridge client + feed relay,
+Linux host runs its own Mint SnackMachine (bridge client + feed relay,
 systemd user units) and MCP gateway to local MarkSmith; secrets
-remain in the Apple-host Snackbar Secret Store. FeedMachine polls
+remain in the Apple-host SnackMachine Secret Store. FeedMaster polls
 RSS/Atom and newsgroup (NNTP) sources on Linux, normalises to
-markdown records, and relays feeds with Snackbar tailnet-only in
+markdown records, and relays feeds with SnackMachine tailnet-only in
 both directions, deduped by guid hash.
 
 ## Frontend build memory floor
