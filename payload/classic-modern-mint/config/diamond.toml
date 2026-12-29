@@ -53,20 +53,13 @@ accent = "primary"
 commands = [["xdg-open", "http://127.0.0.1:5175/feeds"]]
 
 [[apps]]
-name = "Sonic Terminal"
+name = "SonicScrewdriver"
 subtitle = "Host check · Sonic menu"
 glyph = "▶"
 icon = "utilities-terminal"
 accent = "info"
-commands = [["gtk-launch", "sonic-terminal.desktop"], ["gnome-terminal", "--title=Sonic Terminal"]]
+commands = [["gtk-launch", "sonic-terminal.desktop"], ["gnome-terminal", "--title=SonicScrewdriver"]]
 
-[[apps]]
-name = "Setup Stories"
-subtitle = "Setup Steps, one at a time"
-glyph = "★"
-icon = "preferences-system"
-accent = "success"
-commands = [["gtk-launch", "cmmint-setup-stories.desktop"], ["xdg-open", "http://127.0.0.1:5175/setup"]]
 
 [[apps]]
 name = "Files"
@@ -76,37 +69,9 @@ icon = "system-file-manager"
 accent = "primary"
 commands = [["nemo", "{home}"], ["xdg-open", "{home}"]]
 
-[[apps]]
-name = "Chrome"
-subtitle = "Web browser"
-glyph = "◎"
-icon = "google-chrome"
-accent = "danger"
-commands = [["google-chrome"], ["chromium"], ["chromium-browser"]]
 
-[[apps]]
-name = "Steam"
-subtitle = "Games · HomeNook"
-glyph = "●"
-icon = "steam"
-accent = "dark"
-commands = [["steam"]]
 
-[[apps]]
-name = "Firefox"
-subtitle = "Web browser"
-glyph = "◐"
-icon = "firefox"
-accent = "warning"
-commands = [["firefox"]]
 
-[[apps]]
-name = "Terminal"
-subtitle = "Shell"
-glyph = ">_"
-icon = "utilities-terminal"
-accent = "dark"
-commands = [["gnome-terminal"], ["xterm"]]
 
 [[apps]]
 name = "System Settings"

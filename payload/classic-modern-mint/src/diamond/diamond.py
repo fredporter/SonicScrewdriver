@@ -73,10 +73,10 @@ DEFAULT_APPS = [
     dict(name="FeedMaster", subtitle="Feeds · social · spaces", glyph="≋",
          icon="applications-internet", accent="primary",
          commands=[["xdg-open", "http://127.0.0.1:5175/feeds"]]),
-    dict(name="Sonic Terminal", subtitle="Host check · Sonic menu", glyph="▶",
+    dict(name="SonicScrewdriver", subtitle="Host check · Sonic menu", glyph="▶",
          icon="utilities-terminal", accent="info",
          commands=[["gtk-launch", "sonic-terminal.desktop"],
-                   ["gnome-terminal", "--title=Sonic Terminal"]]),
+                   ["gnome-terminal", "--title=SonicScrewdriver"]]),
     dict(name="Setup Stories", subtitle="Setup Steps, one at a time", glyph="★",
          icon="preferences-system", accent="success",
          commands=[["gtk-launch", "cmmint-setup-stories.desktop"],
@@ -338,7 +338,13 @@ def main(argv=None):
     win = Gtk.Window(title="◆ Diamond")
     win.set_name("diamond")
     win.get_style_context().add_class("diamond")
-    win.set_default_size(cfg["width"], cfg["height"])
+    _disp = Gdk.Display.get_default()
+    _mon = _disp.get_primary_monitor() or _disp.get_monitor(0)
+    _geo = _mon.get_geometry() if _mon else None
+    _max_w = int(_geo.width * 0.75) if _geo else cfg["width"]
+    _max_h = int(_geo.height * 0.75) if _geo else cfg["height"]
+    win.set_default_size(min(cfg["width"], _max_w), min(cfg["height"], _max_h))
+    win.set_size_request(-1, -1)
     win.set_decorated(False)
     win.set_keep_above(True)
     win.set_skip_taskbar_hint(True)
@@ -372,7 +378,7 @@ def main(argv=None):
     close.set_valign(Gtk.Align.CENTER)
     close.connect("clicked", lambda *_: Gtk.main_quit())
     header.pack_end(close, False, False, 0)
-    root.pack_start(header, False, False, 0)
+    # Header chrome removed (Fred 2026-12-29): click-off closes.
 
     status = Gtk.Label(label="Arrow keys + Enter, or click a tile. Esc closes.")
     status.get_style_context().add_class("diamond-status")
@@ -462,7 +468,10 @@ def main(argv=None):
     else:
         search = None
 
-    root.pack_start(grid, True, True, 0)
+    scroller = Gtk.ScrolledWindow()
+    scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroller.add(grid)
+    root.pack_start(scroller, True, True, 0)
     root.pack_start(status, False, False, 0)
     rebuild()
     if getattr(args, "system_menu", False):
