@@ -93,6 +93,34 @@ ALIASES = {
 }
 
 
+# Window controls (Fred 2026-12-29: "minimise has gone grey in
+# windows chrome. also, all icons in windows chrome just dont look
+# right"). The generic canvas-fill scaling above gave each control
+# a different scale (close 1.388, minimise 1.569, maximise 1.062,
+# restore 0.94), so strokes disagreed and the thin low minimise
+# bar antialiased to grey. All four now share ONE geometry:
+# 672-unit glyph box (144..816) on the 960 canvas, 112-unit stroke,
+# filled shapes only -- at the 16px size GTK titlebuttons request
+# that is an 11px glyph with a solid ~2px black stroke, matching Metacity
+# SSD glyphs. Material wght400 proportions, mono, black even
+# inactive (GTK recolours symbolic; fill is pure black).
+WINDOW_CONTROLS = {
+    "window-close": '<path d="M144 -272L688 -816L816 -688L272 -144Z'
+                    'M688 -144L144 -688L272 -816L816 -272Z"/>',
+    "window-minimize": '<path d="M144 -256H816V-144H144Z"/>',
+    "window-maximize": '<path fill-rule="evenodd" d="M144 -816H816'
+                       'V-144H144ZM256 -704H704V-256H256Z"/>',
+    "window-restore": '<path fill-rule="evenodd" d="M144 -624H624'
+                      'V-144H144ZM256 -512H512V-256H256Z"/>'
+                      '<path d="M336 -816H816V-336H704V-704H336Z"/>',
+}
+
+def window_control_svg(stem):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" '
+            'height="64" viewBox="0 -960 960 960">'
+            f'<g fill="#000000">{WINDOW_CONTROLS[stem]}</g></svg>\n')
+
+
 HALO_PATH = re.compile(
     r'<path d="[^"]*" fill="#ffffff" stroke="#ffffff"[^>]*/>')
 HALO_GROUP = re.compile(
@@ -141,8 +169,27 @@ def main():
                 shutil.copyfile(source, dst)
                 print(f"alias {rel} <- {src}")
 
+    for stem in WINDOW_CONTROLS:
+        for name in (stem + ".svg", stem + "-symbolic.svg"):
+            out = ICONS / "actions" / name
+            if check:
+                if out.read_text() != window_control_svg(stem):
+                    problems.append(f"window control drift: {name}")
+            else:
+                out.write_text(window_control_svg(stem))
+    xsi = ICONS / "actions/xsi-window-close-symbolic.svg"
+    if check:
+        if xsi.read_text() != window_control_svg("window-close"):
+            problems.append("window control drift: xsi-window-close-symbolic.svg")
+    else:
+        xsi.write_text(window_control_svg("window-close"))
+
     changed = 0
     for path in sorted(ICONS.rglob("*-symbolic.svg")):
+        if path.stem.removesuffix("-symbolic") in WINDOW_CONTROLS:
+            continue
+        if path.name == "xsi-window-close-symbolic.svg":
+            continue
         text = path.read_text()
         stripped = strip_halo(text)
         if stripped != text:

@@ -361,3 +361,23 @@ assert '<distance name="left_width" value="1"/>' in meta
 print("ok: black icons inactive, single window ring, no shadow slab")
 PYBLACK
 echo "ALL PASS"
+
+echo "== window chrome icons one geometry (Fred 2026-12-29) =="
+python3 - "$HERE" <<'PYW'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for stem in ("window-close","window-minimize","window-maximize","window-restore"):
+    for suffix in (".svg","-symbolic.svg"):
+        svg = (root/f"src/icons/CmMint-Wireframe/scalable/actions/{stem}{suffix}").read_text()
+        assert 'fill="#000000"' in svg and "scale(" not in svg, stem+suffix
+meta = (root/"src/themes/CmMint-Wireframe/metacity-1/metacity-theme-3.xml").read_text()
+assert 'x="4" y="18" width="18" height="3"' in meta  # minimise filled bar
+assert "one glyph box" in meta
+assert 'y="height-2" width="width" height="2"' in meta  # overlay exact 2px
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root/rel).read_text()
+    assert "Window chrome icons (Fred 2026-12-29" in css, rel
+    assert "min-width: 24px; min-height: 24px" in css, rel
+print("ok: window chrome icons one geometry, black, 2px stroke")
+PYW

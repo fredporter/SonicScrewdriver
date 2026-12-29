@@ -1233,12 +1233,12 @@ toolbar button image, .toolbar button image, menuitem image,
 .sidebar row image, placessidebar row image,
 .nemo-window toolbar image, .nemo-window .sidebar image,
 .nemo-window statusbar image {
-  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  min-width: 24px; min-height: 24px;
 }
 treeview.view expander { min-width: 16px; min-height: 16px; }
 placessidebar { -GtkPlacesSidebar-icon-size: 24; }
 placessidebar row image, .nemo-window placessidebar row image {
-  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  min-width: 24px; min-height: 24px;
   margin-right: 8px;
 }
 .nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
@@ -1364,3 +1364,127 @@ scrolledwindow.frame, scrolledwindow > frame > border,
 frame.view > border, notebook.frame > border {
   border: none; box-shadow: none;
 }
+
+/* Window chrome icons (Fred 2026-12-29: minimise grey, chrome
+   icons dont look right). Titlebutton glyph box is 672/960 of canvas so the
+   16px native render lands at 11px with a solid ~2px
+   stroke, matching Metacity SSD; pure black in every state
+   including backdrop/disabled, white only on black hover. */
+headerbar button.titlebutton image, .titlebar button.titlebutton image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  color: #000000; opacity: 1;
+}
+headerbar:backdrop button.titlebutton image,
+.titlebar:backdrop button.titlebutton image,
+headerbar button.titlebutton:disabled image,
+.titlebar button.titlebutton:disabled image {
+  color: #000000; opacity: 1;
+}
+headerbar button.titlebutton:hover image,
+.titlebar button.titlebutton:hover image,
+headerbar button.titlebutton:active image,
+.titlebar button.titlebutton:active image {
+  color: #ffffff; opacity: 1;
+}
+
+/* Text Editor (Xed) toolbars (Fred 2026-12-29: top/bottom toolbar
+   areas poorly laid out; menus belong in the system toolbar via
+   global menu, core five). Compact flush rows: 36px toolbar,
+   28px tabs, 28px statusbar, black mono icons, Chicago standard. */
+toolbar,
+.primary-toolbar, .primary-toolbar {
+  min-height: 32px; padding: 1px 6px;
+  border-bottom: 2px solid #000000; box-shadow: none;
+}
+toolbar button, toolbar button {
+  min-width: 28px; min-height: 28px; padding: 1px; margin: 0 1px;
+  border: none; background-color: transparent; color: #000000;
+  box-shadow: none;
+}
+toolbar button:hover, toolbar button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+toolbar separator, toolbar separator {
+  min-width: 2px; margin: 4px 6px; background-color: #000000;
+}
+notebook > header, notebook > header {
+  min-height: 24px; padding: 0; border-bottom: 2px solid #000000;
+}
+notebook > header tab, notebook > header tab {
+  min-height: 24px; padding: 1px 10px; margin: 0;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal; color: #000000;
+}
+notebook > header tab button,
+notebook > header tab button {
+  min-width: 20px; min-height: 20px; padding: 0; margin: 0 0 0 6px;
+  border: none; background-color: transparent; color: #000000;
+  box-shadow: none;
+}
+statusbar, statusbar,
+.statusbar, .statusbar {
+  min-height: 24px; padding: 0 6px;
+  border-top: 2px solid #000000; box-shadow: none;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal; color: #000000;
+}
+statusbar button, statusbar button,
+statusbar combobox button, statusbar combobox button {
+  min-width: 24px; min-height: 22px; padding: 0 6px; margin: 0;
+  border: 2px solid #000000; background-color: #ffffff;
+  color: #000000; box-shadow: none;
+}
+statusbar label, statusbar label {
+  padding: 0 6px; color: #000000; font-weight: normal;
+}
+
+/* Text Editor two boxes (Fred 2026-12-29): top box is the document
+   tab, bottom boxes are the side-panel toggle + status message.
+   Neither touches the side lines: padding inside tab strip and
+   statusbar, tab label always black on white and wide enough to
+   read, status boxes complete with their own 2px frame. */
+notebook > header { padding: 3px 8px; }
+notebook > header tab {
+  min-width: 180px; border: 2px solid #000000;
+  background-color: #ffffff; color: #000000;
+}
+notebook > header tab:checked {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-bottom: 4px solid #000000;
+}
+notebook > header tab label { color: #000000; font-weight: normal; }
+statusbar, .statusbar { padding: 3px 8px; }
+statusbar frame, .statusbar frame {
+  border: 2px solid #000000; margin: 0 4px 0 0; padding: 0 6px;
+  background-color: #ffffff; color: #000000;
+}
+toolbar { padding: 3px 8px; }
+
+/* Compost thick borders (Fred 2026-12-29): scrolled treeview
+   frames stack frame + viewport + scrollbar borders into thick
+   lines. One 2px line per edge, interior single. */
+scrolledwindow, scrolledwindow.frame, scrolledwindow > viewport,
+scrolledwindow > frame, scrolledwindow > frame > border {
+  border: none; box-shadow: none;
+}
+treeview.view header button {
+  border-top: none; border-left: none;
+  border-bottom: 2px solid #000000; border-right: 2px solid #000000;
+  box-shadow: none;
+}
+scrollbar.horizontal { border-top: 2px solid #000000; border-bottom: none; }
+scrollbar.vertical { border-left: 2px solid #000000; border-right: none; }
+statusbar frame, .statusbar frame { border: none; }
+
+/* Buttons external whitespace (Fred 2026-12-29): buttons never
+   touch window/section borders; tabs may touch to form a grid.
+   Double-nested frames paint nothing (single line grammar). */
+button { margin: 2px; }
+.linked > button { margin: 0; }
+.linked > button:not(:first-child) { margin-left: -2px; }
+.linked.vertical > button:not(:first-child) { margin-top: -2px; margin-left: 0; }
+notebook > header tab, notebook > header tab button { margin: 0; }
+notebook > header tab button { margin-left: 6px; }
+headerbar button.titlebutton, .titlebar button.titlebutton { margin: 0 2px; }
+.dialog-action-area, messagedialog .dialog-action-area { padding: 8px; }
+frame > frame, frame > box > frame { border: none; box-shadow: none; }

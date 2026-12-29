@@ -129,16 +129,15 @@
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="true"/>
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
   </draw_ops>
-  <!-- Window controls: Material Symbols geometry (close/minimize/
+  <!-- Window controls: one glyph box, filled 3px
+       strokes, black even unfocused (Fred 2026-12-29). Material Symbols geometry (close/minimize/
        maximize/restore/menu), mono. Glyph included in every button
        state; white on black hover/pressed. -->
   <draw_ops name="glyph_close">
-    <line color="#000000" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
-    <line color="#000000" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
+    <line color="#000000" x1="5" y1="5" x2="21" y2="21" width="3"/><line color="#000000" x1="21" y1="5" x2="5" y2="21" width="3"/>
   </draw_ops>
   <draw_ops name="glyph_close_white">
-    <line color="#ffffff" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
-    <line color="#ffffff" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
+    <line color="#ffffff" x1="5" y1="5" x2="21" y2="21" width="3"/><line color="#ffffff" x1="21" y1="5" x2="5" y2="21" width="3"/>
   </draw_ops>
   <draw_ops name="button_close_normal">
     <include name="button_normal"/><include name="glyph_close"/>
@@ -147,10 +146,10 @@
     <include name="button_hover"/><include name="glyph_close_white"/>
   </draw_ops>
   <draw_ops name="glyph_minimize">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_minimize_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_minimize_normal">
     <include name="button_normal"/><include name="glyph_minimize"/>
@@ -159,10 +158,10 @@
     <include name="button_hover"/><include name="glyph_minimize_white"/>
   </draw_ops>
   <draw_ops name="glyph_maximize">
-    <rectangle color="#000000" x="7" y="7" width="width-14" height="height-14" filled="false"/>
+    <rectangle color="#000000" x="4" y="4" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="4" width="3" height="18" filled="true"/><rectangle color="#000000" x="19" y="4" width="3" height="18" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_maximize_white">
-    <rectangle color="#ffffff" x="7" y="7" width="width-14" height="height-14" filled="false"/>
+    <rectangle color="#ffffff" x="4" y="4" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="4" width="3" height="18" filled="true"/><rectangle color="#ffffff" x="19" y="4" width="3" height="18" filled="true"/>
   </draw_ops>
   <draw_ops name="button_maximize_normal">
     <include name="button_normal"/><include name="glyph_maximize"/>
@@ -171,12 +170,10 @@
     <include name="button_hover"/><include name="glyph_maximize_white"/>
   </draw_ops>
   <draw_ops name="glyph_restore">
-    <rectangle color="#000000" x="10" y="6" width="width-16" height="height-16" filled="false"/>
-    <rectangle color="#000000" x="6" y="10" width="width-16" height="height-16" filled="false"/>
+    <rectangle color="#000000" x="4" y="10" width="13" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="13" height="3" filled="true"/><rectangle color="#000000" x="4" y="10" width="3" height="12" filled="true"/><rectangle color="#000000" x="14" y="10" width="3" height="12" filled="true"/><rectangle color="#000000" x="10" y="4" width="12" height="3" filled="true"/><rectangle color="#000000" x="19" y="4" width="3" height="12" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_restore_white">
-    <rectangle color="#ffffff" x="10" y="6" width="width-16" height="height-16" filled="false"/>
-    <rectangle color="#ffffff" x="6" y="10" width="width-16" height="height-16" filled="false"/>
+    <rectangle color="#ffffff" x="4" y="10" width="13" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="13" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="10" width="3" height="12" filled="true"/><rectangle color="#ffffff" x="14" y="10" width="3" height="12" filled="true"/><rectangle color="#ffffff" x="10" y="4" width="12" height="3" filled="true"/><rectangle color="#ffffff" x="19" y="4" width="3" height="12" filled="true"/>
   </draw_ops>
   <draw_ops name="button_restore_normal">
     <include name="button_normal"/><include name="glyph_restore"/>
@@ -185,14 +182,10 @@
     <include name="button_hover"/><include name="glyph_restore_white"/>
   </draw_ops>
   <draw_ops name="glyph_menu">
-    <line color="#000000" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
-    <line color="#000000" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
+    <rectangle color="#000000" x="4" y="5" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="12" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_menu_white">
-    <line color="#ffffff" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
-    <line color="#ffffff" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
+    <rectangle color="#ffffff" x="4" y="5" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="12" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_menu_normal">
     <include name="button_normal"/><include name="glyph_menu"/>
@@ -201,10 +194,10 @@
     <include name="button_hover"/><include name="glyph_menu_white"/>
   </draw_ops>
   <draw_ops name="glyph_shade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_shade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_shade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>
@@ -225,10 +218,10 @@
     <include name="button_hover"/><include name="glyph_stick_white"/>
   </draw_ops>
   <draw_ops name="glyph_unshade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_unshade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_unshade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>
@@ -248,14 +241,7 @@
        perimeter incl. titlebar (Fred 2026-12-28). Muffin only
        renders the frame border from the overlay piece. -->
   <draw_ops name="border_overlay">
-    <line color="#000000" x1="0" y1="0" x2="width-1" y2="0" width="2"/>
-    <line color="#000000" x1="0" y1="1" x2="width-1" y2="1" width="2"/>
-    <line color="#000000" x1="0" y1="height-1" x2="width-1" y2="height-1" width="2"/>
-    <line color="#000000" x1="0" y1="height-2" x2="width-1" y2="height-2" width="2"/>
-    <line color="#000000" x1="0" y1="0" x2="0" y2="height-1" width="2"/>
-    <line color="#000000" x1="1" y1="0" x2="1" y2="height-1" width="2"/>
-    <line color="#000000" x1="width-1" y1="0" x2="width-1" y2="height-1" width="2"/>
-    <line color="#000000" x1="width-2" y1="0" x2="width-2" y2="height-1" width="2"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/><rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/><rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/><rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
 
   <frame_style name="normal_focused" geometry="normal">

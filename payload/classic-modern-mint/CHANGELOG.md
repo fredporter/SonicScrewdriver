@@ -1,5 +1,17 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (window chrome icons)
+
+- Fred: "minimise has gone grey in windows chrome. also, all icons
+  in windows chrome just dont look right". Root cause: canvas-fill
+  scaling gave each window control a different scale/stroke and the
+  thin low minimise bar antialiased grey. Close/minimise/maximise/
+  restore now share one geometry everywhere (GTK symbolic + Metacity
+  SSD): 12px glyph box, filled 2px strokes, pure black even
+  unfocused/disabled, white only on black hover. Border overlay is
+  exact 2px filled edges (was stacked double lines). Capsule only;
+  USB reflash waits for Fred's prompt.
+
 ## Unreleased — 2026-12-29 (Web Reader card, finalised for USB)
 
 - ⌘ main menu gains a **Web Reader** card (mono `menu-book`,
