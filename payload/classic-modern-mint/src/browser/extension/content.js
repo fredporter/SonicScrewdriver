@@ -50,6 +50,18 @@
     '<button data-a="theme" title="Light/dark">◐</button>';
   document.documentElement.appendChild(bar);
   bar.querySelector("#cmmint-url").textContent = location.href;
+  // Link destination on hover, Monaco (Fred 2026-12-29).
+  const dest = document.createElement("div");
+  dest.id = "cmmint-dest";
+  document.documentElement.appendChild(dest);
+  document.addEventListener("mouseover", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (a) { dest.textContent = a.href; dest.style.display = "block"; }
+    else dest.style.display = "none";
+  }, true);
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest && e.target.closest("a[href]")) dest.style.display = "none";
+  }, true);
   // Light/dark like the published pages: system pref until pinned.
   const themeKey = "cmmint-theme";
   function applyTheme() {

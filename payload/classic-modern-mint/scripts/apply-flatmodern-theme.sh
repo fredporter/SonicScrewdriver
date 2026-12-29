@@ -53,11 +53,8 @@ run(){ if [ "$APPLY" = 1 ]; then log "+ $*"; "$@"; else log "dry-run: $*"; fi; }
 # Inter is the shipped fallback. 10-foot sizes throughout.
 host_fonts(){ "${CMMINT_FC_LIST:-fc-list}" 2>/dev/null || true; }
 titlebar_font(){
-  case "$(host_fonts)" in
-    *Sanfrisco*) echo "Sanfrisco 15" ;;
-    *"SF Pro"*) echo "SF Pro Semibold 14" ;;
-    *) echo "Inter SemiBold 12" ;;
-  esac
+  # Flat = Serif headings + Inter body (Fred 2026-12-29)
+  echo "Georgia 13"
 }
 ui_font(){
   case "$(host_fonts)" in
@@ -85,7 +82,7 @@ org.cinnamon.desktop.wm.preferences|titlebar-font|$(titlebar_font)
 org.cinnamon.desktop.interface|font-name|$(ui_font)
 org.cinnamon.desktop.interface|text-scaling-factor|1.2
 org.nemo.desktop|font|$(desktop_font)
-org.cinnamon.desktop.interface|icon-theme|CmMint-FlatModern
+org.cinnamon.desktop.interface|icon-theme|Mint-Y
 org.gnome.desktop.background|picture-uri|file://$WALL_DST
 org.gnome.desktop.background|picture-uri-dark|file://$WALL_DST
 org.cinnamon.desktop.background|picture-uri|file://$WALL_DST

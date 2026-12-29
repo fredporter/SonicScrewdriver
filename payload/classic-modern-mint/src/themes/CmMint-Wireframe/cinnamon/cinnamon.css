@@ -283,7 +283,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
   box-shadow: 4px 4px 0 #000000;
 }
-.modal-dialog-button:default { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000; }
+.modal-dialog-button:default { background-color: #000000; color: #ffffff; box-shadow: none; }
 StScrollBar StBin#trough { background-color: #ffffff; border: 2px solid #000000; }
 StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
@@ -312,6 +312,13 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 .applet-label, .panel-top .applet-label, .panel-bottom .applet-label {
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   color: #000000;
+}
+/* Date/time is Monaco (Fred 2026-12-29: third font style).
+   configure-panel tags the calendar applet cmmint-clock;
+   JetBrains Mono fallback when Monaco is not host-seeded. */
+.cmmint-clock .applet-label {
+  font-family: Monaco, "JetBrains Mono", monospace;
+  font-size: 11pt; font-weight: normal; color: #000000;
 }
 
 /* Hover text (right toolbar): white plaque like desktop icon titles

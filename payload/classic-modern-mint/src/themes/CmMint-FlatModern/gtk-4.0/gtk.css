@@ -170,3 +170,7 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-desktop.nemo-canvas-item:selected {
   background-color: #0d6efd; color: #ffffff; border-radius: 10px;
 }
+
+/* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
+window { font-family: Inter, sans-serif; }
+headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }

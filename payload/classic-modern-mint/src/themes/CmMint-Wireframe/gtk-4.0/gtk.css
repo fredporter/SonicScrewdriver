@@ -285,15 +285,14 @@ button {
 button:hover { background-color: #ffffff; outline: 1px solid #000000; outline-offset: -4px; }
 button:active, button:checked { background-color: #000000; color: #ffffff; }
 button.suggested-action, button.default {
-  background-color: #ffffff; color: #000000;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+  background-color: #000000; color: #ffffff; box-shadow: none;
 }
 button.destructive-action { background-color: #000000; color: #ffffff; }
 entry, spinbutton, combobox button {
   border: 2px solid #000000; border-radius: 0; background-color: #ffffff;
   box-shadow: none;
 }
-entry:focus { border-color: #000000; box-shadow: 0 0 0 1px #000000; }
+entry:focus { border-color: #000000; box-shadow: none; }
 entry selection, textview text selection, label selection,
 treeview.view:selected, iconview.view:selected, row:selected {
   background-color: #000000; color: #ffffff;
@@ -840,9 +839,10 @@ scrollbar slider { margin: 3px; }
 }
 .nemo-window .linked > *:not(:first-child) { margin-left: -2px; }
 .nemo-window separator.horizontal { min-height: 3px; }
+/* Focus/hover: inner 1px outline only (Fred 2026-12-29: thick
+   black border around active areas). No outer ring ever. */
 button:hover, button:focus, entry:focus, spinbutton:focus,
-combobox button:focus { outline-width: 2px; }
-entry:focus { box-shadow: 0 0 0 2px #000000; }
+combobox button:focus { outline: 1px solid #000000; outline-offset: -5px; box-shadow: none; }
 .nemo-window toolbar button image,
 .nemo-window .path-bar button image,
 menuitem image, .menu image,

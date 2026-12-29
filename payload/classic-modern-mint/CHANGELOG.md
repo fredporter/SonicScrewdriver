@@ -1,5 +1,17 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2026-12-29 (Monaco + CmMint Style)
+
+- Third font: Monaco for toolbar date/time and Chromium URL
+  destinations (reader bar, Inspect panel, link hover chip).
+  Apple-licensed, not in Depot, never bundled: host-seeded like
+  ChicagoFLF, JetBrains Mono fallback.
+- CmMint Style tool (⌘ menu card): pack, 3 base fonts, sizing
+  slider, hover toggle, Apply/Revert, live preview; icons and
+  borders locked. Docs: docs/STYLE.md.
+- Pack definitions: Classic = current mono look; Flat =
+  colours, Mint-Y modern colour icons, Serif headings + Inter.
+
 ## Unreleased — 2026-12-29 (window chrome icons)
 
 - Fred: "minimise has gone grey in windows chrome. also, all icons

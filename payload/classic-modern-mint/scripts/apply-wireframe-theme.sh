@@ -200,6 +200,9 @@ install_files(){
     <prefer><family>ChicagoFLF</family><family>Sanfrisco</family>
     <family>SF Pro</family><family>Inter</family>
     <family>DejaVu Sans</family></prefer></alias>
+  <alias><family>CmMint Mono</family>
+    <prefer><family>Monaco</family><family>JetBrains Mono</family>
+    <family>DejaVu Sans Mono</family></prefer></alias>
   <alias><family>sans-serif</family>
     <prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias>
 </fontconfig>

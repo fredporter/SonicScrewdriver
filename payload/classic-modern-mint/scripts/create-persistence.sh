@@ -116,6 +116,14 @@ chicago_font_src() {
   local cand="${CMMINT_CHICAGO_FONT:-$HOME/.local/share/fonts/ChicagoFLF.ttf}"
   [ -f "$cand" ] && printf '%s' "$cand"
 }
+# Monaco (third font, Fred 2026-12-29: date/time + URL
+# destinations). Apple-licensed, not in Depot, never bundled:
+# seeded from the flashing host's own installed file like
+# ChicagoFLF; JetBrains Mono fallback when absent.
+monaco_font_src() {
+  local cand="${CMMINT_MONACO_FONT:-$HOME/.local/share/fonts/Monaco.ttf}"
+  [ -f "$cand" ] && printf '%s' "$cand"
+}
 
 # Stage the applied live desktop into a home-shaped tree at $1.
 # Theme/icons/wallpaper/fontconfig/plaque come from the real
@@ -322,6 +330,30 @@ EOF
   else
     titlebar_font="Inter SemiBold 12"; desktop_font="Inter SemiBold 12"
     echo "seed: no ChicagoFLF on flashing host; Inter fallback fonts"
+  fi
+  local monaco_src
+  monaco_src="$(monaco_font_src || true)"
+  if [ -n "$monaco_src" ]; then
+    mkdir -p "$home/.local/share/fonts"
+    cp "$monaco_src" "$home/.local/share/fonts/Monaco.ttf"
+    echo "seed: Monaco seeded from $monaco_src"
+  else
+    echo "seed: no Monaco on flashing host; JetBrains Mono fallback"
+  fi
+  # Calendar applet override (cmmint-clock -> Monaco date/time),
+  # generated from stock like configure-panel.sh does live.
+  if [ -f /usr/share/cinnamon/applets/calendar@cinnamon.org/applet.js ]; then
+    mkdir -p "$home/.local/share/cinnamon/applets/calendar@cinnamon.org"
+    cp -a /usr/share/cinnamon/applets/calendar@cinnamon.org/. \
+      "$home/.local/share/cinnamon/applets/calendar@cinnamon.org/"
+    python3 - "$home/.local/share/cinnamon/applets/calendar@cinnamon.org/applet.js" <<'PYEOF2'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+old = "        super(orientation, panel_height, instance_id);"
+if old in t and "cmmint-clock" not in t:
+    p.write_text(t.replace(old, old + "\n        this.actor.add_style_class_name('cmmint-clock'); // CmMint Monaco clock", 1))
+PYEOF2
+    echo "seed: calendar applet override (cmmint-clock)"
   fi
 
   # Final live-apply settings as a compiled dconf user db. The

@@ -418,6 +418,29 @@ spice("calendar@cinnamon.org", {
 })
 PYEOF
 
+# Clock in Monaco (Fred 2026-12-29, third font): stock calendar
+# applet has no style class to target, so generate a user override
+# from the installed stock applet + cmmint-clock class each apply
+# (Mint updates flow through on re-apply; theme CSS does the rest).
+CAL_SRC="/usr/share/cinnamon/applets/calendar@cinnamon.org"
+CAL_DST="$HOME/.local/share/cinnamon/applets/calendar@cinnamon.org"
+if [ "$APPLY" = 1 ] && [ -f "$CAL_SRC/applet.js" ]; then
+  rm -rf "$CAL_DST.tmp"; mkdir -p "$CAL_DST.tmp"
+  cp -a "$CAL_SRC/." "$CAL_DST.tmp/"
+  python3 - "$CAL_DST.tmp/applet.js" <<'PYEOF2'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+old = "        super(orientation, panel_height, instance_id);"
+assert old in t
+t = t.replace(old, old + "\n        this.actor.add_style_class_name('cmmint-clock'); // CmMint Monaco clock", 1)
+p.write_text(t)
+PYEOF2
+  rm -rf "$CAL_DST"; mv "$CAL_DST.tmp" "$CAL_DST"
+  echo "+ calendar applet override (cmmint-clock) -> $CAL_DST"
+else
+  echo "dry-run: calendar applet override (cmmint-clock) -> $CAL_DST"
+fi
+
 echo "Panel/menu done (mode=$MODE, live=$LIVE). Preview: $0 --preview"
 [ "$APPLY" = 1 ] && echo "Undo: $0 --undo   (log out/in if panel does not redraw)"
 exit 0
