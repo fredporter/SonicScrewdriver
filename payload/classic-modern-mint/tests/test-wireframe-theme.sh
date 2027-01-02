@@ -237,7 +237,7 @@ print("ok: bottom gap closed, center divider out, 2px lines, Material icons")
 PY7
 
 
-echo "== bigger icons 28px, sidebar follows zoomed pane (Fred 2026-12-28) =="
+echo "== bigger icons 28px canvas, toolbar zones 22/20, sidebar follows zoomed pane =="
 python3 - "$HERE" <<PY8
 import pathlib, sys
 root = pathlib.Path(sys.argv[1])
@@ -256,12 +256,15 @@ cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
 # right system toolbar smaller (Fred 2026-12-29): 20 scoped to .panelRight only
 assert ".panelRight StIcon" in cin and cin.count("icon-size: 20px") == 1
+# toolbar zones: left/center 22, right 20 (audit 2027-01-02; the old
+# 24px panelRight assertion was stale)
+assert ".panelRight .applet-box StIcon { icon-size: 20px; }" in cin
 assert "icon-size: 24px" not in cin
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"left"+chr(34)+": 22" in apply
 cin2 = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "width: 480px;" in cin2 and "#traycontainer" in cin2 and "max-height: 560px" in cin2, "notifications popover width/scroll missing"
-print("ok: 28px canvas toolbar/sidebar/statusbar/chevrons/panel, sidebar font 12pt, notifications 480px")
+print("ok: 28px canvas, toolbar right zone 20px, sidebar font 12pt, notifications 480px")
 PY8
 
 
@@ -307,7 +310,7 @@ diajs = (root / "src/diamond/applet/diamond@cmmint/applet.js").read_text()
 assert "diamond-no-title" in diajs
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"right"+chr(34)+": 20" in apply and chr(34)+"left"+chr(34)+": 22" in apply
-print("ok: cell separators allocate glyph space, junction flush, File x=47 (1-char toolbar margin, even main-icon spacing), right zone 24")
+print("ok: cell separators allocate glyph space, junction flush, File x=47 (1-char toolbar margin, even main-icon spacing), right zone 20")
 PY10
 
 # Chicago never bold (Fred 2026-12-29)
@@ -339,8 +342,12 @@ grep -q -- "-gtk-icon-transform: none;" "$HERE/src/themes/CmMint-Wireframe/gtk-3
   || { echo "FAIL: icon transform not disabled" >&2; exit 1; }
 grep -q "viewport.frame" "$HERE/src/themes/CmMint-Wireframe/gtk-3.0/gtk.css" \
   || { echo "FAIL: scroller frame double line" >&2; exit 1; }
-python3 "$HERE/scripts/normalize-symbolic-icons.py" --check >/dev/null \
-  || { echo "FAIL: symbolic icon canvas/aliases" >&2; exit 1; }
+if python3 -c "import gi" 2>/dev/null; then
+  python3 "$HERE/scripts/normalize-symbolic-icons.py" --check >/dev/null \
+    || { echo "FAIL: symbolic icon canvas/aliases" >&2; exit 1; }
+else
+  echo "skip: symbolic icon canvas check (no PyGObject/gi on this host)"
+fi
 echo "ok: crisp native icons, single interior lines, compact chromes"
 # Black icons / no thick window border (Fred 2026-12-29).
 python3 - "$HERE" <<'PYBLACK'

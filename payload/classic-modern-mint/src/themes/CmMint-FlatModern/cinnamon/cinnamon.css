@@ -4,7 +4,7 @@
    buttons >=48px, large type. Panel layout/height is the panel
    lane's — this file only paints surfaces. No Apple artwork. */
 stage {
-  font-family: CmMintFlat; /* fontconfig alias: Sanfrisco/SF Pro -> Inter */
+  font-family: CmMintFlat; /* fontconfig alias: Merriweather/Serif -> Inter */
   font-size: 13pt;
   color: #1d1d1f;
 }
@@ -230,13 +230,13 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   font-size: 0.82em; font-weight: normal; /* 0.82x menu/stage, relative (Fred 2026-12-29) */
 }
 
-/* Flat definition (Fred 2026-12-29): colours, modern colour
-   icons (Mint-Y), Serif headings + Inter body. Classic stays
-   mono Chicago/Inter/Monaco. */
+/* Flat definition (Fred 2026-12-29, audit 2027-01-02): colours,
+   CmMint-FlatModern colour icons, Serif headings + Inter body.
+   Classic stays mono display/Inter/Monaco. */
 stage { font-family: Inter; }
 .calendar-month-label, .popup-menu .popup-subtitle-menu-item,
 .notification-title, .modal-dialog-title {
-  font-family: Georgia; font-weight: normal;
+  font-family: Merriweather; font-weight: normal; /* Serif headings */
 }
 .applet-label { font-family: Inter; font-weight: normal; }
 .panel-button:hover, .applet-box:hover { background-color: rgba(13,110,253,0.12); }
@@ -248,7 +248,7 @@ stage { font-family: Inter; }
 .applet-box:hover StIcon, .panel-button:hover StIcon { color: #212529; }
 .popup-menu-item:hover StIcon, .popup-menu-item:active StIcon { color: #ffffff; }
 /* Toolbar margin (Fred 2026-12-29: bring everything in
-   1 character space from either side). One Chicago 12pt
+   1 character space from either side). One 12pt menu
    character is ~8px; left/right panel zones carry it so
    the main icon and the clock clear the screen edges by
    the same amount. */

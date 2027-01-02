@@ -1,6 +1,6 @@
 [Icon Theme]
 Name=CmMint Flat Modern
-Comment=Material Symbols wght400 (mono), flat squircle tiles; symbolic plain outline
+Comment=Material Symbols wght400 in colour, flat squircle tiles; symbolic plain colour outline
 Inherits=Papirus,hicolor
 Directories=scalable/apps,scalable/places,scalable/mimetypes,scalable/devices,scalable/status,scalable/actions,scalable/emblems
 

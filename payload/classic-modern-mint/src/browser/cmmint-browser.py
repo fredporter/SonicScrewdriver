@@ -123,7 +123,7 @@ def open_window(kind, url):
 def open_plain(url):
     """Escape hatch: extension creates/focuses the one plain window."""
     msg = json.dumps({"cmmint": "open-plain", "url": url})
-    expr = f"window.postMessage({msg}, '*')"
+    expr = f"window.postMessage({msg}, location.origin)"
     if evaluate_reader(expr):
         return
     open_window("reader", HOME_PAGE)
@@ -145,7 +145,7 @@ def main(argv):
                   [t.get("url") for t in targets(cfg["port"])])
         return 0
     if mode == "close-plain":
-        evaluate_reader("window.postMessage({cmmint:'close-plain'}, '*')")
+        evaluate_reader("window.postMessage({cmmint:'close-plain'}, location.origin)")
         return 0
     if mode == "plain":
         open_plain(url or HOME_PAGE)

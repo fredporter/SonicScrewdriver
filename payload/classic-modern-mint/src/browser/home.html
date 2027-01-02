@@ -8,8 +8,16 @@ button:hover{background:#000;color:#fff}a{color:#0645ad}</style></head>
 <p>One reading window, no tabs. Links open here in reading mode;
 use <b>Inspect</b> for sign-ins and tricky forms.
 MarkSmith opens in its own WebApp window.</p>
-<form action="https://duckduckgo.com/" method="get">
-<input name="q" placeholder="Search or type a URL in the bar above a page" autofocus>
+<form id="go"><input id="q" placeholder="Type a URL or search, Enter to go" autofocus>
 <button type="submit">Search</button></form>
 <p><a href="http://127.0.0.1:5175/">MarkSmith</a></p>
-</body></html>
+<script>
+document.getElementById("go").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const s = document.getElementById("q").value.trim();
+  if (!s) return;
+  location.href = /^(https?|file):/i.test(s) ? s
+    : /^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(s) ? "https://" + s
+    : "https://duckduckgo.com/?q=" + encodeURIComponent(s);
+});
+</script></body></html>

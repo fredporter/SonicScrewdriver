@@ -173,7 +173,7 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 
 /* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
 window { font-family: Inter, sans-serif; }
-headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }
+headerbar .title, .titlebar .title { font-family: Merriweather, Georgia, "DejaVu Serif", serif; font-weight: normal; }
 
 /* Info/status bar Monaco (Fred 2026-12-29), 0.82em relative;
    CmMint Style regenerates from the sizing slider. */

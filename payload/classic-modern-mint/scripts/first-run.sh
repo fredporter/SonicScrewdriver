@@ -28,6 +28,8 @@ step(){ echo "--- $1"; shift; "$@"; }
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 step backup bash "$HERE/scripts/backup-mint-settings.sh" $APPLY_ARG
+# x-www-browser must never point at a missing zen binary (guard only, no Zen install).
+step zen-guard bash "$HERE/scripts/configure-zen-browser.sh" $APPLY_ARG --guard-only
 step defaults bash "$HERE/scripts/configure-desktop-defaults.sh" $APPLY_ARG
 step terminal bash "$HERE/scripts/configure-terminal.sh" $APPLY_ARG
 step panel bash "$HERE/scripts/configure-panel.sh" $APPLY_ARG
@@ -62,4 +64,4 @@ if [ "$MINIMAL_PURGE" = 1 ]; then
 else
   echo "minimal purge: skipped (opt-in: --minimal-purge; list scripts/minimal-mint-purge.txt)"
 fi
-echo "First-run complete (apply=$APPLY pack=$PACK). No Zen, no Firefox apt; Chromium/Web Reader + Depot-offline above. No crontab; autostart = Popcorn tray + global-menu env (reversible)."
+echo "First-run complete (apply=$APPLY pack=$PACK). No Zen install (x-www-browser guard only), no Firefox apt; Chromium/Web Reader + Depot-offline above. No crontab; autostart = Popcorn tray + global-menu env (reversible)."

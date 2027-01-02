@@ -1,6 +1,7 @@
 # CmMint theme packs — selectable in Setup / first-run.
 # Wireframe (v1.1) is the capsule default; Flat Modern is the opt-in
-# alternative. Apply with: scripts/apply-theme-pack.sh --pack wireframe|flat
+# alternative. Classic = mono Chicago/Inter; Flat = colour icons +
+# Serif titles / Inter UI, set automatically on pack switch. Apply with: scripts/apply-theme-pack.sh --pack wireframe|flat
 # (dry-run by default; add --apply to change the current user).
 # Docs: docs/WIREFRAME-THEME.md + docs/FLATMODERN-THEME.md
 [packs]

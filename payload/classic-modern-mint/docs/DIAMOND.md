@@ -3,7 +3,7 @@
 The CmMint start menu: a **⌘ button first in the panel**
 (⌘ replaced the gemstone Diamond 2026-12-29, Fred; internal
 name/uuid stay Diamond) opening a
-large **icon-grid dashboard — no sidebar**, 10-foot type, in
+large **menu — no sidebar**, max 75% of screen, in
 three packs: **Wireframe** (System 1 base, 1-bit black/white,
 Chicago, pinstripe header, drops from the top menu bar — the
 default since v1.1, 2026-12-28), **Classic** (System 7
@@ -17,7 +17,7 @@ monochrome. Flat/Classic are chosen, never silent.
 | Piece | File | Job |
 |---|---|---|
 | ⌘ panel button | `src/diamond/applet/diamond@cmmint/` (Cinnamon applet, ~50 lines JS) | Label ⌘, click toggles the dashboard, Ctrl+click opens the traditional Mint menu, right-click switches style, settings for style + search on/off |
-| Dashboard | `src/diamond/diamond.py` (one file, Python Gtk 3, system PyGObject, no venv/deps) | 1280×860 grid, search, keyboard, both styles, app launching |
+| Dashboard | `src/diamond/diamond.py` (one file, Python Gtk 3, system PyGObject, no venv/deps) | grid/list, search, keyboard, three styles, app launching, max 75% of screen |
 | Config | `config/diamond.toml` | Style, columns, search, app list + candidate commands |
 | Configure | `scripts/configure-diamond.sh` | Dry-run default, backup-first `--apply`, `--undo`, `--check`, `--preview` |
 | Previews | `src/diamond/cmmint-diamond-{classic,flat}.png` | 1920×1080 mockups (`scripts/generate-diamond-preview.py`, Pillow) |
@@ -31,40 +31,41 @@ its logic (config, filtering, command resolution, CSS tokens) is
 unit-tested without a display. Gtk is imported lazily for exactly
 that reason.
 
-## 10-foot layout
+## Layout
 
 ```
-[⌘] [▦ MarkSmith] [◉ Popcorn] [▶ Sonic] [★ Setup] ... [Tue 25 Dec 12:00]
- └─ click ─► ┌ ◆ Diamond                    ✕ ┐
-             │ Search apps…                  │  (optional)
-             │ ▦ MarkSmith  ◉ Popcorn  ▶ Sonic Terminal  ★ Setup Stories │
-             │ ▤ Files      ◎ Chrome   ● Steam           ◐ Firefox       │
-             │ >_ Terminal  ⚙ Settings ⬇ Software        ◆ Vault         │
-             └─────────────────────────────────┘  1280×860, bottom-left
+[⌘ Classic Modern] [Finder File Edit …]        [tray … Monaco clock]
+ └─ click ─► ┌ Search apps…              ✕ ┐
+             │ MarkSmith  SnackBar  SnackShack  SnackMachine │
+             │ FeedMaster SonicScrewdriver Web Reader Files  │
+             │ System Settings Software Vault Obsidian       │
+             │ Lock Suspend Log Out Restart Shut Down        │
+             └─────────────────────────────────┘  max 75% of screen, top-left
 ```
 
-- Tiles ≈290×175: 88px icon (theme icon if present, else a
-  Bootstrap-accent glyph tile), 27px name, 16px subtitle.
-- Header title 40px, search 26px, status 19px. Focus/hover is a
-  4px Bootstrap-primary frame — visible across a room.
+- Single 2px framing lines above/below the selector; search and
+  power rows carry no lines of their own. X close rides the search
+  row; click-off closes (notify::is-active tracking).
 - Keyboard: type to search (focus starts there), arrows move,
   Enter launches, Esc closes. Click ⌘ again, ✕, or click away
-  (focus loss) closes. Launching closes the dashboard.
+  (focus loss) closes. Launching closes the menu.
 - Search is optional: `show_search = false`, `--no-search`, or the
   applet setting.
+- Styles: Wireframe/Classic mono Chicago (never bold); Flat colour
+  with Serif titles / Inter UI, set automatically on pack switch.
 
 ## Apps and honest missing states
 
-MarkSmith, Popcorn, Sonic Terminal, Setup Stories (the panel
-lane's four launchers, via their `.desktop` entries), then Files,
-Chrome, Steam, Firefox, Terminal, Settings, Software, Vault.
-Each app lists candidate commands in `diamond.toml`; the first
-runnable one wins (`{home}` expands, no hardcoded user). A tile
-with no runnable candidate — Popcorn before SnackMachine installs,
-Steam/Chrome on a bare stick — renders dimmed with a "not
-installed yet — see Setup Stories" tooltip instead of failing.
-MarkSmith/Setup fall back to `xdg-open` on `127.0.0.1:5175`, so
-they are never dead tiles. `diamond.py --list` prints resolution.
+MarkSmith, SnackBar, SnackShack, SnackMachine, FeedMaster,
+SonicScrewdriver, Web Reader, Files, System Settings, Software,
+Vault, Obsidian, then the power row (Lock, Suspend, Log Out,
+Restart, Shut Down) — `config/diamond.toml` is canonical and
+`diamond.py` DEFAULT_APPS mirrors it. Each app lists candidate
+commands; the first runnable one wins (`{home}` expands, no
+hardcoded user). A tile with no runnable candidate renders dimmed
+with a "not installed yet — see Setup Stories" tooltip instead of
+failing. Obsidian opens `~/Documents/Vault` everywhere, never
+legacy `~/Vault`. `diamond.py --list` prints resolution.
 
 ## Apply / undo (capsule)
 
@@ -84,8 +85,8 @@ file it touches plus `dconf dump /org/cinnamon/` into
 present/absent manifest, installs launcher/config/applet/entry/
 icon, seeds the applet style setting, and puts ◆ first in the
 panel left zone. The stock `menu@cinnamon.org` is removed from
-the panel (Diamond replaces it) unless `--keep-menu`. Panel
-height/zones remain `configure-panel.sh`'s (64px, 10-foot).
+the panel (Diamond replaces it) unless `--keep-menu`. Panel is the top 48px toolbar (zones 22/22/20, no cornerbar);
+`configure-panel.sh` owns geometry.
 `--undo` restores files and the exact prior panel from backup.
 First-run: run after `configure-panel.sh`, with the chosen theme
 pack (`--style` to match); live session and installed alike,
@@ -138,9 +139,14 @@ keyboard keep working through the menu itself. Setting
 
 No popover, no hover action -- boxed tooltip text instead:
 systray and xapp-status icons belong to their apps (click is
-theirs), cornerbar is an action (show desktop) that hover must
-never trigger. Their hover text is the white plaque: white bg,
+theirs). There is no cornerbar/show-desktop applet. Their hover text is the white plaque: white bg,
 black Chicago 12pt, 2px border, padding, hard shadow. Root cause
 of the old bare text: Cinnamon's tooltip actor is named `Tooltip`
 with no style class, so the theme's `.tooltip` rule never matched;
 the plaque now targets `#Tooltip, .tooltip`.
+
+## Stale applet icons (audit 2027-01-02)
+
+`configure-diamond.sh --apply` removes stale `icon*.svg` from the
+installed applet dir, keeping exactly `icon-command-black.svg` and
+`icon-command-white.svg` (pre-⌘ gem/hover files lingered there).

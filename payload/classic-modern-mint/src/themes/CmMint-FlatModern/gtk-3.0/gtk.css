@@ -200,13 +200,13 @@ menu separator, .menu separator, popover separator { margin: 6px 8px; }
 flowbox { padding: 12px; }
 .cmmint-section-heading, label.title-1, label.title-2,
 label.title-3, label.heading {
-  font-family: Georgia, "DejaVu Serif", serif;
+  font-family: Merriweather, Georgia, "DejaVu Serif", serif;
   font-weight: normal; color: @fm_ink;
 }
 
 /* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
 window { font-family: Inter, sans-serif; }
-headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }
+headerbar .title, .titlebar .title { font-family: Merriweather, Georgia, "DejaVu Serif", serif; font-weight: normal; }
 
 /* Settings search full row (reparented GtkBox, 2026-12-29) */
 box.cmmint-search-bar { padding: 12px; border-bottom: 1px solid @fm_line; }

@@ -33,7 +33,7 @@ REGISTRY = [
     ("pack", "Theme pack", "Pack", "choice", "wireframe",
      ["wireframe", "flat"], "Classic Modern or Flat Modern"),
     ("display_font", "Display font", "Base fonts", "choice",
-     "ChicagoFLF", ["ChicagoFLF", "Noto Serif", "Inter", "Monaco"],
+     "ChicagoFLF", ["ChicagoFLF", "Merriweather", "Noto Serif", "Inter", "Monaco"],
      "Standard weight, never bold"),
     ("body_font", "Body font", "Base fonts", "choice",
      "Inter", ["Inter", "Noto Serif", "ChicagoFLF", "Monaco"], ""),
@@ -48,7 +48,7 @@ REGISTRY = [
 # Locked customisations (Fred 2026-12-29: keep it simple, lock
 # icons). Listed in the tool, not editable in v1.
 LOCKED = [
-    "Icons: Material mono wght400, one size",
+    "Icons: Material wght400, one size (Classic mono, Flat colour)",
     "Borders: 2px single, nested collapse",
     "Buttons: whitespace, never touch borders",
     "Search: solid underline, scroller top edge",
@@ -58,6 +58,16 @@ LOCKED = [
     "Chrome icons: black even inactive, one geometry",
 ]
 DEFAULTS = {r[0]: r[4] for r in REGISTRY}
+# Pack switch auto-sets base fonts (audit 2027-01-02): Classic
+# mono Chicago/Inter, Flat Serif titles/Inter UI. Applied in the
+# GUI when the pack choice changes; a font changed afterwards
+# (or saved in style.toml) is the user's explicit choice and wins.
+PACK_FONTS = {"wireframe": ("ChicagoFLF", "Inter"),
+              "flat": ("Merriweather", "Inter")}
+
+
+def pack_fonts(pack):
+    return PACK_FONTS.get(pack, PACK_FONTS["wireframe"])
 
 
 def load():
@@ -220,13 +230,16 @@ def apply(vals, capsule=None, dry=False):
     return actions
 
 
-def revert():
+def revert(capsule=None):
+    # Style Revert = CmMint defaults (incl. Classic pack via the
+    # capsule when known). Theme-pack --revert is the other lane:
+    # recorded originals only, no pack/default re-apply.
     for p in theme_css_paths():
         remove_block(p)
     for d in ("gtk-3.0", "gtk-4.0"):
         remove_block(HOME / f".config/{d}/gtk.css")
     save(dict(DEFAULTS))
-    return apply(dict(DEFAULTS))
+    return apply(dict(DEFAULTS), capsule)
 
 
 def main(argv):
@@ -252,7 +265,7 @@ def main(argv):
             print(a)
         return 0
     if "--revert" in argv:
-        revert()
+        revert(capsule)
         print("reverted to defaults")
         return 0
     return gui(vals, capsule, argv)
@@ -306,6 +319,7 @@ def gui(vals, capsule, argv):
 
     row = 0
     last_group = None
+    choice_widgets = {}
     for key, label, group, kind, default, choices, note in REGISTRY:
         if group != last_group:
             head = Gtk.Label()
@@ -323,9 +337,20 @@ def gui(vals, capsule, argv):
             for c in choices:
                 w.append_text(labels.get(str(c), str(c)))
             w.set_active(choices.index(vals[key]))
-            w.connect("changed", lambda w_, k=key, ch=choices:
-                      (vals.__setitem__(k, ch[w_.get_active()]),
-                       refresh_preview()))
+            choice_widgets[key] = (w, choices)
+            def on_choice(w_, k=key, ch=choices):
+                vals[k] = ch[w_.get_active()]
+                if k == "pack":
+                    display, body = pack_fonts(vals["pack"])
+                    vals["display_font"] = display
+                    vals["body_font"] = body
+                    for fk, fv in (("display_font", display),
+                                   ("body_font", body)):
+                        if fk in choice_widgets:
+                            fw, fch = choice_widgets[fk]
+                            fw.set_active(fch.index(fv))
+                refresh_preview()
+            w.connect("changed", on_choice)
         elif kind == "bool":
             w = Gtk.Switch(active=bool(vals[key]))
             w.connect("notify::active", lambda w_, _p, k=key:
@@ -361,7 +386,7 @@ def gui(vals, capsule, argv):
         ("Apply", lambda _b: (apply(vals, capsule),
                                status.set_text("Applied. Restart Cinnamon "
                                                "if the panel lags."))),
-        ("Revert", lambda _b: (revert(), status.set_text("Reverted."))),
+        ("Revert", lambda _b: (revert(capsule), status.set_text("Reverted."))),
         ("Close", lambda _b: win.close()),
     ]:
         b = Gtk.Button(label=label)

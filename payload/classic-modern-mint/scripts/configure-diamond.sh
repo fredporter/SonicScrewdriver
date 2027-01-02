@@ -41,8 +41,8 @@ if [ "$MODE" = preview ]; then
   echo "Diamond previews (mockups, not the live desktop):"
   echo "  classic: $HERE/src/diamond/cmmint-diamond-classic.png"
   echo "  flat:    $HERE/src/diamond/cmmint-diamond-flat.png"
-  echo "Layout: [⌘] panel button -> 1280x860 dashboard, 4x3 large"
-  echo "icon grid, search on top, NO sidebar. 10-foot type throughout."
+  echo "Layout: [⌘] panel button -> menu, max 75% of screen, list/grid"
+  echo "search on top, NO sidebar. Top 48px toolbar, no cornerbar."
   exit 0
 fi
 
@@ -171,14 +171,28 @@ for f in applet.js metadata.json settings-schema.json stylesheet.css; do
   install_file "$HERE/src/diamond/applet/diamond@cmmint/$f" \
     ".local/share/cinnamon/applets/diamond@cmmint/$f"
 done
-install_file "$HERE/src/diamond/diamond.svg" \
-  ".local/share/cinnamon/applets/diamond@cmmint/icon.svg"
 install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-command-black.svg" \
   ".local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg"
 install_file "$HERE/src/diamond/applet/diamond@cmmint/icon-command-white.svg" \
   ".local/share/cinnamon/applets/diamond@cmmint/icon-command-white.svg"
 install_file "$HERE/src/diamond/diamond.svg" \
   ".local/share/icons/hicolor/scalable/apps/diamond.svg"
+
+# Stale installed applet icons (audit 2027-01-02): pre-⌘ gem/hover
+# files lingered in the installed applet dir. Current set is exactly
+# icon-command-{black,white}.svg; remove any other icon*.svg there.
+# (TARGETS above still backs up icon.svg so --undo can restore it.)
+if [ "$APPLY" = 1 ]; then
+  for stale in "$APPLET_DIR"/icon*.svg; do
+    [ -e "$stale" ] || continue
+    case "$(basename "$stale")" in
+      icon-command-black.svg|icon-command-white.svg) ;;
+      *) rm -f "$stale"; echo "+ removed stale applet icon $stale" ;;
+    esac
+  done
+else
+  echo "dry-run: remove stale icon*.svg in $APPLET_DIR (keep icon-command-{black,white}.svg)"
+fi
 
 if [ "$APPLY" = 1 ]; then
   chmod +x "$CMMINT_DIR/diamond/diamond.py"
@@ -203,7 +217,7 @@ Exec=python3 "$CMMINT_DIR/diamond/diamond.py" --toggle --style $STYLE
 Icon=diamond
 Terminal=false
 Categories=System;
-X-CmMint-UI=10-foot
+X-CmMint-UI=toolbar
 EOF
   chmod +x "$HOME/.local/share/applications/cmmint-diamond.desktop"
   echo "+ entry ~/.local/share/applications/cmmint-diamond.desktop (style=$STYLE)"

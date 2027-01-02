@@ -7,7 +7,9 @@
 # ~/.local/share/cmmint/wireframe/ ; later applies never overwrite that
 # backup, so re-running (live-session autostart, first-run story) is
 # idempotent. --revert --apply restores the recorded originals and
-# removes only files this script installed (marker-checked).
+# removes only files this script installed (marker-checked); it
+# never re-applies pack/default settings, and removes BOTH packs'
+# autostart entries so nothing re-applies defaults at next login.
 #
 # Live USB: run once from the capsule, or --apply --install-autostart
 # to re-apply on every login of that session/profile. No silent
@@ -48,6 +50,7 @@ ICON_DST="$UHOME/.local/share/icons/CmMint-Wireframe"
 WALL_DST="$UHOME/.local/share/backgrounds/cmmint-wireframe-checker.png"
 FONTCONF_DST="$UHOME/.config/fontconfig/conf.d/60-cmmint-wireframe.conf"
 AUTOSTART_DST="$UHOME/.config/autostart/cmmint-wireframe-theme.desktop"
+OTHER_AUTOSTART_DST="$UHOME/.config/autostart/cmmint-flatmodern-theme.desktop"
 MARKER=".cmmint-wireframe-installed"
 # Content stamps: skip theme/icon copies when unchanged (slow USB
 # overlay; see scripts/cmmint-stamp-lib.sh).
@@ -304,31 +307,56 @@ PYEOF
     done
     log "+ removed desktop label plaque block from user gtk.css"
   fi
-  run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
+  run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST" "$OTHER_AUTOSTART_DST"
   CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" --revert $([ "$APPLY" = 1 ] && echo --apply)
-  log "revert done (apply=$APPLY); backup kept at $BACKUP"
+  log "revert done (apply=$APPLY); originals restored, no pack/default re-apply, both autostarts removed; backup kept at $BACKUP"
 }
 
 do_check(){
   local fail=0
   for f in "$THEME_SRC/index.theme" "$THEME_SRC/cinnamon/cinnamon.css" \
            "$THEME_SRC/gtk-3.0/gtk.css" "$THEME_SRC/gtk-4.0/gtk.css" \
-           "$THEME_SRC/metacity-1/metacity-theme-3.xml" "$WALL_SRC"; do
+           "$THEME_SRC/metacity-1/metacity-theme-3.xml" "$WALL_SRC" \
+           "$ICON_SRC/index.theme" "$HERE/config/wireframe-theme.toml" \
+           "$HERE/config/theme-packs.toml"; do
     if [ -f "$f" ]; then log "ok: $f"; else echo "MISSING: $f" >&2; fail=1; fi
   done
-  python3 - "$THEME_SRC" <<'PY' || fail=1
-import sys, xml.etree.ElementTree as ET, pathlib
-root = pathlib.Path(sys.argv[1])
-ET.parse(root / "metacity-1/metacity-theme-3.xml")
-for css in root.rglob("*.css"):
+  python3 - "$THEME_SRC" "$ICON_SRC" <<'PYEOF' || fail=1
+import pathlib, re, sys
+import xml.etree.ElementTree as ET
+theme, icons = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+ET.parse(theme / "metacity-1/metacity-theme-3.xml")
+for css in theme.rglob("*.css"):
     text = css.read_text()
     assert text.count("{") == text.count("}"), f"unbalanced braces: {css}"
-print("ok: metacity XML parses, CSS braces balanced")
-PY
-  [ -f "$ICON_SRC/index.theme" ] && log "ok: $ICON_SRC/index.theme" || { echo "MISSING icons" >&2; fail=1; }
-  log "icons: $(find "$ICON_SRC" -name '*.svg' 2>/dev/null | wc -l) svg"
+    assert not re.search(r"font-weight:\s*(bold|[6-9]00)", text), \
+        f"bold Chicago in {css}"
+    # Monaco, where used, is relative-sized (em/%), never fixed
+    # pt/px -- except the GTK statusbar base: 9.8pt is exactly
+    # 0.82 x 12pt menu (em base measured too large, Fred
+    # 2026-12-29) and CmMint Style regenerates it from the slider.
+    stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", stripped):
+        if "Monaco" not in body:
+            continue
+        m = re.search(r"font-size:\s*([0-9.]+)(pt|px)", body)
+        if m and not ("statusbar" in sel and m.group(0).endswith("9.8pt")):
+            raise AssertionError(
+                f"Monaco fixed size in {css}: {sel.strip()} {m.group(0)}")
+svgs = sorted(icons.rglob("*.svg"))
+assert len(svgs) >= 600, len(svgs)
+for svg in svgs:
+    text = svg.read_text(); ET.parse(svg)
+    hues = {c for c in re.findall(r"#[0-9a-f]{6}", text)
+            if c not in ("#ffffff", "#000000")}
+    assert not hues, f"Classic icon not mono {svg.name}: {hues}"
+cin = (theme / "cinnamon/cinnamon.css").read_text()
+assert "border-bottom: 3px" not in cin, "thick panel border back"
+print(f"ok: metacity XML, CSS braces, Chicago never bold, "
+      f"{len(svgs)} mono icons, single 2px framing")
+PYEOF
   log "theme version: $(cat "$HERE/VERSION" 2>/dev/null || echo unknown)"
-  log "titlebar font would be: $(titlebar_font); desktop/icon font: $(desktop_font)"
+  log "titlebar font would be: $(titlebar_font); desktop/icon font: $(desktop_font); UI Inter 12"
   log "current cinnamon theme: $("$GS" get org.cinnamon.theme name 2>/dev/null || echo unknown)"
   [ "$fail" = 0 ] && log "check: PASS" || { echo "check: FAIL" >&2; exit 1; }
 }
@@ -342,6 +370,7 @@ if [ "$REVERT" = 1 ]; then do_revert; exit 0; fi
 
 backup_first
 install_files
+run rm -f "$OTHER_AUTOSTART_DST"  # pack switch: no stale Flat autostart
 CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" $([ "$APPLY" = 1 ] && echo --apply)
 apply_settings
 install_autostart

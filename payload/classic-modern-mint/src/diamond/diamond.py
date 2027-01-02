@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Diamond — CmMint start menu / dashboard (10-foot, no sidebar).
+"""Diamond — CmMint start menu / dashboard (no sidebar).
 
 Lean launcher app: one Python file, Gtk 3 via system PyGObject
 (/usr/bin/python3 on Mint; no venv, no extra deps). The ◆ panel
@@ -234,13 +234,13 @@ def css_for(style):
                  if style in ("classic", "wireframe") else "")
     return f"""
 window.diamond {{ background: {t['surface']}; color: {t['ink']};
-  font-family: {"ChicagoFLF, Geneva, sans-serif" if style == "wireframe" else "sans-serif"};
+  font-family: {"ChicagoFLF, Geneva, sans-serif" if style == "wireframe" else "Inter, sans-serif"};
   border: {'2px solid ' + t['frame'] if style == 'wireframe' else '3px solid ' + t['frame'] if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   border-radius: {t['radius']}px; box-shadow: {t['shadow']}; }}
 .diamond-header {{ background: {t['header']}; {pinstripe}
   border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
   padding: 18px 28px; }}
-.diamond-title {{ font-size: 40px; font-weight: 400; }}
+.diamond-title {{ font-size: 40px; font-weight: 400; font-family: {"ChicagoFLF, Geneva, sans-serif" if style == "wireframe" else "Merriweather, Georgia, serif" if style == "flat" else "sans-serif"}; }}
 .diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
 entry.diamond-search {{ font-size: 22px; padding: 8px 16px;
   background: {t['search_bg']}; color: {t['ink']};
@@ -265,7 +265,7 @@ button.diamond-tile:hover, button.diamond-tile:focus {{
 button.diamond-tile:disabled {{ opacity: 0.45; }}
 .diamond-glyph {{ font-size: 64px; font-weight: 400;
   border-radius: {0 if style in ('classic', 'wireframe') else 28}px; padding: 10px 26px; }}
-.diamond-name {{ font-size: 27px; font-weight: 400; }}
+.diamond-name {{ font-size: 27px; font-weight: 400; font-family: {"ChicagoFLF, Geneva, sans-serif" if style == "wireframe" else "Merriweather, Georgia, serif" if style == "flat" else "Inter, sans-serif"}; }}
 .diamond-sub {{ font-size: 16px; color: {t['muted']}; }}
 button.diamond-row {{ background: {t['paper']}; color: {t['ink']};
   border: none; border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};

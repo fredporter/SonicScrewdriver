@@ -10,7 +10,10 @@ Simple v1 (`src/style/cmmint-style.py`, ⌘ menu card
 --apply`):
 
 - **Pack**: Classic Modern (current mono look) / Flat Modern
-  (colours, Mint-Y modern colour icons, Serif headings + Inter body)
+  (colours, CmMint-FlatModern colour icons, Serif headings +
+  Inter body). Switching pack auto-sets the base fonts
+  (Classic ChicagoFLF/Inter, Flat Merriweather/Inter); a font
+  changed after the pack switch is explicit and wins.
 - **3 base fonts**: display (ChicagoFLF), body (Inter),
   mono (Monaco — date/time, window info/status bars,
   Chromium URLs)
@@ -18,16 +21,20 @@ Simple v1 (`src/style/cmmint-style.py`, ⌘ menu card
 - **Hover opens popovers** toggle
 - **Apply / Revert**, live preview, values in
   `~/.config/cmmint/style.toml`
-- **Locked** (listed, not editable): Material wght400 mono
-  icons, 2px single borders, button whitespace, search
+- **Locked** (listed, not editable): Material wght400 icons
+  (Classic mono, Flat colour), 2px single borders, button
+  whitespace, search
   underline, menu 75% cap, ⌘ 1.1x, reader prose/Inspect,
   black chrome icons
 
 Apply writes marker-block overrides on the installed theme +
 GTK user CSS, gsettings font sizes, Diamond hover spice and
 reader URL font; pack switching goes through
-`apply-theme-pack.sh`. Revert removes overrides, restores
-defaults. Capsule source is never edited by the tool.
+`apply-theme-pack.sh`. Style Revert removes overrides and
+restores CmMint defaults (incl. the Classic pack). That is
+distinct from theme-pack `--revert`, which restores recorded
+originals only and never re-applies pack/default settings.
+Capsule source is never edited by the tool.
 
 CLI: `--list`, `--check`, `--apply [--dry-run]`, `--revert`.
 
