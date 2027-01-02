@@ -249,7 +249,7 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    ".nemo-window .sidebar treeview.view,",
                    "font-size: 12pt;",
                    "min-height: 36px; padding: 4px 10px;",
-                   "placessidebar { -GtkPlacesSidebar-icon-size: 24; }",
+                   "placessidebar { -GtkPlacesSidebar-icon-size: 28; }",
                    "-GtkTreeView-horizontal-separator: 12;"):
         assert needle in css, f"{rel}: missing {needle!r}"
 cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
@@ -360,4 +360,47 @@ meta = (root / "metacity-1/metacity-theme-3.xml").read_text()
 assert '<distance name="left_width" value="1"/>' in meta
 print("ok: black icons inactive, single window ring, no shadow slab")
 PYBLACK
+# Audit A (Fred approved 2027-01-02, static/not-live): chrome icon
+# fill + missing names, canonical notebook, grid gaps, filepicker
+# bottom row, Xed Monaco statusbar, search underline, settings.ini
+# toolbar lever, clock Monaco. Everland proof still owed.
+python3 - "$HERE" <<'PYAUDIT'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    tail = css.rsplit("Audit A: themes/icons/windows", 1)[1]
+    for needle in ("-GtkPlacesSidebar-icon-size: 28",
+                   "notebook > header tab:checked",
+                   "background-color: #000000; color: #ffffff",
+                   "flowboxchild { margin: 6px; padding: 0; }",
+                   "grid > button { margin: 6px; }",
+                   "filechooser .dialog-action-area",
+                   "Monaco", "font-size: 10pt",
+                   "border-bottom: 2px solid #000000",
+                   "button.toggle:checked"):
+        assert needle in tail, f"{rel}: audit missing {needle!r}"
+    assert css.count("flowboxchild {") == 1, f"{rel}: flowbox not deduped"
+    assert "margin: -1px" not in tail, f"{rel}: seam overlap back"
+    assert "font-weight: bold" not in tail, rel
+ini = (root / "src/themes/CmMint-Wireframe/gtk-3.0/settings.ini").read_text()
+assert "gtk-toolbar-icon-size=large-toolbar" in ini
+icons = root / "src/icons/CmMint-Wireframe/scalable/actions"
+for name in ("mail-attachment.svg", "mail-attachment-symbolic.svg",
+             "category-search.svg", "category-search-symbolic.svg"):
+    assert (icons / name).is_file(), name
+    assert "#000000" in (icons / name).read_text(), name
+flat = root / "src/icons/CmMint-FlatModern/scalable/actions"
+for name in ("mail-attachment-symbolic.svg", "category-search-symbolic.svg"):
+    assert (flat / name).is_file(), f"flat {name}"
+norm = (root / "scripts/normalize-symbolic-icons.py").read_text()
+assert "CHROME_TARGET = 0.88" in norm and "mail-attachment" in norm
+gen = (root / "scripts/generate-material-icons.py").read_text()
+assert '"mail-attachment": "attach_file"' in gen
+assert '"category-search-symbolic": "manage_search"' in gen
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert ".calendar-applet .applet-label" in cin and "Monaco" in cin
+print("ok: audit A icons/tabs/grid/filepicker/Xed/search/clock")
+PYAUDIT
 echo "ALL PASS"

@@ -170,3 +170,33 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-desktop.nemo-canvas-item:selected {
   background-color: #0d6efd; color: #ffffff; border-radius: 10px;
 }
+
+/* Audit A parity (Fred approved 2027-01-02, static/not-live). */
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+placessidebar row image { -gtk-icon-size: 28px; min-width: 28px; min-height: 28px; margin-right: 8px; }
+toolbar button image, .nemo-window toolbar button image,
+.nemo-window statusbar button image, filechooser image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+}
+flowbox { padding: 6px; }
+flowboxchild { margin: 6px; padding: 0; }
+grid > button { margin: 6px; }
+button.toggle:checked { background-color: @fm_ink; color: #ffffff; }
+button.toggle:checked image { color: #ffffff; }
+notebook.frame > border, notebook > stack frame > border,
+statusbar frame > border, .statusbar frame > border {
+  border: none; box-shadow: none;
+}
+statusbar, .statusbar, statusbar label, .statusbar label {
+  font-family: "Monaco", "DejaVu Sans Mono", monospace;
+  font-size: 10pt; font-weight: normal;
+}
+filechooser .dialog-action-area, .file-chooser .dialog-action-area {
+  padding: 12px; min-height: 44px;
+}
+searchentry, entry.search, .cmmint-search-row entry,
+toolbar.cmmint-search-bar entry {
+  border: none; border-bottom: 2px solid @fm_ink; border-radius: 0;
+  box-shadow: none; outline: none; min-height: 36px; padding: 4px 12px;
+}
+.cmmint-search-row, toolbar.cmmint-search-bar { border-bottom: none; padding: 12px; }

@@ -93,10 +93,23 @@ grep -q "UBUNTU_MENUPROXY=1" \
   || fail "environment.d UBUNTU_MENUPROXY"
 [ -f "$FAKE/.config/autostart/cmmint-global-menu-env.desktop" ] \
   || fail "autostart entry missing"
-grep -q 'export GTK_MODULES="gail:atk-bridge:appmenu-gtk-module"' \
-  "$FAKE/.xprofile" || fail ".xprofile GTK_MODULES block"
-grep -q "export UBUNTU_MENUPROXY=1" "$FAKE/.xprofile" \
-  || fail ".xprofile UBUNTU_MENUPROXY block"
+# Audit A: session env exporter on every launch path.
+[ -x "$FAKE/.local/share/cmmint/cmmint-session-env.sh" ] \
+  || fail "session env exporter not installed"
+for f in .xprofile .xsessionrc .profile; do
+  grep -q "cmmint-session-env.sh" "$FAKE/$f" \
+    || fail "$f does not source session env exporter"
+done
+grep -q "cmmint-session-env.sh --push" \
+  "$FAKE/.config/autostart/cmmint-global-menu-env.desktop" \
+  || fail "autostart does not push session env"
+# Exporter is idempotent and preserves existing GTK_MODULES.
+[ "$(GTK_MODULES=custom sh "$HERE/src/globalmenu/cmmint-session-env.sh" --print | head -1)" \
+  = "GTK_MODULES=custom:appmenu-gtk-module" ] \
+  || fail "exporter clobbers GTK_MODULES"
+[ "$(sh -c '. "$1"; . "$1"; echo $GTK_MODULES' _ "$HERE/src/globalmenu/cmmint-session-env.sh")" \
+  = "gail:atk-bridge:appmenu-gtk-module" ] \
+  || fail "exporter not idempotent"
 grep -q "xset s off" "$FAKE/.xprofile" \
   || fail ".xprofile original content lost"
 grep -q "panel1:left:0:diamond@cmmint:15" "$GM_TEST_GSET_LOG" \
@@ -126,8 +139,10 @@ grep -q "cmmint global menu" "$FAKE/.xprofile" \
 # Re-apply is idempotent: exactly one managed block.
 run_cfg --apply > "$TMP/apply2.log"
 run_cfg --apply > "$TMP/apply3.log"
-[ "$(grep -c '>>> cmmint global menu' "$FAKE/.xprofile")" = 1 ] \
-  || fail ".xprofile block not idempotent"
+for f in .xprofile .xsessionrc .profile; do
+  [ "$(grep -c '>>> cmmint global menu' "$FAKE/$f")" = 1 ] \
+    || fail "$f block not idempotent"
+done
 grep -q "panels-autohide" "$GM_TEST_GSET_LOG" \
   || fail "panels-autohide strut not set"
 grep -q "1:false" "$GM_TEST_GSET_LOG" \

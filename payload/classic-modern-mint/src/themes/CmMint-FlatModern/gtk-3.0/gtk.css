@@ -200,3 +200,35 @@ menu separator, .menu separator, popover separator { margin: 6px 8px; }
 flowbox { padding: 12px; }
 .cmmint-section-heading, label.title-1, label.title-2,
 label.title-3, label.heading { font-weight: bold; color: @fm_ink; }
+
+/* Audit A parity (Fred approved 2027-01-02, static/not-live):
+   same structure as Wireframe, Flat dress. Grid cards in gaps
+   with one border each (no -1px seam overlap), places icons 28,
+   filepicker bottom row allocated, statusbar Monaco info,
+   search underline only, checked tab/toggle clearly distinct. */
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+placessidebar row image { min-width: 28px; min-height: 28px; margin-right: 8px; }
+flowbox { padding: 6px; }
+flowboxchild { margin: 6px; padding: 0; }
+grid > button { margin: 6px; }
+notebook > header tab:checked { color: @fm_ink; box-shadow: inset 0 -3px 0 @fm_ink; }
+button.toggle:checked { background-color: @fm_ink; color: #ffffff; }
+button.toggle:checked image { color: #ffffff; }
+notebook.frame > border, notebook > stack frame > border,
+statusbar frame > border, .statusbar frame > border {
+  border: none; box-shadow: none;
+}
+statusbar, .statusbar, statusbar label, .statusbar label {
+  font-family: "Monaco", "DejaVu Sans Mono", monospace;
+  font-size: 10pt; font-weight: normal;
+}
+filechooser .dialog-action-area, .file-chooser .dialog-action-area {
+  padding: 12px; min-height: 44px;
+}
+filechooser buttonbox, filechooserwidget buttonbox { padding: 6px 0; }
+searchentry, entry.search, .cmmint-search-row entry,
+toolbar.cmmint-search-bar entry {
+  border: none; border-bottom: 2px solid @fm_ink; border-radius: 0;
+  box-shadow: none; outline: none; min-height: 36px; padding: 4px 12px;
+}
+.cmmint-search-row, toolbar.cmmint-search-bar { border-bottom: none; padding: 12px; }

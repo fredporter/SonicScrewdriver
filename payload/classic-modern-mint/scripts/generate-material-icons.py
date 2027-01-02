@@ -170,6 +170,10 @@ MAP = {
     "input-keyboard": "keyboard",
     "input-mouse": "mouse",
     "internet-mail": "mail",
+    "mail-attachment": "attach_file",
+    "mail-attachment-symbolic": "attach_file",
+    "category-search": "manage_search",
+    "category-search-symbolic": "manage_search",
     "linuxmint-logo": "eco",
     "linuxmint-logo-symbolic": "eco",
     "list-add": "add",
@@ -749,6 +753,8 @@ EXTRA.update({f"apps/{n}.svg": n for n in (
     "cs-input-method", "cs-drivers", "cs-bluetooth", "gnome-online-accounts-gtk", "mintreport",
     "mintsysadm", "fingwit", "gufw")})
 EXTRA.update({f"actions/{n}.svg": n for n in (
+    "mail-attachment", "mail-attachment-symbolic",
+    "category-search", "category-search-symbolic",
     "bluetooth-active-symbolic", "printer-symbolic",
     "drive-removable-media-symbolic", "input-keyboard-symbolic",
     "power-symbolic", "display-symbolic", "video-display-symbolic",

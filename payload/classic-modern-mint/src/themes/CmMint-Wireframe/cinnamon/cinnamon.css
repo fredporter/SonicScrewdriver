@@ -542,3 +542,12 @@ StIcon:insensitive {
 .window-frame, .window-frame:focus, .window-frame:backdrop {
   border: none; box-shadow: none;
 }
+
+/* Audit A (Fred approved 2027-01-02, static/not-live): clock/info
+   is Monaco at 0.82x the 12pt Chicago menu font (10pt), standard
+   weight. Selector is the calendar applet's label; verify on
+   everland at land-on-wake (St class names are not in this repo). */
+.calendar-applet .applet-label, .panel-top .calendar-applet .applet-label {
+  font-family: Monaco; font-size: 10pt; font-weight: normal;
+  color: #000000;
+}
