@@ -95,7 +95,43 @@ and Muffin maximises, tiles and places windows below the
 toolbar. Verified live 2026-12-28: maximised Nemo's titlebar
 sits directly below the toolbar, and dragging/moving a window
 to y=0 is clamped below the panel. `--undo` restores the prior
-dconf state.
+dconf state. Top border (Fred 2026-12-29, "top border is cut
+off"): maximised windows use their own Metacity frame style on
+the `maximized` geometry, which now keeps the full 2px frame
+(was 0-width edges, so the border vanished flush under the
+bar); CSD windows get a 2px top border in GTK CSS; the
+panel edge is a 2px box-shadow line below the toolbar
+(St does not paint the panel border inside its allocation;
+stock Mint-Y uses the same trick).
+
+## Finder/Xed launcher overrides + desktop click
+
+Fred 2026-12-29: *"finder window - menu items dont relocate to
+system toolbar!"* Root cause proven live: the running Nemo
+process had neither `GTK_MODULES` nor `UBUNTU_MENUPROXY` (it
+was systemd/dbus-activated with a clean environment) and its
+windows carried no `_GTK_MENUBAR_OBJECT_PATH`, while the
+Registrar applet was alive. Session env alone is not enough
+for the core five, so `--apply` writes per-user launcher
+overrides for **Finder (`nemo.desktop`) and Text Editor
+(`org.x.editor.desktop`)**: every `Exec=` line (Desktop
+Actions included) is wrapped in
+`env GTK_MODULES=… UBUNTU_MENUPROXY=1` and
+`DBusActivatable=false` stops activation bypassing the
+override. System files are untouched; `--undo` restores.
+Apps already running keep their old env until relaunched —
+relaunching Finder closes its windows, so warn first.
+
+No grey show-desktop corner bar (Fred 2026-12-29): `--apply`
+(and `configure-panel.sh`, and the persistence seed) drop
+`cornerbar@cinnamon.org` from the panel. Clicking the exposed
+desktop instead shows the desktop/icons, Mac-style: the
+applet watches focus move from a normal window to the
+desktop window with the pointer over exposed desktop
+(button presses on X windows never reach the stage) and calls
+`workspace_manager.toggle_desktop()` — only while normal
+windows are visible, so clicking icons once revealed does
+nothing.
 
 ## App coverage (verified live on everland, 2026-12-28)
 
@@ -115,8 +151,8 @@ be done per app, let me know which apps… we dont need every
 app done like this"*; approved core five: **Finder, Settings,
 Software, Terminal, Text Editor**):
 
-- **Automatic** (real GtkMenuBar + session env, nothing
-  per-app): Finder/Nemo, Text Editor/Xed — and any other GTK3
+- **Automatic** (real GtkMenuBar + env; Finder/Xed also
+  get the launcher overrides above): Finder/Nemo, Text Editor/Xed — and any other GTK3
   app with a menubar, LibreOffice included. The mechanism is
   the env + exporter + applet above; an app launched without
   the session env (e.g. from an SSH shell with no

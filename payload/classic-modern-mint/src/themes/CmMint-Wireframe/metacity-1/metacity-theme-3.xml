@@ -27,10 +27,13 @@
     <border name="title_border" left="8" right="8" top="4" bottom="4"/>
     <border name="button_border" left="4" right="4" top="4" bottom="4"/>
   </frame_geometry>
+  <!-- Maximised keeps the full 2px frame: windows stop below
+       the system toolbar (workarea strut) with the top border
+       visible, never tucked under it (Fred 2026-12-29). -->
   <frame_geometry name="maximized" parent="normal">
-    <distance name="left_width" value="0"/>
-    <distance name="right_width" value="0"/>
-    <distance name="bottom_height" value="0"/>
+    <distance name="left_width" value="2"/>
+    <distance name="right_width" value="2"/>
+    <distance name="bottom_height" value="2"/>
   </frame_geometry>
   <frame_geometry name="small" parent="normal" title_scale="medium">
     <distance name="button_width" value="30"/>
@@ -129,16 +132,15 @@
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="true"/>
     <rectangle color="#000000" x="2" y="2" width="width-4" height="height-4" filled="false"/>
   </draw_ops>
-  <!-- Window controls: Material Symbols geometry (close/minimize/
+  <!-- Window controls: one glyph box, filled 3px
+       strokes, black even unfocused (Fred 2026-12-29). Material Symbols geometry (close/minimize/
        maximize/restore/menu), mono. Glyph included in every button
        state; white on black hover/pressed. -->
   <draw_ops name="glyph_close">
-    <line color="#000000" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
-    <line color="#000000" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
+    <line color="#000000" x1="5" y1="5" x2="21" y2="21" width="3"/><line color="#000000" x1="21" y1="5" x2="5" y2="21" width="3"/>
   </draw_ops>
   <draw_ops name="glyph_close_white">
-    <line color="#ffffff" x1="7" y1="7" x2="width-8" y2="height-8" width="2"/>
-    <line color="#ffffff" x1="width-8" y1="7" x2="7" y2="height-8" width="2"/>
+    <line color="#ffffff" x1="5" y1="5" x2="21" y2="21" width="3"/><line color="#ffffff" x1="21" y1="5" x2="5" y2="21" width="3"/>
   </draw_ops>
   <draw_ops name="button_close_normal">
     <include name="button_normal"/><include name="glyph_close"/>
@@ -147,10 +149,10 @@
     <include name="button_hover"/><include name="glyph_close_white"/>
   </draw_ops>
   <draw_ops name="glyph_minimize">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_minimize_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_minimize_normal">
     <include name="button_normal"/><include name="glyph_minimize"/>
@@ -159,10 +161,10 @@
     <include name="button_hover"/><include name="glyph_minimize_white"/>
   </draw_ops>
   <draw_ops name="glyph_maximize">
-    <rectangle color="#000000" x="7" y="7" width="width-14" height="height-14" filled="false"/>
+    <rectangle color="#000000" x="4" y="4" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="4" width="3" height="18" filled="true"/><rectangle color="#000000" x="19" y="4" width="3" height="18" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_maximize_white">
-    <rectangle color="#ffffff" x="7" y="7" width="width-14" height="height-14" filled="false"/>
+    <rectangle color="#ffffff" x="4" y="4" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="4" width="3" height="18" filled="true"/><rectangle color="#ffffff" x="19" y="4" width="3" height="18" filled="true"/>
   </draw_ops>
   <draw_ops name="button_maximize_normal">
     <include name="button_normal"/><include name="glyph_maximize"/>
@@ -171,12 +173,10 @@
     <include name="button_hover"/><include name="glyph_maximize_white"/>
   </draw_ops>
   <draw_ops name="glyph_restore">
-    <rectangle color="#000000" x="10" y="6" width="width-16" height="height-16" filled="false"/>
-    <rectangle color="#000000" x="6" y="10" width="width-16" height="height-16" filled="false"/>
+    <rectangle color="#000000" x="4" y="10" width="13" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="13" height="3" filled="true"/><rectangle color="#000000" x="4" y="10" width="3" height="12" filled="true"/><rectangle color="#000000" x="14" y="10" width="3" height="12" filled="true"/><rectangle color="#000000" x="10" y="4" width="12" height="3" filled="true"/><rectangle color="#000000" x="19" y="4" width="3" height="12" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_restore_white">
-    <rectangle color="#ffffff" x="10" y="6" width="width-16" height="height-16" filled="false"/>
-    <rectangle color="#ffffff" x="6" y="10" width="width-16" height="height-16" filled="false"/>
+    <rectangle color="#ffffff" x="4" y="10" width="13" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="13" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="10" width="3" height="12" filled="true"/><rectangle color="#ffffff" x="14" y="10" width="3" height="12" filled="true"/><rectangle color="#ffffff" x="10" y="4" width="12" height="3" filled="true"/><rectangle color="#ffffff" x="19" y="4" width="3" height="12" filled="true"/>
   </draw_ops>
   <draw_ops name="button_restore_normal">
     <include name="button_normal"/><include name="glyph_restore"/>
@@ -185,14 +185,10 @@
     <include name="button_hover"/><include name="glyph_restore_white"/>
   </draw_ops>
   <draw_ops name="glyph_menu">
-    <line color="#000000" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
-    <line color="#000000" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
+    <rectangle color="#000000" x="4" y="5" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="12" width="18" height="3" filled="true"/><rectangle color="#000000" x="4" y="19" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_menu_white">
-    <line color="#ffffff" x1="7" y1="8" x2="width-8" y2="8" width="2"/>
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
-    <line color="#ffffff" x1="7" y1="height-9" x2="width-8" y2="height-9" width="2"/>
+    <rectangle color="#ffffff" x="4" y="5" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="12" width="18" height="3" filled="true"/><rectangle color="#ffffff" x="4" y="19" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_menu_normal">
     <include name="button_normal"/><include name="glyph_menu"/>
@@ -201,10 +197,10 @@
     <include name="button_hover"/><include name="glyph_menu_white"/>
   </draw_ops>
   <draw_ops name="glyph_shade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_shade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_shade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>
@@ -225,10 +221,10 @@
     <include name="button_hover"/><include name="glyph_stick_white"/>
   </draw_ops>
   <draw_ops name="glyph_unshade">
-    <line color="#000000" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#000000" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="glyph_unshade_white">
-    <line color="#ffffff" x1="7" y1="height/2" x2="width-8" y2="height/2" width="2"/>
+    <rectangle color="#ffffff" x="4" y="18" width="18" height="3" filled="true"/>
   </draw_ops>
   <draw_ops name="button_unshade_normal">
     <include name="button_normal"/><include name="glyph_shade"/>
@@ -248,17 +244,46 @@
        perimeter incl. titlebar (Fred 2026-12-28). Muffin only
        renders the frame border from the overlay piece. -->
   <draw_ops name="border_overlay">
-    <line color="#000000" x1="0" y1="0" x2="width-1" y2="0" width="2"/>
-    <line color="#000000" x1="0" y1="1" x2="width-1" y2="1" width="2"/>
-    <line color="#000000" x1="0" y1="height-1" x2="width-1" y2="height-1" width="2"/>
-    <line color="#000000" x1="0" y1="height-2" x2="width-1" y2="height-2" width="2"/>
-    <line color="#000000" x1="0" y1="0" x2="0" y2="height-1" width="2"/>
-    <line color="#000000" x1="1" y1="0" x2="1" y2="height-1" width="2"/>
-    <line color="#000000" x1="width-1" y1="0" x2="width-1" y2="height-1" width="2"/>
-    <line color="#000000" x1="width-2" y1="0" x2="width-2" y2="height-1" width="2"/>
+    <rectangle color="#000000" x="0" y="0" width="width" height="2" filled="true"/><rectangle color="#000000" x="0" y="height-2" width="width" height="2" filled="true"/><rectangle color="#000000" x="0" y="0" width="2" height="height" filled="true"/><rectangle color="#000000" x="width-2" y="0" width="2" height="height" filled="true"/>
   </draw_ops>
 
   <frame_style name="normal_focused" geometry="normal">
+    <piece position="entire_background" draw_ops="frame_focused"/>
+    <piece position="titlebar" draw_ops="titlebar_focused"/>
+    <piece position="left_edge" draw_ops="frame_focused"/>
+    <piece position="right_edge" draw_ops="frame_focused"/>
+    <piece position="bottom_edge" draw_ops="frame_focused"/>
+    <piece position="title" draw_ops="title_focused"/>
+    <piece position="overlay" draw_ops="border_overlay"/>
+    <button function="close" state="normal" draw_ops="button_close_normal"/>
+    <button function="close" state="prelight" draw_ops="button_close_hover"/>
+    <button function="close" state="pressed" draw_ops="button_close_hover"/>
+    <button function="minimize" state="normal" draw_ops="button_minimize_normal"/>
+    <button function="minimize" state="prelight" draw_ops="button_minimize_hover"/>
+    <button function="minimize" state="pressed" draw_ops="button_minimize_hover"/>
+    <button function="maximize" state="normal" draw_ops="button_maximize_normal"/>
+    <button function="maximize" state="prelight" draw_ops="button_maximize_hover"/>
+    <button function="maximize" state="pressed" draw_ops="button_maximize_hover"/>
+    <button function="restore" state="normal" draw_ops="button_restore_normal"/>
+    <button function="restore" state="prelight" draw_ops="button_restore_hover"/>
+    <button function="restore" state="pressed" draw_ops="button_restore_hover"/>
+    <button function="menu" state="normal" draw_ops="button_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="button_menu_hover"/>
+    <button function="menu" state="pressed" draw_ops="button_menu_hover"/>
+    <button function="shade" state="normal" draw_ops="button_shade_normal"/>
+    <button function="shade" state="prelight" draw_ops="button_shade_hover"/>
+    <button function="shade" state="pressed" draw_ops="button_shade_hover"/>
+    <button function="unshade" state="normal" draw_ops="button_unshade_normal"/>
+    <button function="unshade" state="prelight" draw_ops="button_unshade_hover"/>
+    <button function="unshade" state="pressed" draw_ops="button_unshade_hover"/>
+    <button function="stick" state="normal" draw_ops="button_stick_normal"/>
+    <button function="stick" state="prelight" draw_ops="button_stick_hover"/>
+    <button function="stick" state="pressed" draw_ops="button_stick_hover"/>
+    <button function="unstick" state="normal" draw_ops="button_unstick_normal"/>
+    <button function="unstick" state="prelight" draw_ops="button_unstick_hover"/>
+    <button function="unstick" state="pressed" draw_ops="button_unstick_hover"/>
+  </frame_style>
+  <frame_style name="maximized_focused" geometry="maximized">
     <piece position="entire_background" draw_ops="frame_focused"/>
     <piece position="titlebar" draw_ops="titlebar_focused"/>
     <piece position="left_edge" draw_ops="frame_focused"/>
@@ -330,16 +355,52 @@
     <button function="unstick" state="prelight" draw_ops="button_unstick_hover"/>
     <button function="unstick" state="pressed" draw_ops="button_unstick_hover"/>
   </frame_style>
+  <frame_style name="maximized_unfocused" geometry="maximized">
+    <piece position="entire_background" draw_ops="frame_unfocused"/>
+    <piece position="titlebar" draw_ops="titlebar_unfocused"/>
+    <piece position="left_edge" draw_ops="frame_unfocused"/>
+    <piece position="right_edge" draw_ops="frame_unfocused"/>
+    <piece position="bottom_edge" draw_ops="frame_unfocused"/>
+    <piece position="title" draw_ops="title_unfocused"/>
+    <piece position="overlay" draw_ops="border_overlay"/>
+    <button function="close" state="normal" draw_ops="button_close_normal"/>
+    <button function="close" state="prelight" draw_ops="button_close_hover"/>
+    <button function="close" state="pressed" draw_ops="button_close_hover"/>
+    <button function="minimize" state="normal" draw_ops="button_minimize_normal"/>
+    <button function="minimize" state="prelight" draw_ops="button_minimize_hover"/>
+    <button function="minimize" state="pressed" draw_ops="button_minimize_hover"/>
+    <button function="maximize" state="normal" draw_ops="button_maximize_normal"/>
+    <button function="maximize" state="prelight" draw_ops="button_maximize_hover"/>
+    <button function="maximize" state="pressed" draw_ops="button_maximize_hover"/>
+    <button function="restore" state="normal" draw_ops="button_restore_normal"/>
+    <button function="restore" state="prelight" draw_ops="button_restore_hover"/>
+    <button function="restore" state="pressed" draw_ops="button_restore_hover"/>
+    <button function="menu" state="normal" draw_ops="button_menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="button_menu_hover"/>
+    <button function="menu" state="pressed" draw_ops="button_menu_hover"/>
+    <button function="shade" state="normal" draw_ops="button_shade_normal"/>
+    <button function="shade" state="prelight" draw_ops="button_shade_hover"/>
+    <button function="shade" state="pressed" draw_ops="button_shade_hover"/>
+    <button function="unshade" state="normal" draw_ops="button_unshade_normal"/>
+    <button function="unshade" state="prelight" draw_ops="button_unshade_hover"/>
+    <button function="unshade" state="pressed" draw_ops="button_unshade_hover"/>
+    <button function="stick" state="normal" draw_ops="button_stick_normal"/>
+    <button function="stick" state="prelight" draw_ops="button_stick_hover"/>
+    <button function="stick" state="pressed" draw_ops="button_stick_hover"/>
+    <button function="unstick" state="normal" draw_ops="button_unstick_normal"/>
+    <button function="unstick" state="prelight" draw_ops="button_unstick_hover"/>
+    <button function="unstick" state="pressed" draw_ops="button_unstick_hover"/>
+  </frame_style>
 
   <frame_style_set name="normal">
     <frame focus="yes" state="normal" style="normal_focused"/>
     <frame focus="no" state="normal" style="normal_unfocused"/>
-    <frame focus="yes" state="maximized" style="normal_focused"/>
-    <frame focus="no" state="maximized" style="normal_unfocused"/>
+    <frame focus="yes" state="maximized" style="maximized_focused"/>
+    <frame focus="no" state="maximized" style="maximized_unfocused"/>
     <frame focus="yes" state="shaded" style="normal_focused"/>
     <frame focus="no" state="shaded" style="normal_unfocused"/>
-    <frame focus="yes" state="maximized_and_shaded" style="normal_focused"/>
-    <frame focus="no" state="maximized_and_shaded" style="normal_unfocused"/>
+    <frame focus="yes" state="maximized_and_shaded" style="maximized_focused"/>
+    <frame focus="no" state="maximized_and_shaded" style="maximized_unfocused"/>
   </frame_style_set>
 
   <window type="normal" style_set="normal"/>

@@ -29,11 +29,11 @@
   "menu_alias": [
     {
       "image": "/linuxmint-22.3-cinnamon-64bit.iso",
-      "alias": "▶ CmMINT · UEFI DIRECT / LEGACY MENU"
+      "alias": "> CmMINT TRY/INSTALL/TOOLS UEFI+LEGACY"
     },
     {
       "image": "/sonic-terminal.iso",
-      "alias": "★ SONIC TERMINAL · TEXT CONSOLE"
+      "alias": "* SONIC TERMINAL - TEXT CONSOLE"
     }
   ],
   "persistence": [

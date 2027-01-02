@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Compost Bin
+Comment=Compost archives by binder + system Trash. Cleaning moves to Trash; you empty it.
+Exec=compost-bin
+Icon=user-trash
+Terminal=false
+Categories=Utility;

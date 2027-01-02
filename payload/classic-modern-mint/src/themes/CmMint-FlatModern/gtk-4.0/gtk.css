@@ -170,3 +170,44 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
 .nemo-desktop.nemo-canvas-item:selected {
   background-color: #0d6efd; color: #ffffff; border-radius: 10px;
 }
+
+/* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
+window { font-family: Inter, sans-serif; }
+headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }
+
+/* Info/status bar Monaco (Fred 2026-12-29), 0.82em relative;
+   CmMint Style regenerates from the sizing slider. */
+statusbar, .statusbar,
+.nemo-window statusbar, .nemo-window .statusbar {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 9.8pt; font-weight: normal;
+}
+statusbar label, .statusbar label,
+statusbar button, .statusbar button,
+statusbar combobox button, .statusbar combobox button {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal;
+}
+.maximized decoration, window.maximized decoration {
+  border-top: 2px solid #1d1d1f; box-shadow: none;
+}
+
+/* Actual tabs: active connected to content, inactive shorter,
+   single shared borders (Fred 2026-12-29). */
+notebook > header { padding: 6px 8px 0 8px; }
+notebook > header tab { margin: 4px -1px 0 0; }
+notebook > header tab:checked {
+  margin-top: 0; margin-bottom: -1px;
+  border-bottom: 1px solid @fm_paper;
+}
+
+/* Filepicker icons enlarged (Fred 2026-12-29: too small).
+   Chooser cell size is fixed in GTK; icon transform
+   re-renders the SVG glyph larger, still crisp black. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view { -gtk-icon-transform: scale(1.5); }
+filechooser placessidebar row image,
+.file-chooser placessidebar row image {
+  -gtk-icon-transform: scale(1.5);
+  min-width: 24px; min-height: 24px;
+}

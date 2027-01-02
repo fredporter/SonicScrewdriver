@@ -3,9 +3,11 @@
 # Dry-run by default; --apply changes, --undo restores the newest
 # backup, --preview prints the mockup location + layout sketch.
 #
-# 10-foot UI (Fred, 2026-12-25): retro large type, Pico/USX generous
-# targets — 64px bottom panel, 40px menu/pinned icons, 48px menu app
-# icons, 900x620 start menu, text scaling 1.3. Press Start 2P stays
+# System toolbar (Fred, 2026-12-29): single 48px TOP panel (Classic
+# Mac menu bar), zone icons 22 left / 20 right, text scaling 1.2.
+# The 2026-12-25 64px bottom/10-foot layout is retired: first-run and
+# live-apply run this before Diamond/global-menu, so it must seed the
+# final toolbar geometry, not fight it. Press Start 2P stays
 # boot/brand flavour only; body type is Inter via desktop defaults.
 #
 # What --apply does (all user-local, backup first, reversible):
@@ -14,7 +16,7 @@
 #   * autostart: Popcorn tray in the session (live USB included);
 #     the wrapper resolves SnackMachine + canonical venv at run time and
 #     exits quietly if the family is not installed yet
-#   * panel: single bottom panel, menu left, pinned launchers,
+#   * panel: single top toolbar, menu left, pinned launchers,
 #     systray/XApp status right (Popcorn lives there), big clock
 #   * start menu: CmMint label, colour icons, favourites = the four
 #     launchers above, large popup
@@ -52,7 +54,7 @@ CmMint panel/menu preview (mockup, not the live desktop):
   $HERE/src/panel/panel-preview.html
 Layout: [★ CmMint] [MarkSmith] [🍿 Popcorn] [Sonic Terminal]
         [Setup Stories]  ...windows...  [tray 🍿][net][sound]
-        [power] [Tue 25 Dec  12:00]   <- 64px panel, 40px icons
+        [power] [Tuesday December 29, 16:30]   <- 48px top toolbar
 Start menu: 900x620, 48px app icons, favourites first, colour icons.
 EOF
   exit 0
@@ -285,17 +287,18 @@ def gset(schema, key, value):
             arg = str(value)
         subprocess.run(["gsettings", "set", schema, key, arg], check=False)
 
-# Panel geometry + 10-foot type. Text scaling lifts panel, menu and
-# the Popcorn Gtk tray menu together; zone sizes make targets generous.
-gset("org.cinnamon", "panels-enabled", ["1:0:bottom"])
-gset("org.cinnamon", "panels-height", ["1:64"])
+# Panel geometry = live everland toolbar (Fred 2026-12-29): top,
+# 48px, autohide off (windows never tuck under), icons 22/20.
+gset("org.cinnamon", "panels-enabled", ["1:0:top"])
+gset("org.cinnamon", "panels-height", ["1:48"])
+gset("org.cinnamon", "panels-autohide", ["1:false", "2:false"])
 gset("org.cinnamon", "panel-zone-icon-sizes",
-     '[{"panelId": 1, "left": 40, "center": 40, "right": 32}]')
+     '[{"panelId": 1, "left": 22, "center": 22, "right": 20}]')
 gset("org.cinnamon", "panel-zone-symbolic-icon-sizes",
-     '[{"panelId": 1, "left": 32, "center": 32, "right": 28}]')
+     '[{"panelId": 1, "left": 22, "center": 22, "right": 20}]')
 gset("org.cinnamon", "panel-zone-text-sizes",
-     '[{"panelId": 1, "left": 14.0, "center": 14.0, "right": 13.0}]')
-gset("org.cinnamon.desktop.interface", "text-scaling-factor", 1.3)
+     '[{"panelId": 1, "left": 0.0, "center": 0, "right": 0}]')
+gset("org.cinnamon.desktop.interface", "text-scaling-factor", 1.2)
 gset("org.cinnamon.desktop.interface", "menus-have-icons", True)
 gset("org.cinnamon.desktop.interface", "clock-use-24h", True)
 gset("org.cinnamon.desktop.interface", "clock-show-date", True)
@@ -308,13 +311,22 @@ gset("org.cinnamon", "favorite-apps",
 # Applets: keep existing ids/order, guarantee menu + pinned list left
 # and systray/XApp (Popcorn) + clock right. Left zone reordered so
 # the CmMint menu is first.
-DESIRED = {"left": ["menu@cinnamon.org", "separator@cinnamon.org",
+current = gget("org.cinnamon", "enabled-applets", [])
+# Left: preserve the ⌘/hidden-menu/global-menu toolbar when present
+# (re-running panel alone must not bury ⌘ behind separator/grouped);
+# fresh seed before Diamond installs falls back to stock menu left,
+# then configure-diamond/global-menu reorder. Right = live stock set.
+_present = {e.split(":")[3] for e in current if len(e.split(":")) == 5}
+_left = [u for u in ("diamond@cmmint", "menu@cinnamon.org",
+                     "globalmenu@cmmint") if u in _present]
+DESIRED = {"left": _left or ["menu@cinnamon.org", "separator@cinnamon.org",
                     "grouped-window-list@cinnamon.org"],
            "right": ["systray@cinnamon.org", "xapp-status@cinnamon.org",
-                     "notifications@cinnamon.org", "network@cinnamon.org",
+                     "notifications@cinnamon.org", "printers@cinnamon.org",
+                     "removable-drives@cinnamon.org", "keyboard@cinnamon.org",
+                     "favorites@cinnamon.org", "network@cinnamon.org",
                      "sound@cinnamon.org", "power@cinnamon.org",
-                     "calendar@cinnamon.org", "cornerbar@cinnamon.org"]}
-current = gget("org.cinnamon", "enabled-applets", [])
+                     "calendar@cinnamon.org"]}  # no cornerbar: desktop click shows desktop (Fred 2026-12-29)
 parsed, next_id = [], 0
 for entry in current:
     parts = entry.split(":")
@@ -322,6 +334,7 @@ for entry in current:
         parsed.append({"zone": parts[1], "pos": int(parts[2]),
                        "uuid": parts[3], "id": int(parts[4])})
         next_id = max(next_id, int(parts[4]) + 1)
+parsed = [p for p in parsed if p["uuid"] != "cornerbar@cinnamon.org"]
 ids = {}
 for zone, uuids in DESIRED.items():
     for uuid in uuids:
@@ -410,13 +423,36 @@ spice("grouped-window-list@cinnamon.org", {
     "pinned-apps": LAUNCHERS + [p for p in pinned if p not in LAUNCHERS],
     "thumbnail-size": 8,
 })
-# Big readable clock.
+# Clock: long Monaco date/time as live (Fred 2026-12-29).
 spice("calendar@cinnamon.org", {
     "use-custom-format": True,
-    "custom-format": "%a %d %b  %H:%M",
+    "custom-format": "%A %B %e, %H:%M",
     "show-events": False,
 })
 PYEOF
+
+# Clock in Monaco (Fred 2026-12-29, third font): stock calendar
+# applet has no style class to target, so generate a user override
+# from the installed stock applet + cmmint-clock class each apply
+# (Mint updates flow through on re-apply; theme CSS does the rest).
+CAL_SRC="/usr/share/cinnamon/applets/calendar@cinnamon.org"
+CAL_DST="$HOME/.local/share/cinnamon/applets/calendar@cinnamon.org"
+if [ "$APPLY" = 1 ] && [ -f "$CAL_SRC/applet.js" ]; then
+  rm -rf "$CAL_DST.tmp"; mkdir -p "$CAL_DST.tmp"
+  cp -a "$CAL_SRC/." "$CAL_DST.tmp/"
+  python3 - "$CAL_DST.tmp/applet.js" <<'PYEOF2'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+old = "        super(orientation, panel_height, instance_id);"
+assert old in t
+t = t.replace(old, old + "\n        this.actor.add_style_class_name('cmmint-clock'); // CmMint Monaco clock", 1)
+p.write_text(t)
+PYEOF2
+  rm -rf "$CAL_DST"; mv "$CAL_DST.tmp" "$CAL_DST"
+  echo "+ calendar applet override (cmmint-clock) -> $CAL_DST"
+else
+  echo "dry-run: calendar applet override (cmmint-clock) -> $CAL_DST"
+fi
 
 echo "Panel/menu done (mode=$MODE, live=$LIVE). Preview: $0 --preview"
 [ "$APPLY" = 1 ] && echo "Undo: $0 --undo   (log out/in if panel does not redraw)"

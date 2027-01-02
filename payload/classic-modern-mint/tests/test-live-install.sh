@@ -21,13 +21,87 @@ fi
 
 echo "== boot menus: Try default, Install, plain escape =="
 for f in "$HERE/boot/cmmint-grub.cfg" "$HERE/boot/cmmint-live.cfg"; do
-  grep -q 'Try Classic Modern Mint' "$f" || fail "$f: no Try entry"
-  grep -q 'Install Classic Modern Mint' "$f" || fail "$f: no Install entry"
+  grep -qE 'Try (Classic Modern Mint|CmMint)' "$f" || fail "$f: no Try entry"
+  grep -qE 'Install (Classic Modern Mint|CmMint)' "$f" || fail "$f: no Install entry"
   grep -q 'only-ubiquity' "$f" || fail "$f: Install is not only-ubiquity"
   grep -q 'nopersistent' "$f" || fail "$f: no plain escape hatch"
   grep -q 'username=mint' "$f" || fail "$f: live user changed"
 done
 grep -q 'set default=0' "$HERE/boot/cmmint-grub.cfg" || fail "grub default is not Try"
+
+echo "== reinstall entries: Install-to-HDD + Drive Partitioning (2026-12-29) =="
+grep -q 'Install Classic Modern Mint to local HDD (not live)' "$HERE/boot/cmmint-grub.cfg" \
+  || fail "grub: Install entry does not say local HDD / not live"
+grep -q 'Drive Partitioning and Formatting (GParted + Disks)' "$HERE/boot/cmmint-grub.cfg" \
+  || fail "grub: no Drive Partitioning entry"
+# Legacy vesamenu truncates at 640px: short labels, same entries.
+grep -q 'Install CmMint to local HDD (not live)' "$HERE/boot/cmmint-live.cfg" \
+  || fail "live.cfg: no short Install-to-HDD label"
+grep -q 'Drive Partitioning (GParted + Disks)' "$HERE/boot/cmmint-live.cfg" \
+  || fail "live.cfg: no short Drive Partitioning label"
+for f in "$HERE/boot/cmmint-grub.cfg" "$HERE/boot/cmmint-live.cfg"; do
+  grep -q 'cmmint.tools=partition' "$f" \
+    || fail "$f: tools entry lacks cmmint.tools=partition"
+done
+# Tools entry must stay a live boot (no only-ubiquity on its line) and
+# Install must stay only-ubiquity; F6 mirrors both.
+grep 'cmmint.tools=partition' "$HERE/boot/cmmint-grub.cfg" | grep -q 'only-ubiquity' \
+  && fail "tools entry is only-ubiquity (must boot live GParted)"
+F6="$HERE/../../cli/sonic/assets/ventoy-skin/ventoy_grub.cfg"
+grep -q 'INSTALL CmMint to local HDD' "$F6" || fail "F6: no Install-to-HDD entry"
+grep -q 'DRIVE PARTITIONING' "$F6" || fail "F6: no Drive Partitioning entry"
+grep -q 'cmmint.tools=partition' "$HERE/scripts/live-apply.sh" \
+  || fail "live-apply does not honour cmmint.tools=partition"
+bash "$HERE/scripts/drive-tools.sh" > "$TMP/tools.log"
+grep -q 'NEVER the Verbatim' "$TMP/tools.log" || fail "drive-tools dry-run lacks Verbatim warning"
+grep -q 'dry-run only' "$TMP/tools.log" || fail "drive-tools default is not dry-run"
+# Prepare script: no backup marker = BLOCKED, exit 3, nothing written.
+set +e
+CMMINT_BACKUP_MARKER_GLOB="$TMP/no-marker-*" \
+  bash "$HERE/scripts/prepare-reinstall-usb.sh" --check > "$TMP/prep.log" 2>&1
+PREP_EXIT=$?
+set -e
+[ "$PREP_EXIT" = 3 ] || fail "prepare --check without marker exit=$PREP_EXIT, want 3"
+grep -q 'gate BLOCKED: backup marker' "$TMP/prep.log" \
+  || fail "prepare --check does not name the backup-marker gate"
+grep -q '92072331FD905612879' "$HERE/scripts/prepare-reinstall-usb.sh" \
+  || fail "prepare script does not pin the stick serial"
+grep -q '1604000000008994' "$HERE/scripts/prepare-reinstall-usb.sh" \
+  || fail "prepare script does not refuse the Verbatim serial"
+grep -q 'REINSTALL-EVERLAND' "$HERE/docs/BOOT.md" \
+  || fail "BOOT.md does not point at the reinstall steps"
+
+echo "== design recheck wiring (2026-12-29) =="
+if grep -qi 'zen_browser\|apt install -y firefox\|apt-get install -y firefox' "$HERE/scripts/first-run.sh"; then
+  fail "first-run still installs Zen/Firefox"
+fi
+for needle in configure-browser configure-style configure-desktop-defaults \
+              configure-global-menu configure-agent-irc depot-offline-install \
+              minimal-purge; do
+  grep -q "$needle" "$HERE/scripts/first-run.sh" || fail "first-run missing $needle"
+done
+for needle in configure-browser configure-style configure-desktop-defaults \
+              configure-webapps install-obsidian configure-agent-irc; do
+  grep -q "$needle" "$HERE/scripts/live-apply.sh" || fail "live-apply missing $needle"
+done
+grep -q 'compost-bin' "$HERE/scripts/configure-desktop-defaults.sh" \
+  || fail "desktop-defaults does not install vendored compost-bin"
+grep -q 'configure-desktop-defaults' "$HERE/scripts/live-apply.sh" \
+  || fail "live-apply does not reach compost-bin via defaults"
+grep -q 'org.x.editor.desktop' "$HERE/scripts/configure-global-menu.sh" \
+  || fail "global-menu has no Xed launcher override"
+grep -q 'UBUNTU_MENUPROXY=1' "$HERE/scripts/configure-global-menu.sh" \
+  || fail "Xed override lacks UBUNTU_MENUPROXY"
+if grep -E "gsettings.*(Mint-Y|Papirus)" "$HERE/scripts/configure-desktop-defaults.sh" >/dev/null; then
+  fail "desktop-defaults still clobbers with 2026-12-25 theme"
+fi
+bash "$HERE/scripts/depot-offline-install.sh" --if-present all "$TMP/no-depot" > "$TMP/depot.log"
+grep -q 'skip depot-offline' "$TMP/depot.log" || fail "depot-offline --if-present does not skip cleanly"
+bash "$HERE/scripts/first-run.sh" --minimal-purge > "$TMP/first-purge.log"
+grep -q 'minimal-purge' "$TMP/first-purge.log" || fail "first-run --minimal-purge not wired"
+if grep -q "linux-image-$(uname -r)" "$TMP/first-purge.log"; then
+  fail "minimal purge would purge the running kernel"
+fi
 
 echo "== injection archive: preseed hook + gridcore curtain, nothing else =="
 bash "$HERE/scripts/build-injection.sh" --out "$TMP/inj.tar.gz" > "$TMP/inj.log"
@@ -98,7 +172,8 @@ grep -q 'panel1:left:0:diamond@cmmint:15' "$KEY" || fail "seed diamond applet id
 grep -q 'panel1:left:1:menu@cinnamon.org:0' "$KEY" || fail "seed hidden menu id"
 grep -q 'panel1:left:2:globalmenu@cmmint:16' "$KEY" || fail "seed globalmenu id"
 grep -q 'panel1:right:0:systray@cinnamon.org:3' "$KEY" || fail "seed systray id"
-grep -q 'panel1:right:11:cornerbar@cinnamon.org:14' "$KEY" || fail "seed cornerbar id"
+grep -q 'panel1:right:10:calendar@cinnamon.org:13' "$KEY" || fail "seed calendar id"
+if grep -q 'cornerbar' "$KEY"; then fail "seed cornerbar bar back"; fi
 grep -q "picture-uri='file:///home/mint/" "$KEY" || fail "seed wallpaper uri not live home"
 grep -q "name='CmMint-Wireframe'" "$KEY" || fail "seed cinnamon theme"
 grep -q 'text-scaling-factor=1.2' "$KEY" || fail "seed text scaling"
@@ -112,7 +187,7 @@ if command -v dbus-run-session >/dev/null 2>&1 && command -v gsettings >/dev/nul
   GOT="$(HOME="$SEED" XDG_CONFIG_HOME="$SEED/.config" dbus-run-session -- \
     gsettings get org.cinnamon enabled-applets)"
   case "$GOT" in
-    *diamond@cmmint:15*globalmenu@cmmint:16*cornerbar@cinnamon.org:14*) ;;
+    *diamond@cmmint:15*globalmenu@cmmint:16*calendar@cinnamon.org:13*) ;;
     *) fail "compiled dconf enabled-applets readback: $GOT" ;;
   esac
 fi
