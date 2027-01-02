@@ -23,13 +23,16 @@ d = importlib.util.module_from_spec(spec); spec.loader.exec_module(d)
 
 cfg, apps = d.load_config(str(root / "config/diamond.toml"))
 names = [a["name"] for a in apps]
-assert names[:8] == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
-                     "FeedMaster", "SonicScrewdriver", "Web Reader", "Files"], names
-assert len(apps) == 17 and cfg["columns"] == 4 and cfg["show_search"]
+# Canonical menu list (config/diamond.toml == DEFAULT_APPS mirror).
+assert names == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
+                 "FeedMaster", "SonicScrewdriver", "Web Reader", "Files",
+                 "System Settings", "Software", "Vault", "Obsidian",
+                 "Lock", "Suspend", "Log Out", "Restart", "Shut Down"], names
+assert cfg["columns"] == 4 and cfg["show_search"]
 assert [a["name"] for a in d.filter_apps(apps, "sonic")] == ["SonicScrewdriver"]
 assert [a["name"] for a in d.filter_apps(apps, "web reader")] == ["Web Reader"]
 assert [a["name"] for a in d.filter_apps(apps, "obsidian")] == ["Obsidian"]
-assert len(d.filter_apps(apps, "")) == 17
+assert len(d.filter_apps(apps, "")) == len(names)
 for gone in ("Setup Stories", "Chrome", "Steam", "Firefox", "Terminal"):
     assert gone not in names, gone
 assert [a["name"] for a in d.DEFAULT_APPS] == names
@@ -44,8 +47,8 @@ assert d.resolve(by["MarkSmith"], home="/nonexistent",
                  which=fake_which) == ["xdg-open", "http://127.0.0.1:5175/"]
 assert d.expand(["{home}/x"], home="/home/mint") == ["/home/mint/x"]
 
-# Styles: Classic square platinum/ink, Flat rounded fog/mist,
-# both 10-foot (27px names, 64px glyphs) and Bootstrap accents.
+# Styles: Classic square platinum/ink, Flat rounded fog/mist +
+# Serif titles / Inter UI, Bootstrap accents.
 classic, flat = d.css_for("classic"), d.css_for("flat")
 assert "#dddddd" in classic and "border-radius: 0px" in classic
 assert "6px 6px 0 #777777" in classic  # hard System 7 shadow
@@ -53,6 +56,7 @@ assert "#f5f5f7" in flat and "border-radius: 20px" in flat
 for css in (classic, flat):
     assert "font-size: 27px" in css and "font-size: 64px" in css
     assert "#0d6efd" in css and "sidebar" not in css.lower()
+assert "Merriweather" in flat and "Inter" in flat  # Flat Serif/Inter
 
 # Wireframe: System 1 base, strictly 1-bit, Chicago, square.
 wire = d.css_for("wireframe")
@@ -112,7 +116,16 @@ echo "$OUT" | grep -q "hidden beside Diamond; Ctrl+click" || fail "dry-run menu 
 [ "$(find "$TMP/home" -type f | wc -l)" = 1 ] || fail "dry-run wrote files"
 
 # Apply (Flat): installs, ⌘ first, stock menu hidden beside it, style seeded.
+mkdir -p "$TMP/home/.local/share/cinnamon/applets/diamond@cmmint"
+for stale in icon.svg icon-gem-black.svg icon-gem-white.svg icon-hover.svg; do
+  echo stale > "$TMP/home/.local/share/cinnamon/applets/diamond@cmmint/$stale"
+done
 run_cfg --apply --style flat >/dev/null
+for stale in icon.svg icon-gem-black.svg icon-gem-white.svg icon-hover.svg; do
+  [ ! -e "$TMP/home/.local/share/cinnamon/applets/diamond@cmmint/$stale" ] \
+    || fail "stale applet icon not cleaned: $stale"
+done
+[ -f "$TMP/home/.local/share/cinnamon/applets/diamond@cmmint/icon-command-black.svg" ] || fail "command icon missing after cleanup"
 H="$TMP/home"
 [ -x "$H/.local/share/cmmint/diamond/diamond.py" ] || fail "launcher install"
 [ -f "$H/.local/share/cinnamon/applets/diamond@cmmint/applet.js" ] || fail "applet install"

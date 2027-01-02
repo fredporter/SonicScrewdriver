@@ -17,6 +17,8 @@ run(){ if [ "$APPLY" = 1 ]; then echo "+ $*"; "$@"; else echo "dry-run: $*"; fi;
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 bash "$HERE/scripts/backup-mint-settings.sh" $APPLY_ARG
+# x-www-browser must never point at a missing zen binary.
+bash "$HERE/scripts/configure-zen-browser.sh" $APPLY_ARG
 run sudo apt install -y firefox
 run flatpak install -y flathub io.github.zen_browser.zen
 bash "$HERE/scripts/install-obsidian.sh" $APPLY_ARG

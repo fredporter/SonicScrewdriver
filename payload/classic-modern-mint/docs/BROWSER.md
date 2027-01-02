@@ -28,7 +28,15 @@ pages. Token values are embedded in `reading.css` (an extension
 stylesheet cannot load the Depot USX bundle on arbitrary pages);
 keep them in step with `~/Code/Depot/usx/usx.css` when USX moves.
 **Extract** gives clean article text; **Original** toggles per site;
-**Inspect** is the escape hatch. MarkSmith and
+**Inspect** is the escape hatch. The reader URL bar is editable
+(type a URL or search, Enter to go, Esc restores); the Inspect
+panel URL is editable too, and the panel is a narrower strip
+(min(440px, 42vw)). Frame-header stripping (x-frame-options/CSP)
+ships disabled and is enabled only while Inspect is open, never
+broad/all-subframe. Router-to-panel postMessage uses
+`targetOrigin = location.origin` and the content script checks
+`e.source === window && e.origin === location.origin`, with an
+http/https/file/about scheme allowlist. MarkSmith and
 tailnet tools are exempt.
 
 ## Install / revert

@@ -7,43 +7,41 @@ default**, `--apply` backs up first, `--undo` restores, `--preview`
 prints the mockup path (`src/panel/panel-preview.html`). No theme
 CSS is touched; this is panel/menu configuration only.
 
-## 10-foot UI (Fred, 2026-12-25)
+## Toolbar (current, Fred 2026-12-28/29)
 
-Retro larger fonts, Pico/USX generous targets, almost 10-foot UI:
-large type across panel, start menu and Popcorn. Press Start 2P
-stays boot/brand flavour only (Ventoy, banner); body type is Inter
-from `docs/DEFAULTS.md`, scaled up here.
+Single **top** toolbar, **48px**, no cornerbar/show-desktop applet.
+⌘ first at left (1.1x glyph), then the hidden traditional menu and
+the global menu (core five: Finder/Settings/Software/Terminal/
+Text Editor); right side is systray, XApp status, notifications,
+printers, removable drives, keyboard, favourites, network, sound,
+power, calendar. Zone icons left/center **22px**, right **20px**;
+text scaling **1.2**; clock Monaco at a relative size (0.82x of the
+toolbar font), long form. RHS hover acts like a click (350ms intent,
+popover where one exists, boxed `#Tooltip` plaque otherwise).
+Classic is mono Chicago (never bold) with Material wght400 black
+icons, even inactive; single 2px framing lines, no double nesting.
 
 | Surface | Size |
 |---|---|
-| Panel | single bottom panel, **64px** |
-| Menu button | Mint ring icon 40px + **CmMint** label, 14pt zone text |
-| Pinned launchers | 40px icons (grouped window list) |
-| Right tray | 32px icons, 28px symbolic, 13pt text (Popcorn 🍿 here) |
-| Start menu | **900×620** popup, sidebar 240px |
-| Menu apps | **48px** icons, descriptions on, colour category icons 24px |
-| Text scaling | **1.3** (lifts panel, menu and Popcorn Gtk menu together) |
-| Clock | 24h with date, `Tue 25 Dec  12:00` |
-
-Note: `config/desktop-defaults.toml` still records the 48px panel
-from the defaults audit; the panel script's 64px 10-foot size is the
-live-session call and wins when both are applied (run panel last).
-Reconcile the toml when the defaults lane next touches it.
+| Panel | single top panel, **48px**, autohide off |
+| ⌘ button | glyph 1.1x toolbar font, ~8px inset |
+| Zone icons | left/center 22px, right 20px |
+| Text scaling | **1.2** |
+| Clock | Monaco, relative size, 24h with date |
+| Cornerbar | **absent** — desktop click hides, empty toolbar click restores |
 
 ## Layout
 
 ```
-[◎ CmMint] [▦ MarkSmith] [🍿 Popcorn] [▶ Sonic Terminal] [★ Setup Stories]
-   ... grouped windows ...        [🍿 tray][🔔][📶][🔊][🔋] [Tue 25 Dec 12:00]
+[⌘ Classic Modern] [Finder File Edit …]   …   [tray][🔔][🖨][⏏][⌨][★][📶][🔊][⏻][Monaco clock]
 ```
 
-- Left: Cinnamon menu (CmMint branding) → separator → grouped
-  window list with the four launchers pinned first.
+- Left: Diamond ⌘ → hidden traditional Mint menu (Ctrl+click ⌘)
+  → global menu.
 - Right: systray + XApp status (Popcorn tray lives here),
-  notifications, network, sound, power, calendar, corner bar.
-  Existing applet ids/order are preserved; missing applets are
-  appended, never duplicated.
-- Start menu favourites = the same four launchers, in that order.
+  notifications, printers, removable drives, keyboard, favourites,
+  network, sound, power, calendar. **No cornerbar.**
+- Start menu favourites = the four launchers below, in that order.
 
 ## Launchers (desktop entries)
 
@@ -81,7 +79,7 @@ the same entry works whatever `$HOME` is on the stick. The wrapper
    python only if it can import `gi`/Ayatana, otherwise system
    python with the SnackMachine repo on `PYTHONPATH`. No second venv
    is created, ever. `CMMINT_CANONICAL_VENV` is exported for
-   children; `CMMINT_LARGE_TYPE=1` flags the 10-foot menu.
+   children; `CMMINT_LARGE_TYPE=1` flags the large-type menu.
 3. **Single instance**: a second launch (menu click while the tray
    runs) exits quietly.
 
@@ -96,7 +94,7 @@ not redraw.
 
 Proof after apply (live session): Popcorn 🍿 in the right tray
 within ~5s of login (or a "SnackMachine not installed yet" notice on a
-bare stick), CmMint menu button bottom-left, four pinned launchers,
-start menu opens large with the four favourites first. Dry-run
+bare stick), ⌘ top-left, four pinned launchers, menu opens (max 75% of
+screen) with the four favourites first. Dry-run
 proof: `bash scripts/configure-panel.sh` writes nothing and lists
 every gsettings/spice/entry change it would make.

@@ -14,7 +14,7 @@ if [ "$1" = get ]; then echo "'Original-$3'"; else echo "set $2 $3 $4" >> "$CMMI
 EOS
 chmod +x "$TMP/gsettings"
 export CMMINT_GSETTINGS="$TMP/gsettings"
-export CMMINT_FC_LIST=/bin/false   # force Inter fallback path
+export CMMINT_FC_LIST=/bin/false   # force Serif generic + Inter path
 
 fail(){ echo "FAIL: $*" >&2; exit 1; }
 
@@ -44,8 +44,9 @@ bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply --install-autostart
 [ -f "$CMMINT_HOME/.local/share/backgrounds/cmmint-flatmodern.png" ] || fail "wallpaper missing"
 [ -f "$CMMINT_HOME/.config/autostart/cmmint-flatmodern-theme.desktop" ] || fail "autostart missing"
 grep -q "icon-theme CmMint-FlatModern" "$CMMINT_HOME/gsettings.log" || fail "icon-theme not set"
-grep -q "font-name Inter 12" "$CMMINT_HOME/gsettings.log" || fail "Inter fallback UI font not set"
-grep -q "text-scaling-factor 1.2" "$CMMINT_HOME/gsettings.log" || fail "10-foot scaling not set"
+grep -q "font-name Inter 12" "$CMMINT_HOME/gsettings.log" || fail "Inter UI font not set"
+grep -q "titlebar-font Serif 12" "$CMMINT_HOME/gsettings.log" || fail "Serif titlebar not auto-set on pack switch"
+grep -q "text-scaling-factor 1.2" "$CMMINT_HOME/gsettings.log" || fail "scaling not set"
 cp "$CMMINT_HOME/.local/share/cmmint/flatmodern/backup.env" "$TMP/backup.first"
 bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply > "$TMP/a2.log"
 cmp "$TMP/backup.first" "$CMMINT_HOME/.local/share/cmmint/flatmodern/backup.env" \
@@ -57,6 +58,15 @@ bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --revert --apply > "$TMP/r.
 [ ! -e "$CMMINT_HOME/.local/share/icons/CmMint-FlatModern" ] || fail "icons not removed"
 [ ! -e "$CMMINT_HOME/.config/autostart/cmmint-flatmodern-theme.desktop" ] || fail "autostart not removed"
 grep -q "Original-name" "$CMMINT_HOME/gsettings.log" || fail "original theme not restored"
+grep -q "no pack/default re-apply" "$TMP/r.log" || fail "revert re-applies defaults"
+# stale other-pack autostart must not survive revert/apply
+mkdir -p "$CMMINT_HOME/.config/autostart"
+touch "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop"
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply >/dev/null
+[ ! -e "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop" ] || fail "pack switch left Classic autostart"
+touch "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop"
+bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --revert --apply >/dev/null
+[ ! -e "$CMMINT_HOME/.config/autostart/cmmint-wireframe-theme.desktop" ] || fail "revert left Classic autostart (would re-apply defaults)"
 
 echo "== assets =="
 python3 - "$HERE" <<'PY'
@@ -68,19 +78,24 @@ wp = Image.open(root / "src/wallpaper/cmmint-flatmodern-1920x1080.png")
 assert wp.size == (1920, 1080), wp.size
 flat = sorted((root / "src/icons/CmMint-FlatModern").rglob("*.svg"))
 classic = sorted((root / "src/icons/CmMint-Wireframe").rglob("*.svg"))
-# Flat == Classic mappings (Fred 2026-12-29: wght400 mono too)
+# Flat == Classic mappings, but COLOUR (audit 2027-01-02)
 rel = lambda ps, base: {str(p.relative_to(base)) for p in ps}
 assert rel(flat, root / "src/icons/CmMint-FlatModern") == \
     rel(classic, root / "src/icons/CmMint-Wireframe"), "flat names != classic"
 for i in flat: ET.parse(i)
+import re
+colours = set()
 for i in flat:
     text = i.read_text()
     assert "#000000" not in text, f"hard black ink left in {i.name}"
+    assert "#3a3a3c" not in text, f"mono ink left in {i.name}"
+    colours |= {c for c in re.findall(r"#[0-9a-f]{6}", text) if c != "#ffffff"}
     if i.name.endswith("-symbolic.svg"):
         assert "<rect" not in text, f"symbolic tile blob in {i.name}"
     else:
-        assert "<rect" in text and 'fill="#ffffff"' in text, f"tile missing {i.name}"
-print(f"ok: wallpaper 1920x1080, {len(flat)} flat wght400 mono icons = classic names")
+        assert "<rect" in text, f"tile missing {i.name}"
+assert len(colours) >= 8, colours
+print(f"ok: wallpaper 1920x1080, {len(flat)} flat wght400 COLOUR icons = classic names, {len(colours)} hues")
 PY
 
 echo "ALL PASS"

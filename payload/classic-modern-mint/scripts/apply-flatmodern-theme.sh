@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-# CmMint Flat Modern theme — opt-in pack (Classic/System 7 is default).
+# CmMint Flat Modern theme — opt-in pack (Wireframe/Classic is default).
+# Flat = colour/modern icons + Serif titles / Inter UI, set
+# automatically on pack switch (Fred audit 2027-01-02); Classic
+# stays mono Chicago/Inter. Revert restores recorded originals
+# only — it never re-applies pack/default settings, and it removes
+# BOTH packs' autostart entries so a stale autostart cannot
+# re-apply defaults at next login.
 # Prefer the dispatcher: scripts/apply-theme-pack.sh --pack flat
 #
 # Dry-run by default. --apply changes the current user's desktop only.
@@ -43,36 +49,24 @@ ICON_DST="$UHOME/.local/share/icons/CmMint-FlatModern"
 WALL_DST="$UHOME/.local/share/backgrounds/cmmint-flatmodern.png"
 FONTCONF_DST="$UHOME/.config/fontconfig/conf.d/60-cmmint-flatmodern.conf"
 AUTOSTART_DST="$UHOME/.config/autostart/cmmint-flatmodern-theme.desktop"
+OTHER_AUTOSTART_DST="$UHOME/.config/autostart/cmmint-wireframe-theme.desktop"
 MARKER=".cmmint-flatmodern-installed"
 
 log(){ [ "$QUIET" = 1 ] || echo "$@"; }
 run(){ if [ "$APPLY" = 1 ]; then log "+ $*"; "$@"; else log "dry-run: $*"; fi; }
 
-# SF-style fonts, detect-only: Sanfrisco / SF Pro referenced if already
-# on the host, NEVER bundled (SF Pro is Apple-licensed).
-# Inter is the shipped fallback. 10-foot sizes throughout.
+# Serif/Inter, automatic on pack switch: Serif (Merriweather if
+# present, else generic Serif) for titlebar/headings, Inter for UI
+# and desktop. No SF/Sanfrisco detect-only chain in Flat any more.
 host_fonts(){ "${CMMINT_FC_LIST:-fc-list}" 2>/dev/null || true; }
 titlebar_font(){
   case "$(host_fonts)" in
-    *Sanfrisco*) echo "Sanfrisco 15" ;;
-    *"SF Pro"*) echo "SF Pro Semibold 14" ;;
-    *) echo "Inter SemiBold 12" ;;
+    *Merriweather*) echo "Merriweather 12" ;;
+    *) echo "Serif 12" ;;
   esac
 }
-ui_font(){
-  case "$(host_fonts)" in
-    *"SF Pro"*) echo "SF Pro 12" ;;
-    *Sanfrisco*) echo "Sanfrisco 13" ;;
-    *) echo "Inter 12" ;;
-  esac
-}
-desktop_font(){
-  case "$(host_fonts)" in
-    *"SF Pro"*) echo "SF Pro Medium 13" ;;
-    *Sanfrisco*) echo "Sanfrisco 13" ;;
-    *) echo "Inter SemiBold 12" ;;
-  esac
-}
+ui_font(){ echo "Inter 12"; }
+desktop_font(){ echo "Inter SemiBold 12"; }
 
 # schema|key|value rows applied (value may contain spaces)
 settings_rows(){
@@ -139,11 +133,13 @@ install_files(){
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
 <fontconfig>
-  <!-- CmMint Flat Modern: SF-style first, Inter fallback (10-foot UI).
-       Detect-only: SF Pro / Sanfrisco are never bundled. -->
+  <!-- CmMint Flat Modern: Serif titles / Inter UI, automatic on
+       pack switch. Merriweather is the shipped serif if present. -->
   <alias><family>CmMintFlat</family>
-    <prefer><family>Sanfrisco</family><family>SF Pro</family>
+    <prefer><family>Merriweather</family><family>Serif</family>
     <family>Inter</family><family>DejaVu Sans</family></prefer></alias>
+  <alias><family>serif</family>
+    <prefer><family>Merriweather</family><family>DejaVu Serif</family></prefer></alias>
   <alias><family>sans-serif</family>
     <prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias>
 </fontconfig>
@@ -161,7 +157,7 @@ XML
     log "dry-run: cp -a $THEME_SRC -> $THEME_DST (+marker)"
     log "dry-run: cp -a $ICON_SRC -> $ICON_DST (+marker, icon cache)"
     log "dry-run: cp $WALL_SRC -> $WALL_DST"
-    log "dry-run: write $FONTCONF_DST (Sanfrisco/SF Pro -> Inter fallback)"
+    log "dry-run: write $FONTCONF_DST (Serif titles / Inter UI)"
   fi
 }
 
@@ -213,29 +209,49 @@ do_revert(){
     run cp -a "$STATE/theme-backup" "$THEME_DST"
   fi
   if [ -f "$ICON_DST/$MARKER" ]; then run rm -rf "$ICON_DST"; fi
-  run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST"
+  run rm -f "$WALL_DST" "$FONTCONF_DST" "$AUTOSTART_DST" "$OTHER_AUTOSTART_DST"
   CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" --revert $([ "$APPLY" = 1 ] && echo --apply)
-  log "revert done (apply=$APPLY); backup kept at $BACKUP"
+  log "revert done (apply=$APPLY); originals restored, no pack/default re-apply, both autostarts removed; backup kept at $BACKUP"
 }
 
 do_check(){
   local fail=0
   for f in "$THEME_SRC/index.theme" "$THEME_SRC/cinnamon/cinnamon.css" \
            "$THEME_SRC/gtk-3.0/gtk.css" "$THEME_SRC/gtk-4.0/gtk.css" \
-           "$THEME_SRC/metacity-1/metacity-theme-3.xml" "$WALL_SRC"; do
+           "$THEME_SRC/metacity-1/metacity-theme-3.xml" "$WALL_SRC" \
+           "$ICON_SRC/index.theme" "$HERE/config/flatmodern-theme.toml" \
+           "$HERE/config/theme-packs.toml"; do
     if [ -f "$f" ]; then log "ok: $f"; else echo "MISSING: $f" >&2; fail=1; fi
   done
-  python3 - "$THEME_SRC" <<'PY' || fail=1
-import sys, xml.etree.ElementTree as ET, pathlib
-root = pathlib.Path(sys.argv[1])
-ET.parse(root / "metacity-1/metacity-theme-3.xml")
-for css in root.rglob("*.css"):
+  python3 - "$THEME_SRC" "$ICON_SRC" <<'PYEOF' || fail=1
+import pathlib, re, sys
+import xml.etree.ElementTree as ET
+theme, icons = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+ET.parse(theme / "metacity-1/metacity-theme-3.xml")
+for css in theme.rglob("*.css"):
     text = css.read_text()
     assert text.count("{") == text.count("}"), f"unbalanced braces: {css}"
-print("ok: metacity XML parses, CSS braces balanced")
-PY
-  [ -f "$ICON_SRC/index.theme" ] && log "ok: $ICON_SRC/index.theme" || { echo "MISSING icons" >&2; fail=1; }
-  log "icons: $(find "$ICON_SRC" -name '*.svg' 2>/dev/null | wc -l) svg"
+    assert "Chicago" not in text, f"Chicago leaked into Flat: {css}"
+svgs = sorted(icons.rglob("*.svg"))
+assert len(svgs) >= 600, len(svgs)
+colours = set()
+for svg in svgs:
+    text = svg.read_text(); ET.parse(svg)
+    assert "#3a3a3c" not in text, f"mono ink left in Flat icon {svg.name}"
+    assert "#000000" not in text, f"hard black ink in Flat icon {svg.name}"
+    colours |= {c for c in re.findall(r"#[0-9a-f]{6}", text)
+                if c != "#ffffff"}
+    if svg.name.endswith("-symbolic.svg"):
+        assert "<rect" not in text, f"symbolic tile blob {svg.name}"
+    else:
+        assert "<rect" in text, f"tile missing {svg.name}"
+assert len(colours) >= 8, f"Flat icons not colour: {sorted(colours)}"
+print(f"ok: metacity XML, CSS braces, {len(svgs)} colour icons, "
+      f"{len(colours)} hues, no mono #3a3a3c, no Chicago in Flat")
+PYEOF
+  case "$(titlebar_font)" in *Serif*|*Merriweather*) log "ok: titlebar Serif ($(titlebar_font))" ;;
+    *) echo "FAIL: Flat titlebar not Serif: $(titlebar_font)" >&2; fail=1 ;; esac
+  [ "$(ui_font)" = "Inter 12" ] && log "ok: UI Inter 12" || { echo "FAIL: Flat UI not Inter" >&2; fail=1; }
   log "fonts would be: titlebar $(titlebar_font); ui $(ui_font); desktop $(desktop_font)"
   log "current cinnamon theme: $("$GS" get org.cinnamon.theme name 2>/dev/null || echo unknown)"
   [ "$fail" = 0 ] && log "check: PASS" || { echo "check: FAIL" >&2; exit 1; }
@@ -250,6 +266,7 @@ if [ "$REVERT" = 1 ]; then do_revert; exit 0; fi
 
 backup_first
 install_files
+run rm -f "$OTHER_AUTOSTART_DST"  # pack switch: no stale Classic autostart
 CMMINT_HOME="$UHOME" bash "$HERE/scripts/configure-search-rows.sh" $([ "$APPLY" = 1 ] && echo --apply)
 apply_settings
 install_autostart

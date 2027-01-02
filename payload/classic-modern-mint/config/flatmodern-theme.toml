@@ -1,26 +1,25 @@
 # CmMint Flat Modern theme tokens — docs/FLATMODERN-THEME.md
 # Flat modern macOS-like surfaces + Bootstrap 5 / GridCore accents.
-# Opt-in pack; Classic (System 7) stays the USB default.
+# Opt-in pack; Wireframe/Classic stays the USB default.
+# Flat = colour/modern icons + Serif titles / Inter UI (auto on switch).
 [theme]
 name = "CmMint-FlatModern"
 cinnamon = "CmMint-FlatModern"
 gtk = "CmMint-FlatModern"
 window_manager = "CmMint-FlatModern"
-icons = "CmMint-FlatModern"   # flat squircle variant, Inherits=Papirus,hicolor
+icons = "CmMint-FlatModern"   # COLOUR squircle variant, Inherits=Papirus,hicolor
 cursor = "DMZ-White"
 wallpaper = "src/wallpaper/cmmint-flatmodern-1920x1080.png"
 wallpaper_options = "zoom"
 button_layout = "close:minimize,maximize"   # traffic lights, left
 
 [fonts]
-# SF-style fonts are detect-only, never bundled: SF Pro is
-# Apple-licensed (do not redistribute); Sanfrisco referenced only if
-# already on the host. Inter is the shipped fallback.
-titlebar_preferred = "Sanfrisco 15"        # else SF Pro Semibold 14
-titlebar_fallback = "Inter SemiBold 12"
-ui_preferred = "SF Pro 12"                 # else Sanfrisco 13
-ui_fallback = "Inter 12"                   # 10-foot: x1.2 scaling = ~14.4pt effective
-desktop = "SF Pro Medium 13"               # else Sanfrisco 13 / Inter SemiBold 12
+# Serif/Inter, automatic on pack switch (audit 2027-01-02):
+# Serif titles/headings, Inter UI/desktop. Merriweather is the
+# shipped serif when present; generic Serif otherwise.
+titlebar = "Merriweather 12"   # else Serif 12
+ui = "Inter 12"
+desktop = "Inter SemiBold 12"
 mono = "JetBrains Mono 12"
 text_scaling_factor = 1.2
 

@@ -472,7 +472,7 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
    Material 3 outlined mono set via the icon theme; app tray
    icons that ship their own pixmap cannot be rethemed. */
 .panelRight StIcon, .panelRight .panel-status-button StIcon,
-.panelRight .applet-box StIcon { icon-size: 24px; }
+.panelRight .applet-box StIcon { icon-size: 20px; } /* right zone 20, left/center 22 */
 
 /* ===== Checkover: shell menus/popovers/dialogs (Fred 2026-12-29) =====
    Same tokens as GTK: line 2px, pad 12px, row 36px, Chicago 12pt

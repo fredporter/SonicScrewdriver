@@ -1,1 +1,40 @@
-{"background":{"service_worker":"background.js"},"content_scripts":[{"css":["reading.css"],"js":["content.js"],"matches":["http://*/*","https://*/*"],"run_at":"document_idle"}],"declarative_net_request":{"rule_resources":[{"enabled":true,"id":"frame","path":"rules.json"}]},"description":"Reading mode + Inspect side panel in one Chromium window.","host_permissions":["<all_urls>"],"manifest_version":3,"name":"CmMint Reading Browser","permissions":["storage","declarativeNetRequestWithHostAccess"],"version":"1.2.0"}
+{
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "css": [
+        "reading.css"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "enabled": false,
+        "id": "frame",
+        "path": "rules.json"
+      }
+    ]
+  },
+  "description": "Reading mode + Inspect side panel in one Chromium window.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "manifest_version": 3,
+  "name": "CmMint Reading Browser",
+  "permissions": [
+    "storage",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "version": "1.3.0"
+}

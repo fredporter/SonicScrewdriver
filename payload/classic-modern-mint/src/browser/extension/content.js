@@ -10,20 +10,49 @@
   const panel = document.createElement("div");
   panel.id = "cmmint-panel";
   panel.innerHTML = '<div id="cmmint-panel-head"><span>Inspect — browser</span>' +
-    '<span id="cmmint-panel-url"></span><button data-p="reload" title="Reload">↻</button>' +
+    '<input id="cmmint-panel-url" type="text" spellcheck="false" ' +
+    'aria-label="Inspect URL"><button data-p="reload" title="Reload">↻</button>' +
     '<button data-p="close" title="Close panel (Esc)">✕</button></div>' +
     '<iframe id="cmmint-panel-frame" allow="clipboard-read; clipboard-write"></iframe>';
   document.documentElement.appendChild(panel);
   const frame = panel.querySelector("iframe");
+  // Frame-header stripping (rules.json) is OFF by default and only
+  // enabled while Inspect is open — never broad/all-subframe always.
+  function setFrameStrip(on) {
+    try { chrome.runtime.sendMessage({ cmmint: "frame-strip", on }); }
+    catch (e) { /* background asleep: Inspect still tries to load */ }
+  }
+  function safeUrl(raw) {
+    // Editable URL bars: bare host -> https, words -> search,
+    // only http/https/file/about ever navigate.
+    const s = String(raw || "").trim();
+    if (!s) return null;
+    if (/^(https?|file|about):/i.test(s)) return s;
+    if (/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(s) ||
+        /^localhost([:\/?#].*)?$/.test(s) ||
+        /^\d+\.\d+\.\d+\.\d+([:\/?#].*)?$/.test(s))
+      return "https://" + s;
+    return "https://duckduckgo.com/?q=" + encodeURIComponent(s);
+  }
   function openPanel(url) {
-    frame.src = url;
-    panel.querySelector("#cmmint-panel-url").textContent = url;
+    const target = safeUrl(url);
+    if (!target) return;
+    setFrameStrip(true);
+    frame.src = target;
+    panel.querySelector("#cmmint-panel-url").value = target;
     requestAnimationFrame(() => panel.classList.add("open"));
   }
   function closePanel() {
     panel.classList.remove("open");
+    setFrameStrip(false);
     setTimeout(() => { frame.src = "about:blank"; }, 320);
   }
+  panel.querySelector("#cmmint-panel-url")
+    .addEventListener("keydown", (e) => {
+      if (e.key === "Enter") openPanel(e.target.value);
+      if (e.key === "Escape") closePanel();
+      e.stopPropagation();
+    });
   panel.addEventListener("click", (e) => {
     if (e.target.dataset.p === "close") closePanel();
     if (e.target.dataset.p === "reload") frame.src = frame.src;
@@ -32,6 +61,10 @@
     if (e.key === "Escape" && panel.classList.contains("open")) closePanel();
   });
   window.addEventListener("message", (e) => {
+    // Origin check: only this window, same origin (the router posts
+    // with targetOrigin = location.origin via DevTools evaluate).
+    // Cross-origin frames/pages cannot drive Inspect.
+    if (e.source !== window || e.origin !== location.origin) return;
     if (e.data && e.data.cmmint === "open-plain") openPanel(e.data.url);
     if (e.data && e.data.cmmint === "close-plain") closePanel();
   });
@@ -43,13 +76,25 @@
   bar.innerHTML =
     '<button data-a="back" title="Back">←</button>' +
     '<button data-a="fwd" title="Forward">→</button>' +
-    '<span id="cmmint-url"></span>' +
+    '<input id="cmmint-url" type="text" spellcheck="false" ' +
+    'aria-label="Reader URL — type a URL or search, Enter to go">' +
     '<button data-a="extract">Extract</button>' +
     '<button data-a="toggle">Original</button>' +
     '<button data-a="plain">Inspect</button>' +
     '<button data-a="theme" title="Light/dark">◐</button>';
   document.documentElement.appendChild(bar);
-  bar.querySelector("#cmmint-url").textContent = location.href;
+  const urlBox = bar.querySelector("#cmmint-url");
+  urlBox.value = location.href;
+  urlBox.addEventListener("focus", () => urlBox.select());
+  urlBox.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      const target = safeUrl(urlBox.value);
+      if (target) location.href = target;
+    } else if (e.key === "Escape") {
+      urlBox.value = location.href; urlBox.blur();
+    }
+  });
   // Light/dark like the published pages: system pref until pinned.
   const themeKey = "cmmint-theme";
   function applyTheme() {

@@ -29,13 +29,15 @@ html[data-cmmint-theme="light"]{color-scheme:light}
 #cmmint-bar{position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--cmmint-bg);color:var(--cmmint-fg);border-bottom:1px solid var(--cmmint-border);font:13px var(--cmmint-sans)}
 #cmmint-bar button{background:transparent;color:var(--cmmint-muted);border:1px solid var(--cmmint-border);border-radius:var(--cmmint-radius);padding:2px 10px;font:inherit;cursor:pointer}
 #cmmint-bar button:hover{color:var(--cmmint-fg);background:var(--cmmint-surface)}
-#cmmint-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cmmint-muted)}
-#cmmint-panel{position:fixed;top:37px;right:0;bottom:0;width:min(560px,55vw);z-index:2147483646;background:var(--cmmint-bg);color:var(--cmmint-fg);border-left:1px solid var(--cmmint-border);transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;font:13px var(--cmmint-sans)}
+#cmmint-url{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:var(--cmmint-radius);padding:2px 8px;font:inherit;color:var(--cmmint-muted)}
+#cmmint-url:focus{outline:none;border-color:var(--cmmint-border);background:var(--cmmint-surface);color:var(--cmmint-fg)}
+#cmmint-panel{position:fixed;top:37px;right:0;bottom:0;width:min(440px,42vw);z-index:2147483646;background:var(--cmmint-bg);color:var(--cmmint-fg);border-left:1px solid var(--cmmint-border);transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;font:13px var(--cmmint-sans)}
 #cmmint-panel.open{transform:translateX(0)}
 #cmmint-panel-head{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--cmmint-border);background:var(--cmmint-bg);color:var(--cmmint-fg)}
 #cmmint-panel-head button{background:transparent;color:var(--cmmint-muted);border:1px solid var(--cmmint-border);border-radius:var(--cmmint-radius);padding:0 8px;font:inherit;cursor:pointer}
 #cmmint-panel-head button:hover{color:var(--cmmint-fg);background:var(--cmmint-surface)}
-#cmmint-panel-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cmmint-muted)}
+#cmmint-panel-url{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:var(--cmmint-radius);padding:2px 8px;font:inherit;color:var(--cmmint-muted)}
+#cmmint-panel-url:focus{outline:none;border-color:var(--cmmint-border);background:var(--cmmint-surface);color:var(--cmmint-fg)}
 #cmmint-panel-frame{flex:1;width:100%;border:0;background:#fff}
 
 /* ── Prose: docs-library recipe over the live DOM ──────────────

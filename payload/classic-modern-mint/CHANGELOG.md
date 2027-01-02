@@ -1,5 +1,41 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2027-01-02 (audit batch B: Flat/browser/style/docs/tests)
+
+Static/agentdigital proof only — NOT live on everland (SSH blocked,
+Tailscale additional check); land-on-wake queued.
+
+- Flat pack is colour/modern: 692 Material wght400 icons recoloured
+  per category/keyword (Bootstrap/modern palette, tinted squircle
+  tiles, symbolic plain colour), no mono `#3a3a3c`. Pack switch
+  auto-sets Serif titles (Merriweather/Serif) + Inter UI; Classic
+  stays mono Chicago (never bold) / Inter. Diamond Flat likewise.
+- Style/theme revert restores recorded originals only, never
+  re-applies pack/default settings, and removes both packs'
+  autostart entries; pack switch clears the other pack's autostart.
+  `--check` deepened both packs (colour/mono icons, fonts, Chicago
+  never bold, Monaco relative-only, CSS/XML, config presence).
+- Web Reader: URL bar editable (Enter navigates, Esc restores;
+  home page too), Inspect panel narrower (min(440px,42vw)) with
+  editable URL, frame-header stripping disabled by default and
+  enabled only while Inspect is open, postMessage origin/source
+  checked with http/https/file/about allowlist, router posts with
+  targetOrigin=location.origin (no wildcard).
+- Obsidian opens ~/Documents/Vault everywhere: install writes the
+  user desktop override; no legacy ~/Vault path remains.
+- x-www-browser guard in configure-zen-browser.sh (+ first-run):
+  never point the alternative at a missing zen binary; repoint to
+  firefox/chromium on --apply only (no sudo run live).
+- Stale tests fixed: wireframe bigger-icons right zone 20px (CSS
+  panelRight 24->20), diamond canonical menu list; symbolic-icon
+  check skips cleanly without PyGObject.
+- Docs PANEL/DIAMOND/FLATMODERN/BROWSER/README de-staled (top 48px
+  toolbar, no cornerbar, menu max 75%, current menu list).
+- configure-diamond --apply cleans stale installed applet
+  icon*.svg, keeping icon-command-{black,white}.svg only.
+- depot_manifest: not capsule-owned (cli/sonic/lib), out of batch
+  B capsule scope — left for its owning lane.
+
 ## Unreleased — 2026-12-29 (Web Reader card, finalised for USB)
 
 - ⌘ main menu gains a **Web Reader** card (mono `menu-book`,
