@@ -697,3 +697,7 @@ Themed name -> source:
   zoom-in -> zoom_in
   zoom-original -> crop_free
   zoom-out -> zoom_out
+  category-search -> manage_search
+  category-search-symbolic -> manage_search
+  mail-attachment -> attach_file
+  mail-attachment-symbolic -> attach_file

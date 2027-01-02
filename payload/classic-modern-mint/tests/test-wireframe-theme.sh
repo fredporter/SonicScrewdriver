@@ -249,13 +249,14 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
                    ".nemo-window .sidebar treeview.view,",
                    "font-size: 12pt;",
                    "min-height: 36px; padding: 4px 10px;",
-                   "placessidebar { -GtkPlacesSidebar-icon-size: 24; }",
+                   "placessidebar { -GtkPlacesSidebar-icon-size: 28; }",
                    "-GtkTreeView-horizontal-separator: 12;"):
         assert needle in css, f"{rel}: missing {needle!r}"
 cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
 assert "icon-size: 28px" in cin and "icon-size: 32px" not in cin
-# right system toolbar one step smaller (Fred 14:12): 24 scoped to .panelRight only
-assert ".panelRight StIcon" in cin and cin.count("icon-size: 24px") == 1
+# right system toolbar smaller (Fred 2026-12-29): 20 scoped to .panelRight only
+assert ".panelRight StIcon" in cin and cin.count("icon-size: 20px") == 1
+assert "icon-size: 24px" not in cin
 apply = (root / "scripts/apply-wireframe-theme.sh").read_text()
 assert chr(34)+"left"+chr(34)+": 22" in apply
 cin2 = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
@@ -372,7 +373,53 @@ assert cin.rstrip().endswith("}") and "Toolbar strut line" in cin
 assert "box-shadow: 0 2px 0 #000000" in cin
 print("ok: maximised 2px frame, panel strut border")
 PYMAX
-echo "ALL PASS"
+
+# Audit A (Fred approved 2027-01-02, static/not-live), merged with
+# main: chrome icon fill + missing names, canonical tabs (main
+# actual-tab grammar), grid gaps, filepicker bottom row, Xed
+# Monaco statusbar 9.8pt, search underline, settings.ini toolbar
+# lever, clock Monaco relative. Everland proof still owed.
+python3 - "$HERE" <<'PYAUDIT'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
+            "src/themes/CmMint-Wireframe/gtk-4.0/gtk.css"):
+    css = (root / rel).read_text()
+    tail = css.rsplit("Audit A: themes/icons/windows", 1)[1]
+    for needle in ("-GtkPlacesSidebar-icon-size: 28",
+                   "notebook > header tab:checked",
+                   "background-color: #000000; color: #ffffff",
+                   "flowboxchild { margin: 6px; padding: 0; }",
+                   "grid > button { margin: 6px; }",
+                   "filechooser .dialog-action-area",
+                   "Monaco", "font-size: 9.8pt",
+                   "border-bottom: 2px solid #000000",
+                   "button.toggle:checked"):
+        assert needle in tail, f"{rel}: audit missing {needle!r}"
+    assert css.count("flowboxchild {") == 1, f"{rel}: flowbox not deduped"
+    assert "margin: -1px" not in tail, f"{rel}: seam overlap back"
+    assert "font-weight: bold" not in tail, rel
+ini = (root / "src/themes/CmMint-Wireframe/gtk-3.0/settings.ini").read_text()
+assert "gtk-toolbar-icon-size=large-toolbar" in ini
+icons = root / "src/icons/CmMint-Wireframe/scalable/actions"
+for name in ("mail-attachment.svg", "mail-attachment-symbolic.svg",
+             "category-search.svg", "category-search-symbolic.svg"):
+    assert (icons / name).is_file(), name
+    assert "#000000" in (icons / name).read_text(), name
+flat = root / "src/icons/CmMint-FlatModern/scalable/actions"
+for name in ("mail-attachment-symbolic.svg", "category-search-symbolic.svg"):
+    assert (flat / name).is_file(), f"flat {name}"
+norm = (root / "scripts/normalize-symbolic-icons.py").read_text()
+assert "CHROME_TARGET = 0.88" in norm and "mail-attachment" in norm
+assert "FINDER_TARGET = 0.92" in norm and "WINDOW_CONTROLS" in norm
+gen = (root / "scripts/generate-material-icons.py").read_text()
+assert '"mail-attachment": "attach_file"' in gen
+assert '"category-search-symbolic": "manage_search"' in gen
+cin = (root / "src/themes/CmMint-Wireframe/cinnamon/cinnamon.css").read_text()
+assert ".calendar-applet .applet-label" in cin and "Monaco" in cin
+assert ".cmmint-clock .applet-label" in cin
+print("ok: audit A icons/tabs/grid/filepicker/Xed/search/clock (merged)")
+PYAUDIT
 
 echo "== window chrome icons one geometry (Fred 2026-12-29) =="
 python3 - "$HERE" <<'PYW'
@@ -393,3 +440,4 @@ for rel in ("src/themes/CmMint-Wireframe/gtk-3.0/gtk.css",
     assert "min-width: 24px; min-height: 24px" in css, rel
 print("ok: window chrome icons one geometry, black, 2px stroke")
 PYW
+echo "ALL PASS"

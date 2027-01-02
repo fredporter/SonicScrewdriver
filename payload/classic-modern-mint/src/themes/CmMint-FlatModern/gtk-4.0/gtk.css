@@ -211,3 +211,36 @@ filechooser placessidebar row image,
   -gtk-icon-transform: scale(1.5);
   min-width: 24px; min-height: 24px;
 }
+
+/* Audit A parity (Fred approved 2027-01-02, static/not-live):
+   same structure as Wireframe, Flat dress. Merged with main:
+   actual connected tabs and Monaco statusbar 9.8pt above stand
+   (no inset tab underline, no 10pt override); Audit A adds
+   grid gaps with one border each, places icons 28, filepicker
+   bottom row allocated, search underline only, checked toggle
+   clearly distinct. */
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+placessidebar row image { min-width: 28px; min-height: 28px; margin-right: 8px; }
+toolbar button image, .nemo-window toolbar button image,
+.nemo-window statusbar button image, filechooser image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+}
+flowbox { padding: 6px; }
+flowboxchild { margin: 6px; padding: 0; }
+grid > button { margin: 6px; }
+button.toggle:checked { background-color: @fm_ink; color: #ffffff; }
+button.toggle:checked image { color: #ffffff; }
+notebook.frame > border, notebook > stack frame > border,
+statusbar frame > border, .statusbar frame > border {
+  border: none; box-shadow: none;
+}
+filechooser .dialog-action-area, .file-chooser .dialog-action-area {
+  padding: 12px; min-height: 44px;
+}
+filechooser buttonbox, filechooserwidget buttonbox { padding: 6px 0; }
+searchentry, entry.search, .cmmint-search-row entry,
+toolbar.cmmint-search-bar entry {
+  border: none; border-bottom: 2px solid @fm_ink; border-radius: 0;
+  box-shadow: none; outline: none; min-height: 36px; padding: 4px 12px;
+}
+.cmmint-search-row, toolbar.cmmint-search-bar { border-bottom: none; padding: 12px; }

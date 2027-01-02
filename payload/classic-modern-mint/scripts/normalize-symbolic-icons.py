@@ -38,6 +38,21 @@ Two fixes, both in the vendored SVGs so every render size is crisp:
    categories and Papirus-fallback app names directly, so this
    script only normalises canvas/halo after regeneration.
 
+4. Audit A (Fred approved 2027-01-02): chrome glyphs beyond the
+   Finder set (window/zoom/list/tab/document/attachment/search...)
+   normalise to 88% long-dimension fill; mail-attachment /
+   category-search were missing entirely (Papirus fallback) and
+   are vendored Material wght400 (attach_file / manage_search,
+   generator MAP) and required here. Occupancy for chrome
+   measures dark ink, so white halo/keyline on non-symbolic
+   icons does not mask an under-filled glyph. Folder+plaque
+   icons carry no outer scale transform and already fill ~83%
+   width; they are skipped, not rescaled by their mini plaque
+   glyph scale. Precedence on merge with main: Finder/sidebar
+   92% > Audit A chrome 88% > general 80%; window controls and
+   pan triangles keep main's canonical 672/960 geometry (never
+   rescaled), and drive-removable-media keeps main's paperclip.
+
 Run: python3 scripts/normalize-symbolic-icons.py [--check]
 --check reports occupancy/aliases without writing (exit 1 if any
 glyph is under-filled or an alias is missing).
@@ -82,6 +97,21 @@ FINDER_STEMS = {
 # the canvas like the symbolic Finder set -- crisp native SVG,
 # no CSS raster upscale. Folder+plaque specials are excluded
 # (their first scale() is the plaque, not the folder).
+CHROME_TARGET = 0.88   # Audit A chrome glyphs fill more canvas
+CHROME_THRESHOLD = 0.84
+CHROME_MAX_SCALE_UP = 2.2
+CHROME = re.compile(
+    r"^(xsi-)?(go-|pan-|view-|open-menu|edit-find|folder|"
+    r"nemo-sidebar|sidebar-|zoom-|list-|tab-new|window-|"
+    r"mail-attachment|category-search|user-trash|user-home|"
+    r"drive-|starred|xapp-favorite|favorite|computer|"
+    r"network-workgroup|document-new|document-open|"
+    r"media-eject|eject|emblem-favorite)")
+REQUIRED = ("actions/mail-attachment.svg",
+            "actions/mail-attachment-symbolic.svg",
+            "actions/category-search.svg",
+            "actions/category-search-symbolic.svg")
+
 SIDEBAR_STEMS = {
     "user-home", "user-desktop", "user-bookmarks",
     "emblem-favorite", "xapp-favorite", "favorite", "starred",
@@ -201,8 +231,12 @@ def strip_halo(text):
     return HALO_GROUP.sub("", HALO_PATH.sub("", text))
 
 
-def occupancy(path):
-    """(width_fraction, height_fraction) of non-transparent pixels."""
+def occupancy(path, dark=False):
+    """(width_fraction, height_fraction) of glyph pixels.
+
+    dark=True (Audit A chrome) counts dark ink only, so a white
+    halo/keyline does not mask an under-filled glyph; the
+    Finder/sidebar rules keep main's alpha measurement."""
     import gi
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf
@@ -214,7 +248,10 @@ def occupancy(path):
         row = y * rs
         for x in range(w):
             alpha = data[row + x * n + 3] if n == 4 else 255
-            if alpha > 20:
+            ink = (data[row + x * n] < 128
+                   and data[row + x * n + 1] < 128
+                   and data[row + x * n + 2] < 128)
+            if alpha > 20 and (ink or not dark):
                 minx, maxx = min(minx, x), max(maxx, x)
                 miny, maxy = min(miny, y), max(maxy, y)
     if maxx < 0:
@@ -238,6 +275,10 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, dst)
                 print(f"alias {rel} <- {src}")
+
+    for rel in REQUIRED:
+        if not (ICONS / rel).exists():
+            problems.append(f"required chrome icon missing: {rel}")
 
     for stem in WINDOW_CONTROLS:
         for name in (stem + ".svg", stem + "-symbolic.svg"):
@@ -280,20 +321,29 @@ def main():
             else:
                 path.write_text(stripped)
                 print(f"strip halo {path.name}")
-        fw, fh = occupancy(path)
+        chrome = bool(CHROME.match(path.stem))
+        fw, fh = occupancy(path, dark=chrome)
         longest = max(fw, fh)
         stem = (path.stem.removesuffix("-symbolic")
                 .removeprefix("xsi-").removeprefix("xapp-"))
-        target = FINDER_TARGET if stem in FINDER_STEMS else TARGET
+        if stem in FINDER_STEMS:
+            target, cap = FINDER_TARGET, MAX_SCALE_UP
+        elif chrome:
+            target, cap = CHROME_TARGET, CHROME_MAX_SCALE_UP
+        else:
+            target, cap = TARGET, MAX_SCALE_UP
         if longest == 0 or longest >= target - 0.08:
             continue
         text = path.read_text()
         m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
         if not m:
+            # Folder+plaque icons: no outer scale, already ~83% fill.
+            if chrome and path.parent.name == "places":
+                continue
             problems.append(f"no scale transform: {path.name}")
             continue
         current = float(m.group(1))
-        factor = min(target / longest, MAX_SCALE_UP)
+        factor = min(target / longest, cap)
         new_scale = round(current * factor, 3)
         if check:
             problems.append(
@@ -308,21 +358,33 @@ def main():
     for path in sorted(ICONS.rglob("*.svg")):
         if path.name.endswith("-symbolic.svg"):
             continue
-        if path.stem not in SIDEBAR_STEMS:
+        stem = path.stem.removeprefix("xsi-").removeprefix("xapp-")
+        if stem in WINDOW_CONTROLS or stem in PAN_TRIANGLES:
+            continue  # main canonical geometry, never rescaled
+        sidebar = path.stem in SIDEBAR_STEMS
+        chrome = bool(CHROME.match(path.stem))
+        if not sidebar and not chrome:
             continue
-        fw, fh = occupancy(path)
+        # Sidebar keeps main's alpha measurement at 92%; chrome
+        # beyond the sidebar is Audit A dark-ink at 88%. A stem
+        # in both already carries the larger Audit A scale.
+        target = FINDER_TARGET if sidebar else CHROME_TARGET
+        cap = MAX_SCALE_UP if sidebar else CHROME_MAX_SCALE_UP
+        fw, fh = occupancy(path, dark=chrome and not sidebar)
         longest = max(fw, fh)
-        if longest == 0 or longest >= FINDER_TARGET - 0.08:
+        if longest == 0 or longest >= target - 0.08:
             continue
         text = path.read_text()
         m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
         if not m:
+            if chrome and path.parent.name == "places":
+                continue  # folder+plaque, already ~83% fill
             problems.append(f"no scale transform: {path.name}")
             continue
         current = float(m.group(1))
         if current < 0.5:
             continue  # folder+plaque: scale is the plaque glyph
-        factor = min(FINDER_TARGET / longest, MAX_SCALE_UP)
+        factor = min(target / longest, cap)
         new_scale = round(current * factor, 3)
         if check:
             problems.append(

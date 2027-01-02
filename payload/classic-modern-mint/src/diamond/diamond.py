@@ -244,8 +244,11 @@ window.diamond {{ background: {t['surface']}; color: {t['ink']};
 .diamond-subtitle {{ font-size: 18px; color: {t['muted']}; }}
 entry.diamond-search {{ font-size: 22px; padding: 8px 16px;
   background: {t['search_bg']}; color: {t['ink']};
-  border: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
-  border-radius: {0 if style in ('classic', 'wireframe') else 999}px; }}
+  /* Audit A: search underline only in Classic/Wireframe, no box. */
+  border: {'none' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-bottom: {'2px solid #000000' if style in ('classic', 'wireframe') else '1px solid ' + t['frame']};
+  border-radius: {0 if style in ('classic', 'wireframe') else 999}px;
+  box-shadow: none; outline: none; }}
 /* Selector framing (Fred 2026-12-29): single 2px lines ABOVE and
    BELOW the selector grid/list frame it properly, full width to the
    popover frame. The search row and power row carry no lines of

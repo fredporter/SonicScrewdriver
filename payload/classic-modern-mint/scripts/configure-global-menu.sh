@@ -31,7 +31,14 @@
 # because that Nemo had no appmenu env at all). The applet also
 # exports the env into Cinnamon itself, so panel-launched apps
 # work immediately, no relogin; apps already running still need
-# a restart to pick the module up. Terminal (core five, Fred
+# a restart to pick the module up. Audit A (Fred approved
+# 2027-01-02, Xed extraction on all launch paths): the session
+# env exporter src/globalmenu/cmmint-session-env.sh is installed
+# to ~/.local/share/cmmint/ and wired into ~/.xprofile,
+# ~/.xsessionrc and ~/.profile (managed blocks) as well as
+# environment.d + the autostart --push, so panel, terminal,
+# SSH/login-shell, autostart, dbus-activated and .desktop
+# launches all inherit GTK_MODULES/UBUNTU_MENUPROXY. Terminal (core five, Fred
 # 2026-12-29) exports only once its menubar exists, so --apply
 # sets org.gnome.Terminal.Legacy.Settings default-show-menubar
 # true (prior value backed up, --undo restores it); the module
@@ -96,16 +103,21 @@ for needle in ["com.canonical.AppMenu.Registrar", "org.gtk.Menus",
                "mintinstall.py", "toggle_desktop",
                "_onFocusForDesktop", "WindowType.DESKTOP"]:
     assert needle in js, needle
+exporter = (root / "src/globalmenu/cmmint-session-env.sh").read_text()
+for needle in ["appmenu-gtk-module", "UBUNTU_MENUPROXY",
+               "dbus-update-activation-environment", "--push"]:
+    assert needle in exporter, needle
 css = (base / "stylesheet.css").read_text()
 assert "ChicagoFLF" in css and "12pt" in css, css
 print("global-menu check OK: applet, registrar, GtkShell menus, "
-      "title yield")
+      "title yield, session env exporter")
 PYEOF
   exit 0
 fi
 
 # Files --apply may overwrite, relative to $HOME (backed up first).
-TARGETS=".local/share/cinnamon/applets/globalmenu@cmmint/applet.js
+TARGETS=".local/share/cmmint/cmmint-session-env.sh
+.local/share/cinnamon/applets/globalmenu@cmmint/applet.js
 .local/share/cinnamon/applets/globalmenu@cmmint/metadata.json
 .local/share/cinnamon/applets/globalmenu@cmmint/settings-schema.json
 .local/share/cinnamon/applets/globalmenu@cmmint/stylesheet.css
@@ -113,7 +125,9 @@ TARGETS=".local/share/cinnamon/applets/globalmenu@cmmint/applet.js
 .config/autostart/cmmint-global-menu-env.desktop
 .local/share/applications/org.x.editor.desktop
 .local/share/applications/nemo.desktop
-.xprofile"
+.xprofile
+.xsessionrc
+.profile"
 
 if [ "$MODE" = undo ]; then
   BK="$(ls -dt "$CMMINT_DIR"/global-menu-backup-* 2>/dev/null | head -1 || true)"
@@ -200,6 +214,12 @@ for f in applet.js metadata.json settings-schema.json stylesheet.css; do
     ".local/share/cinnamon/applets/globalmenu@cmmint/$f"
 done
 
+install_file "$HERE/src/globalmenu/cmmint-session-env.sh" \
+  ".local/share/cmmint/cmmint-session-env.sh"
+if [ "$APPLY" = 1 ]; then
+  chmod +x "$HOME/.local/share/cmmint/cmmint-session-env.sh"
+fi
+
 # Session environment for autostart / dbus-activated GTK3 apps.
 # environment.d cannot append, so GTK_MODULES is written whole
 # (gail:atk-bridge is Mint's default pair; keep them).
@@ -218,41 +238,44 @@ EOF
 Type=Application
 Name=Global Menu environment (CmMint)
 Comment=Push GTK_MODULES/UBUNTU_MENUPROXY to dbus/systemd activation so GTK3 apps export File/Edit/View to the top toolbar
-Exec=sh -c "dbus-update-activation-environment --systemd GTK_MODULES=$GTK_MODULES_VALUE UBUNTU_MENUPROXY=1"
+Exec=sh -c "$HOME/.local/share/cmmint/cmmint-session-env.sh --push"
 Terminal=false
 X-GNOME-Autostart-enabled=true
 OnlyShowIn=X-Cinnamon;
 EOF
   echo "+ write ~/.config/autostart/cmmint-global-menu-env.desktop"
-  # ~/.xprofile: sourced by LightDM before cinnamon-session, so
-  # the whole session (Cinnamon, nemo-desktop, panel launches)
-  # inherits the env. Managed block, replaced in place on
-  # re-apply; everything else in the file is kept. --undo
-  # restores the backed-up .xprofile whole.
-  python3 - "$HOME/.xprofile" "$GTK_MODULES_VALUE" <<'PYEOF'
+  # Managed blocks sourcing the session env exporter:
+  # ~/.xprofile (LightDM, before cinnamon-session), ~/.xsessionrc
+  # (Debian Xsession) and ~/.profile (login shells: terminal and
+  # SSH launches of Xed/Nemo). Replaced in place on re-apply;
+  # everything else in each file is kept. --undo restores the
+  # backed-up files whole.
+  for profile_file in "$HOME/.xprofile" "$HOME/.xsessionrc" "$HOME/.profile"; do
+    python3 - "$profile_file" <<'PYEOF'
 import sys
 from pathlib import Path
-path, modules = Path(sys.argv[1]), sys.argv[2]
+path = Path(sys.argv[1])
 block = ("# >>> cmmint global menu >>>\n"
-         "# Classic Mac global menu: load the GTK3 menubar exporter\n"
-         "# in every GTK3 app (configure-global-menu.sh; --undo\n"
-         "# restores the previous .xprofile).\n"
-         f'export GTK_MODULES="{modules}"\n'
-         "export UBUNTU_MENUPROXY=1\n"
+         "# Classic Mac global menu: GTK3 menubar exporter env on\n"
+         "# every launch path (configure-global-menu.sh; --undo\n"
+         "# restores the previous file).\n"
+         '[ -f "$HOME/.local/share/cmmint/cmmint-session-env.sh" ] && '
+         '. "$HOME/.local/share/cmmint/cmmint-session-env.sh"\n'
          "# <<< cmmint global menu <<<\n")
 text = path.read_text() if path.is_file() else ""
 start = text.find("# >>> cmmint global menu >>>")
 end = text.find("# <<< cmmint global menu <<<")
 if start >= 0 and end > start:
-    text = text[:start] + block + text[end:].split("\n", 1)[1] \
-        if "\n" in text[end:] else text[:start] + block
+    rest = text[end:].split("\n", 1)[1] if "\n" in text[end:] else ""
+    text = text[:start] + block + rest
 else:
     if text and not text.endswith("\n"):
         text += "\n"
     text += block
 path.write_text(text)
 PYEOF
-  echo "+ write ~/.xprofile managed global-menu block (session env)"
+    echo "+ write $profile_file managed global-menu block (session env exporter)"
+  done
   # Live session too, so dbus-activated apps export right away.
   if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
@@ -310,7 +333,7 @@ PYEOF
 else
   say "write ~/.config/environment.d/cmmint-global-menu.conf (GTK_MODULES=$GTK_MODULES_VALUE UBUNTU_MENUPROXY=1)"
   say "write ~/.config/autostart/cmmint-global-menu-env.desktop (dbus-update-activation-environment)"
-  say "write ~/.xprofile managed global-menu block (GTK_MODULES/UBUNTU_MENUPROXY for the whole session)"
+  say "write ~/.xprofile + ~/.xsessionrc + ~/.profile managed blocks sourcing ~/.local/share/cmmint/cmmint-session-env.sh (all launch paths)"
   say "live dbus-update-activation-environment --systemd GTK_MODULES=... UBUNTU_MENUPROXY=1"
   say "write ~/.local/share/applications/nemo.desktop (Finder env override, menus up top)"
   say "write ~/.local/share/applications/org.x.editor.desktop (Xed env override, menus up top)"

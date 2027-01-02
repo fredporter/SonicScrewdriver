@@ -56,6 +56,17 @@ REPARENT = ANCHOR + '''        # CmMint search row (Fred 2026-12-29): move searc
             _cmmint_img = _cmmint_btn.get_image()
             if _cmmint_img is not None and hasattr(_cmmint_img, "set_pixel_size"):
                 _cmmint_img.set_pixel_size(24)
+        # Audit A: the subsearch toggle rendered as an empty box --
+        # its Glade icon-name category-search-symbolic was missing
+        # from CmMint (Papirus fallback, invisible on white). The
+        # name is vendored now (Material manage_search wght400);
+        # set it explicitly at native 24px so the toggle can never
+        # come up blank again, whatever upstream Glade carries.
+        _cmmint_toggle_img = Gtk.Image.new_from_icon_name(
+            "category-search-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
+        _cmmint_toggle_img.set_pixel_size(24)
+        self.subsearch_toggle.set_image(_cmmint_toggle_img)
+        self.subsearch_toggle.set_always_show_image(True)
         for _cmmint_id in ("label_featured", "label_categories_landing",
                            "label_top_rated"):
             _cmmint_label = self.builder.get_object(_cmmint_id)

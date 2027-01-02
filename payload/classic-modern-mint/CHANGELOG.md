@@ -1,5 +1,65 @@
 # Classic Modern Mint changelog
 
+## Unreleased — 2027-01-02 (Audit A: themes/icons/windows, static/not-live)
+
+Fred approved the remaining-audit batch A. Everland SSH was
+blocked (Tailscale additional check) while this landed on
+agentdigital, so nothing here is live-verified: proof is the
+static mock `docs/AUDIT-A-PROOF.html` / `.png` (labelled NOT
+LIVE) plus tests. Land-on-wake on everland must re-check each
+item, then apply theme + global-menu and restart Xed/Nemo.
+
+- Icons: Finder LHS/filepicker/breadcrumb/bottom-toolbar glyphs
+  read ~14px at 16px requests (Material glyph ~78-80% of canvas)
+  and `mail-attachment` / `category-search-symbolic` were missing
+  (Papirus fallback; the Software subsearch toggle rendered
+  empty). Chrome glyphs now normalise to 88% canvas fill
+  (`scripts/normalize-symbolic-icons.py`, dark-ink occupancy,
+  symbolic + non-symbolic, Flat mirrored), missing names vendored
+  wght400 (`attach_file` / `manage_search`, generator MAP), and
+  the mintinstall wrapper sets the toggle icon explicitly at
+  native 24px. App icon-size levers, no raster scale:
+  `GtkPlacesSidebar-icon-size: 28`, theme `gtk-3.0/settings.ini`
+  `gtk-toolbar-icon-size=large-toolbar` (XSettings may override
+  — verify live), GTK4 `-gtk-icon-size: 24/28px`.
+- Windows/tabs: notebook tab cascade deduped to one canonical
+  block (inactive white, active/checked inverted black, hover
+  inverted, -2px shared seams; tabs may grid-touch, buttons keep
+  external whitespace). Interior notebook-stack/frame/statusbar
+  borders paint nothing, so Compost/Xed outer frames and the
+  Trash pane bottom cannot stack to 4px; the one 2px ring stays
+  outside the whole window. Checked tab-like toggles invert
+  strongly (Compost active tab was weak).
+- Software grid: cards in 12px gaps with one 2px border each;
+  the -1px shared-seam overlap is gone, so gaps + per-card
+  borders no longer read as double lines (Wireframe + Flat).
+- Filepicker bottom action row fully allocated (12px padding,
+  44px min-height), never clipped by the window ring.
+- Xed statusbar + all statusbar info in Monaco 10pt (0.82x the
+  12pt Chicago menu font, standard weight, Chicago never bold);
+  panel clock label Monaco 10pt (`.calendar-applet .applet-label`
+  — St selector to verify live). Search fields underline-only
+  (GTK search rows + Diamond ⌘ search, Classic/Wireframe).
+- Xed menu extraction on all launch paths: session env exporter
+  `src/globalmenu/cmmint-session-env.sh` wired into `~/.xprofile`,
+  `~/.xsessionrc`, `~/.profile`, environment.d and the autostart
+  `--push` by `configure-global-menu.sh` (backup/undo cover all
+  of them), so terminal/SSH/autostart/dbus/.desktop launches
+  inherit `GTK_MODULES`/`UBUNTU_MENUPROXY` like panel launches.
+
+- Merge with main `ec27966` (incl. everland `1bd7ae4` cold audit):
+  where main's later live fixes supersede this static batch, main
+  wins and Audit A fills the gaps — actual white connected tabs
+  (single canonical 2px grammar, not inverted), Monaco statusbar
+  9.8pt = 0.82x12pt and relative 0.82em panel clock (`.cmmint-clock`,
+  calendar selector kept as fallback), Finder glyphs at main's 92%
+  fill where larger than Audit A's 88% chrome fill, window/pan
+  canonical geometry and USB paperclip glyph from main. Audit A
+  keeps: 88% chrome fill for the wider set, vendored
+  `mail-attachment`/`category-search`, Software grid gaps,
+  filepicker bottom-row padding, search underline, session-env
+  exporter on all launch paths.
+
 ## Unreleased — 2026-12-29 (final styling: Monaco ratios, Finder menus, desktop click)
 
 - Icons audited live (panel, Finder, Text Editor, Settings):

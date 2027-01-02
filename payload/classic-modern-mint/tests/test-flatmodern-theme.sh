@@ -43,7 +43,8 @@ bash "$HERE/scripts/apply-theme-pack.sh" --pack flat --apply --install-autostart
 [ -f "$CMMINT_HOME/.themes/CmMint-FlatModern/.cmmint-flatmodern-installed" ] || fail "marker missing"
 [ -f "$CMMINT_HOME/.local/share/backgrounds/cmmint-flatmodern.png" ] || fail "wallpaper missing"
 [ -f "$CMMINT_HOME/.config/autostart/cmmint-flatmodern-theme.desktop" ] || fail "autostart missing"
-grep -q "icon-theme CmMint-FlatModern" "$CMMINT_HOME/gsettings.log" || fail "icon-theme not set"
+# Flat in colour: Mint-Y icons (main a57dc6f)
+grep -q "icon-theme Mint-Y" "$CMMINT_HOME/gsettings.log" || fail "icon-theme not set"
 grep -q "font-name Inter 12" "$CMMINT_HOME/gsettings.log" || fail "Inter fallback UI font not set"
 grep -q "text-scaling-factor 1.2" "$CMMINT_HOME/gsettings.log" || fail "10-foot scaling not set"
 cp "$CMMINT_HOME/.local/share/cmmint/flatmodern/backup.env" "$TMP/backup.first"

@@ -59,19 +59,30 @@ own small applet on top of the maintained exporter:
    `diamond.setGlobalMenuPresent(true)` and the Diamond hides
    its "Classic Modern" title; otherwise the title shows beside
    the gem. (Fred's rule above, implemented in both applets.)
-4. **Environment:** the applet exports `GTK_MODULES` /
-   `UBUNTU_MENUPROXY` into the Cinnamon process, so
-   panel/Diamond-launched apps inherit the exporter immediately,
-   no relogin. `--apply` also writes
-   `~/.config/environment.d/cmmint-global-menu.conf` and an
-   autostart entry that pushes the same variables to
-   dbus/systemd activation, covering autostart and
-   dbus-activated apps. Note `environment.d` cannot append, so
-   `GTK_MODULES` is written whole as
+4. **Environment (all launch paths, Audit A 2027-01-02):** the
+   applet exports `GTK_MODULES` / `UBUNTU_MENUPROXY` into the
+   Cinnamon process, so panel/Diamond-launched apps inherit the
+   exporter immediately, no relogin. That alone misses Xed (and
+   any GTK3 app) launched from a terminal, SSH/login shell,
+   autostart, dbus activation or a `.desktop` file, because the
+   module only loads if the variables are in the app's own
+   environment at exec. `--apply` therefore installs the session
+   env exporter `src/globalmenu/cmmint-session-env.sh` to
+   `~/.local/share/cmmint/` and wires it into every path:
+   managed blocks in `~/.xprofile` (LightDM session),
+   `~/.xsessionrc` (Debian Xsession) and `~/.profile` (login
+   shells) source it; `~/.config/environment.d/
+   cmmint-global-menu.conf` covers the systemd user manager; the
+   autostart entry runs `cmmint-session-env.sh --push` for
+   dbus/systemd activation. The exporter appends
+   `appmenu-gtk-module` to any existing `GTK_MODULES` once
+   (idempotent, never clobbers). Note `environment.d` cannot
+   append, so its `GTK_MODULES` is written whole as
    `gail:atk-bridge:appmenu-gtk-module` (Mint's default pair
    kept). `~/.config/gtk-3.0/settings.ini` `gtk-modules=` does
    **not** work here — Cinnamon's XSettings daemon overrides it
-   (verified live 2026-12-28).
+   (verified live 2026-12-28). Apps already running when the env
+   lands still need a restart to pick the module up.
 
 The one system step is the package install, deliberately not
 done by the configure script (user-local, no sudo):
@@ -177,8 +188,9 @@ the current app set.
 bash scripts/configure-global-menu.sh --undo
 ```
 
-restores the applet files, environment.d conf, autostart entry
-and panel `enabled-applets` from the newest
+restores the applet files, session env exporter, environment.d
+conf, autostart entry, `~/.xprofile` / `~/.xsessionrc` /
+`~/.profile` and panel `enabled-applets` from the newest
 `~/.local/share/cmmint/global-menu-backup-<stamp>/`. Removing
 the applet also drops the Registrar name, so running GTK3 apps
 show their in-window menu line again. Full removal of the

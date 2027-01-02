@@ -32,6 +32,9 @@ patched, applied = mi.patched_source(upstream)
 assert applied, "mintinstall anchor not applied"
 assert 'add_class("cmmint-search-row")' in patched
 assert "reorder_child(_cmmint_row, 0)" in patched
+# Audit A: subsearch toggle can never render empty.
+assert "category-search-symbolic" in patched
+assert "set_always_show_image(True)" in patched
 assert "_cmmint_parent.remove(self.search_tool_item)" in patched
 compile(patched, "mintinstall.py", "exec")
 same, applied = mi.patched_source("no anchor\n")

@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>CmMint Audit A — static proof (NOT LIVE)</title>
+<!-- Audit A static proof render, Fred approved 2027-01-02.
+     NOT LIVE: everland was unreachable (Tailscale additional
+     check) when this was made on agentdigital. This mock uses
+     the actual vendored SVG icons and the Audit A CSS values
+     (2px lines, 88% glyph fill, 28px places / 24px toolbar
+     allocation, canonical inverted tabs, 12px grid gaps,
+     Monaco 10pt info, search underline). It does not prove the
+     live desktop; land-on-wake must re-check every item. -->
+<style>
+body{font-family:Inter,DejaVu Sans,sans-serif;background:#fff;color:#000;margin:24px}
+h1{font-size:20px;font-weight:normal} .warn{border:2px solid #000;padding:8px 12px}
+.win{border:2px solid #000;margin:18px 0;max-width:760px}
+.bar{border-bottom:2px solid #000;padding:6px 12px;display:flex;gap:8px;align-items:center}
+.bar img,.side img,.bottom img{width:24px;height:24px}
+.side img{width:28px;height:28px}
+.btn{border:2px solid #000;background:#fff;padding:4px;margin:0 4px;display:inline-flex}
+.btn:hover,.tab:hover,.tab.on,.toggle.on{background:#000;color:#fff}
+.btn:hover img,.tab.on img{filter:invert(1)}
+.cols{display:flex}.side{border-right:2px solid #000;padding:6px 8px;min-width:190px}
+.side div{display:flex;gap:8px;align-items:center;min-height:40px}
+.main{flex:1;padding:12px}.crumb{border:2px solid #000;padding:4px 12px;margin:0 4px}
+.bottom{border-top:2px solid #000;padding:4px 12px;display:flex;gap:8px;align-items:center;
+ font-family:Monaco,DejaVu Sans Mono,monospace;font-size:13px}
+.tabs{display:flex;border-bottom:2px solid #000}
+.tab{border:2px solid #000;border-bottom:none;padding:6px 14px;margin-right:-2px;background:#fff}
+.tab:first-child{margin-left:-2px}.tab.on{margin-bottom:-2px;border-bottom:2px solid #000}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px}
+.card{border:2px solid #000;padding:12px;background:#fff}.card:hover{background:#000;color:#fff}
+.search{border:none;border-bottom:2px solid #000;padding:4px 12px;flex:1;font-size:16px;outline:none}
+.toggle{border:2px solid #000;background:#fff;padding:4px;display:inline-flex}
+.toggle img{width:24px;height:24px}.toggle.on img{filter:invert(1)}
+.actions{border-top:2px solid #000;padding:12px;display:flex;justify-content:flex-end;gap:12px}
+.actions button{border:2px solid #000;background:#fff;padding:6px 14px;margin:0 4px}
+</style>
+<h1>CmMint Audit A — static proof render</h1>
+<p class="warn"><b>NOT LIVE.</b> Mock from Audit A CSS values + vendored
+icons, made while everland SSH was blocked. Verify every item on
+everland at land-on-wake before calling it done.</p>
+
+<div class="win"><div class="bar">
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/go-previous-symbolic.svg"></span>
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/go-next-symbolic.svg"></span>
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/go-up-symbolic.svg"></span>
+<span class="crumb">Home</span><span class="crumb">Documents</span>
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/edit-find-symbolic.svg"></span>
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/view-grid-symbolic.svg"></span>
+<span class="btn"><img src="../src/icons/CmMint-Wireframe/scalable/actions/open-menu-symbolic.svg"></span>
+</div><div class="cols"><div class="side">
+<div><img src="../src/icons/CmMint-Wireframe/scalable/places/user-home.svg">Home</div>
+<div><img src="../src/icons/CmMint-Wireframe/scalable/places/folder.svg">Documents</div>
+<div><img src="../src/icons/CmMint-Wireframe/scalable/actions/mail-attachment-symbolic.svg">Attachment</div>
+<div><img src="../src/icons/CmMint-Wireframe/scalable/places/user-trash.svg">Trash</div>
+</div><div class="main">Finder / filepicker LHS: 28px places allocation,
+chrome glyphs at 88% canvas fill, attachment vendored (was Papirus).</div></div>
+<div class="bottom"><img src="../src/icons/CmMint-Wireframe/scalable/actions/view-list-symbolic.svg">
+<img src="../src/icons/CmMint-Wireframe/scalable/actions/zoom-out.svg"> 100%
+<img src="../src/icons/CmMint-Wireframe/scalable/actions/zoom-in.svg">
+<span>bottom row: 24px allocation, Monaco info</span></div></div>
+
+<div class="win"><div class="tabs">
+<span class="tab on">Compost</span><span class="tab">Trash</span><span class="tab">notes.txt — Xed</span>
+</div><div class="main">One 2px outer ring only; active tab inverted
+black/white, inactive white, hover inverted. No stacked frame,
+no thick Trash bottom.</div>
+<div class="bottom">Ln 42, Col 7&nbsp;&nbsp;Tab Width: 4&nbsp;&nbsp;Plain Text
+<span>(Xed statusbar, Monaco 10pt = 0.82 × 12pt menu)</span></div></div>
+
+<div class="win"><div class="bar"><input class="search" value="Search software">
+<span class="toggle on"><img src="../src/icons/CmMint-Wireframe/scalable/actions/category-search-symbolic.svg"></span></div>
+<div class="grid"><div class="card">Featured</div><div class="card">Categories</div>
+<div class="card">Top Rated</div><div class="card">Card</div><div class="card">Card</div>
+<div class="card">Card</div></div>
+<div class="main">Search underline only; subsearch toggle carries
+category-search-symbolic (was empty); cards in 12px gaps, one
+2px border each, no double seam.</div></div>
+
+<div class="win"><div class="main">Filepicker</div>
+<div class="actions"><button>Cancel</button><button>Open</button></div>
+<div class="main">Bottom action row fully allocated (12px padding,
+44px min-height), never clipped by the window ring.</div></div>

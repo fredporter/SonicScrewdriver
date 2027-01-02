@@ -615,3 +615,14 @@ StIcon:insensitive {
    the same amount. */
 .panelLeft { padding-left: 8px; }
 .panelRight { padding-right: 8px; }
+
+/* Audit A (Fred approved 2027-01-02, static/not-live), merged:
+   main's tagged .cmmint-clock rule above is canonical (Monaco
+   0.82em relative, hover inverts); this calendar-applet
+   selector is only a fallback if the tag is absent, at the
+   same relative size -- never hardcoded pt. Verify on
+   everland at land-on-wake. */
+.calendar-applet .applet-label {
+  font-family: Monaco; font-size: 0.82em; font-weight: normal;
+  color: #000000;
+}
