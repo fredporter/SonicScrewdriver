@@ -120,21 +120,23 @@ def memory_info() -> dict:
 BINDERS = ["fst", "baby-shark-live", "barrel-well", "agdm-trust",
            "agent-digital-blog", "aussie-rock-musical"]
 # Canonical skill homes (sync, never duplicate): each skill installs from
-# its owning repo under ~/Code/<repo>/skills/<name>. MarkSmith/skills is
-# canonical for the 7 MarkSmith skills + the 9 Agent Digital skills
-# (agent-side ~/workspace/custom-skills copies are mirrors); uCode and
-# wp-operations own theirs. 21 skills total, hash-identical per host.
+# its owning repo under ~/Code/<repo>/skills/<name>. Archived MarkSmith
+# skills are not installed. Muse custom copies are mirrors.
 SKILL_SOURCES = {
-    "MarkSmith": ["knowledge-curation", "muse-code-everyday",
-                  "udos-documentation-index", "udos-document-organisation",
-                  "uflow-handoff", "usx-recipe", "usx-typography-audit",
-                  "late-shift-rotation", "marksmith-flows",
-                  "owning-system-diagnosis", "popcorn-launchd-recovery",
+    "MarkSmith": ["ecosystem", "knowledge-curation",
+                  "marksmith-documentation-index", "udos-document-organisation",
+                  "usx-recipe", "usx-typography-audit",
+                  "owning-system-diagnosis", "plought-decision",
                   "repo-rename-sweep", "retire-or-keep-audit",
-                  "setup-story", "show-spend-sales-forecast",
-                  "ui-surface-markup-audit"],
-    "uCode": ["gridcore-recipe", "teletext-graphics", "teletext-page"],
-    "wp-operations": ["wordpress-php", "wp-operations"],
+                  "setup-story", "ui-surface-markup-audit",
+                  "weeknights-meal-binder"],
+    "Snackbar": ["apple-snacks", "snackbar-launchd-recovery"],
+    "SonicScrewdriver": ["betterbird", "linux-systemd-recovery", "home-ssh",
+                         "google-lane", "schedule-blocks"],
+    "uCode": ["gridcore-page", "gridcore-recipe", "teletext-graphics",
+              "teletext-page"],
+    "wp-operations": ["agent-digital-hub", "show-spend-sales-forecast",
+                      "marksmith-flows", "wordpress-php", "wp-operations"],
 }
 SKILLS = [name for names in SKILL_SOURCES.values() for name in names]
 AI_SHORTCUTS = [
