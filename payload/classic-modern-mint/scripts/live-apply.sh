@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# CmMint live / first-login auto-apply: Classic Modern (System 7) or
-# Flat Modern, Diamond dashboard, 64px Popcorn panel, Sonic Terminal.
+# CmMint live / first-login auto-apply: Classic Modern (Wireframe)
+# or Flat Modern, Diamond/⌘, top Popcorn panel, Sonic Terminal,
+# Web Reader, Style, defaults, webapps, Obsidian Vault, agent IRC.
 #
 # This is the zero-touch presenter for the Try/live session (planted as
 # a Cinnamon autostart entry seeded into the Ventoy persistence
@@ -49,12 +50,28 @@ step() { # name, command...
 # script just built), theme pack last (colours/icons/wallpaper over
 # both). Terminal is independent and goes first so its launcher exists
 # before the panel pins it.
+step defaults bash "$HERE/scripts/configure-desktop-defaults.sh" $APPLY_ARG
 step terminal bash "$HERE/scripts/configure-terminal.sh" $APPLY_ARG
 step panel    bash "$HERE/scripts/configure-panel.sh" $APPLY_ARG
 step diamond  bash "$HERE/scripts/configure-diamond.sh" $APPLY_ARG --style "$PACK"
 step globalmenu bash "$HERE/scripts/configure-global-menu.sh" $APPLY_ARG
 step theme    bash "$HERE/scripts/apply-theme-pack.sh" --pack "$PACK" $APPLY_ARG
 step searchrows bash "$HERE/scripts/configure-search-rows.sh" $APPLY_ARG
+# Fred 2026-12-29 recheck: live session gets every surface too, all
+# local-only (browser launchers without apt, Obsidian Vault without
+# flatpak, webapps optional until Chromium lands via Depot-offline).
+step browser  bash "$HERE/scripts/configure-browser.sh" $APPLY_ARG --no-install
+step style    bash "$HERE/scripts/configure-style.sh" $APPLY_ARG
+step webapps  bash "$HERE/scripts/configure-webapps.sh" $APPLY_ARG --optional
+step obsidian bash "$HERE/scripts/install-obsidian.sh" $APPLY_ARG --offline
+step agent-irc bash "$HERE/scripts/configure-agent-irc.sh" $APPLY_ARG
+
+# Drive-tools boot entry (cmmint.tools=partition, Fred 2026-12-29):
+# after the desktop converges, open GParted + Disks. Detached inside
+# drive-tools.sh so live-apply never blocks on a GUI app.
+if grep -q 'cmmint.tools=partition' /proc/cmdline 2>/dev/null; then
+  step drive-tools bash "$HERE/scripts/drive-tools.sh" $APPLY_ARG
+fi
 
 if [ "$APPLY" = 1 ] && [ "$FAIL" = 0 ]; then
   printf 'pack=%s\napplied=%s\n' "$PACK" "$(date -Is 2>/dev/null || date)" \

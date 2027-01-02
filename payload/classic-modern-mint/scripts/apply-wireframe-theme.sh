@@ -203,6 +203,9 @@ install_files(){
     <prefer><family>ChicagoFLF</family><family>Sanfrisco</family>
     <family>SF Pro</family><family>Inter</family>
     <family>DejaVu Sans</family></prefer></alias>
+  <alias><family>CmMint Mono</family>
+    <prefer><family>Monaco</family><family>JetBrains Mono</family>
+    <family>DejaVu Sans Mono</family></prefer></alias>
   <alias><family>sans-serif</family>
     <prefer><family>Inter</family><family>DejaVu Sans</family></prefer></alias>
 </fontconfig>
@@ -328,9 +331,18 @@ for css in theme.rglob("*.css"):
     assert text.count("{") == text.count("}"), f"unbalanced braces: {css}"
     assert not re.search(r"font-weight:\s*(bold|[6-9]00)", text), \
         f"bold Chicago in {css}"
-    # Monaco, where used, is relative-sized (em/%), never fixed pt/px.
-    for m in re.finditer(r"Monaco[^}]*font-size:\s*([0-9.]+)(pt|px)", text):
-        raise AssertionError(f"Monaco fixed size in {css}: {m.group(0)}")
+    # Monaco, where used, is relative-sized (em/%), never fixed
+    # pt/px -- except the GTK statusbar base: 9.8pt is exactly
+    # 0.82 x 12pt menu (em base measured too large, Fred
+    # 2026-12-29) and CmMint Style regenerates it from the slider.
+    stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", stripped):
+        if "Monaco" not in body:
+            continue
+        m = re.search(r"font-size:\s*([0-9.]+)(pt|px)", body)
+        if m and not ("statusbar" in sel and m.group(0).endswith("9.8pt")):
+            raise AssertionError(
+                f"Monaco fixed size in {css}: {sel.strip()} {m.group(0)}")
 svgs = sorted(icons.rglob("*.svg"))
 assert len(svgs) >= 600, len(svgs)
 for svg in svgs:

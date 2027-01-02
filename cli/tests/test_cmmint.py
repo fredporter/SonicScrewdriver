@@ -84,6 +84,7 @@ def test_assemble_usb_layout(tmp_path):
     assert "Press Start 2P" in (theme / "theme.txt").read_text()
     alias = json.loads((layout / "ventoy" / "ventoy.json").read_text())["menu_alias"][0]["alias"]
     assert "UEFI" in alias and "LEGACY" in alias
+    assert "INSTALL/TOOLS" in alias
     assert len(alias) <= 42  # fits 28pt PressStart2P menu width
     vcfg = json.loads((layout / "ventoy" / "ventoy.json").read_text())
     assert vcfg["theme"]["fonts"] == [
@@ -94,6 +95,7 @@ def test_assemble_usb_layout(tmp_path):
     layout_md = (layout / "LAYOUT.md").read_text()
     assert "UEFI: VendorCoProductCode" in layout_md
     assert "USB Storage Device" in layout_md
+    assert "Drive Partitioning" in layout_md
     assert result["capsule_files"] == ["classic-modern-mint-20261224.tar.gz"]
     assert result["write_allowed"] is False
 
@@ -133,7 +135,8 @@ def test_rebuilt_payload_dry_run():
         subprocess.run(["bash", "-n", str(script)], check=True)
     out = subprocess.run(["bash", str(payload / "scripts/first-run.sh")],
                          capture_output=True, text=True, check=True).stdout
-    assert "dry-run" in out and "io.github.zen_browser.zen" in out
+    assert "dry-run" in out and "zen" not in out.lower().split("no zen")[0][-200:] or "No Zen" in out
+    assert "configure-browser" in out or "Chromium" in out
 
 
 def test_default_discovery_paths(tmp_path):
@@ -155,6 +158,8 @@ def test_sonic_terminal_ventoy_menu(tmp_path):
     layout = Path(result["layout"])
     cfg = (layout / "ventoy" / "ventoy_grub.cfg").read_text()
     assert "SONIC TERMINAL" in cfg and "multi-user.target" in cfg
+    assert "INSTALL CmMint to local HDD" in cfg
+    assert "DRIVE PARTITIONING" in cfg
     assert "nomodeset" in cfg and "VTOY_RET" in cfg
     assert "/casper/vmlinuz" in cfg and "/casper/initrd.lz" in cfg
     vcfg2 = json.loads((layout / "ventoy" / "ventoy.json").read_text())

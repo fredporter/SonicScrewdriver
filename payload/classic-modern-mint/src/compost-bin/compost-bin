@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Compost Bin — CmMint desktop (Fred, 2026-12-29).
+Canonical source: payload src/compost-bin/; installed to
+~/.local/bin/compost-bin. Theme class "compost-bin" scopes
+the flush notebook / single-border rules.
+
+Permanent desktop icon replacing Trash icon. Two tabs:
+1. Compost — archives grouped by binder (shared/compost + stripped),
+   automatic handling; Clean selected moves archive to system Trash.
+2. Trash — system trash contents; only the user empties it (confirm).
+Right-click "Move to Trash" in Nemo stays untouched. All cleaning
+actions logged to shared/compost/compost.log. Nothing permanent-deleted
+by cleaning; emptying Trash is the user's explicit act.
+"""
+import datetime, pathlib, shutil, subprocess
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+HOME = pathlib.Path.home()
+COMPOST = HOME / "Vaults/User/shared/compost"
+STRIPPED = HOME / "Vaults/User/shared/backups/stripped-binders"
+TRASH = HOME / ".local/share/Trash/files"
+LOG = COMPOST / "compost.log"
+
+
+def log(msg: str) -> None:
+    COMPOST.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now().isoformat(timespec="seconds")
+    with LOG.open("a") as f:
+        f.write(f"{stamp} {msg}\n")
+
+
+def size(p: pathlib.Path) -> str:
+    n = p.stat().st_size if p.is_file() else sum(
+        f.stat().st_size for f in p.rglob("*") if f.is_file())
+    return f"{n/1e6:.2f} MB" if n >= 1e6 else f"{n/1e3:.0f} KB"
+
+
+class CompostBin(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Compost Bin")
+        self.get_style_context().add_class("compost-bin")
+        self.set_default_size(720, 480)
+        tabs = Gtk.Notebook()
+        self.add(tabs)
+        self.compost_store = Gtk.ListStore(str, str, str, str)
+        self.trash_store = Gtk.ListStore(str, str, str)
+        tabs.append_page(self._page(self.compost_store,
+                         ["Binder", "Archive", "Size", "Path"],
+                         "Clean selected → Trash", self.clean_selected), Gtk.Label(label="Compost"))
+        tabs.append_page(self._page(self.trash_store,
+                         ["Item", "Size", "Path"],
+                         "Empty Trash…", self.empty_trash), Gtk.Label(label="Trash"))
+        self.refresh()
+
+    def _page(self, store, cols, button_label, handler):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        view = Gtk.TreeView(model=store)
+        view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
+        for i, title in enumerate(cols):
+            view.append_column(Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=i))
+        scroll = Gtk.ScrolledWindow()
+        scroll.add(view)
+        box.pack_start(scroll, True, True, 0)
+        bar = Gtk.Box(spacing=6)
+        btn = Gtk.Button(label=button_label)
+        btn.connect("clicked", lambda _b, v=view: handler(v))
+        refresh = Gtk.Button(label="Refresh")
+        refresh.connect("clicked", lambda _b: self.refresh())
+        bar.pack_start(btn, False, False, 0)
+        bar.pack_start(refresh, False, False, 0)
+        box.pack_start(bar, False, False, 0)
+        return box
+
+    def refresh(self):
+        self.compost_store.clear()
+        for root, kind in [(COMPOST, "compost"), (STRIPPED, "stripped")]:
+            if root.exists():
+                for f in sorted(root.rglob("*.tar.gz")):
+                    binder = f.parent.name if kind == "compost" else f.name.replace("-stripped.tar.gz", "")
+                    self.compost_store.append([binder, f"{kind}/{f.name}", size(f), str(f)])
+        self.trash_store.clear()
+        if TRASH.exists():
+            for f in sorted(TRASH.iterdir()):
+                self.trash_store.append([f.name, size(f), str(f)])
+
+    def clean_selected(self, view):
+        model, paths = view.get_selection().get_selected_rows()
+        for path in paths:
+            target = pathlib.Path(model[path][3])
+            if target.exists():
+                subprocess.run(["gio", "trash", str(target)], check=False)
+                log(f"clean compost -> trash: {target}")
+        self.refresh()
+
+    def empty_trash(self, _view):
+        dialog = Gtk.MessageDialog(transient_for=self, modal=True,
+            message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.OK_CANCEL,
+            text="Empty Trash permanently?")
+        if dialog.run() == Gtk.ResponseType.OK:
+            for f in list(TRASH.iterdir()) if TRASH.exists() else []:
+                shutil.rmtree(f) if f.is_dir() else f.unlink()
+            log("user emptied trash")
+        dialog.destroy()
+        self.refresh()
+
+
+if __name__ == "__main__":
+    win = CompostBin()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()

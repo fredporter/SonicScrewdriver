@@ -70,6 +70,14 @@ accent = "primary"
 commands = [["gtk-launch", "cmmint-browser.desktop"], ["{home}/.local/share/cmmint-browser/app/cmmint-browser.py"]]
 
 [[apps]]
+name = "CmMint Style"
+subtitle = "Pack · base fonts · sizing"
+glyph = "Aa"
+icon = "preferences-desktop-theme"
+accent = "secondary"
+commands = [["gtk-launch", "cmmint-style.desktop"], ["python3", "{home}/.local/share/cmmint/style/cmmint-style.py"]]
+
+[[apps]]
 name = "Files"
 subtitle = "Home · Vault · Documents"
 glyph = "▤"

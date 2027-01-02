@@ -70,8 +70,10 @@ mono `#3a3a3c`). Non-symbolic glyphs sit on a pale tint of their
 own hue in a squircle tile; symbolic icons are plain colour
 outline with no tile (panel recolouring would blob a tile).
 `Inherits=Papirus,hicolor` covers anything unmapped. Deployed to
-`~/.local/share/icons/CmMint-FlatModern`; marker-checked removal
-on revert.
+`~/.local/share/icons/CmMint-FlatModern` and set as
+`icon-theme` (not Mint-Y); marker-checked removal on revert.
+Regenerate with `scripts/generate-flatmodern-icons.py` after any
+Wireframe glyph/geometry change so Flat keeps those fixes in colour.
 
 ## Apply / undo
 

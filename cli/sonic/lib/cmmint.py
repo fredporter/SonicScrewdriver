@@ -249,11 +249,13 @@ def assemble_usb_layout(depot_dir: Path,
         "scripts/create-persistence.sh)\n"
         "- `/cmmint/cmmint-injection.tar.gz` — preseed success_command hook + gridcore curtain "
         "(Install stages CmMint, first login loads MarkSmith)\n"
-        "- `/cmmint/cmmint-grub.cfg` + `/cmmint/cmmint-live.cfg` — Try/Install/"
-        "plain boot menus via conf_replace\n"
+        "- `/cmmint/cmmint-grub.cfg` + `/cmmint/cmmint-live.cfg` — Try / "
+        "Install to local HDD / Drive Partitioning and Formatting "
+        "(GParted + Disks) / plain boot menus via conf_replace\n"
         "- `/ventoy/ventoy.json` + `/ventoy/theme/gridcore/` — GridCore skin + "
         "persistence/injection/conf_replace plugin config, upstream Ventoy unmodified\n"
-        "- `/ventoy/ventoy_grub.cfg` — F6 Sonic Terminal menu\n\n"
+        "- `/ventoy/ventoy_grub.cfg` — F6 menu: Install to local HDD, "
+        "Drive Partitioning, Sonic Terminal\n\n"
         "Write step (explicit device + confirmation only): Ventoy2Disk.sh from "
         "Depot ventoy pin, then copy this layout + ISO to the stick and sync.\n\n"
         "Boot instructions (offer both when flashing; payload docs/BOOT.md):\n"
@@ -262,8 +264,9 @@ def assemble_usb_layout(depot_dir: Path,
         "styled desktop; Normal mode if Ventoy asks.\n"
         "- Legacy entry (Dell F12: USB Storage Device) = menu options path: "
         "Sonic Terminal (F6), Install, compatibility/plain/OEM, hardware "
-        "detection, memtest; no curtain (no early framebuffer); no dedicated "
-        "drive/partition tools image on the stick yet.\n")
+        "detection, memtest; no curtain (no early framebuffer); Drive "
+        "Partitioning entry boots live GParted + Disks from the pinned "
+        "Mint image (no separate tools ISO needed).\n")
     return {"layout": str(layout), "capsule_files": copied, "theme_files": theme_files,
             "boot_files": boot_files,
             "persistence_backend": str(persistence),

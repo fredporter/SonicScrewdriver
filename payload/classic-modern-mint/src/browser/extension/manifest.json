@@ -12,7 +12,8 @@
       ],
       "matches": [
         "http://*/*",
-        "https://*/*"
+        "https://*/*",
+        "file:///*"
       ],
       "run_at": "document_idle"
     }

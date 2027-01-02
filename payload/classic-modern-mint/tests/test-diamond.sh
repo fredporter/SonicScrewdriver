@@ -25,7 +25,7 @@ cfg, apps = d.load_config(str(root / "config/diamond.toml"))
 names = [a["name"] for a in apps]
 # Canonical menu list (config/diamond.toml == DEFAULT_APPS mirror).
 assert names == ["MarkSmith", "SnackBar", "SnackShack", "SnackMachine",
-                 "FeedMaster", "SonicScrewdriver", "Web Reader", "Files",
+                 "FeedMaster", "SonicScrewdriver", "Web Reader", "CmMint Style", "Files",
                  "System Settings", "Software", "Vault", "Obsidian",
                  "Lock", "Suspend", "Log Out", "Restart", "Shut Down"], names
 assert cfg["columns"] == 4 and cfg["show_search"]
@@ -113,7 +113,7 @@ echo "$OUT" | grep -q "Diamond ⌘ (wireframe" || fail "default style not wirefr
 OUT="$(run_cfg --style flat)"
 echo "$OUT" | grep -q "dry-run:.*diamond@cmmint" || fail "dry-run panel plan"
 echo "$OUT" | grep -q "hidden beside Diamond; Ctrl+click" || fail "dry-run menu plan"
-[ "$(find "$TMP/home" -type f | wc -l)" = 1 ] || fail "dry-run wrote files"
+[ "$(find "$TMP/home" -type f | wc -l | tr -d ' ')" = 1 ] || fail "dry-run wrote files"
 
 # Apply (Flat): installs, ⌘ first, stock menu hidden beside it, style seeded.
 mkdir -p "$TMP/home/.local/share/cinnamon/applets/diamond@cmmint"

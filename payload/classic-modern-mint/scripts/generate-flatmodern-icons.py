@@ -10,6 +10,10 @@ own hue in a squircle tile. Symbolic icons stay plain outline (no
 tile): Gtk symbolic recolouring / panel rendering would turn a tile
 into a solid blob, exactly as in Classic — but the glyph is colour.
 
+Regenerate after any Wireframe glyph/geometry change (window
+controls, sidebar scale, pan triangles, storage) so Flat keeps
+those fixes in colour instead of the pre-fix glyphs.
+
 Tile/glyph geometry is computed from each icon's viewBox (Material
 960 coords; the custom SnackShack shopfront is 24-unit). Stale files
 from the pre-Material 147-icon set are removed so Flat names equal

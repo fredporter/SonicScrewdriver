@@ -4,7 +4,7 @@
   if (window.__cmmintReader) return;
   window.__cmmintReader = true;
   const u = new URL(location.href);
-  const exempt = (u.port === "5175" && ["127.0.0.1", "localhost"].includes(u.hostname)) ||
+  const exempt = u.protocol === "file:" || (u.port === "5175" && ["127.0.0.1", "localhost"].includes(u.hostname)) ||
                  (u.hostname.endsWith(".ts.net") && u.port === "8443");
   // One window: Inspect slides the plain page in from the right.
   const panel = document.createElement("div");
@@ -95,6 +95,18 @@
       urlBox.value = location.href; urlBox.blur();
     }
   });
+  // Link destination on hover, Monaco (Fred 2026-12-29).
+  const dest = document.createElement("div");
+  dest.id = "cmmint-dest";
+  document.documentElement.appendChild(dest);
+  document.addEventListener("mouseover", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (a) { dest.textContent = a.href; dest.style.display = "block"; }
+    else dest.style.display = "none";
+  }, true);
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest && e.target.closest("a[href]")) dest.style.display = "none";
+  }, true);
   // Light/dark like the published pages: system pref until pinned.
   const themeKey = "cmmint-theme";
   function applyTheme() {

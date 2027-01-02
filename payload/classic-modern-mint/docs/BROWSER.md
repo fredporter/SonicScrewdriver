@@ -36,8 +36,10 @@ ships disabled and is enabled only while Inspect is open, never
 broad/all-subframe. Router-to-panel postMessage uses
 `targetOrigin = location.origin` and the content script checks
 `e.source === window && e.origin === location.origin`, with an
-http/https/file/about scheme allowlist. MarkSmith and
-tailnet tools are exempt.
+http/https/file/about scheme allowlist. URL bars and the
+link-destination hover chip are Monaco at `--cmmint-url-size`
+(Style slider). MarkSmith, tailnet tools and `file:` pages are
+exempt from the reader bar but keep the Inspect panel.
 
 ## Install / revert
 

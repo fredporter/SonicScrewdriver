@@ -24,7 +24,7 @@ Safe to redo.
 
 ## Try the desktop, install nothing yet
 
-Pick the Classic Modern Mint entry, then Start Linux Mint. Success:
+Pick the Classic Modern Mint entry, then Try, Install to local HDD (not live), or Drive Partitioning and Formatting (GParted + Disks). Success:
 Try desktop loads with the CmMint hero wallpaper/panel, display and
 Wi-Fi work, Files sees internal disks untouched. On the Dell
 always-on host, stop here — never install over it. Enter: `DONE`.

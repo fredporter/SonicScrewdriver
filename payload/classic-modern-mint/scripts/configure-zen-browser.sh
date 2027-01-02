@@ -13,11 +13,16 @@
 # default remains Firefox; Zen is opt-in only when installed.
 # Test hooks: CMMINT_ZEN_BIN, CMMINT_BROWSER_BIN, CMMINT_X_WWW_BROWSER.
 set -euo pipefail
-APPLY=0; [ "${1:-}" = "--apply" ] && APPLY=1
+APPLY=0; GUARD_ONLY=0
+for a in "$@"; do case "$a" in --apply) APPLY=1;; --guard-only) GUARD_ONLY=1;; *) echo "unknown argument: $a" >&2; exit 2;; esac; done
 run(){ if [ "$APPLY" = 1 ]; then echo "+ $*"; "$@"; else echo "dry-run: $*"; fi; }
 
 # Preference notes only; no prefs/autostart edits without the story.
-run flatpak install -y flathub io.github.zen_browser.zen
+if [ "$GUARD_ONLY" = 1 ]; then
+  echo "zen guard only: not installing Zen (first-run path)"
+else
+  run flatpak install -y flathub io.github.zen_browser.zen
+fi
 echo "Zen id io.github.zen_browser.zen. Theme: apply via Zen settings UI (reversible)."
 
 ZEN_BIN="${CMMINT_ZEN_BIN:-$(command -v zen || command -v zen-browser || true)}"

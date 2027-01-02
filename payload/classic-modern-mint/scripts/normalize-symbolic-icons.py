@@ -52,6 +52,55 @@ ICONS = HERE / "src/icons/CmMint-Wireframe/scalable"
 TARGET = 0.80          # long-dimension canvas fill
 THRESHOLD = 0.72       # only touch glyphs below this
 MAX_SCALE_UP = 1.9     # chevrons need 1.82x to fill canvas
+# Finder/filepicker sidebar+toolbar+bottom-row glyphs (Fred
+# 2026-12-29 15:20/15:25: "sidebar icons, too small", then
+# "icons are blurry"): no CSS raster upscale ever -- the SVG
+# glyph itself fills 92% of canvas so the native 16px render
+# GTK requests is ~15px, crisp black, matching 12pt labels.
+FINDER_TARGET = 0.92
+FINDER_STEMS = {
+    "user-home", "go-home", "favorite", "user-favorites",
+    "starred", "non-starred", "drive-harddisk",
+    "drive-removable-media", "folder", "folder-new",
+    "folder-open", "folder-recent", "folder-documents",
+    "folder-download", "folder-music", "folder-pictures",
+    "folder-videos", "folder-desktop", "folder-templates",
+    "folder-publicshare", "folder-remote", "folder-saved-search",
+    "computer", "user-trash", "user-trash-full",
+    "document-open-recent", "network-workgroup", "network-server",
+    "go-previous", "go-next", "go-up", "go-down", "go-jump",
+    "pan-start", "edit-find", "search", "system-search",
+    "view-grid", "view-list", "view-compact", "view-dual",
+    "view-sidebar", "view-refresh", "open-menu",
+    "sidebar-show", "sidebar-hide", "nemo-sidebar-show",
+    "nemo-sidebar-hide", "nemo-sidebar-places", "nemo-sidebar-tree",
+}
+
+# Finder LHS sidebar (Fred 2026-12-29: device/drive/folder
+# icons too small, USB blurred): Nemo requests these
+# non-symbolic icons at 16px, so the glyph itself must fill
+# the canvas like the symbolic Finder set -- crisp native SVG,
+# no CSS raster upscale. Folder+plaque specials are excluded
+# (their first scale() is the plaque, not the folder).
+SIDEBAR_STEMS = {
+    "user-home", "user-desktop", "user-bookmarks",
+    "emblem-favorite", "xapp-favorite", "favorite", "starred",
+    "drive-harddisk", "drive-removable-media",
+    "media-removable", "media-flash", "folder", "folder-open",
+    "folder-recent", "folder-saved-search", "folder-remote",
+    "computer", "user-trash", "user-trash-full",
+    "network-workgroup", "network-server",
+    # Filepicker rows (Fred 2026-12-29: icons too small):
+    # places + mimetype glyphs fill the same canvas, so the
+    # chooser's fixed cell renders them larger, native SVG.
+    "folder-desktop", "folder-documents", "folder-download",
+    "folder-music", "folder-pictures", "folder-publicshare",
+    "folder-templates", "folder-videos", "inode-directory",
+    "text-x-generic", "text-plain", "image-x-generic",
+    "audio-x-generic", "video-x-generic", "package-x-generic",
+    "application-x-executable", "application-octet-stream",
+    "unknown",
+}
 
 ALIASES = {
     "status/dialog-warning-symbolic.svg": "status/mintupdate-warning-symbolic.svg",
@@ -91,6 +140,55 @@ ALIASES = {
     "actions/view-grid.svg": "actions/view-grid-symbolic.svg",
     "actions/view-list.svg": "actions/view-list-symbolic.svg",
 }
+
+
+# Window controls (Fred 2026-12-29: "minimise has gone grey in
+# windows chrome. also, all icons in windows chrome just dont look
+# right"). The generic canvas-fill scaling above gave each control
+# a different scale (close 1.388, minimise 1.569, maximise 1.062,
+# restore 0.94), so strokes disagreed and the thin low minimise
+# bar antialiased to grey. All four now share ONE geometry:
+# 672-unit glyph box (144..816) on the 960 canvas, 112-unit stroke,
+# filled shapes only -- at the 16px size GTK titlebuttons request
+# that is an 11px glyph with a solid ~2px black stroke, matching Metacity
+# SSD glyphs. Material wght400 proportions, mono, black even
+# inactive (GTK recolours symbolic; fill is pure black).
+WINDOW_CONTROLS = {
+    "window-close": '<path d="M144 -272L688 -816L816 -688L272 -144Z'
+                    'M688 -144L144 -688L272 -816L816 -272Z"/>',
+    "window-minimize": '<path d="M144 -256H816V-144H144Z"/>',
+    "window-maximize": '<path fill-rule="evenodd" d="M144 -816H816'
+                       'V-144H144ZM256 -704H704V-256H256Z"/>',
+    "window-restore": '<path fill-rule="evenodd" d="M144 -624H624'
+                      'V-144H144ZM256 -512H512V-256H256Z"/>'
+                      '<path d="M336 -816H816V-336H704V-704H336Z"/>',
+}
+
+def window_control_svg(stem):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" '
+            'height="64" viewBox="0 -960 960 960">'
+            f'<g fill="#000000">{WINDOW_CONTROLS[stem]}</g></svg>\n')
+
+
+# Dropdown/expand triangles (Fred 2026-12-29 15:27: "expand
+# dropdown icon (triangle) use a triangle shape that is evenly
+# proportioned, current one is too tall"). Filled equilateral
+# triangles, one geometry all four directions: long dimension
+# 672 units, depth 582 (= 672 x 0.866), centred on the 960
+# canvas. Replaces the tall narrow chevron (bbox ratio 0.59)
+# with ratio 0.866 -- at 16px, 11.2 x 9.7px, crisp native SVG.
+PAN_TRIANGLES = {
+    "pan-down":  "M144 -771H816L480 -189Z",
+    "pan-up":    "M144 -189H816L480 -771Z",
+    "pan-end":   "M189 -816V-144L771 -480Z",
+    "pan-start": "M771 -816V-144L189 -480Z",
+}
+
+
+def pan_triangle_svg(stem):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" '
+            'height="64" viewBox="0 -960 960 960">'
+            f'<g fill="#000000"><path d="{PAN_TRIANGLES[stem]}"/></g></svg>\n')
 
 
 HALO_PATH = re.compile(
@@ -141,8 +239,39 @@ def main():
                 shutil.copyfile(source, dst)
                 print(f"alias {rel} <- {src}")
 
+    for stem in WINDOW_CONTROLS:
+        for name in (stem + ".svg", stem + "-symbolic.svg"):
+            out = ICONS / "actions" / name
+            if check:
+                if out.read_text() != window_control_svg(stem):
+                    problems.append(f"window control drift: {name}")
+            else:
+                out.write_text(window_control_svg(stem))
+    xsi = ICONS / "actions/xsi-window-close-symbolic.svg"
+    if check:
+        if xsi.read_text() != window_control_svg("window-close"):
+            problems.append("window control drift: xsi-window-close-symbolic.svg")
+    else:
+        xsi.write_text(window_control_svg("window-close"))
+
+    for stem in PAN_TRIANGLES:
+        for name in (stem + ".svg", stem + "-symbolic.svg",
+                     "xsi-" + stem + "-symbolic.svg"):
+            out = ICONS / "actions" / name
+            if check:
+                if not out.exists() or out.read_text() != pan_triangle_svg(stem):
+                    problems.append(f"pan triangle drift: {name}")
+            else:
+                out.write_text(pan_triangle_svg(stem))
+
     changed = 0
     for path in sorted(ICONS.rglob("*-symbolic.svg")):
+        if path.stem.removesuffix("-symbolic") in WINDOW_CONTROLS:
+            continue
+        if path.name == "xsi-window-close-symbolic.svg":
+            continue
+        if path.stem.removesuffix("-symbolic").removeprefix("xsi-") in PAN_TRIANGLES:
+            continue
         text = path.read_text()
         stripped = strip_halo(text)
         if stripped != text:
@@ -153,7 +282,10 @@ def main():
                 print(f"strip halo {path.name}")
         fw, fh = occupancy(path)
         longest = max(fw, fh)
-        if longest == 0 or longest >= THRESHOLD:
+        stem = (path.stem.removesuffix("-symbolic")
+                .removeprefix("xsi-").removeprefix("xapp-"))
+        target = FINDER_TARGET if stem in FINDER_STEMS else TARGET
+        if longest == 0 or longest >= target - 0.08:
             continue
         text = path.read_text()
         m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
@@ -161,7 +293,7 @@ def main():
             problems.append(f"no scale transform: {path.name}")
             continue
         current = float(m.group(1))
-        factor = min(TARGET / longest, MAX_SCALE_UP)
+        factor = min(target / longest, MAX_SCALE_UP)
         new_scale = round(current * factor, 3)
         if check:
             problems.append(
@@ -171,6 +303,35 @@ def main():
         path.write_text(text[:m.start(1)] + str(new_scale) + text[m.end(1):])
         changed += 1
         print(f"scale {path.name}: {fw:.2f}x{fh:.2f} "
+              f"{current} -> {new_scale}")
+
+    for path in sorted(ICONS.rglob("*.svg")):
+        if path.name.endswith("-symbolic.svg"):
+            continue
+        if path.stem not in SIDEBAR_STEMS:
+            continue
+        fw, fh = occupancy(path)
+        longest = max(fw, fh)
+        if longest == 0 or longest >= FINDER_TARGET - 0.08:
+            continue
+        text = path.read_text()
+        m = re.search(r"scale\((0\.\d+|1\.\d+)\)", text)
+        if not m:
+            problems.append(f"no scale transform: {path.name}")
+            continue
+        current = float(m.group(1))
+        if current < 0.5:
+            continue  # folder+plaque: scale is the plaque glyph
+        factor = min(FINDER_TARGET / longest, MAX_SCALE_UP)
+        new_scale = round(current * factor, 3)
+        if check:
+            problems.append(
+                f"sidebar under-filled {path.name}: {fw:.2f}x{fh:.2f} "
+                f"scale {current} -> {new_scale}")
+            continue
+        path.write_text(text[:m.start(1)] + str(new_scale) + text[m.end(1):])
+        changed += 1
+        print(f"sidebar scale {path.name}: {fw:.2f}x{fh:.2f} "
               f"{current} -> {new_scale}")
 
     if check:

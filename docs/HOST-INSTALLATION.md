@@ -59,18 +59,20 @@ sonic host story --role <role> [--out path]
    registration all work before sign-in; only `muse usage` needs it.
 5. Muse Code sign-in (manual story step): `muse login`, approve the
    device code, `muse usage` shows the tier.
-6. Family skills (21) validated, installed (user scope) and enabled in
+6. Family skills validated, installed (user scope) and enabled in
    Muse Code, each from its owning repo (sync, never duplicate):
-   MarkSmith `skills/` — knowledge-curation, muse-code-everyday,
-   udos-documentation-index, udos-document-organisation, uflow-handoff,
-   usx-recipe, usx-typography-audit, plus the 9 Agent Digital skills
-   canonical there since 2026-12-24 (late-shift-rotation,
-   marksmith-flows, owning-system-diagnosis, popcorn-launchd-recovery,
-   repo-rename-sweep, retire-or-keep-audit, setup-story,
-   show-spend-sales-forecast, ui-surface-markup-audit; agent-side
-   `~/workspace/custom-skills/` copies are mirrors); uCode `skills/` —
-   gridcore-recipe, teletext-graphics, teletext-page; wp-operations
-   `skills/` — wordpress-php, wp-operations. Installed copies must be
+   MarkSmith `skills/` — ecosystem, knowledge-curation,
+   marksmith-documentation-index, udos-document-organisation,
+   usx-recipe, usx-typography-audit, owning-system-diagnosis,
+   plought-decision, repo-rename-sweep, retire-or-keep-audit,
+   setup-story, ui-surface-markup-audit, weeknights-meal-binder;
+   Snackbar `skills/` — apple-snacks, snackbar-launchd-recovery;
+   SonicScrewdriver `skills/` — betterbird, linux-systemd-recovery,
+   home-ssh, google-lane, schedule-blocks; uCode `skills/` —
+   gridcore-page, gridcore-recipe, teletext-graphics, teletext-page;
+   wp-operations `skills/` — agent-digital-hub, show-spend-sales-forecast,
+   marksmith-flows, wordpress-php, wp-operations. Archived MarkSmith
+   skills are not installed. Installed copies must be
    hash-identical to their canonical repo; `sonic host check` reports
    each skill's activation (`muse_skills_enabled`/`muse_skills_ready`).
    Orphan user skills are archived, never deleted: `muse skills
