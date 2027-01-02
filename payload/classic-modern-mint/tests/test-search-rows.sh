@@ -50,6 +50,8 @@ upstream = (
 patched, applied = cs.patched_source(upstream)
 assert applied == 2, f"settings anchors applied={applied}"
 assert "set_hexpand(True)" in patched
+assert "reorder_child(_cmmint_row, 1)" in patched, "settings search not reparented full row"
+assert "_cmmint_parent.remove(self.search_entry)" in patched
 assert 'add_class("cmmint-search-bar")' in patched
 assert 'add_class("cmmint-section-heading")' in patched
 compile(patched, "cinnamon-settings.py", "exec")

@@ -21,30 +21,30 @@ light = "#f8f9fa"
 dark = "#212529"
 
 [theme]
-gtk = "Mint-Y-Dark-Blue"
-cinnamon = "Mint-Y-Dark-Blue"
-window_manager = "Mint-Y-Dark-Blue"
-icons = "Papirus-Dark"
+gtk = "CmMint-Wireframe"
+cinnamon = "CmMint-Wireframe"
+window_manager = "CmMint-Wireframe"
+icons = "CmMint-Wireframe"
 cursor = "DMZ-White"
 cursor_size = 32
 wallpaper = "src/wallpaper/cmmint-gridcore-bootstrap-1920x1080.png"
 wallpaper_options = "zoom"
 
 [panel]
-position = "bottom"
+position = "top"  # Classic Mac system toolbar (Fred 2026-12-29)
 height = 48
-right_icon_size = 24
-left = ["menu@cinnamon.org", "separator@cinnamon.org", "grouped-window-list@cinnamon.org"]
+right_icon_size = 20
+left = ["diamond@cmmint", "menu@cinnamon.org", "globalmenu@cmmint"]
 right = ["systray@cinnamon.org", "xapp-status@cinnamon.org", "notifications@cinnamon.org",
          "printers@cinnamon.org", "removable-drives@cinnamon.org", "keyboard@cinnamon.org",
          "favorites@cinnamon.org", "network@cinnamon.org", "sound@cinnamon.org",
-         "power@cinnamon.org", "calendar@cinnamon.org", "cornerbar@cinnamon.org"]
+         "power@cinnamon.org", "calendar@cinnamon.org"]  # no cornerbar/show-desktop bar (Fred 2026-12-29)
 clock_24h = true
 clock_show_date = true
 menu_icons = true
 
 [windows]
-button_layout = ":minimize,maximize,close"
+button_layout = "close:minimize,maximize"
 
 [ventoy]
 theme = "gridcore"

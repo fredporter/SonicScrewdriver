@@ -171,9 +171,56 @@ window.nemo-desktop, window.nemo-desktop.background, nemo-desktop {
   background-color: #0d6efd; color: #ffffff; border-radius: 10px;
 }
 
-/* Audit A parity (Fred approved 2027-01-02, static/not-live). */
+/* Serif/Inter (Fred 2026-12-29): Flat headings serif, body Inter */
+window { font-family: Inter, sans-serif; }
+headerbar .title, .titlebar .title { font-family: Georgia, "DejaVu Serif", serif; font-weight: normal; }
+
+/* Info/status bar Monaco (Fred 2026-12-29), 0.82em relative;
+   CmMint Style regenerates from the sizing slider. */
+statusbar, .statusbar,
+.nemo-window statusbar, .nemo-window .statusbar {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 9.8pt; font-weight: normal;
+}
+statusbar label, .statusbar label,
+statusbar button, .statusbar button,
+statusbar combobox button, .statusbar combobox button {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal;
+}
+.maximized decoration, window.maximized decoration {
+  border-top: 2px solid #1d1d1f; box-shadow: none;
+}
+
+/* Actual tabs: active connected to content, inactive shorter,
+   single shared borders (Fred 2026-12-29). */
+notebook > header { padding: 6px 8px 0 8px; }
+notebook > header tab { margin: 4px -1px 0 0; }
+notebook > header tab:checked {
+  margin-top: 0; margin-bottom: -1px;
+  border-bottom: 1px solid @fm_paper;
+}
+
+/* Filepicker icons enlarged (Fred 2026-12-29: too small).
+   Chooser cell size is fixed in GTK; icon transform
+   re-renders the SVG glyph larger, still crisp black. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view { -gtk-icon-transform: scale(1.5); }
+filechooser placessidebar row image,
+.file-chooser placessidebar row image {
+  -gtk-icon-transform: scale(1.5);
+  min-width: 24px; min-height: 24px;
+}
+
+/* Audit A parity (Fred approved 2027-01-02, static/not-live):
+   same structure as Wireframe, Flat dress. Merged with main:
+   actual connected tabs and Monaco statusbar 9.8pt above stand
+   (no inset tab underline, no 10pt override); Audit A adds
+   grid gaps with one border each, places icons 28, filepicker
+   bottom row allocated, search underline only, checked toggle
+   clearly distinct. */
 placessidebar { -GtkPlacesSidebar-icon-size: 28; }
-placessidebar row image { -gtk-icon-size: 28px; min-width: 28px; min-height: 28px; margin-right: 8px; }
+placessidebar row image { min-width: 28px; min-height: 28px; margin-right: 8px; }
 toolbar button image, .nemo-window toolbar button image,
 .nemo-window statusbar button image, filechooser image {
   -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
@@ -187,13 +234,10 @@ notebook.frame > border, notebook > stack frame > border,
 statusbar frame > border, .statusbar frame > border {
   border: none; box-shadow: none;
 }
-statusbar, .statusbar, statusbar label, .statusbar label {
-  font-family: "Monaco", "DejaVu Sans Mono", monospace;
-  font-size: 10pt; font-weight: normal;
-}
 filechooser .dialog-action-area, .file-chooser .dialog-action-area {
   padding: 12px; min-height: 44px;
 }
+filechooser buttonbox, filechooserwidget buttonbox { padding: 6px 0; }
 searchentry, entry.search, .cmmint-search-row entry,
 toolbar.cmmint-search-bar entry {
   border: none; border-bottom: 2px solid @fm_ink; border-radius: 0;

@@ -283,7 +283,7 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
   box-shadow: 4px 4px 0 #000000;
 }
-.modal-dialog-button:default { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000; }
+.modal-dialog-button:default { background-color: #000000; color: #ffffff; box-shadow: none; }
 StScrollBar StBin#trough { background-color: #ffffff; border: 2px solid #000000; }
 StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
   background-color: #ffffff; border: 2px solid #000000; border-radius: 0;
@@ -312,6 +312,13 @@ StScrollBar StButton#vhandle:hover, StScrollBar StButton#hhandle:hover {
 .applet-label, .panel-top .applet-label, .panel-bottom .applet-label {
   font-family: ChicagoFLF; font-size: 12pt; font-weight: normal;
   color: #000000;
+}
+/* Date/time is Monaco (Fred 2026-12-29: third font style).
+   configure-panel tags the calendar applet cmmint-clock;
+   JetBrains Mono fallback when Monaco is not host-seeded. */
+.cmmint-clock .applet-label {
+  font-family: Monaco; /* St parser: single family only -- comma list dropped the whole rule, clock stayed Chicago (Fred 2026-12-29) */
+  font-size: 0.82em; font-weight: normal; color: #000000; /* 0.82x menu (stage/applet 12pt), Fred 2026-12-29: relative, never hardcoded */
 }
 
 /* Hover text (right toolbar): white plaque like desktop icon titles
@@ -467,12 +474,13 @@ StScrollBar StButton#vhandle, StScrollBar StButton#hhandle {
 /* System toolbar right side one step smaller (Fred 2026-12-28
    14:12: "reduce system icons in size - system toolbar right
    hand side. use material3 outlined where possible").
-   Right zone 24px canvas (was 28); left Diamond/title, menus
+   Right zone 20px canvas (live zone + Style base, Fred 2026-12-29);
+   left Diamond/title, menus
    and window icons unchanged at 28. Glyphs are the CmMint
    Material 3 outlined mono set via the icon theme; app tray
    icons that ship their own pixmap cannot be rethemed. */
 .panelRight StIcon, .panelRight .panel-status-button StIcon,
-.panelRight .applet-box StIcon { icon-size: 24px; }
+.panelRight .applet-box StIcon { icon-size: 20px; }
 
 /* ===== Checkover: shell menus/popovers/dialogs (Fred 2026-12-29) =====
    Same tokens as GTK: line 2px, pad 12px, row 36px, Chicago 12pt
@@ -543,11 +551,78 @@ StIcon:insensitive {
   border: none; box-shadow: none;
 }
 
-/* Audit A (Fred approved 2027-01-02, static/not-live): clock/info
-   is Monaco at 0.82x the 12pt Chicago menu font (10pt), standard
-   weight. Selector is the calendar applet's label; verify on
-   everland at land-on-wake (St class names are not in this repo). */
-.calendar-applet .applet-label, .panel-top .calendar-applet .applet-label {
-  font-family: Monaco; font-size: 10pt; font-weight: normal;
+/* Toolbar hover inversion (Fred 2026-12-29 15:18: "hovering
+   system toolbar icons doesnt always invert them properly
+   (black on black) includes date/time").
+   Root cause: .applet-box:hover painted the black fill, but the
+   later black-icons block forced StIcon/applet-label black with
+   only an :active white variant -- hover was black-on-black for
+   every RHS icon and the clock. Hover now inverts glyph AND
+   label white on black, clock included; Monaco date/time rule
+   above stands (live proof needs Cinnamon reload after theme
+   install -- theme landed 15:08, shell had started 15:06). */
+.panel-top .applet-box:hover, .panel-bottom .applet-box:hover,
+.panel-top .panel-button:hover, .panel-bottom .panel-button:hover,
+.panel-top .panel-status-button:hover,
+.panel-bottom .panel-status-button:hover,
+.panel-top .applet-box:active, .panel-bottom .applet-box:active {
+  background-color: #000000; color: #ffffff;
+}
+.panel-top .applet-box:hover StIcon,
+.panel-bottom .applet-box:hover StIcon,
+.panel-top .panel-button:hover StIcon,
+.panel-bottom .panel-button:hover StIcon,
+.panel-top .panel-status-button:hover StIcon,
+.panel-bottom .panel-status-button:hover StIcon,
+.panel-top .applet-box:active StIcon,
+.panel-bottom .applet-box:active StIcon,
+.panel-top .applet-box:hover .applet-label,
+.panel-bottom .applet-box:hover .applet-label,
+.panel-top .applet-box:active .applet-label,
+.panel-bottom .applet-box:active .applet-label,
+.panel-top .applet-box.cmmint-clock:hover .applet-label,
+.panel-top .applet-box.cmmint-clock:active .applet-label {
+  color: #ffffff;
+}
+.panel-top .applet-box.cmmint-clock .applet-label,
+.panel-bottom .applet-box.cmmint-clock .applet-label {
+  font-family: Monaco; font-size: 0.82em; /* Fred 2026-12-29: date/time smaller than menu font, relative 0.82x (was hardcoded 10px, too small); Style slider regenerates pt */ font-weight: normal;
+}
+
+/* Toolbar strut line + relative clock, final word (Fred
+   2026-12-29: windows tucking under top toolbar, top border cut
+   off; date/time smaller than menu, not hardcoded). Panel
+   reserves its 48px in the workarea (panels-autohide 1:false,
+   configure-global-menu.sh); its 2px bottom border is the line
+   maximised windows stop below. Clock is 0.82em of the 12pt
+   menu/stage font; CmMint Style regenerates both in pt from
+   the sizing slider so the ratio holds at every size. */
+/* St does not paint the panel border inside its allocation
+   (measured live: rows 46-47 white); stock Mint-Y uses a
+   box-shadow for the panel edge -- same here, 2px ink line
+   directly below the toolbar, over the maximised window's
+   top edge (Muffin suppresses the frame border maximised). */
+.panel-top { border-bottom: 2px solid #000000;
+  box-shadow: 0 2px 0 #000000; }
+.panel-top .applet-box.cmmint-clock .applet-label,
+.panel-bottom .applet-box.cmmint-clock .applet-label {
+  font-family: Monaco; font-size: 0.82em; font-weight: normal;
+}
+/* Toolbar margin (Fred 2026-12-29: bring everything in
+   1 character space from either side). One Chicago 12pt
+   character is ~8px; left/right panel zones carry it so
+   the main icon and the clock clear the screen edges by
+   the same amount. */
+.panelLeft { padding-left: 8px; }
+.panelRight { padding-right: 8px; }
+
+/* Audit A (Fred approved 2027-01-02, static/not-live), merged:
+   main's tagged .cmmint-clock rule above is canonical (Monaco
+   0.82em relative, hover inverts); this calendar-applet
+   selector is only a fallback if the tag is absent, at the
+   same relative size -- never hardcoded pt. Verify on
+   everland at land-on-wake. */
+.calendar-applet .applet-label {
+  font-family: Monaco; font-size: 0.82em; font-weight: normal;
   color: #000000;
 }

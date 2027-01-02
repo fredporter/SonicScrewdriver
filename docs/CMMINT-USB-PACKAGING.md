@@ -23,7 +23,7 @@ custom-ISO pipeline and C bootloader are historical reference only.
 
 | Output | What it is | Gate |
 |---|---|---|
-| Multiboot installer USB | Ventoy menu: Mint installer + diagnostics/recovery images + CmMint capsule | usb_write |
+| Multiboot installer USB | Ventoy menu: Try / Install to local HDD / Drive Partitioning and Formatting (GParted + Disks from the pinned Mint image) / Sonic Terminal + CmMint capsule + Depot-offline bundle | usb_write (backup-marker + serial gates: payload docs/REINSTALL-EVERLAND.md) |
 | Live standalone USB | Bootable Sonic/CmMint live session, optional persistence | usb_write |
 | Installed OS | CmMint profile installed to internal disk, first-run story | provision (destructive) |
 

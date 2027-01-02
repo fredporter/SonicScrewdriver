@@ -216,6 +216,27 @@ class GlobalMenuApplet extends Applet.Applet {
 
         this._focusId = global.display.connect("notify::focus-window",
             () => this._scheduleRefresh());
+        // Click exposed desktop -> show desktop/icons (Mac
+        // behaviour, Fred 2026-12-29; replaces the grey
+        // cornerbar show-desktop bar, now removed). Button
+        // presses on X windows never reach stage captured-event
+        // (proven live: only ENTER arrives), so detect the
+        // click by its effect: focus moves from a normal window
+        // to the desktop window while the pointer is over
+        // exposed desktop. Guards: previous window must still
+        // exist (closing a window also focuses the desktop),
+        // normal windows must be visible (second click / icon
+        // selection after reveal does nothing, Super+D state
+        // is not re-toggled), pointer must not be over a
+        // normal window (keyboard focus changes do nothing).
+        this._prevFocusWin = null;
+        this._desktopShown = false;
+        this._panelClickIds = [];
+        this._connectPanelRestore();
+        this._desktopClickId = global.display.connect(
+            "notify::focus-window", () => {
+                try { this._onFocusForDesktop(); } catch (e) {}
+            });
         // Poll as a safety net: focus signals can be missed when a
         // window exports its menu a beat after taking focus.
         this._pollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 800, () => {
@@ -227,6 +248,117 @@ class GlobalMenuApplet extends Applet.Applet {
             return GLib.SOURCE_CONTINUE;
         });
         this._scheduleRefresh();
+    }
+
+    _onFocusForDesktop() {
+        const win = global.display.focus_window;
+        const prev = this._prevFocusWin;
+        this._prevFocusWin = win;
+        if (!win || win.get_window_type() !== Meta.WindowType.DESKTOP)
+            return;
+        if (!prev || prev === win ||
+                prev.get_window_type() !== Meta.WindowType.NORMAL)
+            return;
+        const actors = global.get_window_actors();
+        // Previous window closed -> focus fell to desktop; that
+        // is not a desktop click.
+        if (!actors.some((a) => a.meta_window === prev))
+            return;
+        const workspace = global.workspace_manager
+            .get_active_workspace();
+        const visible = actors.map((a) => a.meta_window).filter(
+            (w) => w && !w.minimized &&
+                w.get_window_type() === Meta.WindowType.NORMAL &&
+                (w.get_workspace() === workspace ||
+                 w.is_on_all_workspaces()));
+        if (!visible.length)
+            return;
+        const [px, py] = global.get_pointer();
+        const overWindow = visible.some((w) => {
+            const r = w.get_frame_rect();
+            return px >= r.x && px < r.x + r.width &&
+                   py >= r.y && py < r.y + r.height;
+        });
+        if (overWindow)
+            return;
+        this._desktopWindows = visible;
+        this._desktopFocus = prev;
+        for (const w of visible) {
+            try { w.minimize(); } catch (e) {}
+        }
+        this._desktopShown = true;
+    }
+
+    // Fred 2026-12-29: desktop click hid every window with no
+    // way back. Clicking empty system-toolbar space (not an
+    // icon/menu/applet) restores windows exactly as they were
+    // (toggle_desktop remembers the set it minimised).
+    _connectPanelRestore() {
+        let panels = [];
+        try { panels = Main.getPanels() || []; } catch (e) {}
+        for (const panel of panels) {
+            if (!panel || !panel.actor)
+                continue;
+            const id = panel.actor.connect(
+                "button-press-event", (actor, event) => {
+                    try {
+                        if (event.get_button() !== 1 ||
+                                !this._desktopShown)
+                            return Clutter.EVENT_PROPAGATE;
+                        const [x, y] = event.get_coords();
+                        const target = global.stage.get_actor_at_pos(
+                            Clutter.PickMode.REACTIVE, x, y);
+                        let empty = target === panel.actor ||
+                            target === panel._leftBox ||
+                            target === panel._centerBox ||
+                            target === panel._rightBox;
+                        // Centre gap: target may be a non-reactive
+                        // decoration; coordinates between the
+                        // left and right applet boxes are empty
+                        // by construction.
+                        try {
+                            const leftEnd = panel._leftBox.get_x() +
+                                panel._leftBox.get_width();
+                            const rightStart = panel._rightBox.get_x();
+                            if (x > leftEnd && x < rightStart)
+                                empty = true;
+                        } catch (e) {}
+                        if (!empty)
+                            return Clutter.EVENT_PROPAGATE;
+                        this._restoreDesktop();
+                    } catch (e) {}
+                    return Clutter.EVENT_PROPAGATE;
+                });
+            this._panelClickIds.push([panel.actor, id]);
+        }
+    }
+
+    _restoreDesktop() {
+        if (!this._desktopShown)
+            return;
+        this._desktopShown = false;
+        const workspace = global.workspace_manager
+            .get_active_workspace();
+        const windows = global.get_window_actors()
+            .map((a) => a.meta_window).filter((w) => w &&
+                w.get_window_type() === Meta.WindowType.NORMAL &&
+                (w.get_workspace() === workspace ||
+                 w.is_on_all_workspaces()));
+        const saved = (this._desktopWindows || []).filter(
+            (w) => windows.indexOf(w) >= 0);
+        this._desktopWindows = [];
+        for (const w of saved) {
+            try { w.unminimize(); }
+            catch (e) {}
+        }
+        if (this._desktopFocus &&
+                saved.indexOf(this._desktopFocus) >= 0) {
+            try {
+                this._desktopFocus.activate(
+                    global.get_current_time());
+            } catch (e) {}
+        }
+        this._desktopFocus = null;
     }
 
     // Children Cinnamon spawns (panel launchers, Diamond dashboard)
@@ -845,12 +977,21 @@ class GlobalMenuApplet extends Applet.Applet {
     }
 
     on_applet_removed_from_panel() {
+        for (const [actor, id] of this._panelClickIds || []) {
+            try { actor.disconnect(id); } catch (e) {}
+        }
+        if (this._desktopClickId)
+            global.display.disconnect(this._desktopClickId);
         if (this._focusId)
             global.display.disconnect(this._focusId);
         if (this._pollId)
             GLib.source_remove(this._pollId);
         if (this._changedSub && this._connection)
             this._connection.signal_unsubscribe(this._changedSub);
+        try {
+            if (this._registrarObj)
+                this._registrarObj.unexport();
+        } catch (e) {}
         if (this._nameId)
             Gio.bus_unown_name(this._nameId);
         this._setPresent(false);

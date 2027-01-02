@@ -204,8 +204,8 @@ Themed name -> source:
   drive-harddisk -> hard_drive
   drive-harddisk-symbolic -> hard_drive
   drive-optical -> album
-  drive-removable-media -> usb
-  drive-removable-media-symbolic -> usb
+  drive-removable-media -> attachment
+  drive-removable-media-symbolic -> attachment
   edit-copy -> content_copy
   edit-cut -> content_cut
   edit-delete -> delete
@@ -325,7 +325,7 @@ Themed name -> source:
   media-playback-start-symbolic -> play_arrow
   media-playback-stop -> stop
   media-playback-stop-symbolic -> stop
-  media-removable -> usb
+  media-removable -> attachment
   menu-book -> menu_book
   microphone-sensitivity-muted-symbolic -> mic_off
   mintbackup -> settings_backup_restore
@@ -336,7 +336,7 @@ Themed name -> source:
   mintlocale-im -> language
   mintreport -> monitor_heart
   mintsources -> library_books
-  mintstick -> usb
+  mintstick -> attachment
   mintsysadm -> admin_panel_settings
   mintupdate -> update
   mintupdate-checking -> sync
@@ -607,7 +607,7 @@ Themed name -> source:
   xsi-document-open-symbolic -> file_open
   xsi-document-properties-symbolic -> tune
   xsi-drive-harddisk-symbolic -> hard_drive
-  xsi-drive-removable-media-symbolic -> usb
+  xsi-drive-removable-media-symbolic -> attachment
   xsi-edit-copy-symbolic -> content_copy
   xsi-edit-cut-symbolic -> content_cut
   xsi-edit-delete-symbolic -> delete

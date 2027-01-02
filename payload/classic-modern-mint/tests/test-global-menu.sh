@@ -30,7 +30,7 @@ FAKE="$TMP/home"; mkdir -p "$FAKE" "$TMP/bin"
 cat > "$TMP/bin/gsettings" <<'EOS'
 #!/usr/bin/env bash
 if [ "$1" = get ] && [ "$3" = enabled-applets ]; then
-  echo "['panel1:left:0:diamond@cmmint:15', 'panel1:left:1:menu@cinnamon.org:16', 'panel1:right:0:systray@cinnamon.org:3', 'panel1:right:1:calendar@cinnamon.org:13']"
+  echo "['panel1:left:0:diamond@cmmint:15', 'panel1:left:1:menu@cinnamon.org:16', 'panel1:right:0:systray@cinnamon.org:3', 'panel1:right:1:calendar@cinnamon.org:13', 'panel1:right:2:cornerbar@cinnamon.org:14']"
 elif [ "$1" = get ] && [ "$3" = panels-autohide ]; then
   echo "['1:intellihide', '2:false']"
 elif [ "$1" = get ] && [ "$3" = next-applet-id ]; then
@@ -65,8 +65,12 @@ EOS
 chmod +x "$TMP/bin/"*
 export GM_TEST_GSET_LOG="$TMP/gsettings.log"; : > "$GM_TEST_GSET_LOG"
 
+mkdir -p "$TMP/apps"
+printf '[Desktop Entry]\nName=Files\nExec=nemo %%U\n\n[Desktop Action home]\nExec=nemo %%U\n' > "$TMP/apps/nemo.desktop"
+printf '[Desktop Entry]\nName=Text Editor\nExec=xed %%U\nDBusActivatable=true\n' > "$TMP/apps/org.x.editor.desktop"
 run_cfg() {
   HOME="$FAKE" PATH="$TMP/bin:$PATH" \
+    CMMINT_SYSTEM_APPLICATIONS="$TMP/apps" \
     bash "$HERE/scripts/configure-global-menu.sh" "$@"
 }
 
@@ -120,6 +124,18 @@ grep -q "panel1:left:2:globalmenu@cmmint:17" "$GM_TEST_GSET_LOG" \
   || fail "panel globalmenu third"
 grep -q "panel1:right:0:systray@cinnamon.org:3" "$GM_TEST_GSET_LOG" \
   || fail "panel tray kept"
+if grep -q "cornerbar" "$GM_TEST_GSET_LOG"; then
+  fail "cornerbar show-desktop bar not dropped"; fi
+for app in nemo org.x.editor; do
+  grep -q "Exec=env GTK_MODULES=gail:atk-bridge:appmenu-gtk-module UBUNTU_MENUPROXY=1" \
+    "$FAKE/.local/share/applications/$app.desktop" \
+    || fail "$app launcher env override missing"
+  grep -q "^DBusActivatable=false" \
+    "$FAKE/.local/share/applications/$app.desktop" \
+    || fail "$app DBusActivatable not disabled"
+done
+[ "$(grep -c 'UBUNTU_MENUPROXY=1 nemo' "$FAKE/.local/share/applications/nemo.desktop")" = 2 ] \
+  || fail "nemo Desktop Action Exec not wrapped"
 ls -d "$FAKE"/.local/share/cmmint/global-menu-backup-* >/dev/null \
   || fail "backup dir missing"
 
@@ -131,6 +147,10 @@ run_cfg --undo > "$TMP/undo.log"
   || fail "undo left environment.d conf"
 [ ! -e "$FAKE/.config/autostart/cmmint-global-menu-env.desktop" ] \
   || fail "undo left autostart entry"
+[ ! -e "$FAKE/.local/share/applications/nemo.desktop" ] \
+  || fail "undo left nemo override"
+[ ! -e "$FAKE/.local/share/applications/org.x.editor.desktop" ] \
+  || fail "undo left xed override"
 grep -q "xset s off" "$FAKE/.xprofile" \
   || fail "undo lost .xprofile original"
 grep -q "cmmint global menu" "$FAKE/.xprofile" \
@@ -154,10 +174,15 @@ grep -q "set org.gnome.Terminal.Legacy.Settings default-show-menubar true" \
 grep -q "set org.gnome.Terminal.Legacy.Settings default-show-menubar false" \
   "$GM_TEST_GSET_LOG" || fail "terminal menubar not restored on undo"
 # Core fallback menus: Settings + Software only.
-for needle in CORE_FALLBACK_MENUS cinnamon-settings.py mintinstall.py; do
+for needle in CORE_FALLBACK_MENUS cinnamon-settings.py mintinstall.py \
+    _onFocusForDesktop _restoreDesktop _connectPanelRestore WindowType.DESKTOP; do
   grep -q "$needle" \
     "$HERE/src/globalmenu/applet/globalmenu@cmmint/applet.js" \
     || fail "applet missing $needle"
 done
 
+grep -q "panelLeft { padding-left: 8px; }" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "toolbar left inset"
+grep -q "panelRight { padding-right: 8px; }" "$HERE/src/themes/CmMint-Wireframe/cinnamon/cinnamon.css" || fail "toolbar right inset"
+grep -q "padding-left: 12px" "$HERE/src/diamond/applet/diamond@cmmint/stylesheet.css" || fail "diamond title spacing"
+grep -q "padding-left: 12px" "$HERE/src/globalmenu/applet/globalmenu@cmmint/stylesheet.css" || fail "globalmenu first spacing"
 echo "global-menu tests OK: payload, dry-run, apply, panel order, undo, title yield"

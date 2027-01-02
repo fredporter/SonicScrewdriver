@@ -122,7 +122,7 @@ headerbar button image, .titlebar button image { min-width: 24px; min-height: 24
 .sidebar row image, placessidebar row image { min-width: 24px; min-height: 24px; }
 separator { background-color: @s7_ink; min-height: 2px; min-width: 2px; margin: 6px 8px; }
 
-/* notebook tabs: canonical block in Audit A (dedupe) */
+/* notebook tabs: canonical actual-tabs block below + Audit A tail (dedupe) */
 /* no stack background: Nemo desktop is a stack, must stay transparent */
 notebook > stack { background-color: transparent; }
 
@@ -278,15 +278,14 @@ button {
 button:hover { background-color: #ffffff; outline: 1px solid #000000; outline-offset: -4px; }
 button:active, button:checked { background-color: #000000; color: #ffffff; }
 button.suggested-action, button.default {
-  background-color: #ffffff; color: #000000;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+  background-color: #000000; color: #ffffff; box-shadow: none;
 }
 button.destructive-action { background-color: #000000; color: #ffffff; }
 entry, spinbutton, combobox button {
   border: 2px solid #000000; border-radius: 0; background-color: #ffffff;
   box-shadow: none;
 }
-entry:focus { border-color: #000000; box-shadow: 0 0 0 1px #000000; }
+entry:focus { border-color: #000000; box-shadow: none; }
 entry selection, textview text selection, label selection,
 treeview.view:selected, iconview.view:selected, row:selected {
   background-color: #000000; color: #ffffff;
@@ -426,7 +425,7 @@ spinbutton.vertical button:first-child { border-top: none; }
 .linked > *:not(:first-child) { margin-left: -2px; }
 .linked.vertical > *:not(:first-child) { margin-left: 0; margin-top: -2px; }
 
-/* notebook tab seams: canonical block in Audit A (dedupe) */
+/* notebook tab seams: canonical actual-tabs block below + Audit A tail (dedupe) */
 
 /* --- FLUSH: list/tree header is the top edge of the list box:
    single bottom rule + single column dividers, no outer frame of
@@ -612,7 +611,7 @@ scale.vertical trough {
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
 }
-/* notebook tabs: canonical block in Audit A (dedupe) */
+/* notebook tabs: canonical actual-tabs block below + Audit A tail (dedupe) */
 /* Bottom-row glyph scale, button-image selector variant. */
 .nemo-window statusbar button image, .nemo-window .statusbar button image {
   -gtk-icon-transform: scale(1.6);
@@ -813,9 +812,10 @@ scrollbar slider { margin: 3px; }
 }
 .nemo-window .linked > *:not(:first-child) { margin-left: -2px; }
 .nemo-window separator.horizontal { min-height: 3px; }
+/* Focus/hover: inner 1px outline only (Fred 2026-12-29: thick
+   black border around active areas). No outer ring ever. */
 button:hover, button:focus, entry:focus, spinbutton:focus,
-combobox button:focus { outline-width: 2px; }
-entry:focus { box-shadow: 0 0 0 2px #000000; }
+combobox button:focus { outline: 1px solid #000000; outline-offset: -5px; box-shadow: none; }
 .nemo-window toolbar button image,
 .nemo-window .path-bar button image,
 menuitem image, .menu image,
@@ -1095,6 +1095,11 @@ headerbar box.linked, .titlebar box.linked { margin: 0 4px; }
   background-color: #ffffff; border-bottom: 2px solid #000000;
   padding: 12px;
 }
+/* Settings back-button toolbar: no blank row above the
+   search row on the home page (audit 2026-12-29). */
+toolbar.cmmint-settings-topbar {
+  min-height: 0; padding: 0 12px; border-bottom: none;
+}
 .cmmint-search-row entry, .cmmint-search-bar entry {
   margin: 0; min-width: 0; min-height: 36px;
 }
@@ -1153,7 +1158,7 @@ tooltip {
   box-shadow: 3px 3px 0 #000000; padding: 6px 12px;
 }
 
-/* flowbox/grid cards: canonical block in Audit A (dedupe) */
+/* flowbox/grid cards: canonical block in Audit A tail (dedupe) */
 
 decoration, .window-frame, window.csd decoration {
   border: none; border-radius: 0;
@@ -1203,12 +1208,12 @@ toolbar button image, .toolbar button image, menuitem image,
 .sidebar row image, placessidebar row image,
 .nemo-window toolbar image, .nemo-window .sidebar image,
 .nemo-window statusbar image {
-  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  min-width: 24px; min-height: 24px;
 }
 treeview.view expander { min-width: 16px; min-height: 16px; }
 placessidebar { -GtkPlacesSidebar-icon-size: 28; }
 placessidebar row image, .nemo-window placessidebar row image {
-  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  min-width: 24px; min-height: 24px;
   margin-right: 8px;
 }
 .nemo-window .sidebar treeview.view, .nemo-window .places-treeview,
@@ -1335,37 +1340,294 @@ frame.view > border, notebook.frame > border {
   border: none; box-shadow: none;
 }
 
-/* ===== Audit A: themes/icons/windows (Fred approved 2027-01-02) =====
-   Static/not-live: everland unreachable when this landed, so these
-   rules are proof-rendered from a mock (docs/AUDIT-A-PROOF.html),
-   NOT verified on the live desktop. Land-on-wake must re-check
-   each item on everland before calling it done.
+/* Window chrome icons (Fred 2026-12-29: minimise grey, chrome
+   icons dont look right). Titlebutton glyph box is 672/960 of canvas so the
+   16px native render lands at 11px with a solid ~2px
+   stroke, matching Metacity SSD; pure black in every state
+   including backdrop/disabled, white only on black hover. */
+headerbar button.titlebutton image, .titlebar button.titlebutton image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
+  color: #000000; opacity: 1;
+}
+headerbar:backdrop button.titlebutton image,
+.titlebar:backdrop button.titlebutton image,
+headerbar button.titlebutton:disabled image,
+.titlebar button.titlebutton:disabled image {
+  color: #000000; opacity: 1;
+}
+headerbar button.titlebutton:hover image,
+.titlebar button.titlebutton:hover image,
+headerbar button.titlebutton:active image,
+.titlebar button.titlebutton:active image {
+  color: #ffffff; opacity: 1;
+}
 
-   Icons: glyphs were ~14px inside 16px requests because the
-   Material glyph filled only ~78-80% of its canvas, and missing
-   names (mail-attachment, category-search-symbolic) fell back to
-   Papirus. Fix is in the icon theme (chrome glyphs normalised to
-   88% canvas fill, missing names vendored wght400) plus the app
-   icon-size levers that actually exist: GtkPlacesSidebar-icon-size
-   28 here, gtk-toolbar-icon-size=large-toolbar in the theme
-   settings.ini (GTK3; XSettings may override -- verify live),
-   -gtk-icon-size 24 in GTK4. NO -gtk-icon-transform raster scale:
-   that blurs (checkover 2). Image min sizes below only allocate
-   the 24/28px box the native glyph centres in.
-   Lines: ONE 2px border outside the whole window (decoration
-   ring); interior frames/notebook stacks/statusbars paint no
-   second rectangle, so Compost/Xed outer frames and the Trash
-   pane bottom cannot stack to 4px. Tabs are the one canonical
-   notebook block (earlier cascade copies deduped): inactive
-   white, active/checked inverted black, hover inverted, shared
-   seams via -2px margins (tabs may grid-touch; buttons keep
-   external whitespace). Chicago standard weight, never bold.
-   Info text (statusbars) is Monaco at 0.82x the 12pt menu font
-   (10pt); search fields are underline-only, no box. */
+/* Text Editor (Xed) toolbars (Fred 2026-12-29: top/bottom toolbar
+   areas poorly laid out; menus belong in the system toolbar via
+   global menu, core five). Compact flush rows: 36px toolbar,
+   28px tabs, 28px statusbar, black mono icons, Chicago standard. */
+toolbar,
+.primary-toolbar, .primary-toolbar {
+  min-height: 32px; padding: 1px 6px;
+  border-bottom: 2px solid #000000; box-shadow: none;
+}
+toolbar button, toolbar button {
+  min-width: 28px; min-height: 28px; padding: 1px; margin: 0 1px;
+  border: none; background-color: transparent; color: #000000;
+  box-shadow: none;
+}
+toolbar button:hover, toolbar button:hover {
+  background-color: #000000; color: #ffffff; outline: none;
+}
+toolbar separator, toolbar separator {
+  min-width: 2px; margin: 4px 6px; background-color: #000000;
+}
+notebook > header, notebook > header {
+  min-height: 24px; padding: 0; border-bottom: 2px solid #000000;
+}
+notebook > header tab, notebook > header tab {
+  min-height: 24px; padding: 1px 10px; margin: 0;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal; color: #000000;
+}
+notebook > header tab button,
+notebook > header tab button {
+  min-width: 20px; min-height: 20px; padding: 0; margin: 0 0 0 6px;
+  border: none; background-color: transparent; color: #000000;
+  box-shadow: none;
+}
+statusbar, statusbar,
+.statusbar, .statusbar {
+  min-height: 24px; padding: 0 6px;
+  border-top: 2px solid #000000; box-shadow: none;
+  font-family: "ChicagoFLF", "Inter", sans-serif;
+  font-size: 12pt; font-weight: normal; color: #000000;
+}
+statusbar button, statusbar button,
+statusbar combobox button, statusbar combobox button {
+  min-width: 24px; min-height: 22px; padding: 0 6px; margin: 0;
+  border: 2px solid #000000; background-color: #ffffff;
+  color: #000000; box-shadow: none;
+}
+statusbar label, statusbar label {
+  padding: 0 6px; color: #000000; font-weight: normal;
+}
+
+/* Text Editor two boxes (Fred 2026-12-29): top box is the document
+   tab, bottom boxes are the side-panel toggle + status message.
+   Neither touches the side lines: padding inside tab strip and
+   statusbar, tab label always black on white and wide enough to
+   read, status boxes complete with their own 2px frame. */
+notebook > header { padding: 3px 8px; }
+notebook > header tab {
+  min-width: 180px; border: 2px solid #000000;
+  background-color: #ffffff; color: #000000;
+}
+notebook > header tab:checked {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000; border-bottom: 4px solid #000000;
+}
+notebook > header tab label { color: #000000; font-weight: normal; }
+statusbar, .statusbar { padding: 3px 8px; }
+statusbar frame, .statusbar frame {
+  border: 2px solid #000000; margin: 0 4px 0 0; padding: 0 6px;
+  background-color: #ffffff; color: #000000;
+}
+toolbar { padding: 3px 8px; }
+
+/* Compost thick borders (Fred 2026-12-29): scrolled treeview
+   frames stack frame + viewport + scrollbar borders into thick
+   lines. One 2px line per edge, interior single. */
+scrolledwindow, scrolledwindow.frame, scrolledwindow > viewport,
+scrolledwindow > frame, scrolledwindow > frame > border {
+  border: none; box-shadow: none;
+}
+treeview.view header button {
+  border-top: none; border-left: none;
+  border-bottom: 2px solid #000000; border-right: 2px solid #000000;
+  box-shadow: none;
+}
+scrollbar.horizontal { border-top: 2px solid #000000; border-bottom: none; }
+scrollbar.vertical { border-left: 2px solid #000000; border-right: none; }
+statusbar frame, .statusbar frame { border: none; }
+
+/* Buttons external whitespace (Fred 2026-12-29): buttons never
+   touch window/section borders; tabs may touch to form a grid.
+   Double-nested frames paint nothing (single line grammar). */
+button { margin: 2px; }
+.linked > button { margin: 0; }
+.linked > button:not(:first-child) { margin-left: -2px; }
+.linked.vertical > button:not(:first-child) { margin-top: -2px; margin-left: 0; }
+notebook > header tab, notebook > header tab button { margin: 0; }
+notebook > header tab button { margin-left: 6px; }
+headerbar button.titlebutton, .titlebar button.titlebutton { margin: 0 2px; }
+.dialog-action-area, messagedialog .dialog-action-area { padding: 8px; }
+frame > frame, frame > box > frame { border: none; box-shadow: none; }
+
+/* Compost/Finder/toolbar checkover (Fred 2026-12-29 15:17-15:20):
+   same cascade fix as gtk-3.0 -- checked tab inverts black/white
+   (was white bg + white label + 4px bottom), horizontal scrollbar
+   bottom divider restored, sidebar glyphs at 24px canvas. */
+notebook > header tab:checked {
+  background-color: #000000; color: #ffffff;
+  border: 2px solid #000000;
+}
+notebook > header tab:checked label { color: #ffffff; }
+notebook > header tab:not(:checked) {
+  background-color: #ffffff; color: #000000;
+  border: 2px solid #000000;
+}
+notebook > header tab:not(:checked) label { color: #000000; }
+scrollbar.horizontal {
+  border-top: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+.compost-bin notebook > header { padding: 0; border-bottom: 2px solid #000000; }
+.compost-bin notebook > header tab { margin: 0; }
+.compost-bin notebook > header tab:first-child { border-left: none; }
+.sidebar row image, placessidebar row image {
+  -gtk-icon-size: 24px; min-width: 24px; min-height: 24px; color: #000000;
+}
 placessidebar { -GtkPlacesSidebar-icon-size: 28; }
-placessidebar row image, .nemo-window placessidebar row image,
+
+/* Notebook .frame border was the thick Compost edge: generic
+   .frame 2px on the notebook + Muffin overlay 2px = measured
+   4px outer. Notebook paints no frame; header/stack lines are
+   the single 2px grammar. */
+notebook.frame, .compost-bin notebook { border: none; box-shadow: none; }
+
+/* Expand/dropdown triangle equilateral (Fred 2026-12-29 15:27:
+   "too tall"): treeview expander was the inherited tall narrow
+   triangle (measured 6x11, ratio 0.55). Point it at the pan-*
+   equilateral geometry (ratio 0.866), native SVG, no upscale. */
+treeview.view expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  min-width: 18px; min-height: 18px; color: #000000;
+}
+treeview.view expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+/* Info/status bar Monaco, final word (Fred 2026-12-29: Monaco
+   for the info bar at the bottom of windows -- Finder, Text
+   Editor, core apps). 0.82em of the window/menu font, same
+   ratio as the toolbar clock; labels/buttons 1em of the bar
+   so nothing double-shrinks. CmMint Style regenerates this
+   from the sizing slider + mono-font choice in user CSS. */
+statusbar, .statusbar,
+.nemo-window statusbar, .nemo-window .statusbar {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 9.8pt; font-weight: normal; color: #000000; /* = clock pt exactly (0.82 x 12pt menu); em base differed, too large */
+}
+statusbar label, .statusbar label,
+statusbar button, .statusbar button,
+statusbar combobox button, .statusbar combobox button {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal; color: #000000;
+}
+/* Maximised CSD windows keep a visible 2px top border below
+   the system toolbar (Fred 2026-12-29: top border cut off);
+   the workarea strut already stops them at the panel edge. */
+.maximized decoration, window.maximized decoration {
+  border-top: 2px solid #000000; box-shadow: none;
+}
+
+/* Actual tabs (Fred 2026-12-29: Compost/Trash tab row
+   unappealing -- black bar + boxed cell). Tab grammar: tabs
+   sit on the header baseline rule, share single 2px borders
+   (grid touch, -2px seams), inactive tabs are shorter
+   (4px top offset), the active tab is full height, white,
+   and connected to the content below (its white bottom edge
+   covers the baseline segment). Labels always black on
+   white, visible in both states. Applies to Compost Bin
+   and document tabs (Text Editor) alike. */
+notebook > header {
+  padding: 6px 8px 0 8px; background-color: #ffffff;
+  border-bottom: 2px solid #000000;
+}
+notebook > header tab {
+  min-width: 140px; min-height: 28px;
+  margin: 4px -2px 0 0; padding: 3px 16px;
+  border: 2px solid #000000; border-bottom: none;
+  background-color: #ffffff; color: #000000;
+}
+notebook > header tab:checked {
+  margin-top: 0; margin-bottom: -2px; padding-bottom: 5px;
+  background-color: #ffffff; color: #000000;
+  border-bottom: 2px solid #ffffff;
+}
+notebook > header tab:checked label,
+notebook > header tab:not(:checked) label { color: #000000; }
+.compost-bin notebook > header { padding: 6px 8px 0 8px; }
+.compost-bin notebook > header tab { margin-right: -2px; }
+.compost-bin notebook > header tab:first-child {
+  border-left: 2px solid #000000;
+}
+/* Finder LHS sidebar allocation for the enlarged glyphs
+   (Fred 2026-12-29): sidebar icons fill their canvas in the
+   icon theme (native SVG, crisp); rows allocate the space
+   so expander/icon/label never touch. */
+.nemo-window .sidebar treeview.view,
+.nemo-window .places-treeview {
+  -GtkTreeView-horizontal-separator: 20;
+  -GtkTreeView-vertical-separator: 10;
+  -GtkTreeView-expander-size: 18;
+}
+
+/* Compost continuous outside border (Fred 2026-12-29: border
+   failed around tabs and bottom info bar, no thick lines).
+   One 2px outside line: notebook carries left/right/bottom,
+   header baseline joins it, page/bottom bar inside --
+   never doubled. */
+.compost-bin notebook {
+  border-left: 2px solid #000000; border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000; border-top: none;
+  margin: 0; padding: 0;
+}
+.compost-bin notebook > header {
+  border-left: none; border-right: none; margin: 0;
+}
+.compost-bin notebook > stack { border: none; margin: 0; padding: 6px; }
+.compost-bin notebook box { border: none; }
+/* Filepicker expand arrows match Finder column (Fred
+   2026-12-29): equilateral pan triangles, expander 18. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view {
+  -GtkTreeView-expander-size: 18;
+}
+filechooser treeview.view expander,
+.file-chooser treeview.view expander {
+  min-width: 18px; min-height: 18px; color: #000000;
+}
+
+/* Filepicker icons enlarged (Fred 2026-12-29: too small).
+   Chooser cell size is fixed in GTK; icon transform
+   re-renders the SVG glyph larger, still crisp black. */
+filechooser treeview.view, filechooserwidget treeview.view,
+.file-chooser treeview.view { -gtk-icon-transform: scale(1.5); }
 filechooser placessidebar row image,
-filechooserwidget placessidebar row image {
+.file-chooser placessidebar row image {
+  -gtk-icon-transform: scale(1.5);
+  min-width: 24px; min-height: 24px;
+}
+
+/* ===== Audit A: themes/icons/windows (Fred approved 2027-01-02) =====
+   Static/not-live proof (docs/AUDIT-A-PROOF.html); land-on-wake
+   must re-check on everland. Merged with main ec27966: where
+   main's later live fixes supersede this batch they stand --
+   actual white connected tabs above are the one canonical
+   notebook grammar (single shared 2px seams, inactive shorter,
+   checked full-height connected to content; Audit A's inverted
+   checked tab is retired), statusbar Monaco is 9.8pt = 0.82x
+   the 12pt menu font, toolbar buttons keep main's compact
+   sizing, filepicker icons keep main's enlargement. Audit A
+   adds here: places 28 allocation, sidebar row height,
+   breadcrumb allocation, bottom-tab + tab-hover variants,
+   checked-toggle invert, no stacked interior frames, Xed
+   statusbar selector, Software grid gaps, filepicker bottom
+   row padding, search underline only. Chicago never bold. */
+placessidebar { -GtkPlacesSidebar-icon-size: 28; }
+placessidebar row image, .nemo-window placessidebar row image {
   min-width: 28px; min-height: 28px; margin-right: 8px;
 }
 .nemo-window .sidebar row, .nemo-window placessidebar row,
@@ -1379,53 +1641,36 @@ toolbar button image, .toolbar button image,
 .nemo-window .statusbar-icon, headerbar button image, .titlebar button image {
   min-width: 24px; min-height: 24px;
 }
-.nemo-window toolbar button, .nemo-window statusbar button,
-.nemo-window .statusbar button, toolbar button, .toolbar button {
-  min-width: 36px; min-height: 36px; padding: 4px; margin: 0 4px;
-}
 .nemo-window .path-bar button, .nemo-window .path-bar-button {
   min-height: 36px; padding: 4px 12px; margin: 0 4px;
 }
 
-/* Canonical notebook tabs (dedupe: this is the only tab block). */
-notebook > header {
-  background-color: #ffffff; border: none;
-  border-bottom: 2px solid #000000; padding: 0;
-}
-notebook > header.bottom {
-  border-bottom: none; border-top: 2px solid #000000;
-}
-notebook > header tab {
-  min-height: 36px; padding: 6px 14px; margin: 0;
-  font-family: "ChicagoFLF", "Inter", sans-serif; font-size: 12pt;
-  font-weight: normal; color: #000000; background-color: #ffffff;
-  border: 2px solid #000000; border-bottom: none; border-radius: 0;
-  box-shadow: none;
-}
-notebook > header tab { margin-right: -2px; }
-notebook > header tab:last-child { margin-right: 0; }
-notebook > header tab:first-child { margin-left: -2px; }
-notebook > header.top tab, notebook > header tab { margin-top: -2px; }
+/* Notebook variants the canonical actual-tabs block does not
+   cover: hover inverts (checked stays white/connected), and
+   bottom headers mirror the same single-2px grammar. */
 notebook > header tab:hover {
   background-color: #000000; color: #ffffff;
 }
-notebook > header tab:checked {
-  background-color: #000000; color: #ffffff;
-  border-color: #000000; border-bottom: 2px solid #000000;
-  margin-bottom: -2px;
-}
-notebook > header tab:checked label, notebook > header tab:hover label {
+notebook > header tab:hover label, notebook > header tab:hover image {
   color: #ffffff; font-weight: normal;
 }
-notebook > header tab:checked image, notebook > header tab:hover image {
-  color: #ffffff;
+notebook > header tab:checked:hover {
+  background-color: #ffffff; color: #000000;
+  border-bottom: 2px solid #ffffff;
+}
+notebook > header tab:checked:hover label,
+notebook > header tab:checked:hover image { color: #000000; }
+notebook > header.bottom {
+  border-bottom: none; border-top: 2px solid #000000;
+  padding: 0 8px 6px 8px;
 }
 notebook > header.bottom tab {
-  border-bottom: 2px solid #000000; border-top: none;
-  margin-top: 0; margin-bottom: -2px;
+  margin: 0 -2px 4px 0; border: 2px solid #000000; border-top: none;
 }
 notebook > header.bottom tab:checked {
-  border-top: 2px solid #000000; margin-top: -2px; margin-bottom: -2px;
+  margin-top: -2px; margin-bottom: 0; padding-top: 5px;
+  background-color: #ffffff; color: #000000;
+  border-top: 2px solid #ffffff;
 }
 notebook > stack { background-color: transparent; border: none; box-shadow: none; }
 /* Tab-like toggles (Compost Compost/Trash, Software subsearch):
@@ -1435,37 +1680,31 @@ headerbar button.toggle:checked, .titlebar button.toggle:checked,
   background-color: #000000; color: #ffffff;
   border: 2px solid #000000; outline: none; box-shadow: none;
 }
-button.toggle:checked image, button.toggle:hover image { color: #ffffff; }
-button:hover, headerbar button:hover, .titlebar button:hover,
-toolbar button:hover, .toolbar button:hover {
-  background-color: #000000; color: #ffffff;
-}
-button:hover image, headerbar button:hover image { color: #ffffff; }
+button.toggle:checked image { color: #ffffff; }
 
-/* No stacked outer frame inside the window ring. */
+/* No stacked outer frame inside the window ring (statusbar's
+   own top divider from main stands; only its frame is none). */
 notebook.frame > border, frame.view > border,
 notebook > stack frame > border, notebook > stack .frame,
 .xed-window frame > border, .xed-window notebook.frame > border,
 .xed-window scrolledwindow, .xed-window scrolledwindow.frame,
 scrolledwindow.frame, scrolledwindow > frame > border,
-statusbar, .statusbar, statusbar frame, statusbar frame > border,
+statusbar frame, statusbar frame > border,
 .statusbar frame, .statusbar frame > border {
   border: none; box-shadow: none;
 }
 frame > notebook, frame > scrolledwindow { margin: 0; }
 
-/* Xed: statusbar Monaco info, tab distinction (above), no frame. */
-statusbar, .statusbar, .xed-window statusbar, .xed-statusbar {
+/* Xed statusbar: Monaco info at main's 9.8pt (0.82x12pt). */
+.xed-window statusbar, .xed-statusbar {
   background-color: #ffffff; color: #000000;
-  font-family: "Monaco", "DejaVu Sans Mono", monospace;
-  font-size: 10pt; font-weight: normal;
-  min-height: 36px; padding: 4px 12px;
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 9.8pt; font-weight: normal;
 }
-statusbar label, .statusbar label, statusbar button, .statusbar button {
-  font-family: "Monaco", "DejaVu Sans Mono", monospace;
-  font-size: 10pt; font-weight: normal; color: #000000;
+.xed-window statusbar label, .xed-statusbar label {
+  font-family: "Monaco", "JetBrains Mono", monospace;
+  font-size: 1em; font-weight: normal; color: #000000;
 }
-.xed-window notebook > header tab { padding: 6px 14px; }
 
 /* Software grid: gaps AND card borders, one line each. Cards sit
    in 12px gaps (6px child margin each side) with their own single
@@ -1512,7 +1751,7 @@ toolbar.cmmint-search-bar entry:focus {
 }
 
 /* Audit A GTK4: native icon size lever (renders SVG at size,
-   no raster scale). */
+   no raster scale). Filepicker places keep main's enlargement. */
 toolbar button image, .toolbar button image,
 .nemo-window toolbar button image, .nemo-window .path-bar button image,
 .nemo-window statusbar button image, .nemo-window .statusbar button image,
@@ -1521,6 +1760,6 @@ filechooser image, filechooserwidget image,
 headerbar button image, .titlebar button image {
   -gtk-icon-size: 24px; min-width: 24px; min-height: 24px;
 }
-placessidebar row image, filechooser placessidebar row image {
+placessidebar row image {
   -gtk-icon-size: 28px; min-width: 28px; min-height: 28px;
 }

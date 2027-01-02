@@ -31,12 +31,27 @@ ANCHOR = '        self.search_entry = self.builder.get_object("search_box")\n'
 
 EXPAND = ANCHOR + '''        # CmMint search row (Fred 2026-12-29): full-width padded
         # row at the top, solid line under it from the theme.
-        self.search_entry.set_hexpand(True)
-        self.search_entry.set_halign(Gtk.Align.FILL)
+        # The entry ships inside a non-expanding GtkToolItem in the
+        # GtkToolbar top_bar: set_hexpand on entry/parent alone can
+        # never fill the row (recheck 2026-12-29). Reparent it into
+        # its own GtkBox row directly under the toolbar, packed
+        # expand+fill; back button stays in the toolbar.
+        _cmmint_main = self.builder.get_object("main_box")
         _cmmint_parent = self.search_entry.get_parent()
-        if _cmmint_parent is not None:
-            _cmmint_parent.set_hexpand(True)
-        self.top_bar.get_style_context().add_class("cmmint-search-bar")
+        if _cmmint_main is not None and _cmmint_parent is not None:
+            _cmmint_parent.remove(self.search_entry)
+            _cmmint_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
+                                  spacing=0)
+            _cmmint_row.get_style_context().add_class("cmmint-search-bar")
+            _cmmint_row.set_hexpand(True)
+            self.search_entry.set_hexpand(True)
+            self.search_entry.set_halign(Gtk.Align.FILL)
+            self.search_entry.set_width_chars(-1)
+            _cmmint_row.pack_start(self.search_entry, True, True, 0)
+            _cmmint_main.pack_start(_cmmint_row, False, False, 0)
+            _cmmint_main.reorder_child(_cmmint_row, 1)
+            _cmmint_row.show_all()
+        self.top_bar.get_style_context().add_class("cmmint-settings-topbar")
         _cmmint_back_img = self.button_back.get_image()
         if _cmmint_back_img is not None and hasattr(_cmmint_back_img, "set_pixel_size"):
             _cmmint_back_img.set_pixel_size(24)
